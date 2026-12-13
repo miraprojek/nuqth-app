@@ -42,6 +42,11 @@ class ModulAktif extends Page
     /** @var array<string, mixed>|null */
     public ?array $data = [];
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->can('modul.view') ?? false;
+    }
+
     public function mount(): void
     {
         $this->form->fill(['modules' => app(FeatureFlags::class)->all()]);
@@ -58,6 +63,7 @@ class ModulAktif extends Page
 
         return $schema
             ->statePath('data')
+            ->disabled(! (auth()->user()?->can('modul.update') ?? false))
             ->components([
                 Section::make('Modul opsional')
                     ->description('Modul yang dimatikan hilang dari menu. Data yang sudah ada tidak dihapus.')
@@ -76,7 +82,8 @@ class ModulAktif extends Page
                     Actions::make([
                         FilamentAction::make('save')
                             ->label('Simpan')
-                            ->submit('save'),
+                            ->submit('save')
+                            ->visible(auth()->user()?->can('modul.update') ?? false),
                     ]),
                 ]),
         ]);

@@ -29,10 +29,8 @@ readonly class Actor
     ) {}
 
     /**
-     * Actor untuk user manusia.
-     *
-     * Fase 0: user aktif mendapat semua izin (lihat docs/DECISIONS.md D-008).
-     * Fase 1 menggantinya dengan izin dari spatie/laravel-permission.
+     * Actor untuk user manusia. Izin dari spatie/laravel-permission (SPEC §5);
+     * Super Admin mendapat wildcard, user nonaktif tidak punya izin apa pun.
      */
     public static function fromUser(
         User $user,
@@ -43,10 +41,27 @@ readonly class Actor
         return new self(
             userId: $user->id,
             channel: $channel,
-            permissions: $user->isActive() ? [self::ALL_PERMISSIONS] : [],
+            permissions: self::permissionsOf($user),
             ip: $ip,
             userAgent: $userAgent,
         );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function permissionsOf(User $user): array
+    {
+        if (! $user->isActive()) {
+            return [];
+        }
+
+        if ($user->isSuperAdmin()) {
+            return [self::ALL_PERMISSIONS];
+        }
+
+        /** @var list<string> */
+        return $user->getAllPermissions()->pluck('name')->values()->all();
     }
 
     /** Actor untuk job terjadwal, seeder, dan proses internal. */
@@ -90,6 +105,12 @@ readonly class Actor
     {
         return in_array(self::ALL_PERMISSIONS, $this->permissions, true)
             || in_array($permission, $this->permissions, true);
+    }
+
+    /** Super Admin (atau sistem): memegang semua izin. */
+    public function hasAllPermissions(): bool
+    {
+        return in_array(self::ALL_PERMISSIONS, $this->permissions, true);
     }
 
     public function user(): ?User

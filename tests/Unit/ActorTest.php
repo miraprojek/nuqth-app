@@ -5,19 +5,6 @@ use App\Agent\Channel;
 use App\Agent\Risk;
 use App\Models\User;
 
-it('membuat actor dari user aktif dengan semua izin (Fase 0)', function () {
-    $user = (new User)->forceFill(['id' => 7, 'status' => User::STATUS_AKTIF]);
-
-    $actor = Actor::fromUser($user, Channel::Web, '127.0.0.1');
-
-    expect($actor->userId)->toBe(7)
-        ->and($actor->channel)->toBe(Channel::Web)
-        ->and($actor->ip)->toBe('127.0.0.1')
-        ->and($actor->isAgent())->toBeFalse()
-        ->and($actor->isSystem())->toBeFalse()
-        ->and($actor->can('apa.saja'))->toBeTrue();
-});
-
 it('tidak memberi izin kepada user nonaktif', function () {
     $user = (new User)->forceFill(['id' => 8, 'status' => User::STATUS_NONAKTIF]);
 

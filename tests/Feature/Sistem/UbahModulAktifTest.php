@@ -28,13 +28,15 @@ it('mematikan modul dan mencatat di audit dengan subjek feature flag', function 
 });
 
 it('mendukung override per unit', function () {
+    $tmi = unit();
+
     app(ActionRunner::class)->run(app(UbahModulAktif::class), Actor::fromUser(admin()), [
         'key' => 'bos',
         'enabled' => true,
-        'unit_id' => 4,
+        'unit_id' => $tmi->id,
     ]);
 
-    expect(app(FeatureFlags::class)->enabled('bos', 4))->toBeTrue()
+    expect(app(FeatureFlags::class)->enabled('bos', $tmi->id))->toBeTrue()
         ->and(app(FeatureFlags::class)->enabled('bos'))->toBeFalse();
 });
 

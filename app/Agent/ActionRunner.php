@@ -34,11 +34,22 @@ final class ActionRunner
      */
     public function run(Action $action, Actor $actor, array $input = [], bool $dryRun = false): ActionResult
     {
+        // Actor yang berjalan menentukan created_by/updated_by dan cakupan unit (ActorContext).
+        return ActorContext::run($actor, fn (): ActionResult => $this->runAs($action, $actor, $input, $dryRun));
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    private function runAs(Action $action, Actor $actor, array $input, bool $dryRun): ActionResult
+    {
         $feature = $action->feature();
 
         if ($feature !== null && ! $this->features->enabled($feature)) {
             return ActionResult::rejected("Modul \"{$feature}\" sedang tidak aktif.");
         }
+
+        $input = $action->prepare($input);
 
         if (! $action->authorize($actor, $input)) {
             throw new AuthorizationException('Anda tidak memiliki izin untuk tindakan ini.');
@@ -65,7 +76,7 @@ final class ActionRunner
      */
     private function validate(Action $action, array $input): array
     {
-        $rules = $action->rules();
+        $rules = $action->rules($input);
 
         if ($rules === []) {
             return $input;

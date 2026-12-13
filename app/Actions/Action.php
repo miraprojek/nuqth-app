@@ -56,11 +56,23 @@ abstract class Action
     }
 
     /**
-     * Aturan validasi Laravel. Hanya kunci yang tervalidasi yang diteruskan ke handle().
+     * Normalisasi input sebelum izin & validasi (mis. nomor HP ke E.164).
      *
+     * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */
-    public function rules(): array
+    public function prepare(array $input): array
+    {
+        return $input;
+    }
+
+    /**
+     * Aturan validasi Laravel. Hanya kunci yang tervalidasi yang diteruskan ke handle().
+     *
+     * @param  array<string, mixed>  $input  input mentah (mis. untuk aturan unique yang mengabaikan baris sendiri)
+     * @return array<string, mixed>
+     */
+    public function rules(array $input): array
     {
         return [];
     }

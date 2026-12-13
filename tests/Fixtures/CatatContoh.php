@@ -34,7 +34,7 @@ final class CatatContoh extends Action
         return $this->permission;
     }
 
-    public function rules(): array
+    public function rules(array $input): array
     {
         return [
             'nilai' => ['required', 'string', 'max:20'],

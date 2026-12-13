@@ -6,18 +6,27 @@ use App\Actions\Action;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
+use App\Enums\StatusPondok;
 use App\Support\Settings;
+use App\Support\Telepon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 /**
- * Mengubah pengaturan pondok (identitas & istilah). SPEC §6.15.
+ * Mengubah pengaturan pondok (identitas, beranda, surat & kartu, rekening, istilah). SPEC §6.15.
+ *
+ * Input bertingkat sesuai awalan kunci, mis. ['values' => ['istilah' => ['santri' => 'Siswa']]].
+ * Hanya kunci yang terdaftar di config('nuqth.settings') yang diterima.
  *
  * R3: mengubah pengaturan tidak boleh dilakukan AI agent.
  */
 final class UbahPengaturan extends Action
 {
+    /** Pengaturan bernilai daftar (bukan teks). */
+    public const KUNCI_DAFTAR = ['pondok.sponsor_kartu', 'pondok.rekening'];
+
     public function __construct(private readonly Settings $settings) {}
 
     public function risk(): Risk
@@ -35,12 +44,19 @@ final class UbahPengaturan extends Action
         return 'pengaturan.update';
     }
 
-    /**
-     * Input bertingkat sesuai awalan kunci, mis. ['values' => ['istilah' => ['santri' => 'Siswa']]].
-     */
-    public function rules(): array
+    public function prepare(array $input): array
     {
-        $groups = collect(array_keys((array) config('nuqth.settings', [])))
+        if (is_array($input['values'] ?? null) && Arr::has($input['values'], 'pondok.telepon')) {
+            $nomor = Arr::get($input['values'], 'pondok.telepon');
+            Arr::set($input['values'], 'pondok.telepon', Telepon::untukValidasi($nomor) ?? '');
+        }
+
+        return $input;
+    }
+
+    public function rules(array $input): array
+    {
+        $groups = collect(self::kunciTerdaftar())
             ->groupBy(fn (string $key): string => Str::before($key, '.'))
             ->map(fn (Collection $keys): string => $keys->map(fn (string $key): string => Str::after($key, '.'))->implode(','));
 
@@ -48,32 +64,50 @@ final class UbahPengaturan extends Action
 
         foreach ($groups as $group => $subKeys) {
             $rules["values.{$group}"] = ['sometimes', 'array:'.$subKeys];
-            $rules["values.{$group}.*"] = ['nullable', 'string', 'max:500'];
         }
 
-        $rules['values.istilah.*'] = ['required', 'string', 'max:50'];
-        $rules['values.pondok.nama'] = ['sometimes', 'required', 'string', 'max:150'];
-        $rules['values.pondok.email'] = ['nullable', 'email', 'max:150'];
+        foreach (self::kunciTerdaftar() as $key) {
+            if (! in_array($key, self::KUNCI_DAFTAR, true)) {
+                $rules["values.{$key}"] = ['nullable', 'string', 'max:500'];
+            }
+        }
 
-        return $rules;
+        return array_merge($rules, [
+            'values.istilah.*' => ['required', 'string', 'max:50'],
+            'values.pondok.nama' => ['sometimes', 'required', 'string', 'max:150'],
+            'values.pondok.email' => ['nullable', 'email', 'max:150'],
+            'values.pondok.telepon' => ['nullable', 'string', 'regex:/^(62\d{8,13})?$/'],
+            'values.pondok.status' => ['nullable', Rule::enum(StatusPondok::class)],
+            'values.pondok.kode_surat' => ['nullable', 'string', 'max:30'],
+            'values.pondok.logo' => ['nullable', 'string', 'max:255'],
+            'values.pondok.foto_hero' => ['nullable', 'string', 'max:255'],
+            'values.pondok.sambutan_mudir' => ['nullable', 'string', 'max:5000'],
+            'values.pondok.janji_santri' => ['nullable', 'string', 'max:3000'],
+            'values.pondok.sponsor_kartu' => ['nullable', 'array', 'max:4'],
+            'values.pondok.sponsor_kartu.*' => ['string', 'max:255'],
+            'values.pondok.rekening' => ['nullable', 'array', 'max:10'],
+            'values.pondok.rekening.*.jenis' => ['required', Rule::in(['bank', 'ewallet'])],
+            'values.pondok.rekening.*.nama' => ['required', 'string', 'max:100'],
+            'values.pondok.rekening.*.nomor' => ['required', 'string', 'max:50'],
+            'values.pondok.rekening.*.atas_nama' => ['required', 'string', 'max:150'],
+        ]);
     }
 
     public function handle(Actor $actor, array $input): ActionResult
     {
         /** @var array<string, mixed> $values */
-        $values = Arr::dot((array) $input['values']);
+        $values = (array) $input['values'];
 
         $before = [];
         $after = [];
 
-        foreach ($values as $key => $value) {
-            if (is_array($value)) {
+        foreach (self::kunciTerdaftar() as $key) {
+            if (! Arr::has($values, $key)) {
                 continue;
             }
 
-            // Pengaturan teks: kosong disimpan sebagai '' (form mengirim null untuk isian kosong).
-            $value ??= '';
-            $current = $this->settings->get($key) ?? '';
+            $value = self::normalisasi($key, Arr::get($values, $key));
+            $current = self::normalisasi($key, $this->settings->get($key));
 
             if ($current === $value) {
                 continue;
@@ -90,5 +124,32 @@ final class UbahPengaturan extends Action
             after: $after,
             warnings: $after === [] ? ['Tidak ada perubahan.'] : [],
         );
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function kunciTerdaftar(): array
+    {
+        return array_keys((array) config('nuqth.settings', []));
+    }
+
+    /**
+     * Teks: null (isian form kosong) disamakan dengan ''. Daftar: dibuang kuncinya (repeater memakai UUID).
+     */
+    private static function normalisasi(string $key, mixed $value): mixed
+    {
+        if (in_array($key, self::KUNCI_DAFTAR, true)) {
+            if (! is_array($value)) {
+                return [];
+            }
+
+            return array_values(array_map(
+                fn (mixed $item): mixed => is_array($item) ? Arr::only($item, ['jenis', 'nama', 'nomor', 'atas_nama']) : $item,
+                $value,
+            ));
+        }
+
+        return $value ?? '';
     }
 }

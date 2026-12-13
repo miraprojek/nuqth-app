@@ -2,26 +2,35 @@
 
 namespace App\Filament\Pages;
 
+use App\Actions\Organisasi\UbahYayasan;
 use App\Actions\Sistem\UbahPengaturan;
+use App\Enums\StatusPondok;
 use App\Filament\Concerns\RunsActions;
+use App\Models\Yayasan;
 use App\Support\Settings;
 use BackedEnum;
 use Filament\Actions\Action as FilamentAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
-use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use UnitEnum;
 
 /**
- * Identitas dasar pondok + istilah yang dapat diatur (SPEC §2 prinsip 6, §6.15).
- * Identitas lengkap (logo, rekening, pajak, dll.) ditambahkan di Fase 1.
+ * Pengaturan Pondok (SPEC §6.15): identitas, alamat & kontak, beranda, surat & kartu,
+ * rekening transfer manual, yayasan, dan istilah (SPEC §2 prinsip 6).
  *
  * @property-read Schema $form
  */
@@ -41,60 +50,154 @@ class PengaturanPondok extends Page
 
     protected static ?int $navigationSort = 10;
 
+    /** Folder unggahan identitas di disk `public` (D-020). */
+    public const FOLDER_UNGGAHAN = 'pondok';
+
     /** @var array<string, mixed>|null */
     public ?array $data = [];
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->can('pengaturan.view') ?? false;
+    }
+
+    public static function bolehUbah(): bool
+    {
+        return auth()->user()?->can('pengaturan.update') ?? false;
+    }
 
     public function mount(): void
     {
         $settings = app(Settings::class)->all();
-        $known = array_keys((array) config('nuqth.settings', []));
+        $state = Arr::undot(Arr::only($settings, UbahPengaturan::kunciTerdaftar()));
+        $state['yayasan'] = Arr::only(Yayasan::current()->toArray(), Yayasan::KOLOM_IDENTITAS);
 
-        $this->form->fill(Arr::undot(Arr::only($settings, $known)));
+        $this->form->fill($state);
     }
 
     public function form(Schema $schema): Schema
     {
         return $schema
             ->statePath('data')
+            ->disabled(! self::bolehUbah())
             ->components([
-                Section::make('Identitas dasar')
-                    ->description('Tampil di beranda publik, kop, dan panel admin.')
-                    ->columns(2)
-                    ->schema([
-                        TextInput::make('pondok.nama')
-                            ->label('Nama pondok')
-                            ->required()
-                            ->maxLength(150),
-                        TextInput::make('pondok.tagline')
-                            ->label('Tagline')
-                            ->maxLength(500),
-                        TextInput::make('pondok.alamat')
-                            ->label('Alamat')
-                            ->maxLength(500)
-                            ->columnSpanFull(),
-                        TextInput::make('pondok.telepon')
-                            ->label('Telepon')
-                            ->tel()
-                            ->maxLength(30),
-                        TextInput::make('pondok.email')
-                            ->label('Email')
-                            ->email()
-                            ->maxLength(150),
-                        TextInput::make('pondok.kota_ttd')
-                            ->label('Kota tanda tangan')
-                            ->helperText('Dipakai di rapor dan surat, mis. "Ponorogo".')
-                            ->maxLength(100),
-                    ]),
-                Section::make('Istilah')
-                    ->description('Sebutan yang dipakai di seluruh aplikasi. Contoh: "Santri" atau "Siswa", "Ustadz" atau "Guru".')
-                    ->columns(2)
-                    ->schema([
-                        TextInput::make('istilah.santri')->label('Sebutan peserta didik')->required()->maxLength(50),
-                        TextInput::make('istilah.ustadz')->label('Sebutan pengajar')->required()->maxLength(50),
-                        TextInput::make('istilah.mudir')->label('Sebutan pimpinan')->required()->maxLength(50),
-                        TextInput::make('istilah.wali')->label('Sebutan orang tua/wali')->required()->maxLength(50),
+                Tabs::make('pengaturan')
+                    ->persistTabInQueryString()
+                    ->tabs([
+                        Tab::make('Identitas')
+                            ->icon(Heroicon::OutlinedIdentification)
+                            ->columns(2)
+                            ->schema([
+                                TextInput::make('pondok.nama')->label('Nama pondok')->required()->maxLength(150),
+                                TextInput::make('pondok.tagline')->label('Tagline')->maxLength(500),
+                                Select::make('pondok.status')->label('Status')->options(StatusPondok::class)->required(),
+                                self::unggahGambar('pondok.logo', 'Logo pondok')
+                                    ->helperText('PNG/JPG/SVG persegi, maks. 1 MB. Dipakai di kop, kartu, dan panel.'),
+                            ]),
+                        Tab::make('Alamat & Kontak')
+                            ->icon(Heroicon::OutlinedMapPin)
+                            ->columns(2)
+                            ->schema([
+                                Textarea::make('pondok.alamat')->label('Alamat lengkap')->rows(2)->maxLength(500)->columnSpanFull(),
+                                TextInput::make('pondok.kota_ttd')
+                                    ->label('Kota tanda tangan')
+                                    ->helperText('Dipakai di rapor dan surat, mis. "Ponorogo".')
+                                    ->maxLength(100),
+                                TextInput::make('pondok.telepon')
+                                    ->label('Telepon/WA')
+                                    ->tel()
+                                    ->helperText('Boleh ditulis 0812…, disimpan sebagai 62812….')
+                                    ->maxLength(30),
+                                TextInput::make('pondok.email')->label('Email')->email()->maxLength(150),
+                            ]),
+                        Tab::make('Beranda')
+                            ->icon(Heroicon::OutlinedHome)
+                            ->schema([
+                                Textarea::make('pondok.sambutan_mudir')
+                                    ->label(fn (): string => 'Sambutan '.istilah('mudir'))
+                                    ->rows(6)
+                                    ->maxLength(5000),
+                                self::unggahGambar('pondok.foto_hero', 'Foto utama beranda')
+                                    ->helperText('Foto lebar (mis. 1600×900), maks. 1 MB. Jangan memakai foto anak tanpa izin wali.'),
+                            ]),
+                        Tab::make('Surat & Kartu')
+                            ->icon(Heroicon::OutlinedEnvelope)
+                            ->schema([
+                                TextInput::make('pondok.kode_surat')
+                                    ->label('Kode surat')
+                                    ->helperText('Awalan nomor surat, mis. "PP-DN".')
+                                    ->maxLength(30),
+                                Textarea::make('pondok.janji_santri')
+                                    ->label(fn (): string => 'Teks janji '.istilah('santri'))
+                                    ->helperText(fn (): string => 'Dicetak di bagian belakang kartu '.istilah('santri').'.')
+                                    ->rows(4)
+                                    ->maxLength(3000),
+                                FileUpload::make('pondok.sponsor_kartu')
+                                    ->label('Logo sponsor kartu')
+                                    ->helperText('Maksimal 4 logo.')
+                                    ->image()
+                                    ->multiple()
+                                    ->maxFiles(4)
+                                    ->maxSize(1024)
+                                    ->disk('public')
+                                    ->directory(self::FOLDER_UNGGAHAN.'/sponsor')
+                                    ->visibility('public')
+                                    ->reorderable(),
+                            ]),
+                        Tab::make('Rekening')
+                            ->icon(Heroicon::OutlinedBanknotes)
+                            ->schema([
+                                Repeater::make('pondok.rekening')
+                                    ->label(fn (): string => 'Rekening & e-wallet untuk transfer manual '.istilah('wali'))
+                                    ->schema([
+                                        Select::make('jenis')
+                                            ->label('Jenis')
+                                            ->options(['bank' => 'Bank', 'ewallet' => 'E-wallet'])
+                                            ->default('bank')
+                                            ->required(),
+                                        TextInput::make('nama')->label('Bank/e-wallet')->placeholder('mis. BSI, BRI, DANA')->required()->maxLength(100),
+                                        TextInput::make('nomor')->label('Nomor rekening')->required()->maxLength(50),
+                                        TextInput::make('atas_nama')->label('Atas nama')->required()->maxLength(150),
+                                    ])
+                                    ->columns(4)
+                                    ->maxItems(10)
+                                    ->defaultItems(0)
+                                    ->addActionLabel('Tambah rekening'),
+                            ]),
+                        Tab::make('Yayasan')
+                            ->icon(Heroicon::OutlinedBuildingOffice2)
+                            ->columns(2)
+                            ->schema([
+                                TextInput::make('yayasan.nama')->label('Nama yayasan')->maxLength(150),
+                                TextInput::make('yayasan.npwp')->label('NPWP yayasan')->maxLength(30),
+                                TextInput::make('yayasan.nomor_sk')->label('Nomor SK Kemenkumham / akta')->maxLength(100),
+                                TextInput::make('yayasan.email')->label('Email yayasan')->email()->maxLength(150),
+                                TextInput::make('yayasan.telepon')->label('Telepon yayasan')->tel()->maxLength(30),
+                                self::unggahGambar('yayasan.logo', 'Logo yayasan'),
+                                Textarea::make('yayasan.alamat')->label('Alamat yayasan')->rows(2)->maxLength(500)->columnSpanFull(),
+                            ]),
+                        Tab::make('Istilah')
+                            ->icon(Heroicon::OutlinedLanguage)
+                            ->columns(2)
+                            ->schema([
+                                TextInput::make('istilah.santri')->label('Sebutan peserta didik')->helperText('mis. "Santri" atau "Siswa".')->required()->maxLength(50),
+                                TextInput::make('istilah.ustadz')->label('Sebutan pengajar')->helperText('mis. "Ustadz" atau "Guru".')->required()->maxLength(50),
+                                TextInput::make('istilah.mudir')->label('Sebutan pimpinan')->helperText('mis. "Mudir" atau "Kepala Sekolah".')->required()->maxLength(50),
+                                TextInput::make('istilah.wali')->label('Sebutan orang tua/wali')->helperText('mis. "Wali Santri" atau "Orang Tua".')->required()->maxLength(50),
+                            ]),
                     ]),
             ]);
+    }
+
+    private static function unggahGambar(string $nama, string $label): FileUpload
+    {
+        return FileUpload::make($nama)
+            ->label($label)
+            ->image()
+            ->maxSize(1024)
+            ->disk('public')
+            ->directory(self::FOLDER_UNGGAHAN)
+            ->visibility('public');
     }
 
     public function content(Schema $schema): Schema
@@ -108,6 +211,7 @@ class PengaturanPondok extends Page
                         FilamentAction::make('save')
                             ->label('Simpan')
                             ->submit('save')
+                            ->visible(self::bolehUbah())
                             ->keyBindings(['mod+s']),
                     ]),
                 ]),
@@ -116,15 +220,29 @@ class PengaturanPondok extends Page
 
     public function save(): void
     {
+        abort_unless(self::bolehUbah(), 403);
+
         $state = $this->form->getState();
+        $yayasan = (array) Arr::pull($state, 'yayasan', []);
 
-        $result = $this->runAction(app(UbahPengaturan::class), ['values' => $state], 'values.');
+        $berubah = DB::transaction(function () use ($state, $yayasan): ?bool {
+            $pengaturan = $this->runAction(app(UbahPengaturan::class), ['values' => $state], 'values.');
+            $identitasYayasan = $this->runAction(app(UbahYayasan::class), $yayasan, '', 'data.yayasan');
 
-        if ($result->isOk()) {
-            Notification::make()
-                ->title($result->warnings === [] ? 'Pengaturan disimpan' : 'Tidak ada perubahan')
-                ->success()
-                ->send();
+            if (! $pengaturan->isOk() || ! $identitasYayasan->isOk()) {
+                return null;
+            }
+
+            return $pengaturan->warnings === [] || $identitasYayasan->warnings === [];
+        });
+
+        if ($berubah === null) {
+            return;
         }
+
+        Notification::make()
+            ->title($berubah ? 'Pengaturan disimpan' : 'Tidak ada perubahan')
+            ->success()
+            ->send();
     }
 }

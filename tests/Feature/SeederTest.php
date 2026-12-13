@@ -2,10 +2,17 @@
 
 use App\Models\AuditLog;
 use App\Models\FeatureFlag;
+use App\Models\KalenderEvent;
 use App\Models\Setting;
+use App\Models\TahunAjaran;
+use App\Models\Unit;
 use App\Models\User;
+use App\Models\Yayasan;
+use App\Support\Peran;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\ProductionSeeder;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 it('ProductionSeeder mengisi pengaturan & modul bawaan tanpa menimpa nilai yang ada', function () {
     Setting::create(['key' => 'istilah.santri', 'value' => 'Siswa']);
@@ -26,4 +33,35 @@ it('DatabaseSeeder membuat admin demo dan mencatat perubahan identitas di audit'
     expect($admin->isActive())->toBeTrue()
         ->and(pengaturan('pondok.nama'))->toContain('Demo')
         ->and(AuditLog::where('action', 'sistem.ubah_pengaturan')->where('channel', 'system')->exists())->toBeTrue();
+});
+
+it('ProductionSeeder membuat peran & izin bawaan tanpa menimpa kustomisasi pondok', function () {
+    $this->seed(ProductionSeeder::class);
+
+    $ustadz = Role::findByName('ustadz');
+    $ustadz->givePermissionTo('kalender.create');
+
+    $this->seed(ProductionSeeder::class);
+
+    expect(Role::count())->toBe(count(config('nuqth_izin.peran')))
+        ->and(Permission::count())->toBe(count(Peran::semuaIzin()))
+        ->and($ustadz->fresh()->hasPermissionTo('kalender.create'))->toBeTrue()
+        ->and(Yayasan::count())->toBe(1);
+});
+
+it('DemoSeeder membuat unit, tahun ajaran aktif, agenda, dan satu akun per peran secara idempoten', function () {
+    $this->seed(DatabaseSeeder::class);
+    $this->seed(DatabaseSeeder::class);
+
+    $peran = array_keys(config('nuqth_izin.peran'));
+
+    foreach ($peran as $slug) {
+        expect(User::role($slug)->count())->toBeGreaterThanOrEqual(1, "Akun contoh untuk {$slug}");
+    }
+
+    expect(Unit::count())->toBe(3)
+        ->and(TahunAjaran::query()->where('is_aktif', true)->count())->toBe(3)
+        ->and(KalenderEvent::count())->toBeGreaterThan(0)
+        ->and(User::query()->where('email', 'ustadz@nuqth.test')->sole()->units()->count())->toBe(1)
+        ->and(User::role('super_admin')->count())->toBe(1);
 });

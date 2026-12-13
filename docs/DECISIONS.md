@@ -26,7 +26,7 @@ Redis + Horizon (SPEC §3) ditunda sampai ada job berat (Fase 4/8). `database` a
 ### D-007 · Docker/Sail dilewati
 Opsional di SPEC §17. Pengembangan lokal memakai PHP + MySQL native di Windows.
 
-### D-008 · Gerbang panel admin sementara = `users.status = aktif`
+### D-008 · Gerbang panel admin sementara = `users.status = aktif` — DIGANTI di Fase 1 (D-016)
 Peran & izin (spatie/laravel-permission) baru di Fase 1. Sampai saat itu semua user aktif boleh masuk panel; hanya akun demo yang ada.
 
 ### D-009 · Antrean persetujuan & idempotency ditunda
@@ -44,5 +44,31 @@ Bila `ActionResult` tidak punya subjek dan `before`/`after` kosong (`changedNoth
 ### D-014 · Lingkungan lokal Windows
 PHP 8.4.28 resmi (windows.php.net, ada ekstensi `intl` yang diwajibkan Filament) di `~/.config/herd-lite/php84`; build php.new tidak punya `intl`. MySQL 8.4 lokal memakai user `root` (pilihan pemilik produk); di CI/produksi pakai user khusus berhak `nuqth\_%`.
 
-### D-012 · Terjemahan pesan validasi Indonesia penuh ditunda ke Fase 1
+### D-012 · Terjemahan pesan validasi Indonesia penuh ditunda ke Fase 1 — SELESAI di Fase 1
 `APP_LOCALE=id`; Filament sudah punya terjemahan `id`. File `lang/id/validation.php` ditambahkan di Fase 1 bersama form akun.
+
+## Fase 1 — Organisasi & akun (2026-12-13)
+
+### D-015 · Cakupan unit = pivot `unit_user` + peran global
+Bukan fitur *teams* spatie: satu akun bisa mengajar di beberapa unit dengan peran yang sama, dan teams memaksa peran per tim. Unit yang boleh diakses diambil dari pivot; izin `unit.akses_semua` (Super Admin, Mudir, Bendahara) melewatinya. Trait `TerikatUnit` memasang global scope `unit` hanya bila ada aktor web/agent yang terbatas (`AksesUnit`); sistem/console tidak dibatasi. Action yang menulis data berunit tetap memeriksa `unit_id` (scope bukan pengganti otorisasi). Data tanpa unit (agenda "semua unit") hanya boleh ditulis aktor dengan akses semua unit.
+
+### D-016 · Registri izin di `config/nuqth_izin.php`, seeder tidak menimpa
+Izin berpola `modul.aksi`; peran bawaan memakai pola (`*`, `kalender.*`, `*.view`). `PeranSeeder` membuat izin/peran yang belum ada dan memberi izin bawaan **hanya** untuk peran baru atau izin baru, sehingga kustomisasi pondok lewat halaman Peran & Izin aman saat deploy. Slug peran stabil; label = `pengaturan('peran.<slug>')` bila diisi, kalau tidak dari istilah (`ustadz`, `mudir`, `wali`, `santri`). Panel `/admin` hanya untuk peran dengan `panel: true` (santri, wali santri, alumni ke portal Fase 10). Menggantikan D-008.
+
+### D-017 · 2FA = MFA bawaan Filament 5 + middleware per peran
+`AppAuthentication` (TOTP) dengan kode pemulihan, tanpa Fortify. Panel diset `isRequired: true` agar rute setup terdaftar, lalu middleware `WajibkanDuaLangkah` hanya meneruskan pemeriksaan wajib-2FA untuk peran di `nuqth_izin.wajib_2fa` (super_admin, mudir, bendahara — SPEC §14). Peran lain mengaktifkan sendiri di Profil. Saat "masuk sebagai", kewajiban 2FA dan ganti sandi pengguna target dilewati.
+
+### D-018 · Satu tahun ajaran aktif per unit dijamin di DB
+Kolom generated `aktif_unit_id = CASE WHEN is_aktif = 1 AND deleted_at IS NULL THEN unit_id END` + unique index, selain pemeriksaan di Action. Tahun ajaran dibuat nonaktif; diaktifkan lewat `AktifkanTahunAjaran` (R3) yang menonaktifkan yang lama dalam satu transaksi. Tahun ajaran yang ditutup tidak bisa diubah.
+
+### D-019 · Pemisahan tugas akun (sementara sampai Fase 6)
+Tidak bisa mengubah peran/status akun sendiri; Super Admin aktif maksimal 2 (`nuqth_izin.maks_super_admin`); Super Admin aktif terakhir tidak bisa dicabut/dinonaktifkan; peran istimewa (Super Admin, Admin Unit, Mudir, para Wakil, Bendahara, dan peran kustom) hanya bisa diberikan pemegang `peran.assign` — Super Admin hanya oleh Super Admin; admin unit hanya mengelola akun di unitnya dan perubahan unitnya tidak menyentuh unit di luar cakupannya. Persetujuan dua orang untuk perubahan peran menunggu tabel `persetujuan` (Fase 6).
+
+### D-020 · Unggahan identitas di disk `public` folder `pondok/`
+Logo, foto hero, dan logo sponsor disimpan sebagai path di settings. `spatie/laravel-medialibrary` baru dipakai untuk foto santri & dokumen (Fase 2). Butuh `php artisan storage:link` di setiap lingkungan.
+
+### D-021 · Kait `prepare()` dan `rules($input)` di Action; `ActorContext`
+`Action::prepare()` menormalkan input sebelum otorisasi/validasi (mis. HP `0812…` → `62812…`; input tidak valid dibiarkan agar validasi menolaknya). `rules()` kini menerima input (untuk unique per unit, abaikan id sendiri). `ActionRunner` memasang aktor aktif di `ActorContext` agar global scope unit dan `created_by/updated_by` (trait `HasPembuat`) tahu siapa pelakunya, termasuk untuk agent.
+
+### D-022 · Sandi & sesi
+`Password::defaults()` = min. 8 + huruf + angka + tidak bocor (produksi), min. 8 (lokal/test). Profil mengirim sandi yang sudah di-hash Filament ke `UbahProfilSendiri`; sandi tidak pernah muncul di `ActionResult` atau audit. Reset sandi/nonaktifkan akun menghapus baris `sessions` milik akun itu. Akun yang dibuat/direset admin wajib ganti sandi (`PastikanKeamananAkun`).

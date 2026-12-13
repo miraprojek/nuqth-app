@@ -4,15 +4,17 @@ namespace Database\Seeders;
 
 use App\Models\FeatureFlag;
 use App\Models\Setting;
+use App\Models\Yayasan;
 use App\Support\FeatureFlags;
 use App\Support\Settings;
 use Illuminate\Database\Seeder;
 
 /**
- * Data bawaan yang aman untuk produksi (SPEC §18): pengaturan & modul default.
- * Fase berikutnya menambah COA, peran, izin, dan data mushaf.
+ * Data bawaan yang aman untuk produksi (SPEC §18): pengaturan, modul, peran & izin, baris yayasan.
+ * Fase berikutnya menambah COA dan data mushaf.
  *
- * Hanya mengisi baris yang belum ada — tidak menimpa pengaturan pondok.
+ * Idempoten dan tidak menimpa kustomisasi pondok (D-016): izin bawaan hanya diberikan
+ * untuk peran yang baru dibuat atau izin yang baru terdaftar.
  */
 class ProductionSeeder extends Seeder
 {
@@ -28,6 +30,10 @@ class ProductionSeeder extends Seeder
                 ['enabled' => $module['default']],
             );
         }
+
+        $this->call(PeranSeeder::class);
+
+        Yayasan::current();
 
         $settings->flush();
         $features->flush();

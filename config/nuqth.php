@@ -95,11 +95,37 @@ return [
         'pondok.telepon' => '',
         'pondok.email' => '',
         'pondok.kota_ttd' => '',
+        'pondok.logo' => '',
+        'pondok.status' => 'swasta',
+        'pondok.kode_surat' => '',
+        'pondok.sambutan_mudir' => '',
+        'pondok.foto_hero' => '',
+        'pondok.janji_santri' => '',
+        'pondok.sponsor_kartu' => [],
+        'pondok.rekening' => [],
 
         'istilah.santri' => 'Santri',
         'istilah.ustadz' => 'Ustadz',
         'istilah.mudir' => 'Mudir',
         'istilah.wali' => 'Wali Santri',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Identitas minimal pondok (banner "identitas belum lengkap")
+    |--------------------------------------------------------------------------
+    |
+    | kunci pengaturan atau yayasan.<kolom> => label yang ditampilkan.
+    |
+    */
+    'identitas_wajib' => [
+        'pondok.nama' => 'Nama pondok',
+        'pondok.logo' => 'Logo',
+        'pondok.alamat' => 'Alamat',
+        'pondok.kota_ttd' => 'Kota tanda tangan',
+        'pondok.telepon' => 'Telepon',
+        'pondok.email' => 'Email',
+        'yayasan.nama' => 'Nama yayasan',
     ],
 
     /*
