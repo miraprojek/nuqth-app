@@ -4,7 +4,7 @@
 | --- | --- | --- | --- |
 | 0 Fondasi | SELESAI | 2026-12-13 | 72 test hijau, Pint & Larastan (level 6) lolos, `migrate:fresh --seed` bersih. CI belum diverifikasi di GitHub (repo belum ada). |
 | 1 Organisasi & akun | SELESAI | 2026-12-13 | 178 test hijau (termasuk matriks izin 19 peran), Pint & Larastan lolos, `migrate:fresh --seed` bersih, dicek manual di browser. Branch `fase-1-organisasi-akun`, belum di-push. |
-| 2 Master data & impor | BELUM | | Fase berikutnya — ubah ke SEDANG DIKERJAKAN saat dimulai. |
+| 2 Master data & impor | SELESAI | 2026-12-13 | 240 test hijau (impor 500 santri + wali ≈ 2 detik), Pint & Larastan lolos, `migrate:fresh --seed --seeder=DemoSeeder` bersih (±35 detik), dicek manual di browser. Branch `fase-2-master-data`, belum di-push. |
 | 3 Kehadiran | BELUM | | |
 | 4 Akademik & rapor | BELUM | | |
 | 5 Pembinaan | BELUM | | |
@@ -18,6 +18,28 @@
 | 13 Pengerasan & rilis | BELUM | | |
 
 ## Log sesi
+
+### 2026-12-13 — Fase 2 Master data & impor
+**Selesai**
+- Paket: `openspout/openspout` ^4.33, `barryvdh/laravel-dompdf` ^3.1. `composer audit` bersih.
+- Skema: `ruang`, `pegawai`, `santri` (uuid untuk QR, NIK terenkripsi + `nik_hash`, status, kelas aktif), `wali` + pivot `santri_wali` (utama, terima notifikasi), `kelas` + riwayat `kelas_santri` (satu kelas aktif per santri per TA dijamin DB), `mapel`, `mapel_kelas` (pengampu), `jam_pelajaran` (profil pagi/sore/malam), `jadwal`, `mutasi_santri` (nomor surat otomatis), `impor_batch`. Soft delete, FK, `created_by/updated_by`.
+- Izin baru: `santri` (+`lihat_nik`, `cetak`, `view_kelas`), `wali`, `pegawai` (+`lihat_rekening`), `kelas`, `mapel`, `jadwal`, `ruang`, `impor`, `mutasi`, `kenaikan_kelas`; cakupan kelas untuk ustadz & wali kelas (D-030).
+- Actions: Santri (Buat/Ubah/Hapus, Hubungkan/Lepas Wali, Menempatkan Kelas, Mutasi masuk/keluar/pindah unit), Wali (Buat/Ubah), Kepegawaian (Buat/Ubah/Ubah Status Pegawai — membuat akun ustadz/tendik), Akademik (Ruang, Mapel, Jam Pelajaran, Kelas, Atur/Lepas Pengampu, Tempatkan Santri, Jadwal dengan deteksi bentrok ustadz/ruang/slot, Kenaikan Kelas Massal naik/tinggal/lulus), Impor (Santri+wali, Wali, Pegawai), Dokumen (`CatatCetakDokumen`).
+- Dokumen PDF: kartu santri CR80 depan-belakang (logo, foto, QR uuid, janji santri, maks 4 logo sponsor) per santri/per kelas/aksi massal, buku induk (biodata, wali, riwayat kelas, mutasi), surat mutasi.
+- UI Filament: Data Santri (tab Biodata/Alamat/Kesehatan, detail + relasi Wali/Riwayat Kelas/Mutasi, aksi Cetak & Mutasi), Data Wali Santri, Ustadz & Tendik, Kelas (anggota + pengampu), Mata Pelajaran, Jam Pelajaran, Ruang, Jadwal Pelajaran (peringatan bentrok sebelum simpan), Jadwal per Kelas (kisi hari × jam), Pusat Impor Data (unduh template + lembar Petunjuk, Periksa dulu, Simpan, riwayat), Kenaikan Kelas (saran otomatis, Pratinjau dry-run, Proses).
+- DemoSeeder: `DemoMasterDataSeeder` — 18 kelas (6 per unit) + ruang, 24 mapel, jam pelajaran, 45 ustadz (termasuk akun demo `ustadz@` dan `wali-kelas@`), pengampu, 432 jadwal tanpa bentrok (lewat `BuatJadwal`), 540 santri & 700 wali lewat `ImporSantri` (150 pasang kakak-adik berbagi wali). Deterministik, idempoten.
+
+**Test yang ditambah (62, total 240)**: Santri (enkripsi NIK di DB, duplikat via hash, masking di audit/hasil, cakupan unit & kelas, soft delete, wali kakak-adik, agent R2/R3), Pegawai (akun + peran, rekening rahasia), Jadwal (bentrok ustadz lintas unit beda profil jam, ruang, slot, beda hari/TA nonaktif tidak bentrok), Kelas & Mutasi (kapasitas, riwayat, kenaikan pratinjau = proses tanpa simpan, lulus, nomor surat), Impor (template dibaca ulang, >500 baris ditolak, Periksa dulu tidak menyimpan, galat per baris, simpan sebagian, email ada dilewati, NIK butuh izin, **500 santri + wali dari .xlsx < 30 detik** — terukur ±2 detik), Cetak PDF (kartu tepat 2 halaman per santri, per kelas, buku induk, surat mutasi, 403 tanpa izin, 404 di luar cakupan, audit), matriks akses 11 peran × 15 halaman Fase 2, alur Livewire (form santri, NIK tersembunyi, bentrok jadwal, Pusat Impor unggah→periksa→simpan, Kenaikan Kelas), seeder (jumlah data & idempoten).
+
+**Verifikasi manual (browser, akun Admin Unit demo)**: Jadwal per Kelas 1A TMI terisi tanpa bentrok; Pusat Impor tampil dengan riwayat 6 batch demo; Kenaikan Kelas 3A → pratinjau 30 lulus tanpa menyimpan; kartu santri PDF. Uji ini menemukan & memperbaiki: kartu meluber jadi 4 halaman (elemen ber-`bottom` di dompdf), dan galat 500 di semua tabel Filament karena closure `modifyQueryUsing(fn (Builder $q) …)` — Filament menyuntik parameter berdasarkan nama, wajib `$query`.
+
+**Tertunda / catatan**
+- Foto santri/pegawai disimpan sebagai path di disk privat; unggah foto lewat form & medialibrary menunggu ekstensi `exif` (D-027).
+- Bagian nilai di buku induk → Fase 4. Kamar/halaqah santri → Fase 5. Akun portal santri/wali → Fase 10.
+- Impor berjalan sinkron (≤ 500 baris ±2 detik); antrean/Horizon bila nanti dibutuhkan (Fase 8).
+- Persetujuan dua orang untuk mutasi/kenaikan massal (R3 untuk agent sudah ditolak) → tabel `persetujuan` Fase 6.
+- Akun demo `wali-kelas@` kini juga berperan ustadz karena dicatat sebagai pegawai ustadz.
+
 
 ### 2026-12-13 — Fase 1 Organisasi & akun
 **Selesai**

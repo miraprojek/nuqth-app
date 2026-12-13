@@ -72,3 +72,31 @@ Logo, foto hero, dan logo sponsor disimpan sebagai path di settings. `spatie/lar
 
 ### D-022 · Sandi & sesi
 `Password::defaults()` = min. 8 + huruf + angka + tidak bocor (produksi), min. 8 (lokal/test). Profil mengirim sandi yang sudah di-hash Filament ke `UbahProfilSendiri`; sandi tidak pernah muncul di `ActionResult` atau audit. Reset sandi/nonaktifkan akun menghapus baris `sessions` milik akun itu. Akun yang dibuat/direset admin wajib ganti sandi (`PastikanKeamananAkun`).
+## Fase 2 — Master data & impor (2026-12-13)
+
+### D-023 · NIK & rekening dienkripsi; duplikat NIK lewat `nik_hash`
+`santri.nik`, `wali.nik`, `pegawai.nik` memakai cast `encrypted`, `pegawai.rekening` `encrypted:array`, `santri.catatan_kesehatan_terbatas` `encrypted`. Karena nilai terenkripsi tidak bisa di-unique/dicari, setiap NIK punya `nik_hash` = HMAC-SHA256 (kunci turunan `APP_KEY`, `App\Support\Nik`) dengan unique index. Ganti `APP_KEY` wajib memakai `APP_PREVIOUS_KEYS` dan menghitung ulang hash. NIK utuh hanya terlihat di form ubah untuk pemegang `santri.lihat_nik` / `pegawai.lihat_rekening`; tabel, detail, audit, dan `ActionResult` selalu termasking (`Masker`).
+
+### D-024 · openspout + dompdf, bukan maatwebsite/browsershot
+Baca/tulis .xlsx/.csv dengan `openspout/openspout` (streaming, tanpa PhpSpreadsheet); PDF kartu, buku induk, surat mutasi dengan `barryvdh/laravel-dompdf` (tanpa Chromium di server). QR = SVG `bacon/bacon-qr-code` sebagai data URI, isinya `NUQTH:S:<uuid>` (bukan data pribadi). Kartu hanya PDF (CR80 depan-belakang); ekspor JPG dan rapor berbahasa Arab RTL diputuskan di Fase 4. Di dompdf semua elemen kartu diposisikan dengan `top` (elemen ber-`bottom` meluber ke halaman baru).
+
+### D-025 · Akun dari impor pegawai memakai satu hash acak per batch
+bcrypt per baris membuat 500 baris jauh di atas 30 detik. `ImporPegawai` membuat satu `Hash::make(Str::password(40))` per batch (rahasia tidak diketahui siapa pun) dan semua akun `wajib_ganti_sandi`; admin memberi akses lewat "Reset sandi" (OTP WhatsApp di Fase 8). Email yang sudah terdaftar dilewati, bukan galat.
+
+### D-026 · Santri & wali dari impor belum dibuatkan akun
+Akun portal santri/wali dibuat di Fase 10. Wali dicocokkan lewat nomor HP (E.164) sehingga kakak-adik berbagi baris wali, termasuk lintas berkas.
+
+### D-027 · `ruang` minimal, `kamar_id`/`halaqah_id` tanpa FK
+Tabel `ruang` hanya kode/nama/kapasitas/unit; diperluas Sarpras (Fase 8). Kolom `santri.kamar_id`/`halaqah_id` nullable tanpa FK sampai tabelnya dibuat di Fase 5. Foto santri/pegawai = path di disk privat `local` (kolom `foto`); `spatie/laravel-medialibrary` tidak dipasang karena butuh ekstensi `exif` yang belum ada di PHP lokal — ditinjau lagi saat dokumen santri (Fase 5/8).
+
+### D-028 · Bentrok jadwal = irisan waktu, bukan id jam
+`App\Queries\BentrokJadwal` membandingkan jam mulai–selesai pada hari yang sama di tahun ajaran aktif (dicocokkan per nama tahun ajaran karena tiap unit punya baris TA sendiri). Ustadz yang mengajar lintas unit dengan profil jam berbeda tetap terdeteksi. Tiga jenis: ustadz, ruang, slot kelas. Dipakai Action (`BuatJadwal`, `UbahJadwal`, `AturPengampu` saat ganti pengampu) dan form (peringatan sebelum simpan).
+
+### D-029 · Impor = satu Action per berkas, satu audit per batch
+`ImporSantri`/`ImporWali`/`ImporPegawai` (R2) memvalidasi semua baris (maks. 500), lalu menyimpan dalam satu transaksi + baris `impor_batch` + satu entri audit berisi ringkasan & id yang dibuat. "Periksa dulu" = Action yang sama lewat dry-run (rollback, tanpa audit). Bila ada galat, tidak ada yang disimpan kecuali "Simpan sebagian" dicentang. Membaca berkas (`BerkasImpor`) di luar Action; Action menerima larik baris sehingga API/agent memakai jalur yang sama.
+
+### D-030 · Cakupan santri per kelas untuk ustadz & wali kelas
+Izin `santri.view_kelas` (ustadz, wali kelas) membatasi global scope `kelas` di `Santri` ke kelas yang diampu/diperwalikan (`AksesKelas`); `santri.view` penuh tetap dibatasi unit. Akses cetak dicatat lewat `CatatCetakDokumen` (R1) karena dokumen memuat data pribadi; rute cetak berada di dalam panel (`authenticatedRoutes`).
+
+### D-031 · Ubah sebagian di Action `Ubah*`
+`UbahSantri`, `UbahWali`, `UbahPegawai` melengkapi kolom wajib dari data lama di `prepare()` sehingga form, API, dan agent boleh mengirim hanya kolom yang berubah; NIK/rekening yang tidak dikirim tidak ikut terhapus.

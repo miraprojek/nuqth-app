@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\Profil;
 use App\Filament\Pages\PengaturanPondok;
+use App\Http\Controllers\CetakDokumen;
 use App\Http\Middleware\PastikanKeamananAkun;
 use App\Http\Middleware\WajibkanDuaLangkah;
 use App\Models\User;
@@ -26,6 +27,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
@@ -48,7 +50,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(fn (): string => (string) pengaturan('pondok.nama', config('app.name')))
             ->brandLogo(fn (): ?string => self::urlLogo())
             ->brandLogoHeight('2.5rem')
-            ->navigationGroups(['Data Master', 'Sistem & Pengaturan'])
+            ->navigationGroups(['Kesantrian', 'Akademik', 'Kepegawaian', 'Data Master', 'Sistem & Pengaturan'])
             ->colors([
                 'primary' => Color::Emerald,
             ])
@@ -73,6 +75,12 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DispatchServingFilamentEvent::class,
             ])
+            // Dokumen PDF (kartu santri, buku induk, surat mutasi) — di dalam panel agar 2FA & cakupan berlaku.
+            ->authenticatedRoutes(function (): void {
+                Route::get('cetak/kartu-santri', [CetakDokumen::class, 'kartu'])->name('cetak.kartu-santri');
+                Route::get('cetak/buku-induk/{santri}', [CetakDokumen::class, 'bukuInduk'])->name('cetak.buku-induk');
+                Route::get('cetak/surat-mutasi/{mutasi}', [CetakDokumen::class, 'suratMutasi'])->name('cetak.surat-mutasi');
+            })
             ->authMiddleware([
                 Authenticate::class,
                 PastikanKeamananAkun::class,

@@ -67,7 +67,7 @@ class UserResource extends Resource
         $ids = AksesUnit::idsTerbatasSaatIni();
 
         if ($ids !== null) {
-            $query->whereHas('units', fn (Builder $q) => $q->whereIn('units.id', $ids));
+            $query->whereHas('units', fn (Builder $query) => $query->whereIn('units.id', $ids));
         }
 
         return $query;

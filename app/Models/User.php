@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -34,6 +35,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $last_login_at
  * @property string $locale
  * @property-read Collection<int, Unit> $units
+ * @property-read Pegawai|null $pegawai
  */
 #[Fillable(['name', 'email', 'phone', 'password', 'status', 'wajib_ganti_sandi', 'locale'])]
 #[Hidden(['password', 'remember_token'])]
@@ -65,6 +67,12 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function units(): BelongsToMany
     {
         return $this->belongsToMany(Unit::class)->withTimestamps();
+    }
+
+    /** @return HasOne<Pegawai, $this> */
+    public function pegawai(): HasOne
+    {
+        return $this->hasOne(Pegawai::class);
     }
 
     public function isActive(): bool

@@ -5,6 +5,23 @@ use App\Agent\ActionResult;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Agent\Risk;
+use App\Enums\BahasaPengantar;
+use App\Enums\JenisKelamin;
+use App\Enums\JenisPegawai;
+use App\Enums\KelompokMapel;
+use App\Enums\ProfilJam;
+use App\Enums\Semester;
+use App\Enums\StatusKelasSantri;
+use App\Enums\StatusKepegawaian;
+use App\Enums\StatusSantri;
+use App\Models\JamPelajaran;
+use App\Models\Kelas;
+use App\Models\KelasSantri;
+use App\Models\Mapel;
+use App\Models\MapelKelas;
+use App\Models\Pegawai;
+use App\Models\Santri;
+use App\Models\TahunAjaran;
 use App\Models\Unit;
 use App\Models\User;
 use App\Support\Peran;
@@ -99,4 +116,112 @@ function jalankan(string $action, Actor|User $actor, array $input = [], bool $dr
     $actor = $actor instanceof User ? Actor::fromUser($actor) : $actor;
 
     return app(ActionRunner::class)->run(app($action), $actor, $input, $dryRun);
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helper Fase 2 (master data). Data awal dibuat langsung lewat model agar cepat;
+| perilaku yang diuji selalu dijalankan lewat Action.
+|--------------------------------------------------------------------------
+*/
+
+function taAktif(Unit $unit, string $nama = '2026/2027', bool $aktif = true): TahunAjaran
+{
+    $tahun = (int) substr($nama, 0, 4);
+
+    return TahunAjaran::query()->create([
+        'unit_id' => $unit->id,
+        'nama' => $nama,
+        'mulai' => "{$tahun}-07-13",
+        'selesai' => ($tahun + 1).'-06-20',
+        'semester_aktif' => Semester::Ganjil,
+        'is_aktif' => $aktif,
+    ]);
+}
+
+/** @param array<string, mixed> $attrs */
+function kelasUji(Unit $unit, ?TahunAjaran $ta = null, string $nama = '7A', int $tingkat = 7, array $attrs = []): Kelas
+{
+    $ta ??= TahunAjaran::query()->where('unit_id', $unit->id)->where('is_aktif', true)->first() ?? taAktif($unit);
+
+    return Kelas::query()->create([
+        'unit_id' => $unit->id,
+        'tahun_ajaran_id' => $ta->id,
+        'tingkat' => $tingkat,
+        'nama' => $nama,
+        'profil_jam' => ProfilJam::Pagi,
+        'kapasitas' => 32,
+        ...$attrs,
+    ]);
+}
+
+/** @param array<string, mixed> $attrs */
+function santriUji(Unit $unit, ?Kelas $kelas = null, array $attrs = []): Santri
+{
+    static $urut = 0;
+    $urut++;
+
+    $santri = Santri::query()->create([
+        'unit_id' => $unit->id,
+        'nis' => $attrs['nis'] ?? sprintf('S%05d', $urut),
+        'nama' => $attrs['nama'] ?? "Santri Uji {$urut}",
+        'jk' => JenisKelamin::L,
+        'status' => StatusSantri::Aktif,
+        'tanggal_masuk' => '2026-07-13',
+        'kelas_id' => $kelas?->id,
+        ...$attrs,
+    ]);
+
+    if ($kelas !== null) {
+        KelasSantri::query()->create([
+            'kelas_id' => $kelas->id,
+            'santri_id' => $santri->id,
+            'tahun_ajaran_id' => $kelas->tahun_ajaran_id,
+            'status' => StatusKelasSantri::Aktif,
+            'mulai' => '2026-07-13',
+        ]);
+    }
+
+    return $santri;
+}
+
+/** Pegawai ustadz + akunnya. */
+function ustadzUji(?Unit $unit = null, string $nama = 'Ustadz Uji'): Pegawai
+{
+    $user = pengguna('ustadz', $unit ? [$unit] : [], ['name' => $nama]);
+
+    return Pegawai::query()->create([
+        'user_id' => $user->id,
+        'unit_id' => $unit?->id,
+        'jenis' => JenisPegawai::Ustadz,
+        'status_kepegawaian' => StatusKepegawaian::Tetap,
+        'is_aktif' => true,
+    ]);
+}
+
+function jamUji(Unit $unit, int $urutan, string $mulai, string $selesai, ProfilJam $profil = ProfilJam::Pagi): JamPelajaran
+{
+    return JamPelajaran::query()->create([
+        'unit_id' => $unit->id,
+        'profil' => $profil,
+        'urutan' => $urutan,
+        'mulai' => $mulai,
+        'selesai' => $selesai,
+        'is_istirahat' => false,
+    ]);
+}
+
+function mapelKelasUji(Kelas $kelas, ?Pegawai $pengampu = null, string $kode = 'FIQ'): MapelKelas
+{
+    $mapel = Mapel::query()->firstOrCreate(
+        ['unit_id' => $kelas->unit_id, 'kode' => $kode],
+        ['nama' => "Mapel {$kode}", 'kelompok' => KelompokMapel::Diniyah, 'kkm' => 70, 'bahasa_pengantar' => BahasaPengantar::Indonesia, 'urutan' => 1],
+    );
+
+    return MapelKelas::query()->create([
+        'kelas_id' => $kelas->id,
+        'mapel_id' => $mapel->id,
+        'pegawai_id' => $pengampu?->id,
+        'jam_per_minggu' => 2,
+    ]);
 }

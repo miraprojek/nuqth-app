@@ -12,7 +12,7 @@ final class Masker
     public const HIDDEN = '[disembunyikan]';
 
     /** Kunci yang nilainya tidak pernah boleh dicatat (cocok persis). */
-    private const SECRET_KEYS = ['nik', 'otp', 'pin', 'kode_otp'];
+    private const SECRET_KEYS = ['nik', 'nik_hash', 'otp', 'pin', 'kode_otp', 'rekening', 'nomor_rekening', 'catatan_kesehatan_terbatas'];
 
     /** Bagian nama kunci yang menandakan rahasia. */
     private const SECRET_FRAGMENTS = ['password', 'sandi', 'token', 'secret', 'api_key', 'recovery_code'];

@@ -92,4 +92,16 @@ abstract class Action
 
         return $permission === null || $actor->can($permission);
     }
+
+    /**
+     * Ambil id bulat dari input (null bila kosong/tidak valid — biar validasi yang menolak).
+     *
+     * @param  array<string, mixed>  $input
+     */
+    protected static function id(array $input, string $key): ?int
+    {
+        $value = $input[$key] ?? null;
+
+        return is_numeric($value) ? (int) $value : null;
+    }
 }

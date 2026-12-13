@@ -35,10 +35,10 @@ final class Aksi
      * @throws ValidationException
      * @throws AuthorizationException
      */
-    public static function jalankan(Action $action, array $input, string $inputPrefix = '', string $statePrefix = 'data'): ActionResult
+    public static function jalankan(Action $action, array $input, string $inputPrefix = '', string $statePrefix = 'data', bool $dryRun = false): ActionResult
     {
         try {
-            $result = app(ActionRunner::class)->run($action, self::actor(), $input);
+            $result = app(ActionRunner::class)->run($action, self::actor(), $input, $dryRun);
         } catch (ValidationException $e) {
             $errors = collect($e->errors())->mapWithKeys(function (array $messages, string $key) use ($inputPrefix, $statePrefix): array {
                 $field = $inputPrefix !== '' && str_starts_with($key, $inputPrefix)
