@@ -1,0 +1,122 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Konfigurasi inti NUQTH APP
+|--------------------------------------------------------------------------
+|
+| Nilai di sini adalah DEFAULT. Nilai yang berlaku dibaca dari tabel
+| `settings` dan `feature_flags` (lihat App\Support\Settings dan
+| App\Support\FeatureFlags). SPEC §6.15, §7.1.
+|
+*/
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Modul yang dapat dinyalakan/dimatikan (SPEC §6, tanda ⚙)
+    |--------------------------------------------------------------------------
+    |
+    | key => [label, deskripsi, default]
+    |
+    */
+    'modules' => [
+        'spmb' => [
+            'label' => 'SPMB / Penerimaan Santri Baru',
+            'description' => 'Gelombang, jalur, formulir publik, seleksi, daftar ulang.',
+            'default' => true,
+        ],
+        'anbk' => [
+            'label' => 'ANBK / TKA',
+            'description' => 'Arsip jadwal, sesi, hasil, rapor pendidikan (unit formal).',
+            'default' => false,
+        ],
+        'p5' => [
+            'label' => 'Kokurikuler / P5',
+            'description' => 'Projek & asesmen kokurikuler (unit formal).',
+            'default' => false,
+        ],
+        'rapor_smk' => [
+            'label' => 'Rapor SMK',
+            'description' => 'Template rapor khusus SMK.',
+            'default' => false,
+        ],
+        'bos' => [
+            'label' => 'Dana BOS',
+            'description' => 'Anggaran & realisasi Dana BOS.',
+            'default' => false,
+        ],
+        'koperasi' => [
+            'label' => 'Koperasi & Laundry',
+            'description' => 'Outlet barang/jasa, kasir, saldo santri, stok.',
+            'default' => true,
+        ],
+        'pkg' => [
+            'label' => 'Penilaian Kinerja (PKG/PKKS)',
+            'description' => 'Penilaian kinerja guru & kepala sekolah.',
+            'default' => false,
+        ],
+        'akreditasi' => [
+            'label' => 'Akreditasi',
+            'description' => 'Butir akreditasi & bukti.',
+            'default' => false,
+        ],
+        'dapodik' => [
+            'label' => 'Integrasi Dapodik/EMIS',
+            'description' => 'Ekspor/sinkron data ke Dapodik/EMIS.',
+            'default' => false,
+        ],
+        'pengabdian' => [
+            'label' => 'Pengabdian / Magang Santri',
+            'description' => 'Penempatan, absen lokasi, jurnal harian, nilai.',
+            'default' => false,
+        ],
+        'dapur' => [
+            'label' => 'Dapur & Katering',
+            'description' => 'Menu harian, jumlah porsi, catatan alergi.',
+            'default' => false,
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Pengaturan bawaan (key => nilai default)
+    |--------------------------------------------------------------------------
+    |
+    | Istilah (SPEC §2 prinsip 6) tidak boleh di-hardcode di UI: pakai
+    | helper istilah('santri'), istilah('ustadz'), dst.
+    |
+    */
+    'settings' => [
+        'pondok.nama' => 'Pondok Pesantren',
+        'pondok.tagline' => '',
+        'pondok.alamat' => '',
+        'pondok.telepon' => '',
+        'pondok.email' => '',
+        'pondok.kota_ttd' => '',
+
+        'istilah.santri' => 'Santri',
+        'istilah.ustadz' => 'Ustadz',
+        'istilah.mudir' => 'Mudir',
+        'istilah.wali' => 'Wali Santri',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Cache
+    |--------------------------------------------------------------------------
+    */
+    'cache_ttl' => 3600,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Data demo (hanya DemoSeeder, ditolak di production)
+    |--------------------------------------------------------------------------
+    */
+    'demo' => [
+        'admin_email' => env('DEMO_ADMIN_EMAIL', 'admin@nuqth.test'),
+        'admin_password' => env('DEMO_ADMIN_PASSWORD', 'password'),
+    ],
+
+];

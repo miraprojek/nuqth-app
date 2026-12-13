@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Agent;
+
+use App\Actions\Action;
+use App\Support\FeatureFlags;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+
+/**
+ * Pembungkus umum semua Action (SPEC §4.1). Urutan:
+ * modul aktif → izin → validasi → keputusan risiko → (dry_run | antrean persetujuan | eksekusi + audit).
+ *
+ * Penolakan izin/validasi dilempar sebagai exception standar Laravel; penolakan
+ * karena risiko atau modul mati dikembalikan sebagai ActionResult `rejected`.
+ */
+final class ActionRunner
+{
+    public function __construct(
+        private readonly RiskPolicy $policy,
+        private readonly ApprovalQueue $approvals,
+        private readonly FeatureFlags $features,
+        private readonly AuditLogger $audit,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $input
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function run(Action $action, Actor $actor, array $input = [], bool $dryRun = false): ActionResult
+    {
+        $feature = $action->feature();
+
+        if ($feature !== null && ! $this->features->enabled($feature)) {
+            return ActionResult::rejected("Modul \"{$feature}\" sedang tidak aktif.");
+        }
+
+        if (! $action->authorize($actor, $input)) {
+            throw new AuthorizationException('Anda tidak memiliki izin untuk tindakan ini.');
+        }
+
+        $validated = $this->validate($action, $input);
+
+        return match ($this->policy->decide($action->risk(), $actor)) {
+            Decision::Reject => ActionResult::rejected(
+                "Tindakan \"{$action->title()}\" ({$action->risk()->label()}) tidak tersedia untuk AI agent.",
+            ),
+            Decision::RequireApproval => $dryRun
+                ? $this->dryRun($action, $actor, $validated)
+                : $this->approvals->submit($action, $actor, $validated),
+            Decision::Execute => $dryRun
+                ? $this->dryRun($action, $actor, $validated)
+                : $this->execute($action, $actor, $validated),
+        };
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    private function validate(Action $action, array $input): array
+    {
+        $rules = $action->rules();
+
+        if ($rules === []) {
+            return $input;
+        }
+
+        return Validator::make($input, $rules)->validate();
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    private function execute(Action $action, Actor $actor, array $input): ActionResult
+    {
+        return DB::transaction(function () use ($action, $actor, $input): ActionResult {
+            $result = $action->handle($actor, $input);
+
+            if ($action->risk()->writes() && $result->isOk() && ! $result->changedNothing()) {
+                $this->audit->record($action, $actor, $result, $input);
+            }
+
+            return $result;
+        });
+    }
+
+    /**
+     * Jalankan Action lalu batalkan semua perubahan DB; tidak ada audit (docs/DECISIONS.md D-010).
+     *
+     * @param  array<string, mixed>  $input
+     */
+    private function dryRun(Action $action, Actor $actor, array $input): ActionResult
+    {
+        DB::beginTransaction();
+
+        try {
+            $result = $action->handle($actor, $input);
+        } catch (Throwable $e) {
+            DB::rollBack();
+
+            throw $e;
+        }
+
+        DB::rollBack();
+
+        return $result->asDryRun();
+    }
+}

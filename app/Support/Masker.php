@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Support\Str;
+
+/**
+ * Masking data pribadi sebelum dicatat/ditampilkan (SPEC §2 prinsip 7, §13.8).
+ */
+final class Masker
+{
+    public const HIDDEN = '[disembunyikan]';
+
+    /** Kunci yang nilainya tidak pernah boleh dicatat (cocok persis). */
+    private const SECRET_KEYS = ['nik', 'otp', 'pin', 'kode_otp'];
+
+    /** Bagian nama kunci yang menandakan rahasia. */
+    private const SECRET_FRAGMENTS = ['password', 'sandi', 'token', 'secret', 'api_key', 'recovery_code'];
+
+    /** Bagian nama kunci yang menandakan nomor HP. */
+    private const PHONE_FRAGMENTS = ['phone', 'hp', 'telepon', 'whatsapp', 'wa_number'];
+
+    /**
+     * 081234567890 → 0812*****890 (4 digit awal + 3 digit akhir terlihat).
+     */
+    public static function phone(?string $phone): ?string
+    {
+        if ($phone === null || $phone === '') {
+            return $phone;
+        }
+
+        $length = mb_strlen($phone);
+
+        if ($length <= 7) {
+            return str_repeat('*', $length);
+        }
+
+        return mb_substr($phone, 0, 4).str_repeat('*', $length - 7).mb_substr($phone, -3);
+    }
+
+    /**
+     * Buang rahasia dan masking nomor HP secara rekursif.
+     *
+     * @param  array<array-key, mixed>  $payload
+     * @return array<array-key, mixed>
+     */
+    public static function payload(array $payload): array
+    {
+        $masked = [];
+
+        foreach ($payload as $key => $value) {
+            // Kunci flatten seperti "pondok.telepon" dinilai dari segmen terakhirnya.
+            $name = strtolower(Str::afterLast((string) $key, '.'));
+
+            if (self::isSecret($name)) {
+                $masked[$key] = self::HIDDEN;
+            } elseif (is_array($value)) {
+                $masked[$key] = self::payload($value);
+            } elseif (is_string($value) && self::isPhone($name)) {
+                $masked[$key] = self::phone($value);
+            } else {
+                $masked[$key] = $value;
+            }
+        }
+
+        return $masked;
+    }
+
+    private static function isSecret(string $key): bool
+    {
+        if (in_array($key, self::SECRET_KEYS, true)) {
+            return true;
+        }
+
+        foreach (self::SECRET_FRAGMENTS as $fragment) {
+            if (str_contains($key, $fragment)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function isPhone(string $key): bool
+    {
+        if (str_contains($key, 'phone')) {
+            return true;
+        }
+
+        foreach (self::PHONE_FRAGMENTS as $fragment) {
+            if ($key === $fragment || str_starts_with($key, $fragment.'_') || str_ends_with($key, '_'.$fragment)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

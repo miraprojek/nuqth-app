@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Actions;
+
+use App\Agent\ActionResult;
+use App\Agent\Actor;
+use App\Agent\Risk;
+use Illuminate\Support\Str;
+
+/**
+ * Satu-satunya tempat aturan bisnis (SPEC §2 prinsip 1, §4.1).
+ *
+ * Jangan panggil handle() langsung: selalu lewat App\Agent\ActionRunner agar
+ * izin, validasi, tingkat risiko, transaksi DB, dan audit log diterapkan.
+ */
+abstract class Action
+{
+    /** Tingkat risiko Action (SPEC §13.5). */
+    abstract public function risk(): Risk;
+
+    /**
+     * Logika bisnis. Dipanggil ActionRunner di dalam transaksi DB dengan input yang sudah divalidasi.
+     *
+     * Efek samping di luar DB (notifikasi, file) wajib memakai DB::afterCommit agar tidak terjadi saat dry_run.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    abstract public function handle(Actor $actor, array $input): ActionResult;
+
+    /** Kunci unik untuk audit log, mis. "sistem.ubah_pengaturan". */
+    public function key(): string
+    {
+        $relative = Str::after(static::class, __NAMESPACE__.'\\');
+
+        return collect(explode('\\', $relative))
+            ->map(fn (string $part): string => Str::snake($part))
+            ->implode('.');
+    }
+
+    /** Judul ramah manusia untuk antrean persetujuan & audit. */
+    public function title(): string
+    {
+        return Str::headline(class_basename(static::class));
+    }
+
+    /** Izin yang dibutuhkan (format `modul.aksi`, SPEC §5.2). Null = tidak butuh izin khusus. */
+    public function permission(): ?string
+    {
+        return null;
+    }
+
+    /** Kunci modul di feature_flags. Bila modul mati, Action ditolak. */
+    public function feature(): ?string
+    {
+        return null;
+    }
+
+    /**
+     * Aturan validasi Laravel. Hanya kunci yang tervalidasi yang diteruskan ke handle().
+     *
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [];
+    }
+
+    /**
+     * Cek izin. Default: sistem selalu boleh; selain itu harus punya permission().
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public function authorize(Actor $actor, array $input): bool
+    {
+        if ($actor->isSystem()) {
+            return true;
+        }
+
+        $permission = $this->permission();
+
+        return $permission === null || $actor->can($permission);
+    }
+}
