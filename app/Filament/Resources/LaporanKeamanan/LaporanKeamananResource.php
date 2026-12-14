@@ -8,6 +8,7 @@ use App\Enums\StatusSantri;
 use App\Filament\Resources\LaporanKeamanan\Pages\CreateLaporanKeamanan;
 use App\Filament\Resources\LaporanKeamanan\Pages\ListLaporanKeamanan;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\Jadwal;
 use App\Models\LaporanKeamananKelas;
@@ -36,7 +37,7 @@ class LaporanKeamananResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedExclamationTriangle;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kehadiran';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Pembinaan;
 
     protected static ?string $navigationLabel = 'Keamanan Kelas';
 
@@ -46,7 +47,7 @@ class LaporanKeamananResource extends Resource
 
     protected static ?string $slug = 'keamanan-kelas';
 
-    protected static ?int $navigationSort = 60;
+    protected static ?int $navigationSort = 30;
 
     /** Pelapor tanpa izin melihat semua laporan hanya melihat laporannya sendiri. */
     public static function getEloquentQuery(): Builder

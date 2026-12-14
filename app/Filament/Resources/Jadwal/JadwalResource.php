@@ -8,6 +8,7 @@ use App\Filament\Resources\Jadwal\Pages\CreateJadwal;
 use App\Filament\Resources\Jadwal\Pages\EditJadwal;
 use App\Filament\Resources\Jadwal\Pages\ListJadwal;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\Jadwal;
 use App\Models\JamPelajaran;
@@ -40,7 +41,7 @@ class JadwalResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendar;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Akademik';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
     protected static ?string $navigationLabel = 'Jadwal Pelajaran';
 
@@ -50,7 +51,7 @@ class JadwalResource extends Resource
 
     protected static ?string $slug = 'jadwal';
 
-    protected static ?int $navigationSort = 20;
+    protected static ?int $navigationSort = 42;
 
     public static function form(Schema $schema): Schema
     {
@@ -94,6 +95,9 @@ class JadwalResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateIcon(Heroicon::OutlinedCalendarDays)
+            ->emptyStateHeading('Belum ada jadwal pelajaran')
+            ->emptyStateDescription('Jadwal dipakai layar Absen Saya ustadz. Bentrok ustadz/ruang diperiksa otomatis saat menyimpan.')
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['kelas', 'mapelKelas.mapel', 'mapelKelas.pengampu.user', 'jamPelajaran', 'ruang']))
             ->defaultSort(fn (Builder $query) => $query->orderBy('kelas_id')->orderBy('hari')->orderBy('jam_pelajaran_id'))
             ->columns([

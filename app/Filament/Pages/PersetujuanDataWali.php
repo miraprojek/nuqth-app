@@ -10,6 +10,7 @@ use App\Enums\JenisPersetujuanData;
 use App\Enums\StatusPersetujuanData;
 use App\Enums\StatusSantri;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\PersetujuanData;
 use App\Models\Santri;
@@ -41,7 +42,7 @@ class PersetujuanDataWali extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Perangkat & Kartu';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Pembinaan;
 
     protected static ?string $slug = 'persetujuan-data';
 
@@ -94,10 +95,12 @@ class PersetujuanDataWali extends Page implements HasTable
                 TextColumn::make('status_gps')->label('GPS')->badge()
                     ->formatStateUsing(fn (?string $state): string => StatusPersetujuanData::tryFrom((string) $state)?->getLabel() ?? 'Belum ada')
                     ->color(fn (?string $state): string => StatusPersetujuanData::tryFrom((string) $state)?->getColor() ?? 'gray')
+                    ->icon(fn (?string $state): Heroicon => StatusPersetujuanData::tryFrom((string) $state)?->getIcon() ?? Heroicon::OutlinedMinusCircle)
                     ->placeholder('Belum ada'),
                 TextColumn::make('status_wajah')->label('Wajah')->badge()
                     ->formatStateUsing(fn (?string $state): string => StatusPersetujuanData::tryFrom((string) $state)?->getLabel() ?? 'Belum ada')
                     ->color(fn (?string $state): string => StatusPersetujuanData::tryFrom((string) $state)?->getColor() ?? 'gray')
+                    ->icon(fn (?string $state): Heroicon => StatusPersetujuanData::tryFrom((string) $state)?->getIcon() ?? Heroicon::OutlinedMinusCircle)
                     ->placeholder('Belum ada'),
                 IconColumn::make('jumlah_wajah')->label('Wajah terdaftar')->boolean()
                     ->state(fn (Santri $s): bool => (int) $s->getAttribute('jumlah_wajah') > 0),
@@ -144,7 +147,7 @@ class PersetujuanDataWali extends Page implements HasTable
                     ->modalContent(fn (Santri $s) => view('filament.pages.persetujuan-riwayat', [
                         'riwayat' => PersetujuanData::query()->with(['wali', 'pencatat'])->where('santri_id', $s->id)->latest('id')->get(),
                     ])),
-                Action::make('daftarWajah')->label('Daftarkan wajah')->icon(Heroicon::OutlinedFaceSmile)->color('success')
+                Action::make('daftarWajah')->label('Daftarkan wajah')->icon(Heroicon::OutlinedFaceSmile)->color('primary')
                     ->visible(fn (Santri $s): bool => (auth()->user()?->can('absensi_wajah.daftar') ?? false) && $s->getAttribute('status_wajah') === StatusPersetujuanData::Diberikan->value)
                     ->url(fn (Santri $s): string => DaftarWajah::getUrl(['jenis' => JenisOrang::Santri->value, 'id' => $s->id])),
                 Action::make('hapusWajah')->label('Hapus wajah')->icon(Heroicon::OutlinedTrash)->color('danger')

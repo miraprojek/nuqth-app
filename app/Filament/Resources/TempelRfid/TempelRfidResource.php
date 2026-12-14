@@ -4,6 +4,7 @@ namespace App\Filament\Resources\TempelRfid;
 
 use App\Enums\HasilPerangkat;
 use App\Filament\Resources\TempelRfid\Pages\ListTempelRfid;
+use App\Filament\Support\GrupNavigasi;
 use App\Models\PerangkatAbsen;
 use App\Models\TempelRfid;
 use BackedEnum;
@@ -23,7 +24,7 @@ class TempelRfidResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSignal;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Perangkat & Kartu';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Sdm;
 
     protected static ?string $navigationLabel = 'Riwayat Tempel';
 
@@ -33,7 +34,7 @@ class TempelRfidResource extends Resource
 
     protected static ?string $slug = 'riwayat-tempel';
 
-    protected static ?int $navigationSort = 30;
+    protected static ?int $navigationSort = 42;
 
     public static function getEloquentQuery(): Builder
     {

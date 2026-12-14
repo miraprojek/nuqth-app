@@ -7,6 +7,7 @@ use App\Enums\JenisOrang;
 use App\Enums\StatusKartuRfid;
 use App\Filament\Resources\KartuRfid\Pages\ListKartuRfid;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Models\KartuRfid;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -27,7 +28,7 @@ class KartuRfidResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCreditCard;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Perangkat & Kartu';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Sdm;
 
     protected static ?string $navigationLabel = 'Kartu RFID';
 
@@ -37,7 +38,7 @@ class KartuRfidResource extends Resource
 
     protected static ?string $slug = 'kartu-rfid';
 
-    protected static ?int $navigationSort = 20;
+    protected static ?int $navigationSort = 41;
 
     public static function getEloquentQuery(): Builder
     {
@@ -52,6 +53,9 @@ class KartuRfidResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateIcon(Heroicon::OutlinedCreditCard)
+            ->emptyStateHeading('Belum ada kartu RFID')
+            ->emptyStateDescription('Daftarkan kartu agar santri/pegawai bisa absen cukup dengan menempelkan kartu.')
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('uid')->label('UID kartu')->searchable()->fontFamily('mono')->copyable(),

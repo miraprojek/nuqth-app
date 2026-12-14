@@ -10,6 +10,8 @@ use App\Policies\RolePolicy;
 use App\Support\FeatureFlags;
 use App\Support\PengalihSesi;
 use App\Support\Settings;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Table;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -55,6 +57,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('perangkat', fn (Request $request): Limit => Limit::perMinute(120)->by(
             ($p = $request->attributes->get('perangkat')) instanceof PerangkatAbsen ? 'perangkat:'.$p->id : 'ip:'.$request->ip(),
         ));
+
+        // Empty State seragam (SPEC §15A): ikon garis + satu kalimat bantu. Resource boleh menimpa.
+        Table::configureUsing(fn (Table $table): Table => $table
+            ->emptyStateIcon(Heroicon::OutlinedInbox)
+            ->emptyStateDescription('Belum ada data. Data akan tampil di sini setelah ditambahkan atau diimpor.'));
 
         Event::listen(Login::class, function (Login $event): void {
             if ($event->user instanceof User && ! PengalihSesi::sedangAktif()) {

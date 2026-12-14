@@ -19,6 +19,21 @@
 
 ## Log sesi
 
+### 2026-12-14 — Sinkronisasi Sistem Desain & Animasi (SPEC v1.2 §15A, §15A.8, Lampiran A)
+**Selesai** (hanya tampilan; `app/Actions`, `app/Policies`, `database` tidak berubah — `git diff --stat` kosong)
+- Fondasi: `resources/css/tokens.css` (token §15A.7, tinta di atas Amber/Emas, risiko R0–R3, durasi 150/200/250 ms, utilitas `.nq-angka`/`.nq-arab`/`.nq-kode`/`.nq-skeleton`, reduced-motion global), tema panel `resources/css/filament/admin/theme.css` (+ `kehadiran.css` pengganti gaya inline), `app.css` & `kiosk.css` memakai token yang sama. Font self-host (Plus Jakarta Sans, Amiri, JetBrains Mono). Paket npm baru: `motion`, 3 paket Fontsource.
+- Panel: primer Deep Toska (palet eksplisit `Palet`, shade 600 = `#006D63`), warna semantik, dark mode mati, sidebar Deep Toska bisa diciutkan, Ctrl/Cmd+K, 5 grup navigasi enum `GrupNavigasi` (+ Ringkasan) untuk 35 Resource/Page, elevasi datar border `#D9EAE7`, widget hero Ringkasan (salam + pintasan sesuai izin).
+- Komponen: `<x-nq.empty-state>`, `<x-nq.status>`, `<x-nq.arab>`, `<x-nq.skeleton>`; Empty State global + 8 resource (Santri → "Impor Data Santri"); slide-over Panduan & Contoh di 8 halaman; banner luring; ikon pada 4 enum status.
+- Fase 3: tombol "Tandai Semua Hadir" (Absen Kelas & Absensi Pegawai), tombol status 44 px 1.2rem, Izin bertinta gelap, baris berwarna + ikon, Simpan dinonaktifkan saat luring, navigasi bawah ustadz (disembunyikan di layar fokus), antrean Absen Wajah & Lokasi jadi kartu (badge Amber, "Curiga fake GPS", Setujui Toska / Tolak merah outline), skeleton saat filter laporan.
+- Showcase: Login (ornamen bintang-8 + sirkuit, kartu masuk bertahap), Kiosk terang (header Toska + jam besar, bingkai kamera, penanda kesiapan Kamera/Kartu RFID, panel hasil ±40% layar dengan nama 3rem: berhasil hijau + centang tergambar + cincin, sudah tercatat biru, gagal merah + goyang; Motion + cadangan tanpa gerak). Halaman pesan kiosk, portal, dan beranda publik memakai token.
+- `CLAUDE.md`: 5 aturan UI/animasi Lampiran A v1.2 + ringkasan sistem desain di repo. Keputusan D-047…D-053.
+
+**Test**: 350 hijau (tambah `SistemDesainTest` 9). `FeatureFlagsTest` memakai `unitId: 5` sebagai "unit lain" dan gagal saat paralel bila unit baru kebetulan ber-id 5 (auto-increment MySQL tidak ikut di-rollback); diganti `$tmi->id + 1` (hanya test). `npm run build` lolos (panel JS tambahan 0,5 KB gzip, kiosk JS 3,7 KB gzip, tema 77 KB gzip vs bawaan ±706 KB mentah). Pint & Larastan lolos.
+
+**Verifikasi browser**: beranda publik & login (desktop + 375 px: ornamen, kartu bertahap, tombol Masuk Deep Toska setelah perbaikan palet — sebelumnya toska muda berteks gelap); layar Kiosk dirender tanpa menulis DB lalu dicek di 1280×800 & tablet tegak (layar mulai, panel hasil berhasil/gagal, tanpa galat konsol selain 401 ping karena tanpa cookie perangkat).
+
+**Belum dicek di browser**: layar yang butuh login (sidebar, Ctrl+K, antrean kartu, alur Absen Kelas < 30 detik, navigasi bawah, banner luring) karena akun demo di DB lokal tidak memakai sandi bawaan seeder; perilakunya diuji lewat test HTTP/Livewire. Emulasi `prefers-reduced-motion` belum dicoba di browser (hanya kode). Kamera/RFID kiosk di tablet sungguhan belum.
+
 ### 2026-12-14 — Fase 3A Kehadiran
 **Selesai**
 - Skema: `absensi_harian` (unik santri+tanggal), `absensi_sesi` (unik jadwal+tanggal+santri, `metode` manual/qr, `waktu_scan`), `izin_santri` (nomor surat, status diajukan→disetujui→keluar→kembali / ditolak / batal, petugas & GPS keluar-kembali), `jurnal_mengajar` (+verifikasi), `penugasan_pengganti`, `jadwal_piket`, `laporan_keamanan_kelas` + `laporan_keamanan_santri`, `absensi_pegawai`. Soft delete, `created_by/updated_by`.

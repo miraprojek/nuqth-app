@@ -1,5 +1,4 @@
 <x-filament-panels::page>
-    @include('filament.pages.kehadiran._gaya')
 
     <div class="nq">
         <div class="nq-alat" style="align-items:center">
@@ -15,11 +14,11 @@
             <label style="display:inline-flex; gap:.4rem; align-items:center; font-size:.9rem">
                 <input type="checkbox" wire:model.live="hanyaKosong"> Hanya kelas kosong
             </label>
-            <span class="nq-lencana {{ $jumlahKosong > 0 ? 'nq-l-merah' : 'nq-l-hijau' }}">{{ $jumlahKosong }} kosong dari {{ $jumlahSesi }} sesi</span>
+            <span class="nq-lencana nq-angka {{ $jumlahKosong > 0 ? 'nq-l-merah' : 'nq-l-hijau' }}">{{ $jumlahKosong }} kosong dari {{ $jumlahSesi }} sesi</span>
         </div>
 
         @if ($libur)
-            <div class="nq-kosong">{{ $libur }}</div>
+            <x-nq.empty-state ikon="kalender">{{ $libur }}</x-nq.empty-state>
         @endif
 
         <div class="nq-daftar" style="gap:.5rem">
@@ -53,7 +52,7 @@
                 </div>
             @empty
                 @unless ($libur)
-                    <div class="nq-kosong">Tidak ada sesi terjadwal pada tanggal ini (atau hari tidak efektif).</div>
+                    <x-nq.empty-state ikon="kalender">Tidak ada sesi terjadwal pada tanggal ini (atau hari tidak efektif).</x-nq.empty-state>
                 @endunless
             @endforelse
         </div>

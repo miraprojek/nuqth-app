@@ -7,6 +7,7 @@ use App\Enums\Hari;
 use App\Filament\Resources\JadwalPiket\Pages\CreateJadwalPiket;
 use App\Filament\Resources\JadwalPiket\Pages\ListJadwalPiket;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\JadwalPiket;
 use BackedEnum;
@@ -30,7 +31,7 @@ class JadwalPiketResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kehadiran';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
     protected static ?string $navigationLabel = 'Jadwal Piket';
 
@@ -40,7 +41,7 @@ class JadwalPiketResource extends Resource
 
     protected static ?string $slug = 'jadwal-piket';
 
-    protected static ?int $navigationSort = 50;
+    protected static ?int $navigationSort = 14;
 
     public static function form(Schema $schema): Schema
     {

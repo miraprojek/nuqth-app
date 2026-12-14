@@ -1,5 +1,4 @@
 <x-filament-panels::page>
-    @include('filament.pages.kehadiran._gaya')
 
     <div class="nq">
         <div class="nq-alat" style="align-items:flex-end">
@@ -19,11 +18,11 @@
         </div>
 
         @if ($galat)
-            <div class="nq-kosong">{{ $galat }}</div>
+            <x-nq.empty-state ikon="peringatan">{{ $galat }}</x-nq.empty-state>
         @else
             <div class="nq-redup" style="margin-bottom:.5rem">{{ $data['judul'] }} · {{ $data['periode'] }}. Hari tanpa catatan dihitung “belum tercatat”, bukan alpa.</div>
-            <div style="overflow-x:auto; border:1px solid var(--nq-garis); border-radius:.75rem">
-                <table style="width:100%; border-collapse:collapse; font-size:.875rem; font-variant-numeric:tabular-nums">
+            <div class="nq-tabel-ctn" wire:loading.class="nq-memuat" wire:target="kelas,dari,sampai">
+                <table class="nq-tabel">
                     <thead>
                         <tr style="text-align:left; border-bottom:1px solid var(--nq-garis)">
                             @foreach ($kolom as [$kunci, $judul])

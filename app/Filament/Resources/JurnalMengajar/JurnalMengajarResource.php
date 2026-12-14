@@ -5,6 +5,7 @@ namespace App\Filament\Resources\JurnalMengajar;
 use App\Actions\Absensi\VerifikasiJurnal;
 use App\Filament\Resources\JurnalMengajar\Pages\ListJurnalMengajar;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\JurnalMengajar;
 use App\Support\AksesKelas;
@@ -31,7 +32,7 @@ class JurnalMengajarResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kehadiran';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
     protected static ?string $navigationLabel = 'Jurnal Mengajar';
 
@@ -41,7 +42,7 @@ class JurnalMengajarResource extends Resource
 
     protected static ?string $slug = 'jurnal-mengajar';
 
-    protected static ?int $navigationSort = 30;
+    protected static ?int $navigationSort = 12;
 
     /** Ustadz tanpa izin verifikasi hanya melihat jurnalnya sendiri. */
     public static function getEloquentQuery(): Builder
@@ -61,6 +62,9 @@ class JurnalMengajarResource extends Resource
         $bolehVerifikasi = fn (): bool => auth()->user()?->can('jurnal.verifikasi') ?? false;
 
         return $table
+            ->emptyStateIcon(Heroicon::OutlinedBookOpen)
+            ->emptyStateHeading('Belum ada jurnal')
+            ->emptyStateDescription('Jurnal terisi otomatis saat ustadz menyimpan absen sesi beserta materi yang diajarkan.')
             ->defaultSort('tanggal', 'desc')
             ->columns([
                 TextColumn::make('tanggal')->label('Tanggal')->date('d/m/Y')->sortable()

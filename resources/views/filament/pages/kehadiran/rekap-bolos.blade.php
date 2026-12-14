@@ -1,5 +1,4 @@
 <x-filament-panels::page>
-    @include('filament.pages.kehadiran._gaya')
 
     <div class="nq">
         <div class="nq-redup" style="margin-bottom:.75rem">
@@ -24,7 +23,7 @@
                         <div style="display:flex; gap:.35rem; flex-wrap:wrap">
                             <span class="nq-lencana nq-l-merah">Alpa {{ $b['alpa'] }}</span>
                             @if ($b['alpa_beruntun'] >= 2)<span class="nq-lencana nq-l-kuning">Beruntun {{ $b['alpa_beruntun'] }}</span>@endif
-                            @if ($b['bolos_sesi'] > 0)<span class="nq-lencana nq-l-abu">Bolos jam {{ $b['bolos_sesi'] }}</span>@endif
+                            @if ($b['bolos_sesi'] > 0)<span class="nq-lencana nq-l-kuning">Bolos jam {{ $b['bolos_sesi'] }}</span>@endif
                         </div>
                     </div>
                     <ul style="margin:.4rem 0 0 1.1rem; list-style:disc; font-size:.85rem">
@@ -32,7 +31,7 @@
                     </ul>
                 </div>
             @empty
-                <div class="nq-kosong">Tidak ada {{ mb_strtolower(istilah('santri')) }} berpola bolos dalam 30 hari terakhir.</div>
+                <x-nq.empty-state ikon="centang" judul="Tidak ada pola bolos">Tidak ada {{ mb_strtolower(istilah('santri')) }} berpola bolos dalam 30 hari terakhir.</x-nq.empty-state>
             @endforelse
         </div>
     </div>

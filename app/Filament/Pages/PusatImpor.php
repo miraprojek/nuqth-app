@@ -7,6 +7,7 @@ use App\Actions\Impor\ImporSantri;
 use App\Actions\Impor\ImporWali;
 use App\Enums\JenisImpor;
 use App\Filament\Concerns\RunsActions;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\ImporBatch;
 use App\Support\Impor\BerkasImpor;
@@ -41,7 +42,7 @@ class PusatImpor extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowUpTray;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Data Master';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
     protected static ?string $navigationLabel = 'Pusat Impor Data';
 
@@ -49,7 +50,7 @@ class PusatImpor extends Page
 
     protected static ?string $slug = 'pusat-impor';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 50;
 
     /** @var array<string, mixed>|null */
     public ?array $data = [];

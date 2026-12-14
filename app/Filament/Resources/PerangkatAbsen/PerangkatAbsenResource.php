@@ -8,6 +8,7 @@ use App\Enums\JenisPerangkat;
 use App\Enums\ModePerangkat;
 use App\Filament\Resources\PerangkatAbsen\Pages\ListPerangkatAbsen;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Models\PerangkatAbsen;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -29,7 +30,7 @@ class PerangkatAbsenResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDeviceTablet;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Perangkat & Kartu';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Sdm;
 
     protected static ?string $navigationLabel = 'Perangkat Absen';
 
@@ -39,7 +40,7 @@ class PerangkatAbsenResource extends Resource
 
     protected static ?string $slug = 'perangkat-absen';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?int $navigationSort = 40;
 
     public static function getEloquentQuery(): Builder
     {
@@ -54,6 +55,9 @@ class PerangkatAbsenResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateIcon(Heroicon::OutlinedDeviceTablet)
+            ->emptyStateHeading('Belum ada perangkat absen')
+            ->emptyStateDescription('Tambahkan tablet kiosk gerbang atau pembaca RFID, lalu aktifkan dengan tautan sekali pakai.')
             ->defaultSort('nama')
             ->columns([
                 TextColumn::make('nama')->label('Nama')->searchable()->description(fn (PerangkatAbsen $p): ?string => $p->keterangan),

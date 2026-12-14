@@ -1,9 +1,8 @@
 <x-filament-panels::page>
-    @include('filament.pages.kehadiran._gaya')
 
     <div class="nq">
         @if ($daftarLibur->isEmpty())
-            <div class="nq-kosong">Belum ada libur pulang (≥ 3 hari) di kalender akademik dalam 120 hari terakhir.</div>
+            <x-nq.empty-state ikon="kalender" judul="Belum ada libur pulang">Libur pulang (≥ 3 hari) di kalender akademik dalam 120 hari terakhir akan muncul di sini.</x-nq.empty-state>
         @else
             <div class="nq-alat" style="flex-wrap:wrap">
                 <select class="nq-input" wire:model.live="liburId" style="flex:1 1 14rem">
@@ -51,7 +50,7 @@
                             </div>
                         </div>
                     @empty
-                        <div class="nq-kosong">Tidak ada data.</div>
+                        <x-nq.empty-state>Tidak ada {{ mb_strtolower(istilah('santri')) }} yang cocok dengan saringan ini.</x-nq.empty-state>
                     @endforelse
                 </div>
             @endif

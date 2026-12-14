@@ -8,6 +8,7 @@ use App\Filament\Resources\Units\Pages\CreateUnit;
 use App\Filament\Resources\Units\Pages\EditUnit;
 use App\Filament\Resources\Units\Pages\ListUnits;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Models\Unit;
 use App\Models\User;
 use BackedEnum;
@@ -33,7 +34,7 @@ class UnitResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingLibrary;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Data Master';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Sistem;
 
     protected static ?string $navigationLabel = 'Unit Pendidikan';
 
@@ -45,7 +46,7 @@ class UnitResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nama';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?int $navigationSort = 30;
 
     public static function form(Schema $schema): Schema
     {

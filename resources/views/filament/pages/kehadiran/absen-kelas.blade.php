@@ -1,5 +1,4 @@
 <x-filament-panels::page>
-    @include('filament.pages.kehadiran._gaya')
 
     @php
         $warna = ['hadir' => 'H', 'sakit' => 'S', 'izin' => 'I', 'alpa' => 'A', 'dispensasi' => 'D'];
@@ -10,19 +9,29 @@
         wire:key="absen-{{ $this->jadwal ?? 'k'.$this->kelas }}-{{ $this->tanggal }}">
 
         <div class="nq-alat">
-            <a href="{{ $urlKembali }}" class="nq-tombol" wire:navigate style="text-decoration:none; display:inline-flex; align-items:center">← Kembali</a>
-            <button type="button" class="nq-tombol" x-on:click="semua('hadir')">Semua hadir</button>
-            <button type="button" class="nq-tombol" x-on:click="mulaiPindai()">📷 Pindai kartu</button>
+            <a href="{{ $urlKembali }}" class="nq-tombol" wire:navigate>← Kembali</a>
+            <button type="button" class="nq-tombol" x-on:click="mulaiPindai()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg>
+                Pindai kartu
+            </button>
             @if ($bolehPilihTanggal)
-                <input type="date" class="nq-input" style="width:auto; min-height:44px" aria-label="Tanggal absen"
+                <input type="date" class="nq-input nq-angka" style="width:auto" aria-label="Tanggal absen"
                     value="{{ $this->tanggal }}" max="{{ now()->toDateString() }}"
                     x-on:change="window.location = @js(request()->url()) + '?' + new URLSearchParams({ {{ $this->jadwal !== null ? 'jadwal' : 'kelas' }}: @js($this->jadwal ?? $this->kelas), tanggal: $event.target.value })">
             @endif
         </div>
 
+        {{-- Aksi utama alur < 30 detik (SPEC §15A.5 B): satu ketukan, lalu ubah yang tidak hadir saja. --}}
+        <button type="button" class="nq-tombol nq-tombol-utama nq-semua-hadir" style="margin-bottom:.75rem" x-on:click="semua('hadir')"
+            @disabled($tidakEfektif || $santri->isEmpty())>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l4.5 4.5L20 6"/></svg>
+            Tandai Semua Hadir
+        </button>
+
         @if ($tidakEfektif)
-            <div class="nq-kartu" style="border-color:#f59e0b; margin-bottom:.75rem">
-                <strong>Hari tidak efektif.</strong> {{ $tidakEfektif }} Absen tidak dapat disimpan dan tidak dihitung alpa.
+            <div class="nq-kartu nq-kartu-peringatan" style="margin-bottom:.75rem" role="status">
+                <x-nq.status jenis="warn">Hari tidak efektif</x-nq.status>
+                <div style="margin-top:.35rem">{{ $tidakEfektif }} Absen tidak dapat disimpan dan tidak dihitung alpa.</div>
             </div>
         @endif
 
@@ -40,16 +49,16 @@
             <div style="font-weight:700; font-size:1.1rem">Arahkan kamera ke QR kartu {{ mb_strtolower(istilah('santri')) }}</div>
             <video x-ref="video" playsinline muted></video>
             <canvas x-ref="kanvas" style="display:none"></canvas>
-            <input type="text" x-ref="usb" class="nq-input" style="max-width:28rem; background:#fff; color:#111"
+            <input type="text" x-ref="usb" class="nq-input"
                 placeholder="atau pindai dengan alat pemindai USB" x-on:keydown.enter.prevent="terima($event.target.value); $event.target.value = ''">
             <div class="nq-toast" x-text="pesanPindai"></div>
-            <div style="font-variant-numeric:tabular-nums" x-text="'Terpindai: ' + jumlahQr + ' · Belum: ' + hitung().alpa"></div>
+            <div class="nq-angka" x-text="'Terpindai: ' + jumlahQr + ' · Belum: ' + hitung().alpa"></div>
             <button type="button" class="nq-tombol nq-tombol-utama" x-on:click="hentikanPindai()">Selesai memindai</button>
         </div>
 
         <div class="nq-daftar" style="gap:.5rem">
             @forelse ($santri as $s)
-                <div class="nq-baris" wire:key="s-{{ $s->id }}">
+                <div class="nq-baris" wire:key="s-{{ $s->id }}" x-bind:data-status="status[{{ $s->id }}]">
                     <div class="nq-baris-hp">
                         <div class="nq-baris-atas" x-on:click="buka[{{ $s->id }}] = ! buka[{{ $s->id }}]" style="cursor:pointer">
                             <div>
@@ -57,7 +66,7 @@
                                 <div class="nq-redup" style="font-size:.75rem">
                                     {{ $s->nis }}
                                     @isset($labelIzin[$s->id])
-                                        · <span class="nq-lencana nq-l-kuning">{{ $labelIzin[$s->id] }}</span>
+                                        · <x-nq.status jenis="warn">{{ $labelIzin[$s->id] }}</x-nq.status>
                                     @endisset
                                     <span x-show="metode[{{ $s->id }}] === 'qr'" x-cloak class="nq-lencana nq-l-hijau">QR</span>
                                     <span x-show="keterangan[{{ $s->id }}]" x-cloak>· ✎</span>
@@ -78,7 +87,9 @@
                     </div>
                 </div>
             @empty
-                <div class="nq-kosong">Tidak ada {{ mb_strtolower(istilah('santri')) }} aktif di kelas ini.</div>
+                <x-nq.empty-state ikon="orang" judul="Belum ada {{ mb_strtolower(istilah('santri')) }} aktif di kelas ini">
+                    Tempatkan {{ mb_strtolower(istilah('santri')) }} ke kelas lewat menu Kelas agar bisa diabsen.
+                </x-nq.empty-state>
             @endforelse
         </div>
 
@@ -99,13 +110,15 @@
             <div class="nq-bawah-isi">
                 <div class="nq-hitung">
                     @foreach ($warna as $nilai => $huruf)
-                        <span style="color:var(--nq-{{ $nilai }})" x-text="'{{ $huruf }} ' + hitung().{{ $nilai }}"></span>
+                        <span data-s="{{ $nilai }}" x-text="'{{ $huruf }} ' + hitung().{{ $nilai }}"></span>
                     @endforeach
                 </div>
+                {{-- Luring: tombol menunggu sinyal; isian tetap di state Alpine (antrean kirim-ulang = Fase 10). --}}
                 <button type="button" class="nq-tombol nq-tombol-utama nq-simpan"
                     x-on:click="$wire.simpan(status, keterangan, metode)" wire:loading.attr="disabled" wire:target="simpan"
-                    @disabled($tidakEfektif || $santri->isEmpty())>
-                    <span wire:loading.remove wire:target="simpan">Simpan</span>
+                    @disabled($tidakEfektif || $santri->isEmpty())
+                    x-bind:disabled="{{ $tidakEfektif || $santri->isEmpty() ? 'true' : 'false' }} || $store.nqJaringan?.luring">
+                    <span wire:loading.remove wire:target="simpan" x-text="$store.nqJaringan?.luring ? 'Menunggu sinyal…' : 'Simpan'">Simpan</span>
                     <span wire:loading wire:target="simpan">Menyimpan…</span>
                 </button>
             </div>

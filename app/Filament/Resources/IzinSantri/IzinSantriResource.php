@@ -10,6 +10,7 @@ use App\Enums\StatusSantri;
 use App\Filament\Resources\IzinSantri\Pages\CreateIzinSantri;
 use App\Filament\Resources\IzinSantri\Pages\ListIzinSantri;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\IzinSantri;
 use App\Models\Santri;
@@ -37,7 +38,7 @@ class IzinSantriResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowRightStartOnRectangle;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kehadiran';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Pembinaan;
 
     protected static ?string $navigationLabel = 'Izin Keluar/Masuk';
 
@@ -47,7 +48,7 @@ class IzinSantriResource extends Resource
 
     protected static ?string $slug = 'izin-santri';
 
-    protected static ?int $navigationSort = 20;
+    protected static ?int $navigationSort = 10;
 
     public static function getNavigationBadge(): ?string
     {
@@ -81,6 +82,9 @@ class IzinSantriResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateIcon(Heroicon::OutlinedDocumentText)
+            ->emptyStateHeading('Belum ada surat izin')
+            ->emptyStateDescription('Izin keluar, pulang, atau sakit yang diajukan akan tampil di sini beserta status gerbangnya.')
             ->defaultSort('mulai', 'desc')
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['santri' => fn ($q) => $q->withoutGlobalScope('kelas'), 'santri.kelas']))
             ->columns([

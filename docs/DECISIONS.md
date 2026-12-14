@@ -123,3 +123,28 @@ Hari efektif tanpa catatan dilaporkan "belum tercatat". % hadir = (hadir + dispe
 
 ### D-038 · Ustadz pengganti & akses sementara
 `TugaskanPengganti` (R2, hari ini/ke depan) menolak pengampu sendiri dan ustadz yang mengajar atau menggantikan di jam beririsan. Pengganti mendapat akses kelas itu hanya pada tanggal penugasan (`AksesKelas`) dan jurnalnya tertaut ke penugasan. Kelas kosong = sesi yang jam mulainya lewat tanpa absen sesi maupun jurnal. Pelapor keamanan kelas untuk sementara staf; pelaporan oleh santri (ketua kelas) menunggu portal Fase 10.
+
+## Sinkronisasi Sistem Desain & Animasi (2026-12-14, SPEC v1.2 §15A, §15A.8, Lampiran A)
+
+> D-039…D-046 (Fase 3B) dirujuk di kode tetapi belum ditulis; nomor itu sengaja dibiarkan untuk catatan 3B.
+
+### D-047 · Tema panel Filament kustom lewat Vite; token tunggal di `tokens.css`
+Repo memakai Filament 5.12 + Livewire 4.4 + Tailwind 4 (SPEC menulis Livewire 3). Tema `resources/css/filament/admin/theme.css` (`->viteTheme()`) mengimpor tema vendor + `resources/css/tokens.css`; `app.css` dan `kiosk.css` mengimpor token yang sama. Gaya inline `.nq` dari D-037 dipindah ke `resources/css/filament/admin/kehadiran.css`, jadi test kini butuh manifest build (CI sudah `npm run build` sebelum test). Warna primer memakai palet eksplisit `App\Filament\Support\Palet` (600 = `#006D63`, 700 = hover `#00574F`) karena `Color::hex()` hanya mengambil hue dan menghasilkan shade 600 yang terlalu terang (tombol berubah toska muda berteks gelap). Dark mode dimatikan (`darkMode(false)`), sidebar Deep Toska bisa diciutkan di desktop, pencarian global Ctrl/Cmd+K pada resource yang sudah punya `recordTitleAttribute` (tidak membuka resource baru, menjaga cakupan D-030).
+
+### D-048 · Animasi dua zona: CSS dulu, Motion hanya di Kiosk
+Zona Operasional (tabel, form, Absen Kelas): CSS murni + Alpine `x-transition`, durasi token `--nq-dur-1/2/3` (150/200/250 ms), tekan `scale(.97)`, shimmer `#E5F6F4`. Tidak butuh `wire:ignore` karena tidak bergantung pada node JS yang di-morph Livewire. `.fi-page` hanya pudar (opacity), tanpa transform, agar modal/overlay `position:fixed` di dalamnya tidak rusak. Zona Showcase: Login & hero Ringkasan = stagger CSS (`animation-fill-mode: backwards`, tanpa FOUC, 0 KB JS); Kiosk = `motion/mini` (±3,7 KB gzip, Web Animations API) untuk pegas panel hasil, centang tergambar, cincin, goyang. `motion/mini` tidak punya `stagger`, jadi jeda diberikan manual. Tidak dipakai: React/Framer Motion, GSAP, Three.js, AutoAnimate, View Transitions. `prefers-reduced-motion` dihormati global di `tokens.css` dan dijaga lagi di `kiosk.js`. Count-up angka KPI ditunda ke Fase 9 (belum ada metrik).
+
+### D-049 · Font self-host lewat Fontsource
+Plus Jakarta Sans Variable (UI), Amiri 400/700 subset Arab (teks Arab, `unicode-range` sehingga hanya diunduh bila ada huruf Arab), JetBrains Mono Variable (kode/nomor surat) dipasang dari npm dan didaftarkan dengan `LocalFontProvider`. Tidak memakai CDN Bunny/Google: privasi (§14) dan tablet gerbang yang sering luring. Teks Arab memakai `<x-nq.arab>` / `:lang(ar)` (`dir="rtl"`, line-height 2, min 1.25rem).
+
+### D-050 · Lima grup navigasi sebagai enum
+`App\Filament\Support\GrupNavigasi` (Akademik & Pengajaran, Pembinaan {istilah santri}, Keuangan & Koperasi, SDM Sarpras & Layanan, AI Agent & Sistem) + Ringkasan tanpa grup = 6 kelompok §15A. Label berupa closure sehingga istilah dibaca dari pengaturan tanpa query saat boot. Grup kosong (Keuangan) otomatis tersembunyi sampai Fase 6. Hanya grup halaman aktif yang terbuka (diatur di `admin.js` lewat `$store.sidebar`); grup lain tetap bisa dibuka manual. URL dan izin tidak berubah.
+
+### D-051 · Kontras & status ramah buta warna
+Putih di atas Amber `#D97706` hanya 3,2:1, sehingga Amber, seperti Emas, memakai tinta `#0B2824` (`--on-warn`). Huruf tombol status H/S/I/A/D diperbesar ke 1.2rem tebal (kategori teks besar WCAG) agar putih di atas biru info `#0284C7` (4,1:1) tetap lolos. Badge status selalu berikon: enum `StatusKehadiran`, `StatusPersetujuanAbsen`, `StatusIzinSantri`, `StatusPersetujuanData` kini `HasIcon` (nilai & label tidak berubah), dan lencana `.nq-l-*` memakai ikon mask CSS. Angka memakai `tabular-nums`.
+
+### D-052 · Banner luring jujur; antrean luring tetap Fase 10
+Banner tipis Amber muncul saat `navigator.onLine` false: "Mode luring — data belum terkirim. Tetap di halaman ini dan tekan Simpan setelah tersambung." SPEC menulis "akan dikirim saat tersambung", tetapi antrean luring/service worker baru dibuat di Fase 10, jadi janji itu belum benar. Selama luring, Simpan di Absen Kelas dinonaktifkan ("Menunggu sinyal…"); isian tetap di state Alpine.
+
+### D-053 · Navigasi bawah, Panduan, dan Empty State
+Navigasi bawah (≤ 5 item, 64 px + safe-area, hanya < 1024 px) tampil untuk pengguna yang boleh membuka Absen Saya: Ringkasan · Absensi · Jurnal · Wajah · Lainnya (membuka sidebar). Item tanpa izin disembunyikan. Tidak tampil di layar fokus Absen Kelas, Absen Wajah Saya, dan Daftar Wajah agar tombol Simpan yang menempel tidak tertutup. Tahfidz ditambah di Fase 5. Tombol "?" Panduan & Contoh (slide-over) hanya muncul bila ada konten di `resources/views/panduan` dan terdaftar di `Panduan::PETA` (8 halaman Fase 2–3); halaman lain menyusul di Fase 13. Empty State: default global lewat `Table::configureUsing()` plus kalimat dan aksi khusus di 8 resource utama (Santri → "Impor Data Santri"), dan `<x-nq.empty-state>` di layar kehadiran.

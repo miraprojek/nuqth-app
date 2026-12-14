@@ -1,5 +1,4 @@
 <x-filament-panels::page>
-    @include('filament.pages.kehadiran._gaya')
 
     <div class="nq">
         <div class="nq-alat" style="align-items:center">
@@ -13,12 +12,12 @@
                 </x-filament::input.select>
             </x-filament::input.wrapper>
             @if ($bolehCatat)
-                <button type="button" class="nq-tombol" wire:click="semuaHadir">Semua hadir</button>
+                <button type="button" class="nq-tombol nq-tombol-utama" wire:click="semuaHadir">Tandai Semua Hadir</button>
             @endif
         </div>
 
-        <div style="overflow-x:auto; border:1px solid var(--nq-garis); border-radius:.75rem">
-            <table style="width:100%; border-collapse:collapse; font-size:.875rem">
+        <div class="nq-tabel-ctn">
+            <table class="nq-tabel">
                 <thead>
                     <tr style="text-align:left; border-bottom:1px solid var(--nq-garis)">
                         <th style="padding:.55rem .7rem">Pegawai</th>

@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\StatusSantri;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\AbsensiHarian;
 use App\Models\Kelas;
@@ -25,7 +26,7 @@ class AbsenSaya extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentCheck;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kehadiran';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
     protected static ?string $navigationLabel = 'Absen Saya';
 

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Roles;
 use App\Filament\Resources\Roles\Pages\CreateRole;
 use App\Filament\Resources\Roles\Pages\EditRole;
 use App\Filament\Resources\Roles\Pages\ListRoles;
+use App\Filament\Support\GrupNavigasi;
 use App\Support\Peran;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -29,7 +30,7 @@ class RoleResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sistem & Pengaturan';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Sistem;
 
     protected static ?string $navigationLabel = 'Peran & Izin';
 
@@ -39,7 +40,7 @@ class RoleResource extends Resource
 
     protected static ?string $slug = 'peran-izin';
 
-    protected static ?int $navigationSort = 30;
+    protected static ?int $navigationSort = 50;
 
     public static function form(Schema $schema): Schema
     {

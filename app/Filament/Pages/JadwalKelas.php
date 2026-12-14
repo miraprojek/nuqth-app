@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Enums\Hari;
 use App\Filament\Resources\Jadwal\JadwalResource;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\Jadwal;
 use App\Models\JamPelajaran;
@@ -20,7 +21,7 @@ class JadwalKelas extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTableCells;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Akademik';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
     protected static ?string $navigationLabel = 'Jadwal per Kelas';
 
@@ -28,7 +29,7 @@ class JadwalKelas extends Page
 
     protected static ?string $slug = 'jadwal-kelas';
 
-    protected static ?int $navigationSort = 21;
+    protected static ?int $navigationSort = 43;
 
     protected string $view = 'filament.pages.jadwal-kelas';
 

@@ -9,6 +9,7 @@ use App\Filament\Resources\Mapel\Pages\CreateMapel;
 use App\Filament\Resources\Mapel\Pages\EditMapel;
 use App\Filament\Resources\Mapel\Pages\ListMapel;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\Mapel;
 use BackedEnum;
@@ -32,7 +33,7 @@ class MapelResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Akademik';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
     protected static ?string $navigationLabel = 'Mata Pelajaran';
 
@@ -44,7 +45,7 @@ class MapelResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nama';
 
-    protected static ?int $navigationSort = 30;
+    protected static ?int $navigationSort = 41;
 
     public static function form(Schema $schema): Schema
     {

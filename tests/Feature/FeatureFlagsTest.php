@@ -26,7 +26,7 @@ it('baris unit menimpa baris global', function () {
 
     expect($this->flags->enabled('koperasi'))->toBeTrue()
         ->and($this->flags->enabled('koperasi', unitId: $tmi->id))->toBeFalse()
-        ->and($this->flags->enabled('koperasi', unitId: 5))->toBeTrue();
+        ->and($this->flags->enabled('koperasi', unitId: $tmi->id + 1))->toBeTrue(); // unit lain (id tetap seperti 5 bisa bertabrakan saat paralel)
 });
 
 it('tidak membuat baris ganda untuk modul global yang sama', function () {

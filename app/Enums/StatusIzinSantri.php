@@ -3,10 +3,12 @@
 namespace App\Enums;
 
 use Filament\Support\Contracts\HasColor;
+use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
+use Filament\Support\Icons\Heroicon;
 
 /** Alur surat izin: diajukan → disetujui/ditolak → keluar → kembali. */
-enum StatusIzinSantri: string implements HasColor, HasLabel
+enum StatusIzinSantri: string implements HasColor, HasIcon, HasLabel
 {
     case Diajukan = 'diajukan';
     case Disetujui = 'disetujui';
@@ -35,6 +37,19 @@ enum StatusIzinSantri: string implements HasColor, HasLabel
             self::Ditolak, self::Batal => 'gray',
             self::Keluar => 'danger',
             self::Kembali => 'success',
+        };
+    }
+
+    /** Ikon pendamping warna (SPEC §15A.3 butir 3). */
+    public function getIcon(): Heroicon
+    {
+        return match ($this) {
+            self::Diajukan => Heroicon::OutlinedClock,
+            self::Disetujui => Heroicon::OutlinedCheckCircle,
+            self::Ditolak => Heroicon::OutlinedXCircle,
+            self::Keluar => Heroicon::OutlinedArrowRightStartOnRectangle,
+            self::Kembali => Heroicon::OutlinedArrowLeftEndOnRectangle,
+            self::Batal => Heroicon::OutlinedNoSymbol,
         };
     }
 

@@ -1,6 +1,4 @@
 <x-filament-panels::page>
-    @include('filament.pages.kehadiran._gaya')
-    @include('filament.pages.kehadiran._gaya-kamera')
 
     @php
         $sudahMasuk = $hariIni?->jam_masuk !== null;
@@ -25,11 +23,11 @@
         </div>
 
         @if (! $terdaftar)
-            <div class="nq-kosong" style="margin-top:1rem">Wajah Anda belum didaftarkan. Minta admin mendaftarkan wajah Anda (sekali saja, di kantor).</div>
+            <x-nq.empty-state ikon="kamera" judul="Wajah Anda belum didaftarkan" style="margin-top:1rem">Minta admin mendaftarkan wajah Anda (sekali saja, di kantor).</x-nq.empty-state>
         @elseif (! $adaGeofence)
-            <div class="nq-kosong" style="margin-top:1rem">Titik lokasi pondok belum diatur. Hubungi admin (Pengaturan Pondok → Kehadiran).</div>
+            <x-nq.empty-state ikon="lokasi" judul="Titik lokasi pondok belum diatur" style="margin-top:1rem">Hubungi admin (Pengaturan Pondok → Kehadiran).</x-nq.empty-state>
         @elseif ($statusLain)
-            <div class="nq-kosong" style="margin-top:1rem">Hari ini Anda tercatat {{ $hariIni->status->getLabel() }}.</div>
+            <x-nq.empty-state ikon="centang" style="margin-top:1rem">Hari ini Anda tercatat {{ $hariIni->status->getLabel() }}.</x-nq.empty-state>
         @else
             <button type="button" class="nq-tombol nq-tombol-utama nq-simpan" style="width:100%; margin-top:1rem" x-on:click="mulai()" x-bind:disabled="layar">
                 📷 {{ $sudahMasuk ? ($sudahPulang ? 'Perbarui jam pulang' : 'Absen pulang') : 'Absen masuk' }}
@@ -53,7 +51,7 @@
                     </div>
                 </div>
             @empty
-                <div class="nq-kosong">Belum ada absen wajah.</div>
+                <x-nq.empty-state ikon="kamera">Belum ada absen wajah. Riwayat muncul di sini setelah absen pertama.</x-nq.empty-state>
             @endforelse
         </div>
 

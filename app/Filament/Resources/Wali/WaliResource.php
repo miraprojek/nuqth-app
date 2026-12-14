@@ -6,6 +6,7 @@ use App\Enums\HubunganWali;
 use App\Filament\Resources\Wali\Pages\CreateWali;
 use App\Filament\Resources\Wali\Pages\EditWali;
 use App\Filament\Resources\Wali\Pages\ListWali;
+use App\Filament\Support\GrupNavigasi;
 use App\Models\Wali;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -29,13 +30,13 @@ class WaliResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kesantrian';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
     protected static ?string $slug = 'wali';
 
     protected static ?string $recordTitleAttribute = 'nama';
 
-    protected static ?int $navigationSort = 20;
+    protected static ?int $navigationSort = 31;
 
     public static function getNavigationLabel(): string
     {

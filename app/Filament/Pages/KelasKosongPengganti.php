@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Actions\Absensi\TugaskanPengganti;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\Jadwal;
 use App\Queries\HariEfektif;
@@ -23,7 +24,7 @@ class KelasKosongPengganti extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBellAlert;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kehadiran';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
     protected static ?string $navigationLabel = 'Kelas Kosong & Pengganti';
 
@@ -31,7 +32,7 @@ class KelasKosongPengganti extends Page
 
     protected static ?string $slug = 'kelas-kosong';
 
-    protected static ?int $navigationSort = 40;
+    protected static ?int $navigationSort = 13;
 
     protected string $view = 'filament.pages.kehadiran.kelas-kosong';
 

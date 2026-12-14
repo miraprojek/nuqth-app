@@ -8,6 +8,7 @@ use App\Enums\StatusPersetujuanAbsen;
 use App\Enums\TujuanAbsenWajah;
 use App\Filament\Resources\AbsensiWajah\Pages\ListAbsensiWajah;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Models\AbsensiWajah;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -16,8 +17,10 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\Layout\Split;
+use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -36,7 +39,7 @@ class AbsensiWajahResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kehadiran';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Sdm;
 
     protected static ?string $navigationLabel = 'Absen Wajah & Lokasi';
 
@@ -46,7 +49,7 @@ class AbsensiWajahResource extends Resource
 
     protected static ?string $slug = 'absen-lokasi';
 
-    protected static ?int $navigationSort = 35;
+    protected static ?int $navigationSort = 30;
 
     public static function getNavigationBadge(): ?string
     {
@@ -116,25 +119,38 @@ class AbsensiWajahResource extends Resource
 
     public static function table(Table $table): Table
     {
+        // Tampilan kartu (SPEC §15A.6): border #D9EAE7, badge Amber "Menunggu", fake GPS sebagai teks + ikon.
         return $table
             ->defaultSort('waktu', 'desc')
+            ->contentGrid(['md' => 2, 'xl' => 3])
             ->columns([
-                TextColumn::make('waktu')->label('Waktu')->dateTime('d/m H.i')->sortable(),
-                TextColumn::make('person_id')->label('Nama')
-                    ->formatStateUsing(fn (AbsensiWajah $r): string => $r->namaOrang())
-                    ->description(fn (AbsensiWajah $r): string => $r->person_type->getLabel()),
-                TextColumn::make('tujuan')->label('Tujuan')->badge(),
-                TextColumn::make('nama_geofence')->label('Lokasi')
-                    ->state(fn (AbsensiWajah $r): string => self::lokasi($r))
-                    ->url(fn (AbsensiWajah $r): ?string => $r->urlPeta(), shouldOpenInNewTab: true)
-                    ->color(fn (AbsensiWajah $r): ?string => $r->di_geofence === false ? 'warning' : null),
-                IconColumn::make('flag_fakegps')->label('Fake GPS')->boolean()
-                    ->trueIcon(Heroicon::OutlinedExclamationTriangle)->trueColor('danger')
-                    ->falseIcon(Heroicon::OutlinedCheck)->falseColor('gray')
-                    ->tooltip(fn (AbsensiWajah $r): ?string => $r->flag_fakegps ? implode(' ', $r->alasan_fakegps ?? []) : null),
-                TextColumn::make('status_persetujuan')->label('Status')->badge()
-                    ->description(fn (AbsensiWajah $r): ?string => $r->alasan_tolak),
+                Stack::make([
+                    Split::make([
+                        TextColumn::make('person_id')->label('Nama')->weight(FontWeight::Bold)->grow()
+                            ->formatStateUsing(fn (AbsensiWajah $r): string => $r->namaOrang())
+                            ->description(fn (AbsensiWajah $r): string => $r->person_type->getLabel()),
+                        TextColumn::make('status_persetujuan')->label('Status')->badge()->grow(false),
+                    ]),
+                    TextColumn::make('waktu')->label('Waktu')->dateTime('d/m H.i')->sortable()
+                        ->icon(Heroicon::OutlinedClock)->color('gray'),
+                    TextColumn::make('nama_geofence')->label('Lokasi')
+                        ->state(fn (AbsensiWajah $r): string => self::lokasi($r))
+                        ->icon(Heroicon::OutlinedMapPin)
+                        ->url(fn (AbsensiWajah $r): ?string => $r->urlPeta(), shouldOpenInNewTab: true)
+                        ->color(fn (AbsensiWajah $r): ?string => $r->di_geofence === false ? 'warning' : null),
+                    Split::make([
+                        TextColumn::make('tujuan')->label('Tujuan')->badge()->color('gray')->grow(false),
+                        TextColumn::make('flag_fakegps')->label('Fake GPS')->badge()->grow(false)
+                            ->state(fn (AbsensiWajah $r): ?string => $r->flag_fakegps ? 'Curiga fake GPS' : null)
+                            ->icon(Heroicon::OutlinedExclamationTriangle)->color('danger')
+                            ->tooltip(fn (AbsensiWajah $r): ?string => $r->flag_fakegps ? implode(' ', $r->alasan_fakegps ?? []) : null),
+                    ]),
+                    TextColumn::make('alasan_tolak')->label('Alasan ditolak')->color('gray')->prefix('Alasan: '),
+                ])->space(2),
             ])
+            ->emptyStateIcon(Heroicon::OutlinedMapPin)
+            ->emptyStateHeading('Antrean kosong')
+            ->emptyStateDescription('Absen di luar area pondok atau yang curiga fake GPS akan menunggu keputusan di sini.')
             ->filters([
                 SelectFilter::make('status_persetujuan')->label('Status')->options(StatusPersetujuanAbsen::class)
                     ->default(fn (): ?string => (auth()->user()?->can('absensi_wajah.putuskan') ?? false) ? StatusPersetujuanAbsen::Menunggu->value : null),
@@ -147,14 +163,14 @@ class AbsensiWajahResource extends Resource
                 Action::make('lihat')->label('Rincian')->icon(Heroicon::OutlinedEye)->color('gray')
                     ->modalHeading('Rincian absen')->modalSubmitAction(false)->modalCancelActionLabel('Tutup')
                     ->schema(fn (Schema $schema): Schema => self::infolist($schema)),
-                Action::make('setujui')->label('Setujui')->icon(Heroicon::OutlinedCheck)->color('success')
+                Action::make('setujui')->label('Setujui')->icon(Heroicon::OutlinedCheck)->color('primary')->button()
                     ->visible(fn (AbsensiWajah $r): bool => self::bolehPutuskan($r))
                     ->requiresConfirmation()
                     ->modalDescription(fn (AbsensiWajah $r): string => $r->di_geofence === false
                         ? 'Absen akan dicatat sebagai Dinas Luar.'
                         : 'Absen akan dicatat sebagai Hadir.')
                     ->action(fn (AbsensiWajah $r) => Aksi::jalankanAtauBeritahu(app(PutuskanAbsenLokasi::class), ['absensi_wajah_id' => $r->id, 'keputusan' => 'setujui'])),
-                Action::make('tolak')->label('Tolak')->icon(Heroicon::OutlinedXMark)->color('danger')
+                Action::make('tolak')->label('Tolak')->icon(Heroicon::OutlinedXMark)->color('danger')->button()->outlined()
                     ->visible(fn (AbsensiWajah $r): bool => self::bolehPutuskan($r))
                     ->schema([Textarea::make('alasan')->label('Alasan')->required()->maxLength(255)])
                     ->action(fn (AbsensiWajah $r, array $data) => Aksi::jalankanAtauBeritahu(app(PutuskanAbsenLokasi::class), ['absensi_wajah_id' => $r->id, 'keputusan' => 'tolak', 'alasan' => $data['alasan']])),

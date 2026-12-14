@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Resources\Santri\SantriResource;
+use App\Filament\Support\GrupNavigasi;
 use App\Models\Kelas;
 use App\Queries\PolaBolos;
 use BackedEnum;
@@ -15,7 +16,7 @@ class RekapBolos extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedExclamationCircle;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kehadiran';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
     protected static ?string $navigationLabel = 'Rekap Bolos';
 
@@ -23,7 +24,7 @@ class RekapBolos extends Page
 
     protected static ?string $slug = 'rekap-bolos';
 
-    protected static ?int $navigationSort = 15;
+    protected static ?int $navigationSort = 11;
 
     protected string $view = 'filament.pages.kehadiran.rekap-bolos';
 

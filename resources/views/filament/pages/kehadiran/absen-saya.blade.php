@@ -1,5 +1,4 @@
 <x-filament-panels::page>
-    @include('filament.pages.kehadiran._gaya')
 
     <div class="nq">
         @if (\App\Filament\Pages\AbsenWajahSaya::canAccess())
@@ -13,7 +12,7 @@
         @endif
 
         @if ($bukanPegawai && $pilihanKelas === [])
-            <div class="nq-kosong">Akun ini belum terhubung ke data pegawai, sehingga tidak punya jadwal mengajar.</div>
+            <x-nq.empty-state ikon="orang" judul="Belum terhubung ke data pegawai">Akun ini belum terhubung ke data pegawai, sehingga belum punya jadwal mengajar. Hubungi admin.</x-nq.empty-state>
         @endif
 
         @if ($sesi->isNotEmpty() || ! $bukanPegawai)
@@ -38,9 +37,9 @@
                             <div class="nq-kartu-atas">
                                 <span class="nq-jam">{{ substr($j->jamPelajaran->mulai, 0, 5) }}–{{ substr($j->jamPelajaran->selesai, 0, 5) }}</span>
                                 @if ($lengkap)
-                                    <span class="nq-lencana nq-l-hijau">✓ {{ $s['tercatat'] }}/{{ $s['jumlah_santri'] }}</span>
+                                    <span class="nq-lencana nq-l-hijau nq-angka">{{ $s['tercatat'] }}/{{ $s['jumlah_santri'] }}</span>
                                 @elseif ($s['tercatat'] > 0)
-                                    <span class="nq-lencana nq-l-kuning">{{ $s['tercatat'] }}/{{ $s['jumlah_santri'] }}</span>
+                                    <span class="nq-lencana nq-l-kuning nq-angka">{{ $s['tercatat'] }}/{{ $s['jumlah_santri'] }}</span>
                                 @else
                                     <span class="nq-lencana nq-l-merah">Belum diabsen</span>
                                 @endif
@@ -48,7 +47,7 @@
                             <div class="nq-judul">{{ $j->mapelKelas->mapel->nama }} · {{ $j->kelas->nama }}</div>
                             <div class="nq-redup" style="display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.35rem">
                                 <span>{{ $j->kelas->unit->kode }}</span>
-                                <span class="nq-lencana {{ $s['jurnal'] ? 'nq-l-hijau' : 'nq-l-abu' }}">{{ $s['jurnal'] ? 'Jurnal ✓' : 'Jurnal belum' }}</span>
+                                <span class="nq-lencana {{ $s['jurnal'] ? 'nq-l-hijau' : 'nq-l-abu' }}">{{ $s['jurnal'] ? 'Jurnal terisi' : 'Jurnal belum' }}</span>
                                 @if ($s['pengganti'])
                                     <span class="nq-lencana nq-l-biru">Pengganti</span>
                                 @endif
@@ -60,7 +59,7 @@
                     @endif
                 </div>
             @empty
-                <div class="nq-kosong">Tidak ada jadwal mengajar hari ini.</div>
+                <x-nq.empty-state ikon="kalender">Tidak ada jadwal mengajar hari ini.</x-nq.empty-state>
             @endforelse
         @endif
 
@@ -78,7 +77,7 @@
                             <div class="nq-kartu-atas">
                                 <span class="nq-judul">Kelas {{ $p['kelas']->nama }} <span class="nq-redup">· {{ $p['kelas']->unit->kode }}</span></span>
                                 @if ($p['santri'] > 0 && $p['tercatat'] >= $p['santri'])
-                                    <span class="nq-lencana nq-l-hijau">✓ {{ $p['tercatat'] }}/{{ $p['santri'] }}</span>
+                                    <span class="nq-lencana nq-l-hijau nq-angka">{{ $p['tercatat'] }}/{{ $p['santri'] }}</span>
                                 @else
                                     <span class="nq-lencana nq-l-merah">Belum diabsen</span>
                                 @endif

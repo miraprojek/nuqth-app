@@ -1,6 +1,4 @@
 <x-filament-panels::page>
-    @include('filament.pages.kehadiran._gaya')
-    @include('filament.pages.kehadiran._gaya-kamera')
 
     <div class="nq" x-data="nqDaftarWajah({ urlFaceApi: @js($urlFaceApi), urlModel: @js($urlModel), urlWajahJs: @js($urlWajahJs), santri: @js($santri) })">
         <div class="nq-kartu">
@@ -15,7 +13,7 @@
         </div>
 
         @if (! $bolehWajah)
-            <div class="nq-kosong" style="margin-top:1rem">Belum ada persetujuan {{ mb_strtolower(istilah('wali')) }} untuk data wajah. Catat persetujuan lebih dulu di <a href="{{ \App\Filament\Pages\PersetujuanDataWali::getUrl() }}" style="text-decoration:underline">Persetujuan Data {{ istilah('wali') }}</a>.</div>
+            <x-nq.empty-state ikon="peringatan" judul="Belum ada persetujuan {{ mb_strtolower(istilah('wali')) }}" aksi="Catat persetujuan" :url="\App\Filament\Pages\PersetujuanDataWali::getUrl()" style="margin-top:1rem">Data wajah hanya boleh direkam setelah {{ mb_strtolower(istilah('wali')) }} menyetujui.</x-nq.empty-state>
         @else
             <div style="margin-top:1rem; display:flex; flex-direction:column; align-items:center; gap:.75rem">
                 <div class="nq-kamera" x-show="aktif" x-cloak>

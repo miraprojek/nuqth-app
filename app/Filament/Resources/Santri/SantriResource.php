@@ -7,6 +7,7 @@ use App\Actions\Santri\MutasiSantri;
 use App\Enums\JenisKelamin;
 use App\Enums\JenisMutasi;
 use App\Enums\StatusSantri;
+use App\Filament\Pages\PusatImpor;
 use App\Filament\Resources\Santri\Pages\CreateSantri;
 use App\Filament\Resources\Santri\Pages\EditSantri;
 use App\Filament\Resources\Santri\Pages\ListSantri;
@@ -15,6 +16,7 @@ use App\Filament\Resources\Santri\RelationManagers\MutasiRelationManager;
 use App\Filament\Resources\Santri\RelationManagers\RiwayatKelasRelationManager;
 use App\Filament\Resources\Santri\RelationManagers\WaliRelationManager;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\Santri;
 use BackedEnum;
@@ -55,13 +57,13 @@ class SantriResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kesantrian';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
     protected static ?string $slug = 'santri';
 
     protected static ?string $recordTitleAttribute = 'nama';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?int $navigationSort = 30;
 
     public static function getNavigationLabel(): string
     {
@@ -182,6 +184,13 @@ class SantriResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateIcon(Heroicon::OutlinedUserGroup)
+            ->emptyStateHeading(fn (): string => 'Belum ada data '.mb_strtolower(istilah('santri')))
+            ->emptyStateDescription('Mulai dengan mengimpor dari Excel (template tersedia), atau tambah satu per satu.')
+            ->emptyStateActions([
+                Action::make('imporKosong')->label(fn (): string => 'Impor Data '.istilah('santri'))->icon(Heroicon::OutlinedArrowUpTray)
+                    ->visible(fn (): bool => PusatImpor::canAccess())->url(fn (): string => PusatImpor::getUrl()),
+            ])
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['unit', 'kelas']))
             ->defaultSort('nama')
             ->columns([

@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Actions\Absensi\CatatKedatanganSantri;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\KalenderEvent;
 use App\Queries\KedatanganLibur;
@@ -22,7 +23,7 @@ class KedatanganSantriPage extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHomeModern;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kehadiran';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Pembinaan;
 
     protected static ?string $navigationLabel = 'Kedatangan Santri';
 
@@ -30,7 +31,7 @@ class KedatanganSantriPage extends Page
 
     protected static ?string $slug = 'kedatangan';
 
-    protected static ?int $navigationSort = 40;
+    protected static ?int $navigationSort = 20;
 
     protected string $view = 'filament.pages.kehadiran.kedatangan';
 

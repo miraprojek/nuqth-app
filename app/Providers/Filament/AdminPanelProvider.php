@@ -4,6 +4,10 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\Profil;
 use App\Filament\Pages\PengaturanPondok;
+use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\NavigasiBawah;
+use App\Filament\Support\Palet;
+use App\Filament\Support\Panduan;
 use App\Http\Controllers\CetakDokumen;
 use App\Http\Controllers\FotoBuktiAbsen;
 use App\Http\Controllers\UnduhLaporanKehadiran;
@@ -13,6 +17,7 @@ use App\Models\User;
 use App\Queries\IdentitasPondok;
 use App\Support\PengalihSesi;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -22,13 +27,13 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
@@ -52,20 +57,37 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(fn (): string => (string) pengaturan('pondok.nama', config('app.name')))
             ->brandLogo(fn (): ?string => self::urlLogo())
             ->brandLogoHeight('2.5rem')
-            ->navigationGroups(['Kehadiran', 'Perangkat & Kartu', 'Kesantrian', 'Akademik', 'Kepegawaian', 'Data Master', 'Sistem & Pengaturan'])
+            // Sistem desain (SPEC §15A.7; D-047): Toska–Off-White–Emas, tanpa dark mode di v1.
+            ->navigationGroups(GrupNavigasi::untukPanel())
             ->colors([
-                'primary' => Color::Emerald,
+                'primary' => Palet::toska(), // Deep Toska #006D63 dipatok di shade 600 (lihat Palet)
+                'gray' => Color::Slate,             // kanvas/teks disesuaikan di theme.css ke #F9FBFB & #0B2824
+                'success' => Color::hex('#15803D'), // Hijau lampu lalu lintas
+                'warning' => Color::hex('#D97706'), // Amber — terpisah dari Emas brand
+                'danger' => Color::hex('#DC2626'),  // Merah kritis
+                'info' => Color::hex('#0284C7'),    // Biru informasi
+                'gold' => Color::hex('#D4AF37'),    // Emas: khusus AI/MCP & prestasi; teks di atasnya #0B2824
             ])
+            ->font('Plus Jakarta Sans Variable', provider: LocalFontProvider::class)
+            ->monoFont('JetBrains Mono Variable', provider: LocalFontProvider::class)
+            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->darkMode(false)
+            ->sidebarCollapsibleOnDesktop()
+            ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
+            ->globalSearchFieldKeyBindingSuffix()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
             ->renderHook(PanelsRenderHook::CONTENT_START, fn (): string => self::bannerMasukSebagai().self::bannerIdentitas())
+            // Komponen UI wajib (SPEC §15A.6) & gerak dua zona (§15A.8).
+            ->renderHook(PanelsRenderHook::BODY_START, fn (): string => view('filament.banner-jaringan')->render())
+            ->renderHook(PanelsRenderHook::BODY_END, fn (): string => NavigasiBawah::render())
+            ->renderHook(PanelsRenderHook::PAGE_HEADER_ACTIONS_AFTER, fn (array $scopes): string => Panduan::tombol($scopes))
+            ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn (): string => view('filament.login-hiasan')->render())
+            ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn (): string => Blade::render('@vite("resources/js/filament/admin.js")'))
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

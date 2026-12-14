@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Actions\Sistem\UbahModulAktif;
 use App\Filament\Concerns\RunsActions;
+use App\Filament\Support\GrupNavigasi;
 use App\Support\FeatureFlags;
 use BackedEnum;
 use Filament\Actions\Action as FilamentAction;
@@ -29,7 +30,7 @@ class ModulAktif extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sistem & Pengaturan';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Sistem;
 
     protected static ?string $navigationLabel = 'Modul Aktif';
 

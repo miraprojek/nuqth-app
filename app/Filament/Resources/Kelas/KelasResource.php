@@ -11,6 +11,7 @@ use App\Filament\Resources\Kelas\Pages\ListKelas;
 use App\Filament\Resources\Kelas\RelationManagers\AnggotaRelationManager;
 use App\Filament\Resources\Kelas\RelationManagers\PengampuRelationManager;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\Kelas;
 use BackedEnum;
@@ -38,7 +39,7 @@ class KelasResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleGroup;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Akademik';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
     protected static ?string $navigationLabel = 'Kelas';
 
@@ -50,7 +51,7 @@ class KelasResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nama';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?int $navigationSort = 40;
 
     public static function form(Schema $schema): Schema
     {
@@ -86,6 +87,9 @@ class KelasResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateIcon(Heroicon::OutlinedRectangleGroup)
+            ->emptyStateHeading('Belum ada kelas')
+            ->emptyStateDescription('Buat kelas per unit & tahun ajaran, lalu tempatkan santri dan wali kelasnya.')
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['unit', 'tahunAjaran', 'waliKelas.user', 'ruang'])->withCount('anggotaAktif'))
             ->defaultSort(fn (Builder $query) => $query->orderBy('unit_id')->orderBy('tingkat')->orderBy('nama'))
             ->columns([

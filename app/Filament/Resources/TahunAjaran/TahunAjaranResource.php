@@ -10,6 +10,7 @@ use App\Filament\Resources\TahunAjaran\Pages\CreateTahunAjaran;
 use App\Filament\Resources\TahunAjaran\Pages\EditTahunAjaran;
 use App\Filament\Resources\TahunAjaran\Pages\ListTahunAjaran;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Models\TahunAjaran;
 use App\Models\Unit;
 use BackedEnum;
@@ -38,7 +39,7 @@ class TahunAjaranResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Data Master';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
     protected static ?string $navigationLabel = 'Tahun Ajaran & Semester';
 
@@ -50,7 +51,7 @@ class TahunAjaranResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nama';
 
-    protected static ?int $navigationSort = 20;
+    protected static ?int $navigationSort = 60;
 
     public static function form(Schema $schema): Schema
     {

@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Actions\Akademik\KenaikanKelasMassal;
 use App\Agent\ActionRunner;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\Kelas;
 use App\Models\Santri;
@@ -28,7 +29,7 @@ class KenaikanKelas extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowTrendingUp;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Akademik';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
     protected static ?string $navigationLabel = 'Kenaikan Kelas';
 
@@ -36,7 +37,7 @@ class KenaikanKelas extends Page
 
     protected static ?string $slug = 'kenaikan-kelas';
 
-    protected static ?int $navigationSort = 25;
+    protected static ?int $navigationSort = 45;
 
     protected string $view = 'filament.pages.kenaikan-kelas';
 

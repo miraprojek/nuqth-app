@@ -6,6 +6,7 @@ use App\Actions\Kepegawaian\CatatAbsensiPegawai;
 use App\Agent\ActionRunner;
 use App\Enums\StatusAbsenPegawai;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\AbsensiPegawai;
 use App\Models\Pegawai;
@@ -27,7 +28,7 @@ class AbsensiPegawaiPage extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kehadiran';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Sdm;
 
     protected static ?string $navigationLabel = 'Absensi Pegawai';
 
@@ -35,7 +36,7 @@ class AbsensiPegawaiPage extends Page
 
     protected static ?string $slug = 'absensi-pegawai';
 
-    protected static ?int $navigationSort = 70;
+    protected static ?int $navigationSort = 20;
 
     protected string $view = 'filament.pages.kehadiran.absensi-pegawai';
 

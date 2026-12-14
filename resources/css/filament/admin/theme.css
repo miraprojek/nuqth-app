@@ -1,0 +1,293 @@
+/*
+ * Tema Panel Admin NUQTH APP — SPEC §15A.
+ * Urutan: tema vendor Filament → token → font lokal → penyesuaian.
+ * Kelas .fi-* milik Filament 5.12; bila Filament naik versi, cek ulang di browser (D-047).
+ */
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '../../tokens.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+@import '@fontsource/amiri/arabic-400.css';
+@import '@fontsource/amiri/arabic-700.css';
+@import './kehadiran.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../app/Providers/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/components/nq/**/*';
+@source '../../../../resources/views/panduan/**/*';
+
+/* ---------- Kanvas & tipografi (60%) ---------- */
+.fi-body {
+    background-color: var(--nuqth-canvas);
+    color: var(--nuqth-ink);
+    font-family: var(--nuqth-font-sans);
+    font-size: 0.875rem; /* 14 px — admin padat data (§15A.4) */
+}
+
+.fi-header-heading {
+    color: var(--nuqth-ink);
+    letter-spacing: -0.015em;
+    font-weight: 700;
+}
+
+.fi-header-subheading,
+.fi-section-header-description,
+.fi-fo-field-wrp-helper-text,
+.fi-sc-text {
+    color: var(--nuqth-ink-muted);
+}
+
+/* Angka sejajar di tabel, badge, statistik (§15A.4) */
+.fi-ta,
+.fi-badge,
+.fi-wi-stats-overview-stat-value,
+.fi-in-text,
+.fi-sidebar-item-badge-ctn {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Kode, NIS, token: monospace pembeda 0/O 1/l */
+.fi-font-mono,
+code,
+kbd {
+    font-family: var(--nuqth-font-mono);
+}
+
+/* ---------- Elevasi datar (§15A.5 A) ---------- */
+.fi-section:not(.fi-section-not-contained),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-wi-chart .fi-section,
+.fi-simple-main,
+.fi-dropdown-panel,
+.fi-modal-window {
+    box-shadow: 0 0 0 1px var(--nuqth-border) !important;
+    border-radius: var(--nuqth-radius-card);
+}
+
+.fi-input-wrp {
+    border-radius: var(--nuqth-radius-control);
+    transition: box-shadow var(--nq-dur-1) var(--nq-ease);
+}
+
+.fi-input-wrp:not(.fi-disabled):focus-within {
+    box-shadow: 0 0 0 2px var(--nuqth-primary-bright) !important;
+}
+
+/* ---------- Topbar: permukaan putih + garis Toska–Emas tipis ---------- */
+.fi-topbar {
+    box-shadow: 0 1px 0 var(--nuqth-border) !important;
+    position: relative;
+}
+
+.fi-topbar::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--nuqth-primary) 0%, var(--nuqth-primary-bright) 70%, var(--nuqth-gold) 100%);
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+/* ---------- Sidebar: struktur brand Deep Toska (30%) ---------- */
+.fi-sidebar {
+    background-color: var(--nuqth-primary) !important;
+    color: #FFFFFF;
+}
+
+.fi-sidebar .fi-sidebar-header {
+    background-color: var(--nuqth-primary) !important;
+    box-shadow: none !important;
+}
+
+.fi-sidebar .fi-sidebar-nav {
+    scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+}
+
+.fi-sidebar .fi-sidebar-group-label {
+    color: rgb(255 255 255 / 0.86);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.fi-sidebar .fi-sidebar-group-btn .fi-icon,
+.fi-sidebar .fi-sidebar-group-collapse-btn,
+.fi-sidebar .fi-sidebar-group-dropdown-trigger-btn .fi-icon,
+.fi-sidebar .fi-sidebar-item-btn > .fi-icon {
+    color: rgb(255 255 255 / 0.78) !important;
+}
+
+.fi-sidebar .fi-sidebar-item-label {
+    color: #FFFFFF;
+}
+
+.fi-sidebar .fi-sidebar-item-btn {
+    transition: background-color var(--nq-dur-1) var(--nq-ease), transform var(--nq-dur-1) var(--nq-ease-press);
+}
+
+.fi-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover,
+.fi-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:focus-visible,
+.fi-sidebar .fi-sidebar-group-dropdown-trigger-btn:hover,
+.fi-sidebar .fi-sidebar-database-notifications-btn:hover {
+    background-color: rgb(255 255 255 / 0.1) !important;
+}
+
+.fi-sidebar .fi-sidebar-item-btn:active {
+    transform: scale(0.98);
+}
+
+/* Item aktif: latar terang lembut + indikator Emas hangat di kiri */
+.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: rgb(255 255 255 / 0.16) !important;
+    box-shadow: inset 3px 0 0 var(--nuqth-gold-warm);
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: #FFFFFF !important;
+    font-weight: 700;
+}
+
+.fi-sidebar .fi-sidebar-item-grouped-border-part,
+.fi-sidebar .fi-sidebar-item-grouped-border-part-not-first,
+.fi-sidebar .fi-sidebar-item-grouped-border-part-not-last {
+    background-color: rgb(255 255 255 / 0.45) !important;
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-grouped-border-part {
+    background-color: var(--nuqth-gold-warm) !important;
+}
+
+.fi-sidebar .fi-sidebar-footer,
+.fi-sidebar .fi-sidebar-header-controls::after {
+    border-color: rgb(255 255 255 / 0.15) !important;
+}
+
+.fi-sidebar .fi-icon-btn {
+    color: rgb(255 255 255 / 0.85);
+}
+
+/* ---------- Gerak mikro Zona Operasional (150–250 ms) ---------- */
+.fi-btn,
+.fi-icon-btn,
+.fi-link,
+.fi-tabs-item,
+.fi-ta-record,
+.fi-dropdown-list-item {
+    transition-property: background-color, border-color, color, box-shadow, transform, opacity;
+    transition-duration: var(--nq-dur-1);
+    transition-timing-function: var(--nq-ease);
+}
+
+/* Tactile press */
+.fi-btn:not([disabled]):active,
+.fi-icon-btn:not([disabled]):active,
+.fi-tabs-item:active {
+    transform: scale(0.97);
+    transition-timing-function: var(--nq-ease-press);
+}
+
+.fi-btn {
+    border-radius: var(--nuqth-radius-control);
+}
+
+/* Konten halaman masuk halus (juga setelah wire:navigate).
+   Hanya opacity: transform di leluhur merusak elemen position:fixed (modal, layar pindai). */
+.fi-page {
+    animation: nq-pudar var(--nq-dur-3) var(--nq-ease) both;
+}
+
+/* Perubahan warna badge status terasa cair */
+.fi-badge {
+    transition: background-color var(--nq-dur-2) var(--nq-ease), color var(--nq-dur-2) var(--nq-ease);
+}
+
+/* ---------- Kartu antrean persetujuan (contentGrid) ---------- */
+.fi-ta-content-grid .fi-ta-record {
+    background: var(--nuqth-surface);
+    box-shadow: 0 0 0 1px var(--nuqth-border) !important;
+    border-radius: var(--nuqth-radius-card);
+}
+
+.fi-ta-content-grid .fi-ta-record:hover {
+    box-shadow: 0 0 0 1px var(--nuqth-primary-bright) !important;
+    transform: translateY(-1px);
+}
+
+/* ---------- Empty state tabel Filament: ikon Toska ---------- */
+.fi-ta-empty-state-icon-bg,
+.fi-empty-state-icon-bg {
+    background-color: var(--nuqth-primary-soft) !important;
+}
+
+.fi-ta-empty-state-icon-bg .fi-icon,
+.fi-empty-state-icon-bg .fi-icon {
+    color: var(--nuqth-primary) !important;
+}
+
+/* ---------- Halaman Login & 2FA (Zona Showcase) ---------- */
+.fi-simple-layout {
+    position: relative;
+    isolation: isolate;
+    background:
+        radial-gradient(60rem 30rem at 110% -10%, rgb(20 160 148 / 0.12), transparent 60%),
+        radial-gradient(40rem 24rem at -10% 110%, rgb(212 175 55 / 0.1), transparent 60%),
+        var(--nuqth-canvas);
+}
+
+.fi-simple-main {
+    position: relative;
+    z-index: 1;
+    border-top: 4px solid var(--nuqth-primary);
+}
+
+.nq-login-hiasan {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.nq-login-hiasan svg {
+    position: absolute;
+    color: var(--nuqth-primary);
+}
+
+.nq-login-hiasan .nq-sirkuit path {
+    stroke-dasharray: 600;
+    stroke-dashoffset: 600;
+    animation: nq-garis 2.4s var(--nq-ease) 0.3s forwards;
+}
+
+.nq-login-hiasan .nq-simpul {
+    animation: nq-denyut 3.6s ease-in-out infinite;
+}
+
+/* Kartu login masuk bertahap: kartu → logo/judul → form (staggered entrance, CSS murni) */
+.fi-simple-main {
+    animation: nq-masuk 420ms var(--nq-ease) backwards;
+}
+
+.fi-simple-main .fi-simple-header,
+.fi-simple-main .fi-simple-page-content > * {
+    animation: nq-masuk 420ms var(--nq-ease) backwards;
+}
+
+.fi-simple-main .fi-simple-header { animation-delay: 90ms; }
+.fi-simple-main .fi-simple-page-content > * { animation-delay: 180ms; }
+
+/* Hero & pintasan Ringkasan: stagger per elemen (--i diisi di Blade).
+   fill-mode backwards agar efek hover (transform) tetap berlaku setelah animasi. */
+[data-nq-showcase] [data-nq-muncul] {
+    animation: nq-masuk 380ms var(--nq-ease) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nq-login-hiasan .nq-sirkuit path { stroke-dashoffset: 0; }
+}

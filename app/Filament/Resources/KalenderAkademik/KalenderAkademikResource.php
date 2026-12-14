@@ -8,6 +8,7 @@ use App\Filament\Resources\KalenderAkademik\Pages\CreateAgenda;
 use App\Filament\Resources\KalenderAkademik\Pages\EditAgenda;
 use App\Filament\Resources\KalenderAkademik\Pages\ListAgenda;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Models\KalenderEvent;
 use App\Models\Unit;
 use BackedEnum;
@@ -37,7 +38,7 @@ class KalenderAkademikResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendar;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Data Master';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
     protected static ?string $navigationLabel = 'Kalender Akademik';
 
@@ -49,7 +50,7 @@ class KalenderAkademikResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'judul';
 
-    protected static ?int $navigationSort = 30;
+    protected static ?int $navigationSort = 61;
 
     public static function form(Schema $schema): Schema
     {

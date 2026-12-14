@@ -7,10 +7,12 @@ use App\Enums\JenisKelamin;
 use App\Enums\JenisPegawai;
 use App\Enums\StatusKepegawaian;
 use App\Filament\Pages\DaftarWajah;
+use App\Filament\Pages\PusatImpor;
 use App\Filament\Resources\Pegawai\Pages\CreatePegawai;
 use App\Filament\Resources\Pegawai\Pages\EditPegawai;
 use App\Filament\Resources\Pegawai\Pages\ListPegawai;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\Pegawai;
 use BackedEnum;
@@ -42,7 +44,7 @@ class PegawaiResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBriefcase;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kepegawaian';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Sdm;
 
     protected static ?string $slug = 'pegawai';
 
@@ -108,6 +110,13 @@ class PegawaiResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateIcon(Heroicon::OutlinedIdentification)
+            ->emptyStateHeading('Belum ada data ustadz & tendik')
+            ->emptyStateDescription('Impor dari Excel agar akun ustadz langsung dibuatkan, atau tambah satu per satu.')
+            ->emptyStateActions([
+                Action::make('imporKosong')->label('Impor Data Pegawai')->icon(Heroicon::OutlinedArrowUpTray)
+                    ->visible(fn (): bool => PusatImpor::canAccess())->url(fn (): string => PusatImpor::getUrl()),
+            ])
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['user', 'unit']))
             ->columns([
                 TextColumn::make('user.name')->label('Nama')->searchable()->sortable(),

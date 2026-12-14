@@ -8,6 +8,7 @@ use App\Filament\Resources\JamPelajaran\Pages\CreateJamPelajaran;
 use App\Filament\Resources\JamPelajaran\Pages\EditJamPelajaran;
 use App\Filament\Resources\JamPelajaran\Pages\ListJamPelajaran;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\JamPelajaran;
 use BackedEnum;
@@ -34,7 +35,7 @@ class JamPelajaranResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Akademik';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
     protected static ?string $navigationLabel = 'Jam Pelajaran';
 
@@ -44,7 +45,7 @@ class JamPelajaranResource extends Resource
 
     protected static ?string $slug = 'jam-pelajaran';
 
-    protected static ?int $navigationSort = 40;
+    protected static ?int $navigationSort = 44;
 
     public static function form(Schema $schema): Schema
     {

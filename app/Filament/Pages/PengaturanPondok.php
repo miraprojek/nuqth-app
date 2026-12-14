@@ -7,6 +7,7 @@ use App\Actions\Sistem\UbahPengaturan;
 use App\Enums\Hari;
 use App\Enums\StatusPondok;
 use App\Filament\Concerns\RunsActions;
+use App\Filament\Support\GrupNavigasi;
 use App\Models\Yayasan;
 use App\Support\Settings;
 use BackedEnum;
@@ -42,7 +43,7 @@ class PengaturanPondok extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sistem & Pengaturan';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Sistem;
 
     protected static ?string $navigationLabel = 'Pengaturan Pondok';
 

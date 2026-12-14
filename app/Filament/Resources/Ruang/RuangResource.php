@@ -7,6 +7,7 @@ use App\Filament\Resources\Ruang\Pages\CreateRuang;
 use App\Filament\Resources\Ruang\Pages\EditRuang;
 use App\Filament\Resources\Ruang\Pages\ListRuang;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\Ruang;
 use BackedEnum;
@@ -30,7 +31,7 @@ class RuangResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Akademik';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Sdm;
 
     protected static ?string $navigationLabel = 'Ruang';
 
@@ -42,7 +43,7 @@ class RuangResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nama';
 
-    protected static ?int $navigationSort = 60;
+    protected static ?int $navigationSort = 50;
 
     public static function form(Schema $schema): Schema
     {

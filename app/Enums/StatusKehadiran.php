@@ -3,10 +3,12 @@
 namespace App\Enums;
 
 use Filament\Support\Contracts\HasColor;
+use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
+use Filament\Support\Icons\Heroicon;
 
 /** Status kehadiran santri per hari/sesi (SPEC §6.4). */
-enum StatusKehadiran: string implements HasColor, HasLabel
+enum StatusKehadiran: string implements HasColor, HasIcon, HasLabel
 {
     case Hadir = 'hadir';
     case Sakit = 'sakit';
@@ -33,6 +35,18 @@ enum StatusKehadiran: string implements HasColor, HasLabel
             self::Izin => 'warning',
             self::Alpa => 'danger',
             self::Dispensasi => 'gray',
+        };
+    }
+
+    /** Ikon pendamping warna agar status terbaca tanpa membedakan warna (SPEC §15A.3 butir 3). */
+    public function getIcon(): Heroicon
+    {
+        return match ($this) {
+            self::Hadir => Heroicon::OutlinedCheckCircle,
+            self::Sakit => Heroicon::OutlinedHeart,
+            self::Izin => Heroicon::OutlinedDocumentText,
+            self::Alpa => Heroicon::OutlinedXCircle,
+            self::Dispensasi => Heroicon::OutlinedBriefcase,
         };
     }
 

@@ -6,6 +6,7 @@ use App\Actions\Absensi\AbsenWajahMandiri;
 use App\Agent\ActionRunner;
 use App\Enums\JenisOrang;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\GrupNavigasi;
 use App\Models\AbsensiPegawai;
 use App\Models\AbsensiWajah;
 use App\Models\FaceEmbedding;
@@ -28,7 +29,7 @@ class AbsenWajahSaya extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFaceSmile;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kehadiran';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Sdm;
 
     protected static ?string $navigationLabel = 'Absen Masuk/Pulang';
 
@@ -36,7 +37,7 @@ class AbsenWajahSaya extends Page
 
     protected static ?string $slug = 'absen/wajah';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
     protected string $view = 'filament.pages.kehadiran.absen-wajah-saya';
 
