@@ -5,7 +5,7 @@
 | 0 Fondasi | SELESAI | 2026-12-13 | 72 test hijau, Pint & Larastan (level 6) lolos, `migrate:fresh --seed` bersih. CI belum diverifikasi di GitHub (repo belum ada). |
 | 1 Organisasi & akun | SELESAI | 2026-12-13 | 178 test hijau (termasuk matriks izin 19 peran), Pint & Larastan lolos, `migrate:fresh --seed` bersih, dicek manual di browser. Branch `fase-1-organisasi-akun`, belum di-push. |
 | 2 Master data & impor | SELESAI | 2026-12-13 | 240 test hijau (impor 500 santri + wali ≈ 2 detik), Pint & Larastan lolos, `migrate:fresh --seed --seeder=DemoSeeder` bersih (±35 detik), dicek manual di browser. Branch `fase-2-master-data`, belum di-push. |
-| 3 Kehadiran | 3A SELESAI · 3B BELUM | 2026-12-14 | 3A: 284 test hijau, Pint & Larastan lolos, `migrate:fresh --seed --seeder=DemoSeeder` bersih (±2 menit 10 detik). Belum dicek manual di browser HP. Branch `fase-3a-absensi`, belum di-push. 3B (RFID, wajah, geofence, kiosk) belum. |
+| 3 Kehadiran | 3A SELESAI · 3B BELUM | 2026-12-14 | 3A: 284 test hijau, Pint & Larastan lolos, `migrate:fresh --seed --seeder=DemoSeeder` bersih (±2 menit 10 detik). Dicek di browser 375px (1 kelas ±11 detik). Branch `fase-3a-absensi`, belum di-push. 3B (RFID, wajah, geofence, kiosk) belum. |
 | 4 Akademik & rapor | BELUM | | |
 | 5 Pembinaan | BELUM | | |
 | 6 Keuangan inti | BELUM | | |
@@ -30,7 +30,7 @@
 
 **Test yang ditambah (44, total 284)**: absen harian/sesi (wali kelas vs kelas lain, anggota kelas, libur kalender, bukan hari sekolah, efektif khusus, tanggal lampau → koreksi beralasan, ustadz lain ditolak, hari selain jadwal, pengganti hanya pada tanggalnya, QR ganda/kelas lain/palsu, **32 santri dalam < 45 query**, agent R1 jalan & R2 tertahan, dry-run tidak menyimpan), izin (alur lengkap + nomor + terlambat 40 menit, irisan izin, cakupan wali kelas, prefill keluar vs sakit), jurnal (kunci setelah verifikasi, verifikasi massal lintas unit ditolak), kelas kosong (jam, libur, hilang setelah diabsen), pengganti (pengampu sendiri, bentrok jam), piket, keamanan kelas, absensi pegawai, rekap (hari efektif, belum tercatat ≠ alpa, %), pola bolos (beruntun melompati Jumat), matriks akses 10 peran × 12 halaman, alur Livewire (Absen Saya, **simpan 32 santri + jurnal satu ketukan**, prefill izin & pindai kartu, koreksi beralasan, verifikasi jurnal, tugaskan pengganti, setujui izin + cetak surat, laporan + unduh Excel/PDF, kisi absensi pegawai, pengaturan kehadiran).
 
-**Belum diverifikasi**: pengecekan manual di browser pada lebar 375px (dan pengukuran waktu < 30 detik per kelas) belum dilakukan — masuk ke panel butuh sandi akun demo. Alur layar absen sudah diuji lewat Livewire; perilaku Alpine/kamera di HP sungguhan belum.
+**Verifikasi manual (browser 375×812, akun Ustadz demo)**: Absen Saya menampilkan 3 sesi hari ini; kelas 1B (30 santri) — tandai 1 Alpa + keterangan, 1 Sakit, isi materi jurnal, Simpan → kembali ke Absen Saya dengan lencana ✓ 30/30 dan Jurnal ✓, tersimpan 28 hadir/1 sakit/1 alpa + jurnal; **±11 detik** dari layar terbuka sampai tersimpan (termasuk jeda alat uji). Mode pindai di 3A: kartu santri lewat input pemindai USB → Hadir berlabel QR, kartu tak dikenal ditolak "Kartu bukan anggota kelas ini", sisanya otomatis Alpa; tanpa kamera muncul pesan cadangan. Tidak ada galat konsol. Kamera & `BarcodeDetector`/jsQR di HP sungguhan belum dicoba.
 
 **Tertunda / catatan**
 - Fase 3B: RFID, wajah, geofence/fake GPS, kiosk, absensi pegawai otomatis (D-032).
