@@ -115,6 +115,15 @@ return [
         'absensi.ambang_alpa_beruntun' => 2,
         'absensi.ambang_bolos_sesi' => 3,
         'absensi.toleransi_kembali_menit' => 15,
+
+        // Wajah, lokasi, kiosk, RFID (Fase 3B, D-039…D-046). Geofence: daftar {nama, lat, lng, radius_m}.
+        'absensi.geofence' => [],
+        'absensi.wajah_ambang' => 0.5, // jarak Euclid descriptor face-api; makin kecil makin ketat
+        'absensi.akurasi_gps_maks_m' => 100,
+        'absensi.kecepatan_maks_kmh' => 200,
+        'absensi.jam_batas_kedatangan' => '17:00', // batas datang pada hari terakhir libur
+        'absensi.jeda_tempel_detik' => 60,
+        'absensi.retensi_foto_bukti_hari' => 90,
     ],
 
     /*

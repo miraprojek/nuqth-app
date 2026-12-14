@@ -12,7 +12,9 @@ final class Masker
     public const HIDDEN = '[disembunyikan]';
 
     /** Kunci yang nilainya tidak pernah boleh dicatat (cocok persis). */
-    private const SECRET_KEYS = ['nik', 'nik_hash', 'otp', 'pin', 'kode_otp', 'rekening', 'nomor_rekening', 'catatan_kesehatan_terbatas'];
+    private const SECRET_KEYS = ['nik', 'nik_hash', 'otp', 'pin', 'kode_otp', 'rekening', 'nomor_rekening', 'catatan_kesehatan_terbatas',
+        // Biometrik & foto bukti mentah (Fase 3B): tidak pernah masuk audit/log.
+        'embedding', 'sampel', 'vector', 'foto', 'kode_aktivasi'];
 
     /** Bagian nama kunci yang menandakan rahasia. */
     private const SECRET_FRAGMENTS = ['password', 'sandi', 'token', 'secret', 'api_key', 'recovery_code'];

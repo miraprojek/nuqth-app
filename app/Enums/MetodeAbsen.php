@@ -4,7 +4,7 @@ namespace App\Enums;
 
 use Filament\Support\Contracts\HasLabel;
 
-/** Cara kehadiran dicatat (SPEC §7.3). RFID & wajah menyusul di Fase 3B. */
+/** Cara kehadiran dicatat (SPEC §7.3). */
 enum MetodeAbsen: string implements HasLabel
 {
     case Manual = 'manual';

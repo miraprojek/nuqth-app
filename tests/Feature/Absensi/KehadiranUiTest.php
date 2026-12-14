@@ -21,7 +21,6 @@ use App\Models\IzinSantri;
 use App\Models\JurnalMengajar;
 use App\Models\KalenderEvent;
 use App\Models\PenugasanPengganti;
-use App\Models\User;
 use Livewire\Livewire;
 
 beforeEach(fn () => hariUji());
@@ -62,14 +61,6 @@ it('membuka hanya halaman kehadiran yang diizinkan untuk peran', function (strin
         expect($this->get($url)->status())->toBe($harapan, "Peran {$peran} membuka {$url}");
     }
 })->with('peran_kehadiran');
-
-function masukSebagai(User $user): User
-{
-    $user->forceFill(['app_authentication_secret' => 'JBSWY3DPEHPK3PXP'])->save();
-    test()->actingAs($user);
-
-    return $user;
-}
 
 it('beranda Absen Saya menampilkan sesi ustadz hari ini dan statusnya', function () {
     $k = kelasAbsen(2);

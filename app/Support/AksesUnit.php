@@ -26,6 +26,13 @@ final class AksesUnit
             return null;
         }
 
+        if ($actor->perangkatId !== null) {
+            // Perangkat absen: unitnya sendiri; perangkat tanpa unit melayani semua unit.
+            $unit = DB::table('perangkat_absen')->where('id', $actor->perangkatId)->value('unit_id');
+
+            return is_numeric($unit) ? [(int) $unit] : null;
+        }
+
         if ($actor->userId === null) {
             return [];
         }

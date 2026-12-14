@@ -91,6 +91,21 @@ final class Aksi
         return $result;
     }
 
+    /**
+     * Isian form → input Action: enum menjadi nilai mentahnya, kosong/null dibuang.
+     * (Select dengan options(Enum::class) mengembalikan objek enum.)
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function polos(array $data): array
+    {
+        return array_filter(
+            array_map(fn (mixed $v): mixed => $v instanceof \BackedEnum ? $v->value : $v, $data),
+            fn (mixed $v): bool => $v !== null && $v !== '',
+        );
+    }
+
     public static function beritahuGagal(string $pesan): void
     {
         Notification::make()

@@ -11,6 +11,7 @@ enum Channel: string
     case Api = 'api';
     case Mcp = 'mcp';
     case System = 'system';
+    case Perangkat = 'perangkat';
 
     public function label(): string
     {
@@ -19,6 +20,7 @@ enum Channel: string
             self::Api => 'API',
             self::Mcp => 'MCP (AI agent)',
             self::System => 'Sistem',
+            self::Perangkat => 'Perangkat absen',
         };
     }
 }

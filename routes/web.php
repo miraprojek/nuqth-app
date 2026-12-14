@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\KembaliDariMasukSebagai;
+use App\Http\Controllers\Perangkat\ApiPerangkat;
+use App\Http\Controllers\Perangkat\LayarKiosk;
 use Illuminate\Support\Facades\Route;
 
 // Halaman publik (SPEC §11) — diisi lengkap di Fase 10.
@@ -13,3 +15,12 @@ Route::view('/portal', 'portal.index')->name('portal');
 Route::post('/admin/masuk-sebagai/kembali', KembaliDariMasukSebagai::class)
     ->middleware('auth')
     ->name('masuk-sebagai.kembali');
+
+// Mode Kiosk (SPEC §6.4): tablet gerbang, tanpa login pengguna; autentikasi = cookie perangkat.
+Route::get('/kiosk', [LayarKiosk::class, 'tampil'])->name('kiosk');
+Route::get('/kiosk/aktivasi/{kode}', [LayarKiosk::class, 'aktivasi'])->middleware('throttle:10,1')->name('kiosk.aktivasi');
+Route::prefix('kiosk')->middleware(['perangkat', 'throttle:perangkat'])->name('kiosk.')->group(function (): void {
+    Route::get('ping', [ApiPerangkat::class, 'ping'])->name('ping');
+    Route::post('tempel', [ApiPerangkat::class, 'tempel'])->name('tempel');
+    Route::post('wajah', [ApiPerangkat::class, 'wajah'])->name('wajah');
+});

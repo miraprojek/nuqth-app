@@ -48,6 +48,7 @@ it('alur izin keluar: ajukan, setujui bernomor, keluar, kembali terlambat', func
     expect($hasil->data['nomor'])->toBe('001/PP/IZN/XII/2026');
 
     hariUji('2026-12-14 09:05:00');
+    izinkanData($santri, 'gps'); // koordinat santri hanya disimpan bila wali mengizinkan GPS (D-043)
     jalankan(CatatGerbangIzin::class, $musyrif, ['izin_id' => $id, 'aksi' => 'keluar', 'lat' => -7.87, 'lng' => 111.46]);
     $izin = IzinSantri::query()->withoutGlobalScopes()->findOrFail($id);
     expect($izin->status->value)->toBe('keluar')

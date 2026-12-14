@@ -6,6 +6,7 @@ use App\Actions\Kepegawaian\UbahStatusPegawai;
 use App\Enums\JenisKelamin;
 use App\Enums\JenisPegawai;
 use App\Enums\StatusKepegawaian;
+use App\Filament\Pages\DaftarWajah;
 use App\Filament\Resources\Pegawai\Pages\CreatePegawai;
 use App\Filament\Resources\Pegawai\Pages\EditPegawai;
 use App\Filament\Resources\Pegawai\Pages\ListPegawai;
@@ -124,6 +125,12 @@ class PegawaiResource extends Resource
             ])
             ->recordActions([
                 EditAction::make(),
+                Action::make('wajah')
+                    ->label('Daftarkan wajah')
+                    ->icon(Heroicon::OutlinedFaceSmile)
+                    ->color('gray')
+                    ->visible(fn (Pegawai $record): bool => $record->is_aktif && (auth()->user()?->can('absensi_wajah.daftar') ?? false))
+                    ->url(fn (Pegawai $record): string => DaftarWajah::getUrl(['jenis' => 'pegawai', 'id' => $record->id])),
                 Action::make('status')
                     ->label(fn (Pegawai $record): string => $record->is_aktif ? 'Nonaktifkan' : 'Aktifkan')
                     ->icon(fn (Pegawai $record) => $record->is_aktif ? Heroicon::OutlinedNoSymbol : Heroicon::OutlinedCheckCircle)

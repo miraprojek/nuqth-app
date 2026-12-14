@@ -198,9 +198,72 @@ class PengaturanPondok extends Page
                                 TextInput::make('absensi.ambang_bolos_sesi')->label('Ambang bolos jam pelajaran (30 hari)')->numeric()->minValue(1)->maxValue(30)->required()->suffix('jam')
                                     ->helperText('Hadir harian tetapi alpa di jam pelajaran.'),
                                 TextInput::make('absensi.toleransi_kembali_menit')->label('Toleransi terlambat kembali izin')->numeric()->minValue(0)->maxValue(240)->required()->suffix('menit'),
+                                Repeater::make('absensi.geofence')
+                                    ->label('Area pondok (geofence)')
+                                    ->helperText('Absen wajah pegawai dari HP di luar area ini wajib foto + keterangan dan menunggu persetujuan. Kosong = absen wajah mandiri tidak bisa dipakai.')
+                                    ->schema([
+                                        TextInput::make('nama')->label('Nama area')->placeholder('mis. Kompleks putra')->required()->maxLength(100),
+                                        TextInput::make('lat')->label('Lintang')->numeric()->minValue(-90)->maxValue(90)->required()
+                                            ->suffixAction(
+                                                FilamentAction::make('lokasiSaya')
+                                                    ->label('Pakai lokasi saya')
+                                                    ->tooltip('Pakai lokasi saya')
+                                                    ->icon(Heroicon::OutlinedMapPin)
+                                                    ->alpineClickHandler(fn (TextInput $component): string => self::skripLokasiSaya($component->getStatePath())),
+                                            ),
+                                        TextInput::make('lng')->label('Bujur')->numeric()->minValue(-180)->maxValue(180)->required(),
+                                        TextInput::make('radius_m')->label('Radius')->numeric()->minValue(20)->maxValue(5000)->default(150)->required()->suffix('m'),
+                                    ])
+                                    ->itemLabel(fn (array $state): ?string => filled($state['lat'] ?? null) && filled($state['lng'] ?? null)
+                                        ? ($state['nama'] ?? 'Area').' · '.($state['radius_m'] ?? '?').' m'
+                                        : ($state['nama'] ?? null))
+                                    ->extraItemActions([
+                                        FilamentAction::make('peta')
+                                            ->label('Lihat di peta')
+                                            ->icon(Heroicon::OutlinedMap)
+                                            ->url(fn (array $arguments, Repeater $component): ?string => self::urlPeta($component->getRawItemState($arguments['item'])), shouldOpenInNewTab: true),
+                                    ])
+                                    ->columns(4)
+                                    ->maxItems(5)
+                                    ->defaultItems(0)
+                                    ->addActionLabel('Tambah area')
+                                    ->columnSpanFull(),
+                                TextInput::make('absensi.wajah_ambang')->label('Ambang kecocokan wajah')->numeric()->step(0.01)->minValue(0.3)->maxValue(0.7)->required()
+                                    ->helperText('Jarak maksimum antar-wajah. Lebih kecil = lebih ketat. Bawaan 0,5.'),
+                                TextInput::make('absensi.akurasi_gps_maks_m')->label('Akurasi GPS maksimum')->numeric()->minValue(10)->maxValue(1000)->required()->suffix('m')
+                                    ->helperText('Lebih buruk dari ini dianggap mencurigakan.'),
+                                TextInput::make('absensi.kecepatan_maks_kmh')->label('Kecepatan pindah maksimum')->numeric()->minValue(30)->maxValue(1000)->required()->suffix('km/jam')
+                                    ->helperText('Lompatan lokasi lebih cepat dari ini ditandai curiga fake GPS.'),
+                                TextInput::make('absensi.jam_batas_kedatangan')->label(fn (): string => 'Jam batas kedatangan '.istilah('santri'))->placeholder('17:00')->regex('/^([01]\d|2[0-3]):[0-5]\d$/')->required()
+                                    ->helperText('Pada hari terakhir libur. Lewat jam ini dihitung terlambat.'),
+                                TextInput::make('absensi.jeda_tempel_detik')->label('Jeda tempel ganda')->numeric()->minValue(5)->maxValue(3600)->required()->suffix('detik')
+                                    ->helperText('Tempel kartu/wajah berulang dalam jeda ini diabaikan.'),
+                                TextInput::make('absensi.retensi_foto_bukti_hari')->label('Simpan foto bukti absen lokasi')->numeric()->minValue(7)->maxValue(730)->required()->suffix('hari')
+                                    ->helperText('Setelah itu berkas foto dihapus otomatis; catatan absen tetap.'),
                             ]),
                     ]),
             ]);
+    }
+
+    /** Skrip Alpine: isi lintang/bujur baris repeater dari GPS browser. */
+    public static function skripLokasiSaya(string $pathLat): string
+    {
+        $pathLng = preg_replace('/\.lat$/', '.lng', $pathLat);
+
+        return "if (! navigator.geolocation) { alert('Browser tidak mendukung lokasi.'); return; }"
+            .' navigator.geolocation.getCurrentPosition('
+            ."p => { \$wire.set('{$pathLat}', p.coords.latitude.toFixed(7)); \$wire.set('{$pathLng}', p.coords.longitude.toFixed(7)); },"
+            ." e => alert('Lokasi tidak bisa dibaca: ' + e.message), { enableHighAccuracy: true, timeout: 15000 })";
+    }
+
+    /** @param  array<string, mixed>  $titik */
+    public static function urlPeta(array $titik): ?string
+    {
+        if (! is_numeric($titik['lat'] ?? null) || ! is_numeric($titik['lng'] ?? null)) {
+            return null;
+        }
+
+        return sprintf('https://www.openstreetmap.org/?mlat=%1$s&mlon=%2$s#map=17/%1$s/%2$s', $titik['lat'], $titik['lng']);
     }
 
     private static function unggahGambar(string $nama, string $label): FileUpload

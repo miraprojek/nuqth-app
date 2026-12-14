@@ -8,13 +8,16 @@ use App\Actions\Concerns\MengubahModel;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
+use App\Enums\JenisPersetujuanData;
 use App\Enums\StatusIzinSantri;
 use App\Models\IzinSantri;
+use App\Queries\PersetujuanBerlaku;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
  * Petugas mencatat santri keluar (izin disetujui) dan kembali, dengan GPS opsional (SPEC §6.4). R1.
+ * Koordinat hanya disimpan bila wali memberi persetujuan GPS (SPEC §14 UU PDP, D-043).
  * Kembali melewati rencana + toleransi ditandai terlambat.
  *
  * Input: izin_id, aksi (keluar|kembali), lat?, lng?.
@@ -65,6 +68,13 @@ final class CatatGerbangIzin extends Action
                 : 'Hanya '.mb_strtolower(istilah('santri')).' yang tercatat keluar yang bisa dicatat kembali.']);
         }
 
+        $peringatanGps = [];
+
+        if ((isset($input['lat']) || isset($input['lng'])) && ! app(PersetujuanBerlaku::class)->boleh($izin->santri_id, JenisPersetujuanData::Gps)) {
+            $input['lat'] = $input['lng'] = null;
+            $peringatanGps[] = 'Lokasi tidak disimpan: belum ada persetujuan '.mb_strtolower(istilah('wali')).' untuk GPS.';
+        }
+
         $data = $keluar
             ? ['status' => StatusIzinSantri::Keluar, 'aktual_keluar' => now(), 'petugas_keluar_id' => $actor->userId, 'lat_keluar' => $input['lat'] ?? null, 'lng_keluar' => $input['lng'] ?? null]
             : ['status' => StatusIzinSantri::Kembali, 'aktual_kembali' => now(), 'petugas_kembali_id' => $actor->userId, 'lat_kembali' => $input['lat'] ?? null, 'lng_kembali' => $input['lng'] ?? null];
@@ -72,7 +82,7 @@ final class CatatGerbangIzin extends Action
         [$before, $after] = $this->ubahModel($izin, $data);
 
         $terlambat = $izin->menitTerlambat();
-        $peringatan = ! $keluar && $terlambat > 0 ? ["{$izin->santri->nama} terlambat kembali {$terlambat} menit."] : [];
+        $peringatan = [...(! $keluar && $terlambat > 0 ? ["{$izin->santri->nama} terlambat kembali {$terlambat} menit."] : []), ...$peringatanGps];
 
         return ActionResult::ok(
             data: ['id' => $izin->id, 'status' => $izin->status->value, 'terlambat_menit' => $terlambat],

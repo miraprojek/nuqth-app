@@ -5,7 +5,7 @@
 | 0 Fondasi | SELESAI | 2026-12-13 | 72 test hijau, Pint & Larastan (level 6) lolos, `migrate:fresh --seed` bersih. CI belum diverifikasi di GitHub (repo belum ada). |
 | 1 Organisasi & akun | SELESAI | 2026-12-13 | 178 test hijau (termasuk matriks izin 19 peran), Pint & Larastan lolos, `migrate:fresh --seed` bersih, dicek manual di browser. Branch `fase-1-organisasi-akun`, belum di-push. |
 | 2 Master data & impor | SELESAI | 2026-12-13 | 240 test hijau (impor 500 santri + wali ≈ 2 detik), Pint & Larastan lolos, `migrate:fresh --seed --seeder=DemoSeeder` bersih (±35 detik), dicek manual di browser. Branch `fase-2-master-data`, belum di-push. |
-| 3 Kehadiran | 3A SELESAI · 3B BELUM | 2026-12-14 | 3A: 284 test hijau, Pint & Larastan lolos, `migrate:fresh --seed --seeder=DemoSeeder` bersih (±2 menit 10 detik). Dicek di browser 375px (1 kelas ±11 detik). Branch `fase-3a-absensi`, belum di-push. 3B (RFID, wajah, geofence, kiosk) belum. |
+| 3 Kehadiran | SELESAI (3A + 3B) | 2026-12-14 | 3A: 284 test hijau, branch `fase-3a-absensi`. 3B (geofence, absen wajah + embedding terenkripsi, antrean absen lokasi, deteksi fake GPS, kiosk, kedatangan santri, kartu RFID + API perangkat bertoken, persetujuan wali GPS/wajah): 341 test hijau, Pint & Larastan lolos, `migrate:fresh --seed --seeder=DemoSeeder` bersih. Dicek di browser 375px + curl API perangkat. Branch `fase-3b-wajah-lokasi`, belum di-push. |
 | 4 Akademik & rapor | BELUM | | |
 | 5 Pembinaan | BELUM | | |
 | 6 Keuangan inti | BELUM | | |
@@ -117,3 +117,10 @@
 - Ambang "transaksi besar" dan daftar penyetuju.
 - Rutinitas agent yang boleh R1 otomatis pada bulan pertama.
 - Format rapor diniyah per unit.
+
+## Log Fase 3B — Wajah, Lokasi, Kiosk, RFID (2026-12-14)
+
+- **Test**: 341 hijau (tambahan: WajahGeoTest, WajahLokasiTest 20, PerangkatApiTest 14, WajahLokasiUiTest 16, cek data demo 3B di SeederTest). Pint & Larastan lolos.
+- **Embedding wajah** dihapus permanen saat persetujuan dicabut / wajah dihapus (keputusan pemilik produk, pengecualian aturan soft delete). Riwayat persetujuan, absen, dan audit tetap ada.
+- **Verifikasi browser (375×812, akun Admin Unit demo)**: antrean Absen Wajah & Lokasi (6 menunggu, alasan fake GPS tampil, foto bukti lewat URL bertanda tangan → 200 image/jpeg no-store), setujui → tercatat Dinas Luar; Perangkat Absen → tambah pembaca RFID → token tampil sekali. curl `/api/perangkat/v1`: ping ok, tempel pegawai → masuk, tempel ganda → "sudah ditempel", kartu asing ditolak, token salah 401. Uji ini menemukan & memperbaiki: Select enum mengirim objek enum ke Action (helper `Aksi::polos`), modal kredensial meluber di layar sempit.
+- **Belum dicek**: kamera & GPS di HP sungguhan (face-api di browser), aktivasi kiosk dan layar kiosk di tablet sungguhan, tampilan modal kredensial setelah perbaikan (belum dilihat ulang di browser). DECISIONS.md D-039…D-046 belum ditulis.

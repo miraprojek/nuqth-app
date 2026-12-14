@@ -67,6 +67,7 @@ class DemoSeeder extends Seeder
         $this->akun($units['TMI']);
         $this->call(DemoMasterDataSeeder::class);
         $this->call(DemoKehadiranSeeder::class);
+        $this->call(DemoWajahLokasiSeeder::class);
     }
 
     /**

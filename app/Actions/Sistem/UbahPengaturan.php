@@ -25,12 +25,16 @@ use Illuminate\Validation\Rule;
 final class UbahPengaturan extends Action
 {
     /** Pengaturan bernilai daftar (bukan teks). */
-    public const KUNCI_DAFTAR = ['pondok.sponsor_kartu', 'pondok.rekening', 'absensi.hari_sekolah'];
+    public const KUNCI_DAFTAR = ['pondok.sponsor_kartu', 'pondok.rekening', 'absensi.hari_sekolah', 'absensi.geofence'];
 
     /** Pengaturan bernilai bilangan bulat. */
     public const KUNCI_ANGKA = [
         'absensi.ambang_alpa_30_hari', 'absensi.ambang_alpa_beruntun', 'absensi.ambang_bolos_sesi', 'absensi.toleransi_kembali_menit',
+        'absensi.akurasi_gps_maks_m', 'absensi.kecepatan_maks_kmh', 'absensi.jeda_tempel_detik', 'absensi.retensi_foto_bukti_hari',
     ];
+
+    /** Pengaturan bernilai desimal. */
+    public const KUNCI_DESIMAL = ['absensi.wajah_ambang'];
 
     public function __construct(private readonly Settings $settings) {}
 
@@ -72,7 +76,7 @@ final class UbahPengaturan extends Action
         }
 
         foreach (self::kunciTerdaftar() as $key) {
-            if (! in_array($key, [...self::KUNCI_DAFTAR, ...self::KUNCI_ANGKA], true)) {
+            if (! in_array($key, [...self::KUNCI_DAFTAR, ...self::KUNCI_ANGKA, ...self::KUNCI_DESIMAL], true)) {
                 $rules["values.{$key}"] = ['nullable', 'string', 'max:500'];
             }
         }
@@ -101,6 +105,17 @@ final class UbahPengaturan extends Action
             'values.absensi.ambang_alpa_beruntun' => ['sometimes', 'integer', 'between:1,30'],
             'values.absensi.ambang_bolos_sesi' => ['sometimes', 'integer', 'between:1,30'],
             'values.absensi.toleransi_kembali_menit' => ['sometimes', 'integer', 'between:0,240'],
+            'values.absensi.geofence' => ['nullable', 'array', 'max:5'],
+            'values.absensi.geofence.*.nama' => ['required', 'string', 'max:100'],
+            'values.absensi.geofence.*.lat' => ['required', 'numeric', 'between:-90,90'],
+            'values.absensi.geofence.*.lng' => ['required', 'numeric', 'between:-180,180'],
+            'values.absensi.geofence.*.radius_m' => ['required', 'integer', 'between:20,5000'],
+            'values.absensi.wajah_ambang' => ['sometimes', 'numeric', 'between:0.3,0.7'],
+            'values.absensi.akurasi_gps_maks_m' => ['sometimes', 'integer', 'between:10,1000'],
+            'values.absensi.kecepatan_maks_kmh' => ['sometimes', 'integer', 'between:30,1000'],
+            'values.absensi.jam_batas_kedatangan' => ['sometimes', 'date_format:H:i'],
+            'values.absensi.jeda_tempel_detik' => ['sometimes', 'integer', 'between:5,3600'],
+            'values.absensi.retensi_foto_bukti_hari' => ['sometimes', 'integer', 'between:7,730'],
         ]);
     }
 
@@ -152,6 +167,19 @@ final class UbahPengaturan extends Action
     {
         if (in_array($key, self::KUNCI_ANGKA, true)) {
             return is_numeric($value) ? (int) $value : $value;
+        }
+
+        if (in_array($key, self::KUNCI_DESIMAL, true)) {
+            return is_numeric($value) ? round((float) $value, 3) : $value;
+        }
+
+        if ($key === 'absensi.geofence') {
+            return array_values(array_map(fn (mixed $titik): array => [
+                'nama' => trim((string) ($titik['nama'] ?? '')),
+                'lat' => round((float) ($titik['lat'] ?? 0), 7),
+                'lng' => round((float) ($titik['lng'] ?? 0), 7),
+                'radius_m' => (int) ($titik['radius_m'] ?? 0),
+            ], array_filter(is_array($value) ? $value : [], 'is_array')));
         }
 
         if ($key === 'absensi.hari_sekolah') {

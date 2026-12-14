@@ -1,6 +1,11 @@
 <?php
 
+use App\Actions\Absensi\AktifkanKiosk;
+use App\Actions\Absensi\BuatPerangkat;
+use App\Actions\Absensi\CatatPersetujuanData;
+use App\Actions\Absensi\DaftarkanWajah;
 use App\Actions\Action;
+use App\Actions\Sistem\UbahPengaturan;
 use App\Agent\ActionResult;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
@@ -21,6 +26,7 @@ use App\Models\KelasSantri;
 use App\Models\Mapel;
 use App\Models\MapelKelas;
 use App\Models\Pegawai;
+use App\Models\PerangkatAbsen;
 use App\Models\Santri;
 use App\Models\TahunAjaran;
 use App\Models\Unit;
@@ -29,6 +35,7 @@ use App\Support\Peran;
 use Carbon\CarbonImmutable;
 use Database\Seeders\PeranSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
@@ -237,7 +244,7 @@ function mapelKelasUji(Kelas $kelas, ?Pegawai $pengampu = null, string $kode = '
 /** Senin, 14 Desember 2026 pukul 08.00 — hari sekolah bawaan (Sabtu–Kamis). */
 function hariUji(string $waktu = '2026-12-14 08:00:00'): void
 {
-    Illuminate\Support\Carbon::setTestNow($waktu);
+    Carbon::setTestNow($waktu);
     CarbonImmutable::setTestNow($waktu);
 }
 
@@ -277,4 +284,105 @@ function kelasAbsen(int $jumlahSantri = 3, ?Unit $unit = null, string $nama = '7
 function entriAbsen(array $santri, array $kecuali = [], string $bawaan = 'hadir'): array
 {
     return array_map(fn (Santri $s): array => ['santri_id' => $s->id, 'status' => $kecuali[$s->id] ?? $bawaan], $santri);
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helper Fase 3B (wajah, lokasi, perangkat).
+|--------------------------------------------------------------------------
+*/
+
+const LAT_PONDOK = -7.8687;
+const LNG_PONDOK = 111.4621;
+
+/**
+ * Vektor wajah SINTETIS 128 angka (ternormalisasi), deterministik per benih.
+ *
+ * @return list<float>
+ */
+function vektorWajah(int $benih): array
+{
+    mt_srand($benih);
+    $v = [];
+    for ($i = 0; $i < 128; $i++) {
+        $v[] = (mt_rand() / mt_getrandmax()) * 2 - 1;
+    }
+    $norma = sqrt(array_sum(array_map(fn (float $x): float => $x * $x, $v)));
+
+    return array_map(fn (float $x): float => round($x / $norma, 6), $v);
+}
+
+/**
+ * Geser vektor sedikit (derau seragam ±besar/2), meniru jepretan lain dari wajah yang sama.
+ *
+ * @param  list<float>  $v
+ * @return list<float>
+ */
+function geserVektor(array $v, float $besar = 0.02, int $benih = 7): array
+{
+    mt_srand($benih);
+
+    return array_map(fn (float $x): float => round($x + ((mt_rand() / mt_getrandmax()) - 0.5) * $besar, 6), $v);
+}
+
+/** Catat persetujuan wali (gps/wajah) untuk santri. */
+function izinkanData(Santri $santri, string ...$jenis): void
+{
+    foreach ($jenis ?: ['gps', 'wajah'] as $j) {
+        jalankan(CatatPersetujuanData::class, Actor::system(), [
+            'santri_id' => $santri->id, 'jenis' => $j, 'status' => 'diberikan', 'cara' => 'formulir_kertas',
+        ]);
+    }
+}
+
+function aturGeofence(int $radius = 300): void
+{
+    jalankan(UbahPengaturan::class, Actor::system(), ['values' => ['absensi' => [
+        'geofence' => [['nama' => 'Kompleks pondok', 'lat' => LAT_PONDOK, 'lng' => LNG_PONDOK, 'radius_m' => $radius]],
+    ]]]);
+}
+
+/**
+ * Daftarkan wajah sintetis untuk santri/pegawai.
+ *
+ * @return list<float> vektor dasar
+ */
+function daftarkanWajahUji(Santri|Pegawai $orang, int $benih): array
+{
+    $v = vektorWajah($benih);
+    $santri = $orang instanceof Santri;
+
+    jalankan(DaftarkanWajah::class, Actor::system(), [
+        'person_type' => $santri ? 'santri' : 'pegawai',
+        'person_id' => $orang->id,
+        'sampel' => [geserVektor($v, 0.02, 1), geserVektor($v, 0.02, 2), geserVektor($v, 0.02, 3)],
+        'persetujuan_diri' => ! $santri,
+    ]);
+
+    return $v;
+}
+
+/**
+ * Perangkat + token Bearer siap pakai (kiosk sudah diaktifkan).
+ *
+ * @return array{perangkat: PerangkatAbsen, token: string}
+ */
+function perangkatUji(string $jenis = 'pembaca_rfid', string $mode = 'harian', ?Unit $unit = null): array
+{
+    $hasil = jalankan(BuatPerangkat::class, Actor::system(), array_filter([
+        'nama' => "Perangkat {$jenis} {$mode}", 'jenis' => $jenis, 'mode' => $mode, 'unit_id' => $unit?->id,
+    ]));
+    $id = (int) $hasil->data['id'];
+    $token = $hasil->data['token'] ?? (string) jalankan(AktifkanKiosk::class, Actor::perangkat($id), ['kode' => $hasil->data['kode_aktivasi']])->data['token'];
+
+    return ['perangkat' => PerangkatAbsen::query()->withoutGlobalScopes()->findOrFail($id), 'token' => $token];
+}
+
+/** Masuk sebagai user (2FA dianggap terpasang). */
+function masukSebagai(User $user): User
+{
+    $user->forceFill(['app_authentication_secret' => 'JBSWY3DPEHPK3PXP'])->save();
+    test()->actingAs($user);
+
+    return $user;
 }

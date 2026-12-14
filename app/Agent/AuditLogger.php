@@ -28,6 +28,7 @@ final class AuditLogger
             'after' => $result->after === null ? null : Masker::payload($result->after),
             'meta' => array_filter([
                 'title' => $action->title(),
+                'perangkat_id' => $actor->perangkatId,
                 'input' => Masker::payload($input),
                 'warnings' => $result->warnings ?: null,
             ]),

@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\Auth\Profil;
 use App\Filament\Pages\PengaturanPondok;
 use App\Http\Controllers\CetakDokumen;
+use App\Http\Controllers\FotoBuktiAbsen;
 use App\Http\Controllers\UnduhLaporanKehadiran;
 use App\Http\Middleware\PastikanKeamananAkun;
 use App\Http\Middleware\WajibkanDuaLangkah;
@@ -51,7 +52,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(fn (): string => (string) pengaturan('pondok.nama', config('app.name')))
             ->brandLogo(fn (): ?string => self::urlLogo())
             ->brandLogoHeight('2.5rem')
-            ->navigationGroups(['Kehadiran', 'Kesantrian', 'Akademik', 'Kepegawaian', 'Data Master', 'Sistem & Pengaturan'])
+            ->navigationGroups(['Kehadiran', 'Perangkat & Kartu', 'Kesantrian', 'Akademik', 'Kepegawaian', 'Data Master', 'Sistem & Pengaturan'])
             ->colors([
                 'primary' => Color::Emerald,
             ])
@@ -83,6 +84,7 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('cetak/surat-mutasi/{mutasi}', [CetakDokumen::class, 'suratMutasi'])->name('cetak.surat-mutasi');
                 Route::get('cetak/surat-izin/{izin}', [CetakDokumen::class, 'suratIzin'])->name('cetak.surat-izin');
                 Route::get('laporan/kehadiran.{format}', UnduhLaporanKehadiran::class)->name('laporan.kehadiran');
+                Route::get('absensi-lokasi/{absensiWajah}/foto', FotoBuktiAbsen::class)->middleware('signed')->name('absensi-lokasi.foto');
             })
             ->authMiddleware([
                 Authenticate::class,

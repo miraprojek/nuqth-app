@@ -2,6 +2,16 @@
     @include('filament.pages.kehadiran._gaya')
 
     <div class="nq">
+        @if (\App\Filament\Pages\AbsenWajahSaya::canAccess())
+            <a class="nq-kartu" href="{{ \App\Filament\Pages\AbsenWajahSaya::getUrl() }}" wire:navigate style="margin-bottom:.75rem; display:block">
+                <div class="nq-kartu-atas">
+                    <div class="nq-judul">📷 Absen masuk/pulang</div>
+                    <span class="nq-lencana nq-l-biru">Wajah & lokasi</span>
+                </div>
+                <div class="nq-redup">Absen kehadiran Anda sendiri dari HP.</div>
+            </a>
+        @endif
+
         @if ($bukanPegawai && $pilihanKelas === [])
             <div class="nq-kosong">Akun ini belum terhubung ke data pegawai, sehingga tidak punya jadwal mengajar.</div>
         @endif

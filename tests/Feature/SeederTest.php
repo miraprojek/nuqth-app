@@ -1,15 +1,22 @@
 <?php
 
+use App\Models\AbsensiWajah;
 use App\Models\AuditLog;
+use App\Models\FaceEmbedding;
 use App\Models\FeatureFlag;
 use App\Models\Jadwal;
 use App\Models\KalenderEvent;
+use App\Models\KartuRfid;
+use App\Models\KedatanganSantri;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
 use App\Models\Pegawai;
+use App\Models\PerangkatAbsen;
+use App\Models\PersetujuanData;
 use App\Models\Santri;
 use App\Models\Setting;
 use App\Models\TahunAjaran;
+use App\Models\TempelRfid;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\Wali;
@@ -84,4 +91,15 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
     foreach (Kelas::query()->get() as $kelas) {
         expect($kelas->jumlahAnggotaAktif())->toBe(30);
     }
+
+    // Fase 3B: wajah, lokasi, perangkat (tetap sekali walau seeder dijalankan dua kali).
+    expect(PerangkatAbsen::query()->withoutGlobalScopes()->count())->toBe(2)
+        ->and(AbsensiWajah::query()->withoutGlobalScopes()->where('status_persetujuan', 'menunggu')->count())->toBe(6)
+        ->and(AbsensiWajah::query()->withoutGlobalScopes()->where('flag_fakegps', true)->count())->toBe(2)
+        ->and(FaceEmbedding::query()->count())->toBeGreaterThan(100)
+        ->and(KartuRfid::query()->withoutGlobalScopes()->where('pemilik_type', 'santri')->count())->toBe(60)
+        ->and(TempelRfid::query()->withoutGlobalScopes()->count())->toBeGreaterThan(200)
+        ->and(KedatanganSantri::query()->withoutGlobalScopes()->where('terlambat', true)->count())->toBeGreaterThan(0)
+        ->and(PersetujuanData::query()->where('status', 'dicabut')->count())->toBe(1)
+        ->and(pengaturan('absensi.geofence'))->toHaveCount(2);
 });

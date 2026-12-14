@@ -26,6 +26,7 @@ readonly class Actor
         public Risk $maxDirectRisk = Risk::R3,
         public ?string $ip = null,
         public ?string $userAgent = null,
+        public ?int $perangkatId = null,
     ) {}
 
     /**
@@ -89,6 +90,20 @@ readonly class Actor
             permissions: $permissions,
             maxDirectRisk: $maxDirectRisk,
         );
+    }
+
+    /**
+     * Actor untuk perangkat absen (kiosk/pembaca RFID) yang lolos token perangkat (D-042).
+     * Tidak punya penanggung jawab manusia; Action perangkat memeriksa `perangkatId` sendiri.
+     */
+    public static function perangkat(int $perangkatId, ?string $ip = null, ?string $userAgent = null): self
+    {
+        return new self(userId: null, channel: Channel::Perangkat, ip: $ip, userAgent: $userAgent, perangkatId: $perangkatId);
+    }
+
+    public function isPerangkat(): bool
+    {
+        return $this->perangkatId !== null;
     }
 
     public function isAgent(): bool
