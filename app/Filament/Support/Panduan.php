@@ -4,12 +4,16 @@ namespace App\Filament\Support;
 
 use App\Filament\Pages\AbsenKelas;
 use App\Filament\Pages\AbsenSaya;
+use App\Filament\Pages\InputNilai;
 use App\Filament\Pages\PusatImpor;
+use App\Filament\Pages\RaporKelas;
 use App\Filament\Resources\AbsensiWajah\AbsensiWajahResource;
 use App\Filament\Resources\IzinSantri\IzinSantriResource;
 use App\Filament\Resources\JurnalMengajar\JurnalMengajarResource;
 use App\Filament\Resources\KartuRfid\KartuRfidResource;
 use App\Filament\Resources\PerangkatAbsen\PerangkatAbsenResource;
+use App\Filament\Resources\Soal\SoalResource;
+use App\Filament\Resources\Ujian\UjianResource;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -29,6 +33,10 @@ final class Panduan
         PerangkatAbsenResource::class => ['judul' => 'Perangkat absen & kiosk', 'view' => 'panduan.perangkat-absen'],
         KartuRfidResource::class => ['judul' => 'Kartu RFID', 'view' => 'panduan.kartu-rfid'],
         PusatImpor::class => ['judul' => 'Pusat Impor Data', 'view' => 'panduan.pusat-impor'],
+        InputNilai::class => ['judul' => 'Input nilai', 'view' => 'panduan.input-nilai'],
+        SoalResource::class => ['judul' => 'Bank soal', 'view' => 'panduan.bank-soal'],
+        UjianResource::class => ['judul' => 'Ujian & CBT', 'view' => 'panduan.ujian'],
+        RaporKelas::class => ['judul' => 'Rapor & legger', 'view' => 'panduan.rapor-kelas'],
     ];
 
     /**

@@ -23,6 +23,7 @@ use App\Models\Jadwal;
 use App\Models\JamPelajaran;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
+use App\Models\KomponenNilai;
 use App\Models\Mapel;
 use App\Models\MapelKelas;
 use App\Models\Pegawai;
@@ -385,4 +386,67 @@ function masukSebagai(User $user): User
     test()->actingAs($user);
 
     return $user;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helper Fase 4 (akademik & rapor)
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * Kelas siap dinilai: santri, ustadz pengampu (akun), mapel diniyah (KKM 70) dan komponen bawaan unit.
+ *
+ * @return array{unit: Unit, kelas: Kelas, santri: list<Santri>, ustadz: Pegawai, mk: MapelKelas, komponen: array<string, int>}
+ */
+function kelasNilai(int $jumlahSantri = 3, ?Unit $unit = null, string $nama = '7A'): array
+{
+    $unit ??= unit('SMP', 'smp');
+    $kelas = kelasUji($unit, nama: $nama);
+    $santri = [];
+
+    for ($i = 1; $i <= $jumlahSantri; $i++) {
+        $santri[] = santriUji($unit, $kelas, ['nama' => sprintf('Santri %s %02d', $nama, $i)]);
+    }
+
+    $ustadz = ustadzUji($unit);
+    $mk = mapelKelasUji($kelas, $ustadz);
+
+    foreach (KomponenNilai::BAWAAN as $i => $k) {
+        KomponenNilai::query()->firstOrCreate(['unit_id' => $unit->id, 'kode' => $k['kode']], [...$k, 'urutan' => $i + 1, 'is_aktif' => true]);
+    }
+
+    return [
+        'unit' => $unit,
+        'kelas' => $kelas,
+        'santri' => $santri,
+        'ustadz' => $ustadz,
+        'mk' => $mk,
+        'komponen' => KomponenNilai::query()->where('unit_id', $unit->id)->pluck('id', 'kode')->map(fn ($id): int => (int) $id)->all(),
+    ];
+}
+
+/**
+ * Entri SimpanNilai: angka sama untuk semua komponen berlaku (diniyah: tanpa praktik).
+ *
+ * @param  list<Santri>  $santri
+ * @param  array<string, int>  $komponen
+ * @param  array<int, float|int|null>  $angkaPerSantri  indeks santri => angka
+ * @return list<array{santri_id: int, komponen_nilai_id: int, angka: float|int|null}>
+ */
+function entriNilai(array $santri, array $komponen, array $angkaPerSantri, array $kecualiKomponen = ['praktik']): array
+{
+    $entri = [];
+
+    foreach ($santri as $i => $s) {
+        foreach ($komponen as $kode => $id) {
+            if (in_array($kode, $kecualiKomponen, true)) {
+                continue;
+            }
+
+            $entri[] = ['santri_id' => $s->id, 'komponen_nilai_id' => $id, 'angka' => $angkaPerSantri[$i] ?? null];
+        }
+    }
+
+    return $entri;
 }

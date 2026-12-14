@@ -1,0 +1,71 @@
+/*
+ * Halaman verifikasi SKL publik — Zona Showcase ringan (SPEC §15A.8): satu gerak masuk & lencana yang
+ * "menggambar diri" (stroke-dashoffset), murni CSS. Warna dari tokens.css; status selalu ikon + teks.
+ */
+.nq-verif-kartu {
+    --verif-warna: var(--nuqth-primary);
+    --verif-latar: var(--nuqth-primary-soft);
+    background: var(--nuqth-surface);
+    border: 1px solid var(--nuqth-border);
+    border-top: 4px solid var(--verif-warna);
+    border-radius: var(--nuqth-radius-card);
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+    box-shadow: 0 1px 2px rgb(11 40 36 / 0.04), 0 12px 32px -16px rgb(0 109 99 / 0.25);
+    animation: nq-masuk var(--nq-dur-3) var(--nq-ease) both;
+}
+
+.nq-verif-valid { --verif-warna: var(--status-ok); --verif-latar: var(--status-ok-bg); }
+.nq-verif-dicabut,
+.nq-verif-tidak_ditemukan { --verif-warna: var(--status-danger); --verif-latar: var(--status-danger-bg); }
+
+/* Garis emas tipis sebagai aksen wibawa dokumen resmi (emas hanya aksen). */
+.nq-verif-valid { box-shadow: 0 0 0 1px var(--nuqth-gold-soft), 0 12px 32px -16px rgb(0 109 99 / 0.3); }
+
+.nq-verif-lencana {
+    display: inline-grid;
+    place-items: center;
+    width: 112px;
+    height: 112px;
+    border-radius: 9999px;
+    background: var(--verif-latar);
+    animation: nq-pop 420ms var(--nq-ease) 380ms both;
+}
+
+.nq-verif-lencana svg { overflow: visible; }
+
+.nq-verif-cincin,
+.nq-verif-tanda {
+    fill: none;
+    stroke: var(--verif-warna);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.nq-verif-cincin { stroke-width: 4; stroke-dasharray: 277; stroke-dashoffset: 277; animation: nq-garis 520ms var(--nq-ease) 60ms forwards; }
+.nq-verif-tanda { stroke-width: 7; stroke-dasharray: 90; stroke-dashoffset: 90; animation: nq-garis 360ms var(--nq-ease) 420ms forwards; }
+
+.nq-verif-judul { margin-top: 1rem; font-size: 1.5rem; font-weight: 700; color: var(--verif-warna); letter-spacing: -0.01em; }
+.nq-verif-sub { margin-top: 0.375rem; color: var(--nuqth-ink-muted); font-size: 0.9375rem; }
+
+.nq-verif-data {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--nuqth-border);
+    text-align: left;
+}
+
+.nq-verif-data > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 0;
+    border-bottom: 1px solid var(--nuqth-border);
+}
+
+.nq-verif-data dt { color: var(--nuqth-ink-muted); font-size: 0.875rem; }
+.nq-verif-data dd { font-weight: 600; text-align: right; }
+
+@media (prefers-reduced-motion: reduce) {
+    .nq-verif-cincin,
+    .nq-verif-tanda { stroke-dashoffset: 0; animation: none; }
+}

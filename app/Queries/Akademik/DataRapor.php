@@ -1,0 +1,208 @@
+<?php
+
+namespace App\Queries\Akademik;
+
+use App\Enums\Semester;
+use App\Enums\StatusKehadiran;
+use App\Models\Kelas;
+use App\Models\MapelKelas;
+use App\Models\Pegawai;
+use App\Models\PengaturanRapor;
+use App\Models\TahunAjaran;
+use App\Models\Unit;
+use App\Support\Akademik\HitungNilai;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Rekap nilai satu kelas per semester untuk rapor & legger (SPEC §6.3): semua mapel, nilai rapor
+ * (setelah remedial), predikat, ketuntasan, rata-rata, peringkat, dan rekap kehadiran.
+ *
+ * @phpstan-type MapelRapor array{mapel_kelas_id: int, kode: string, nama: string, nama_arab: string|null, kelompok: string, kkm: int, final: bool, pengampu: string|null}
+ * @phpstan-type NilaiRapor array{nilai: float|null, predikat: string|null, predikat_label: string|null, predikat_arab: string|null, tuntas: bool|null, deskripsi: string|null}
+ * @phpstan-type SantriRapor array{santri_id: int, nis: string, nisn: string|null, nama: string, nilai: array<int, NilaiRapor>, jumlah: float, rata: float|null, peringkat: int|null, tuntas_semua: bool, kehadiran: array{sakit: int, izin: int, alpa: int}}
+ * @phpstan-type Rekap array{kelas: Kelas, semester: Semester, tahun_ajaran: TahunAjaran, pengaturan: PengaturanRapor, mapel: list<MapelRapor>, santri: list<SantriRapor>, semua_final: bool}
+ */
+final class DataRapor
+{
+    public function __construct(private readonly LembarNilai $lembar) {}
+
+    /** @return Rekap */
+    public function kelas(Kelas $kelas, Semester $semester): array
+    {
+        $ta = TahunAjaran::query()->withoutGlobalScopes()->findOrFail($kelas->tahun_ajaran_id);
+        $pengaturan = PengaturanRapor::untukUnit($kelas->unit_id);
+
+        $daftarMk = MapelKelas::query()->withoutGlobalScopes()
+            ->where('kelas_id', $kelas->id)
+            ->with(['mapel' => fn ($query) => $query->withoutGlobalScopes(), 'pengampu' => fn ($query) => $query->withoutGlobalScopes()->with('user')])
+            ->get()
+            ->sortBy(fn (MapelKelas $mk): string => sprintf('%s-%03d-%s', $mk->mapel->kelompok->value === 'diniyah' ? '0' : '1', $mk->mapel->urutan ?? 0, $mk->mapel->nama))
+            ->values();
+
+        $mapel = [];
+        $santri = [];
+
+        foreach ($this->lembar->santri($kelas->id) as $s) {
+            $santri[$s['id']] = [
+                'santri_id' => $s['id'],
+                'nis' => $s['nis'],
+                'nisn' => null,
+                'nama' => $s['nama'],
+                'nilai' => [],
+                'jumlah' => 0.0,
+                'rata' => null,
+                'peringkat' => null,
+                'tuntas_semua' => true,
+                'kehadiran' => ['sakit' => 0, 'izin' => 0, 'alpa' => 0],
+            ];
+        }
+
+        $semuaFinal = $daftarMk->isNotEmpty();
+
+        foreach ($daftarMk as $mk) {
+            $lembar = $this->lembar->untuk($mk, $semester);
+            $semuaFinal = $semuaFinal && $lembar['final'];
+
+            $mapel[] = [
+                'mapel_kelas_id' => $mk->id,
+                'kode' => $mk->mapel->kode,
+                'nama' => $mk->mapel->nama,
+                'nama_arab' => $mk->mapel->nama_arab,
+                'kelompok' => $mk->mapel->kelompok->value,
+                'kkm' => $lembar['kkm'],
+                'final' => $lembar['final'],
+                'pengampu' => $mk->pengampu?->user?->name,
+            ];
+
+            foreach ($lembar['baris'] as $b) {
+                if (! isset($santri[$b['santri_id']])) {
+                    continue;
+                }
+
+                $predikat = HitungNilai::predikat($b['rapor'], $pengaturan->predikat ?? PengaturanRapor::PREDIKAT_BAWAAN);
+                $santri[$b['santri_id']]['nilai'][$mk->id] = [
+                    'nilai' => $b['rapor'],
+                    'predikat' => $predikat['kode'] ?? null,
+                    'predikat_label' => $predikat['label'] ?? null,
+                    'predikat_arab' => $predikat['label_arab'] ?? null,
+                    'tuntas' => $b['tuntas'],
+                    'deskripsi' => $b['deskripsi'],
+                ];
+
+                if ($b['tuntas'] !== true) {
+                    $santri[$b['santri_id']]['tuntas_semua'] = false;
+                }
+            }
+        }
+
+        // NISN & kehadiran sekaligus.
+        $ids = array_keys($santri);
+        $nisn = DB::table('santri')->whereIn('id', $ids === [] ? [0] : $ids)->pluck('nisn', 'id');
+        [$mulai, $selesai] = self::rentangSemester($ta, $semester);
+        $hadir = DB::table('absensi_harian')
+            ->whereIn('santri_id', $ids === [] ? [0] : $ids)
+            ->whereBetween('tanggal', [$mulai->toDateString(), $selesai->toDateString()])
+            ->whereIn('status', [StatusKehadiran::Sakit->value, StatusKehadiran::Izin->value, StatusKehadiran::Alpa->value])
+            ->whereNull('deleted_at')
+            ->groupBy('santri_id', 'status')
+            ->selectRaw('santri_id, status, count(*) as jumlah')
+            ->get();
+
+        foreach ($hadir as $h) {
+            $santri[(int) $h->santri_id]['kehadiran'][(string) $h->status] = (int) $h->jumlah;
+        }
+
+        $rata = [];
+
+        foreach ($santri as $id => &$s) {
+            $s['nisn'] = $nisn[$id] ?? null;
+            $angka = array_values(array_filter(array_column($s['nilai'], 'nilai'), fn (?float $n): bool => $n !== null));
+            $s['jumlah'] = HitungNilai::bulat(array_sum($angka));
+            $s['rata'] = $angka === [] ? null : HitungNilai::bulat(array_sum($angka) / count($angka));
+            $rata[$id] = $s['rata'];
+        }
+        unset($s);
+
+        foreach (HitungNilai::peringkat($rata) as $id => $peringkat) {
+            $santri[$id]['peringkat'] = $peringkat;
+        }
+
+        return [
+            'kelas' => $kelas,
+            'semester' => $semester,
+            'tahun_ajaran' => $ta,
+            'pengaturan' => $pengaturan,
+            'mapel' => $mapel,
+            'santri' => array_values($santri),
+            'semua_final' => $semuaFinal,
+        ];
+    }
+
+    /**
+     * Snapshot isi rapor satu santri (disimpan di rapor.data saat final agar rapor tidak berubah
+     * walau master data berubah kemudian).
+     *
+     * @param  Rekap  $rekap
+     * @return array<string, mixed>
+     */
+    public function snapshot(array $rekap, int $santriId): array
+    {
+        $baris = collect($rekap['santri'])->firstWhere('santri_id', $santriId);
+
+        if ($baris === null) {
+            return [];
+        }
+
+        $kelas = $rekap['kelas'];
+        $unit = Unit::query()->withoutGlobalScopes()->with('kepala')->find($kelas->unit_id);
+        $wali = $kelas->wali_kelas_id === null ? null : Pegawai::query()->withoutGlobalScopes()->with('user')->find($kelas->wali_kelas_id);
+        $mapel = [];
+
+        foreach ($rekap['mapel'] as $m) {
+            $n = $baris['nilai'][$m['mapel_kelas_id']] ?? null;
+            $mapel[] = [
+                'nama' => $m['nama'],
+                'nama_arab' => $m['nama_arab'],
+                'kelompok' => $m['kelompok'],
+                'kkm' => $m['kkm'],
+                'nilai' => $n['nilai'] ?? null,
+                'predikat' => $n['predikat'] ?? null,
+                'predikat_label' => $n['predikat_label'] ?? null,
+                'predikat_arab' => $n['predikat_arab'] ?? null,
+                'tuntas' => $n['tuntas'] ?? null,
+                'deskripsi' => $n['deskripsi'] ?? null,
+            ];
+        }
+
+        return [
+            'santri' => ['nis' => $baris['nis'], 'nisn' => $baris['nisn'], 'nama' => $baris['nama']],
+            'kelas' => ['nama' => $kelas->nama, 'tingkat' => $kelas->tingkat],
+            'unit' => ['kode' => $unit?->kode, 'nama' => $unit?->nama, 'npsn' => $unit?->npsn, 'kepala' => $unit?->kepala?->name],
+            'tahun_ajaran' => $rekap['tahun_ajaran']->nama,
+            'semester' => $rekap['semester']->value,
+            'wali_kelas' => $wali?->user?->name,
+            'mapel' => $mapel,
+            'jumlah' => $baris['jumlah'],
+            'rata' => $baris['rata'],
+            'peringkat' => $baris['peringkat'],
+            'jumlah_santri' => count($rekap['santri']),
+            'tuntas_semua' => $baris['tuntas_semua'],
+            'kehadiran' => $baris['kehadiran'],
+        ];
+    }
+
+    /**
+     * Rentang tanggal semester: Ganjil = 6 bulan pertama TA, Genap = sisanya.
+     *
+     * @return array{0: CarbonImmutable, 1: CarbonImmutable}
+     */
+    public static function rentangSemester(TahunAjaran $ta, Semester $semester): array
+    {
+        $mulai = CarbonImmutable::parse($ta->mulai);
+        $selesai = CarbonImmutable::parse($ta->selesai);
+        $tengah = $mulai->addMonthsNoOverflow(6);
+
+        return $semester === Semester::Ganjil ? [$mulai, $tengah->subDay()] : [$tengah, $selesai];
+    }
+}

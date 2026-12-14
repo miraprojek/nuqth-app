@@ -146,6 +146,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Dokumen PDF (Fase 4, D-057)
+    |--------------------------------------------------------------------------
+    |
+    | bentuk_arab: bentuk huruf & urutan visual Arab dikerjakan aplikasi (wajib untuk dompdf).
+    | Set false bila memakai mesin PDF berbasis peramban (Browsershot) yang membentuk sendiri.
+    |
+    */
+    'pdf' => [
+        'bentuk_arab' => env('NUQTH_PDF_BENTUK_ARAB', true),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Cache
     |--------------------------------------------------------------------------
     */

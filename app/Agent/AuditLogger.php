@@ -29,6 +29,7 @@ final class AuditLogger
             'meta' => array_filter([
                 'title' => $action->title(),
                 'perangkat_id' => $actor->perangkatId,
+                'peserta_ujian_id' => $actor->pesertaUjianId,
                 'input' => Masker::payload($input),
                 'warnings' => $result->warnings ?: null,
             ]),

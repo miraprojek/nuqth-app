@@ -10,6 +10,7 @@ use App\Filament\Support\Palet;
 use App\Filament\Support\Panduan;
 use App\Http\Controllers\CetakDokumen;
 use App\Http\Controllers\FotoBuktiAbsen;
+use App\Http\Controllers\UnduhAkademik;
 use App\Http\Controllers\UnduhLaporanKehadiran;
 use App\Http\Middleware\PastikanKeamananAkun;
 use App\Http\Middleware\WajibkanDuaLangkah;
@@ -107,6 +108,12 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('cetak/surat-izin/{izin}', [CetakDokumen::class, 'suratIzin'])->name('cetak.surat-izin');
                 Route::get('laporan/kehadiran.{format}', UnduhLaporanKehadiran::class)->name('laporan.kehadiran');
                 Route::get('absensi-lokasi/{absensiWajah}/foto', FotoBuktiAbsen::class)->middleware('signed')->name('absensi-lokasi.foto');
+                // Dokumen akademik (Fase 4) — setiap unduhan tercatat di audit (CatatUnduhAkademik).
+                Route::get('akademik/rapor-cetak/{raporCetak}', [UnduhAkademik::class, 'raporCetak'])->name('akademik.rapor-cetak');
+                Route::get('akademik/rapor/{kelas}/{semester}', [UnduhAkademik::class, 'rapor'])->whereNumber('semester')->name('akademik.rapor');
+                Route::get('akademik/legger/{kelas}/{semester}.{format}', [UnduhAkademik::class, 'legger'])->whereNumber('semester')->name('akademik.legger');
+                Route::get('akademik/skl/{skl}', [UnduhAkademik::class, 'skl'])->name('akademik.skl');
+                Route::get('akademik/ujian/{ujian}/kartu', [UnduhAkademik::class, 'kartuUjian'])->name('akademik.kartu-ujian');
             })
             ->authMiddleware([
                 Authenticate::class,

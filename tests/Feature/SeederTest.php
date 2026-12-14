@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\StatusRapor;
+use App\Enums\StatusUjian;
 use App\Models\AbsensiWajah;
 use App\Models\AuditLog;
 use App\Models\FaceEmbedding;
@@ -10,13 +12,21 @@ use App\Models\KartuRfid;
 use App\Models\KedatanganSantri;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
+use App\Models\Nilai;
 use App\Models\Pegawai;
+use App\Models\PengaturanRapor;
 use App\Models\PerangkatAbsen;
 use App\Models\PersetujuanData;
+use App\Models\Rapor;
+use App\Models\Remedial;
 use App\Models\Santri;
 use App\Models\Setting;
+use App\Models\Skl;
+use App\Models\Soal;
 use App\Models\TahunAjaran;
 use App\Models\TempelRfid;
+use App\Models\Tugas;
+use App\Models\Ujian;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\Wali;
@@ -102,4 +112,16 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
         ->and(KedatanganSantri::query()->withoutGlobalScopes()->where('terlambat', true)->count())->toBeGreaterThan(0)
         ->and(PersetujuanData::query()->where('status', 'dicabut')->count())->toBe(1)
         ->and(pengaturan('absensi.geofence'))->toHaveCount(2);
+
+    // Fase 4: akademik & rapor (alur lengkap satu kelas perwalian; tetap sekali walau seeder dua kali).
+    $perwalian = Pegawai::query()->whereHas('user', fn ($query) => $query->where('email', 'wali-kelas@nuqth.test'))->sole()->kelasPerwalian()->firstOrFail();
+    expect(Nilai::query()->withoutGlobalScopes()->count())->toBeGreaterThan(5000)
+        ->and(PengaturanRapor::query()->withoutGlobalScopes()->where('template', 'diniyah')->count())->toBe(1)
+        ->and(Rapor::query()->withoutGlobalScopes()->where('kelas_id', $perwalian->id)->where('status', StatusRapor::Terbit->value)->count())->toBe(30)
+        ->and(Remedial::query()->withoutGlobalScopes()->count())->toBeGreaterThan(0)
+        ->and(Skl::query()->withoutGlobalScopes()->count())->toBe(1)
+        ->and(Soal::query()->withoutGlobalScopes()->count())->toBe(8)
+        ->and(Ujian::query()->withoutGlobalScopes()->where('status', StatusUjian::Selesai->value)->whereNotNull('analisis')->count())->toBe(1)
+        ->and(Ujian::query()->withoutGlobalScopes()->where('status', StatusUjian::Terbit->value)->count())->toBe(1)
+        ->and(Tugas::query()->withoutGlobalScopes()->count())->toBe(2);
 });

@@ -27,6 +27,7 @@ readonly class Actor
         public ?string $ip = null,
         public ?string $userAgent = null,
         public ?int $perangkatId = null,
+        public ?int $pesertaUjianId = null,
     ) {}
 
     /**
@@ -99,6 +100,20 @@ readonly class Actor
     public static function perangkat(int $perangkatId, ?string $ip = null, ?string $userAgent = null): self
     {
         return new self(userId: null, channel: Channel::Perangkat, ip: $ip, userAgent: $userAgent, perangkatId: $perangkatId);
+    }
+
+    /**
+     * Actor untuk peserta CBT yang masuk dengan NIS + kode akses + token ujian (D-060). Santri belum
+     * punya akun (Fase 10), sehingga tidak ada userId; Action CBT memeriksa `pesertaUjianId` sendiri.
+     */
+    public static function pesertaUjian(int $pesertaId, ?string $ip = null, ?string $userAgent = null): self
+    {
+        return new self(userId: null, channel: Channel::Web, ip: $ip, userAgent: $userAgent, pesertaUjianId: $pesertaId);
+    }
+
+    public function isPesertaUjian(): bool
+    {
+        return $this->pesertaUjianId !== null;
     }
 
     public function isPerangkat(): bool

@@ -1,0 +1,134 @@
+/*
+ * Layar Akademik (Fase 4) — Zona Operasional §15A.8. Lembar nilai mirip spreadsheet:
+ * angka tabular rata kanan, baris & sel aktif #E5F6F4 (--nuqth-primary-soft), ketuntasan selalu ikon + teks.
+ */
+.nq-akd { display: flex; flex-direction: column; gap: 1rem; }
+
+.nq-akd-filter { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
+.nq-akd-label { display: flex; flex-direction: column; gap: 0.25rem; min-width: 14rem; font-weight: 600; }
+.nq-akd-label > span { font-size: 0.8125rem; color: var(--nuqth-ink-muted); }
+
+.nq-akd-lembar {
+    background: var(--nuqth-surface);
+    border: 1px solid var(--nuqth-border);
+    border-radius: var(--nuqth-radius-card);
+    overflow: hidden;
+    animation: nq-pudar var(--nq-dur-2) var(--nq-ease);
+}
+
+.nq-akd-bilah {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+    padding: 0.75rem 1rem; border-bottom: 1px solid var(--nuqth-border);
+}
+
+.nq-akd-info { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: baseline; color: var(--nuqth-ink-muted); }
+.nq-akd-info strong { color: var(--nuqth-ink); font-size: 0.9375rem; }
+
+.nq-akd-simpan { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; color: var(--nuqth-ink-muted); transition: color var(--nq-dur-1) var(--nq-ease); }
+.nq-akd-simpan[data-status='tersimpan'] { color: var(--status-ok); }
+.nq-akd-simpan[data-status='gagal'] { color: var(--status-danger); }
+.nq-akd-simpan[data-status='kotor'] { color: var(--on-warn); }
+.nq-akd-simpan-ikon { display: inline-grid; place-items: center; width: 1rem; height: 1rem; }
+.nq-akd-simpan-ikon svg { width: 1rem; height: 1rem; }
+.nq-akd-simpan[data-status='tersimpan'] .nq-akd-simpan-ikon svg { animation: nq-pop var(--nq-dur-3) var(--nq-ease); }
+.nq-akd-titik { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: var(--nuqth-primary-bright); animation: nq-denyut 0.9s ease-in-out infinite; }
+
+.nq-akd-gulir { overflow: auto; max-height: min(70vh, 48rem); }
+
+.nq-akd-tabel { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; }
+.nq-akd-tabel th, .nq-akd-tabel td { border-bottom: 1px solid var(--nuqth-border); padding: 0 0.625rem; height: 2.5rem; white-space: nowrap; }
+.nq-akd-tabel thead th {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--nuqth-canvas); color: var(--nuqth-ink-muted);
+    font-size: 0.75rem; font-weight: 600; text-align: left; height: 3rem; vertical-align: bottom; padding-bottom: 0.375rem;
+}
+
+.nq-akd-tabel .nq-akd-nama { position: sticky; left: 0; z-index: 1; background: var(--nuqth-surface); text-align: left; min-width: 13rem; font-weight: 500; }
+.nq-akd-tabel thead .nq-akd-nama { z-index: 3; background: var(--nuqth-canvas); }
+.nq-akd-santri { display: block; max-width: 18rem; overflow: hidden; text-overflow: ellipsis; color: var(--nuqth-ink); }
+.nq-akd-nama .nq-kode { display: block; font-size: 0.6875rem; color: var(--nuqth-ink-muted); line-height: 1.2; }
+.nq-akd-no { width: 2.5rem; text-align: right; color: var(--nuqth-ink-muted); }
+.nq-akd-num { text-align: right; font-variant-numeric: tabular-nums; }
+.nq-akd-tabel thead .nq-akd-num { text-align: right; }
+.nq-akd-kolom { display: block; max-width: 8rem; overflow: hidden; text-overflow: ellipsis; margin-left: auto; }
+.nq-akd-bobot { display: block; font-weight: 500; color: var(--nuqth-primary); }
+
+/* Baris aktif & hover: #E5F6F4 — murni CSS, aman terhadap morphing Livewire. */
+.nq-akd-tabel tbody tr { transition: background-color var(--nq-dur-1) var(--nq-ease); }
+.nq-akd-tabel tbody tr:hover td, .nq-akd-tabel tbody tr:hover th { background-color: #F2FBFA; }
+.nq-akd-tabel tbody tr:focus-within td, .nq-akd-tabel tbody tr:focus-within th { background-color: var(--nuqth-primary-soft); }
+
+.nq-akd-sel { padding: 0 !important; width: 5.5rem; min-width: 5.5rem; position: relative; }
+
+.nq-akd-input {
+    width: 100%; height: 2.5rem; padding: 0 0.625rem;
+    border: 0; background: transparent; color: var(--nuqth-ink);
+    text-align: right; font-variant-numeric: tabular-nums; font-size: 0.9375rem;
+    outline: none;
+    box-shadow: inset 0 0 0 0 transparent;
+    transition: box-shadow var(--nq-dur-1) var(--nq-ease), background-color var(--nq-dur-1) var(--nq-ease);
+}
+
+.nq-akd-input:focus { background: var(--nuqth-primary-soft); box-shadow: inset 0 0 0 2px var(--nuqth-primary); }
+.nq-akd-input[readonly] { color: var(--nuqth-ink); cursor: default; }
+.nq-akd-input[readonly]:focus { box-shadow: none; }
+/* Sel berubah belum tersimpan: penanda sudut amber (ikon segitiga kecil, bukan warna latar saja). */
+.nq-akd-kotor { background-image: linear-gradient(225deg, var(--status-warn) 0 6px, transparent 6px); }
+.nq-akd-salah { box-shadow: inset 0 0 0 2px var(--status-danger) !important; background: var(--status-danger-bg) !important; }
+
+/* Kilat tersimpan: 200 ms, tidak menggeser layout, fokus tetap. */
+.nq-akd-kilat { animation: nq-akd-kilat var(--nq-dur-3) var(--nq-ease); }
+@keyframes nq-akd-kilat {
+    0% { background-color: var(--status-ok-bg); }
+    100% { background-color: transparent; }
+}
+
+.nq-akd-rapor { font-weight: 700; }
+.nq-akd-rem {
+    display: inline-grid; place-items: center; width: 1rem; height: 1rem; margin-left: 0.25rem;
+    border-radius: 0.25rem; font-size: 0.625rem; font-weight: 700;
+    background: var(--nuqth-gold-soft); color: var(--on-gold); border: 1px solid var(--nuqth-gold);
+}
+
+.nq-akd-status { min-width: 9rem; }
+.nq-akd-st { display: none; align-items: center; gap: 0.25rem; font-size: 0.8125rem; font-weight: 600; }
+.nq-akd-st svg { width: 0.875rem; height: 0.875rem; }
+.nq-akd-status[data-status='tuntas'] .nq-akd-st-tuntas { display: inline-flex; color: var(--status-ok); }
+.nq-akd-status[data-status='belum'] .nq-akd-st-belum { display: inline-flex; color: var(--status-danger); }
+.nq-akd-status[data-status='sebagian'] .nq-akd-st-sebagian { display: inline-flex; color: var(--nuqth-ink-muted); }
+.nq-akd-status[data-status='kosong'] .nq-akd-st-kosong { display: inline-flex; color: var(--nuqth-ink-muted); }
+
+.nq-akd-bantuan { padding: 0.75rem 1rem; font-size: 0.75rem; color: var(--nuqth-ink-muted); border-top: 1px solid var(--nuqth-border); }
+.nq-akd-bantuan kbd {
+    display: inline-block; min-width: 1.25rem; padding: 0 0.25rem; margin: 0 0.0625rem;
+    border: 1px solid var(--nuqth-border); border-bottom-width: 2px; border-radius: 0.25rem;
+    font-family: var(--nuqth-font-mono, monospace); font-size: 0.6875rem; text-align: center; background: var(--nuqth-surface);
+}
+
+/* Tabel ringkas akademik (remedial, rapor, analisis) */
+.nq-akd-tabel-biasa { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.nq-akd-tabel-biasa th, .nq-akd-tabel-biasa td { padding: 0.5rem 0.625rem; border-bottom: 1px solid var(--nuqth-border); text-align: left; }
+.nq-akd-tabel-biasa thead th { background: var(--nuqth-canvas); color: var(--nuqth-ink-muted); font-size: 0.75rem; font-weight: 600; }
+.nq-akd-tabel-biasa tbody tr:hover { background: #F2FBFA; }
+.nq-akd-tabel-biasa .nq-akd-num { text-align: right; }
+
+.nq-akd-input-kecil {
+    width: 5rem; height: 2.25rem; padding: 0 0.5rem; text-align: right; font-variant-numeric: tabular-nums;
+    border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-control); background: var(--nuqth-surface);
+}
+.nq-akd-input-kecil:focus { outline: none; border-color: var(--nuqth-primary); box-shadow: 0 0 0 3px var(--nuqth-primary-soft); }
+
+.nq-akd-meter { display: inline-block; width: 4rem; height: 0.375rem; border-radius: 9999px; background: var(--nuqth-border); overflow: hidden; vertical-align: middle; margin-left: 0.375rem; }
+.nq-akd-meter > span { display: block; height: 100%; background: var(--nuqth-primary); }
+
+/* Pratinjau soal: Arab RTL & rumus (§15A.4) */
+.nq-soal-pratinjau { border: 1px dashed var(--nuqth-border); border-radius: var(--nuqth-radius-control); padding: 0.75rem 1rem; background: var(--nuqth-canvas); line-height: 1.75; }
+.nq-soal-pratinjau .nq-arab, .nq-arab-besar { font-family: var(--nuqth-font-arab); font-size: max(1.375rem, 20px); line-height: 2; }
+.fi-fo-field textarea[dir='auto'], .fi-fo-field input[dir='auto'] { unicode-bidi: plaintext; }
+
+@media (prefers-reduced-motion: reduce) {
+    .nq-akd-kilat { animation: none; }
+}
+
+/* Rumus di pratinjau soal: pecahan inline berukuran tampilan agar terbaca. */
+.nq-soal-pratinjau math { math-style: normal; font-size: 1.1em; }

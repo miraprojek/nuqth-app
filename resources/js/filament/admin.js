@@ -4,7 +4,12 @@
  * Aman terhadap morphing Livewire: hanya Alpine.data + event dokumen, tidak menyentuh DOM komponen.
  */
 
+import { nqGridNilai } from './nilai';
+
 function daftarkan(Alpine) {
+    // Lembar input nilai (Fase 4).
+    Alpine.data('nqGridNilai', nqGridNilai);
+
     // Banner luring: status jaringan perangkat (§15A.6 butir 5).
     Alpine.data('nqJaringan', () => ({
         luring: !navigator.onLine,

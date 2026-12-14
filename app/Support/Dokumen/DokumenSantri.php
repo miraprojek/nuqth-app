@@ -112,6 +112,12 @@ final class DokumenSantri
         return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
 
+    /** Gambar di disk publik (mis. logo pondok) sebagai data URI. */
+    public function gambarPublik(string $path): ?string
+    {
+        return $this->gambar($path, 'public');
+    }
+
     /** Berkas gambar di disk → data URI (tanpa akses jaringan/chroot dompdf). */
     private function gambar(mixed $path, string $disk): ?string
     {

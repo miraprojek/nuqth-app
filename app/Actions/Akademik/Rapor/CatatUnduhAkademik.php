@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Actions\Akademik\Rapor;
+
+use App\Actions\Action;
+use App\Actions\Akademik\Ujian\AksesUjian;
+use App\Agent\ActionResult;
+use App\Agent\Actor;
+use App\Agent\Risk;
+use App\Models\Kelas;
+use App\Models\RaporCetak;
+use App\Models\Skl;
+use App\Models\Ujian;
+use App\Support\Akademik\AksesNilai;
+use Illuminate\Validation\Rule;
+
+/**
+ * Mencatat unduhan dokumen akademik berisi data pribadi (rapor, legger, SKL, kartu peserta ujian)
+ * agar jejak aksesnya ada di audit log. Dokumen dibuat di luar Action (hanya baca). R1.
+ */
+final class CatatUnduhAkademik extends Action
+{
+    use AksesUjian;
+
+    public const RAPOR = 'rapor';
+
+    public const RAPOR_CETAK = 'rapor_cetak';
+
+    public const LEGGER = 'legger';
+
+    public const SKL = 'skl';
+
+    public const KARTU_UJIAN = 'kartu_ujian';
+
+    public function risk(): Risk
+    {
+        return Risk::R1;
+    }
+
+    public function title(): string
+    {
+        return 'Unduh dokumen akademik';
+    }
+
+    /** Izin dicek per jenis dokumen di authorize(). */
+    public function permission(): ?string
+    {
+        return null;
+    }
+
+    public function authorize(Actor $actor, array $input): bool
+    {
+        if ($actor->isSystem()) {
+            return true;
+        }
+
+        return match ($input['jenis'] ?? null) {
+            self::RAPOR, self::LEGGER => $actor->can('rapor.cetak') && AksesNilai::bolehKelas($actor, Kelas::query()->find(self::id($input, 'kelas_id'))),
+            self::RAPOR_CETAK => $actor->can('rapor.cetak') && AksesNilai::bolehKelas($actor, Kelas::query()->find(RaporCetak::query()->whereKey(self::id($input, 'rapor_cetak_id'))->value('kelas_id'))),
+            self::SKL => $actor->can('skl.view') && Skl::query()->whereKey(self::id($input, 'skl_id'))->exists(),
+            self::KARTU_UJIAN => $actor->can('ujian.view') && $this->bolehAwasiUjian($actor, Ujian::query()->find(self::id($input, 'ujian_id'))),
+            default => false,
+        };
+    }
+
+    public function rules(array $input): array
+    {
+        return [
+            'jenis' => ['required', Rule::in([self::RAPOR, self::RAPOR_CETAK, self::LEGGER, self::SKL, self::KARTU_UJIAN])],
+            'kelas_id' => ['required_if:jenis,'.self::RAPOR.','.self::LEGGER, 'nullable', 'integer'],
+            'semester' => ['nullable', 'integer', 'in:1,2'],
+            'santri_ids' => ['nullable', 'array', 'max:60'],
+            'santri_ids.*' => ['integer'],
+            'format' => ['nullable', Rule::in(['pdf', 'xlsx'])],
+            'rapor_cetak_id' => ['required_if:jenis,'.self::RAPOR_CETAK, 'nullable', 'integer'],
+            'skl_id' => ['required_if:jenis,'.self::SKL, 'nullable', 'integer'],
+            'ujian_id' => ['required_if:jenis,'.self::KARTU_UJIAN, 'nullable', 'integer'],
+        ];
+    }
+
+    public function handle(Actor $actor, array $input): ActionResult
+    {
+        $after = array_filter([
+            'jenis' => $input['jenis'],
+            'kelas_id' => $input['kelas_id'] ?? null,
+            'semester' => $input['semester'] ?? null,
+            'santri_ids' => $input['santri_ids'] ?? null,
+            'format' => $input['format'] ?? null,
+            'rapor_cetak_id' => $input['rapor_cetak_id'] ?? null,
+            'skl_id' => $input['skl_id'] ?? null,
+            'ujian_id' => $input['ujian_id'] ?? null,
+        ], fn (mixed $v): bool => $v !== null);
+
+        return ActionResult::ok(data: $after, before: [], after: $after, message: 'Dokumen akademik diunduh.');
+    }
+}

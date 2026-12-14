@@ -3,6 +3,9 @@
 use App\Http\Controllers\KembaliDariMasukSebagai;
 use App\Http\Controllers\Perangkat\ApiPerangkat;
 use App\Http\Controllers\Perangkat\LayarKiosk;
+use App\Http\Controllers\VerifikasiSkl;
+use App\Livewire\Cbt\Kerjakan as CbtKerjakan;
+use App\Livewire\Cbt\Masuk as CbtMasuk;
 use Illuminate\Support\Facades\Route;
 
 // Halaman publik (SPEC §11) — diisi lengkap di Fase 10.
@@ -24,3 +27,10 @@ Route::prefix('kiosk')->middleware(['perangkat', 'throttle:perangkat'])->name('k
     Route::post('tempel', [ApiPerangkat::class, 'tempel'])->name('tempel');
     Route::post('wajah', [ApiPerangkat::class, 'wajah'])->name('wajah');
 });
+
+// Verifikasi QR SKL/E-Ijazah (SPEC §6.3) — publik, hanya data minimum.
+Route::get('/verifikasi/{kode}', VerifikasiSkl::class)->middleware('throttle:30,1')->name('verifikasi.skl');
+
+// CBT santri (SPEC §6.3, D-060): tanpa akun; NIS + kode akses + token ujian.
+Route::livewire('/cbt', CbtMasuk::class)->name('cbt.masuk');
+Route::livewire('/cbt/ujian', CbtKerjakan::class)->name('cbt.ujian');

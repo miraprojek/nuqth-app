@@ -194,6 +194,51 @@ return [
             'label' => 'Persetujuan Data Wali (UU PDP)',
             'aksi' => ['view' => 'Lihat', 'catat' => 'Catat/cabut persetujuan GPS & wajah'],
         ],
+        // Fase 4 — Akademik & Rapor. Pemegang `nilai.view` = staf kurikulum seunit (D-054).
+        'komponen_nilai' => [
+            'label' => 'Komponen Nilai & Pengaturan Rapor',
+            'aksi' => ['view' => 'Lihat', 'kelola' => 'Atur komponen, bobot, predikat & template rapor'],
+        ],
+        'nilai' => [
+            'label' => 'Nilai & Ketuntasan',
+            'aksi' => [
+                'view' => 'Lihat & kelola nilai semua kelas di unitnya',
+                'input' => 'Input nilai mapel yang diampu',
+                'finalkan' => 'Finalkan & kunci nilai mapel yang diampu',
+                'buka_kunci' => 'Buka kunci nilai yang sudah final',
+                'remedial' => 'Catat remedial',
+            ],
+        ],
+        'bank_soal' => [
+            'label' => 'Bank Soal',
+            'aksi' => ['view' => 'Lihat bank soal unit', 'kelola' => 'Tambah & ubah soal'],
+        ],
+        'ujian' => [
+            'label' => 'Ujian, Kuis & CBT',
+            'aksi' => [
+                'view' => 'Lihat ujian & hasil',
+                'kelola' => 'Buat & terbitkan ujian',
+                'awasi' => 'Awasi sesi CBT (token, jeda, reset login)',
+                'koreksi' => 'Koreksi esai & kirim nilai ujian',
+            ],
+        ],
+        'tugas' => [
+            'label' => 'Tugas',
+            'aksi' => ['view' => 'Lihat tugas', 'kelola' => 'Buat tugas, catat pengumpulan & beri nilai'],
+        ],
+        'rapor' => [
+            'label' => 'Rapor & Legger',
+            'aksi' => [
+                'view' => 'Lihat rapor & legger',
+                'wali_kelas' => 'Isi catatan & finalkan rapor kelas perwalian',
+                'terbitkan' => 'Terbitkan rapor',
+                'cetak' => 'Cetak rapor & legger PDF',
+            ],
+        ],
+        'skl' => [
+            'label' => 'E-Ijazah / SKL Digital',
+            'aksi' => ['view' => 'Lihat SKL', 'terbitkan' => 'Terbitkan SKL', 'cabut' => 'Cabut SKL'],
+        ],
     ],
 
     /*
@@ -223,6 +268,7 @@ return [
                 'jadwal.*', 'ruang.*', 'impor.*', 'mutasi.*', 'kenaikan_kelas.*',
                 'absensi.*', 'izin_santri.*', 'jurnal.view', 'piket.*', 'keamanan_kelas.*', 'absensi_pegawai.*',
                 'absensi_wajah.*', 'rfid.*', 'perangkat.*', 'kedatangan.*', 'persetujuan_data.*',
+                'komponen_nilai.*', 'nilai.view', 'bank_soal.view', 'ujian.view', 'tugas.view', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.*',
             ],
         ],
         'mudir' => [
@@ -237,7 +283,8 @@ return [
             'panel' => true,
             'istimewa' => true,
             'izin' => ['unit.view', 'tahun_ajaran.view', 'kalender.*', 'santri.view', 'pegawai.view', 'kelas.*', 'mapel.*', 'jadwal.*', 'ruang.view', 'kenaikan_kelas.run',
-                'absensi.view', 'absensi.koreksi', 'jurnal.*', 'piket.*', 'keamanan_kelas.view', 'absensi_pegawai.view', 'absensi_wajah.mandiri'],
+                'absensi.view', 'absensi.koreksi', 'jurnal.*', 'piket.*', 'keamanan_kelas.view', 'absensi_pegawai.view', 'absensi_wajah.mandiri',
+                'komponen_nilai.*', 'nilai.*', 'bank_soal.*', 'ujian.*', 'tugas.*', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.view', 'skl.terbitkan'],
         ],
         'wakil_kesiswaan' => [
             'label' => 'Wakil Bidang Kesiswaan',
@@ -265,7 +312,8 @@ return [
             'panel' => true,
             'istimewa' => false,
             'izin' => ['kalender.view', 'santri.view_kelas', 'kelas.view', 'mapel.view', 'jadwal.view',
-                'absensi.view', 'absensi.catat_sesi', 'jurnal.view', 'jurnal.isi', 'piket.view', 'keamanan_kelas.lapor', 'absensi_wajah.mandiri'],
+                'absensi.view', 'absensi.catat_sesi', 'jurnal.view', 'jurnal.isi', 'piket.view', 'keamanan_kelas.lapor', 'absensi_wajah.mandiri',
+                'nilai.input', 'nilai.finalkan', 'nilai.remedial', 'bank_soal.*', 'ujian.view', 'ujian.kelola', 'ujian.awasi', 'ujian.koreksi', 'tugas.*'],
         ],
         'wali_kelas' => [
             'label' => 'Wali Kelas',
@@ -273,7 +321,9 @@ return [
             'istimewa' => false,
             'izin' => ['kalender.view', 'santri.view_kelas', 'santri.cetak', 'kelas.view', 'mapel.view', 'jadwal.view',
                 'absensi.view', 'absensi.catat_harian', 'absensi.catat_sesi', 'jurnal.view', 'jurnal.isi',
-                'izin_santri.view', 'izin_santri.create', 'piket.view', 'keamanan_kelas.lapor', 'absensi_wajah.mandiri'],
+                'izin_santri.view', 'izin_santri.create', 'piket.view', 'keamanan_kelas.lapor', 'absensi_wajah.mandiri',
+                'nilai.input', 'nilai.finalkan', 'nilai.remedial', 'bank_soal.*', 'ujian.view', 'ujian.kelola', 'ujian.awasi', 'ujian.koreksi', 'tugas.*',
+                'rapor.view', 'rapor.wali_kelas', 'rapor.cetak'],
         ],
         'musyrif' => [
             'label' => 'Musyrif / Pembina Asrama',

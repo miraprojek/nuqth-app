@@ -148,3 +148,35 @@ Banner tipis Amber muncul saat `navigator.onLine` false: "Mode luring — data b
 
 ### D-053 · Navigasi bawah, Panduan, dan Empty State
 Navigasi bawah (≤ 5 item, 64 px + safe-area, hanya < 1024 px) tampil untuk pengguna yang boleh membuka Absen Saya: Ringkasan · Absensi · Jurnal · Wajah · Lainnya (membuka sidebar). Item tanpa izin disembunyikan. Tidak tampil di layar fokus Absen Kelas, Absen Wajah Saya, dan Daftar Wajah agar tombol Simpan yang menempel tidak tertutup. Tahfidz ditambah di Fase 5. Tombol "?" Panduan & Contoh (slide-over) hanya muncul bila ada konten di `resources/views/panduan` dan terdaftar di `Panduan::PETA` (8 halaman Fase 2–3); halaman lain menyusul di Fase 13. Empty State: default global lewat `Table::configureUsing()` plus kalimat dan aksi khusus di 8 resource utama (Santri → "Impor Data Santri"), dan `<x-nq.empty-state>` di layar kehadiran.
+
+## Fase 4 — Akademik & rapor (2026-12-14)
+
+### D-054 · Cakupan nilai: staf kurikulum = pemegang `nilai.view`
+SPEC tidak punya peran "staf kurikulum". Siapa pun yang memegang `nilai.view` (Wakil Kurikulum, Admin Unit, Mudir, Super Admin) melihat semua mapel-kelas di unit yang boleh ia akses. Ustadz tanpa izin itu hanya melihat/mengisi mapel-kelas yang ia ampu (`mapel_kelas.pegawai_id`), wali kelas hanya rapor kelas perwaliannya (`kelas.wali_kelas_id`). Satu tempat: `App\Support\Akademik\AksesNilai`, dipakai Action, Query, halaman, dan unduhan.
+
+### D-055 · Nilai akhir berbobot, komponen berlaku per kelompok mapel, snapshot saat final
+Komponen nilai per unit (bawaan: Harian 20, Tugas 15, PTS 25, PAS 30, Praktik 10 untuk umum/kejuruan/mulok, Hafalan 10 untuk diniyah) dengan `berlaku_untuk` opsional. Nilai akhir = Σ(angka × bobot) ÷ Σ bobot komponen berlaku **yang terisi**, dihitung dalam perseratus (bebas galat pecahan biner) dan dibulatkan 2 desimal setengah ke atas. Kosong tidak dihitung nol; `lengkap` hanya bila semua komponen berlaku terisi, dan finalisasi menolak santri yang belum lengkap. Saat final, bobot & KKM disalin ke `nilai_akhir` (snapshot) sehingga mengubah bobot komponen (R2) tidak mengubah rapor yang sudah final. Buka kunci = R2 + alasan ≥ 10 karakter.
+
+### D-056 · Remedial: `max(awal, min(remedial, KKM))`
+Nilai setelah remedial tidak pernah melebihi KKM dan tidak pernah menurunkan nilai awal. Remedial dicatat terpisah (riwayat) dan boleh setelah nilai mapel final; ditolak hanya bila rapor santri sudah final.
+
+### D-057 · Teks Arab di PDF dompdf: pembentuk huruf sendiri + Amiri
+dompdf tidak punya shaping maupun bidi, jadi `App\Support\Dokumen\ArabPdf` memilih bentuk sambung (Presentation Forms-B, termasuk lam-alif), menyusun urutan visual, dan memecah baris sebelum dibalik. Font Amiri TTF (subset Arab) disimpan di `resources/fonts` dan dimuat lewat `@font-face` di `dokumen/_gaya-akademik`. Bila nanti memakai Browsershot, set `nuqth.pdf.bentuk_arab = false` agar teks dikirim mentah dengan `dir="rtl" lang="ar"`. Angka Arab-Hindi opsional per unit (`angka_arab`).
+
+### D-058 · Aturan skor CBT otomatis
+PG: benar penuh/nol. PG kompleks: `max(0, (benar dipilih − salah dipilih) ÷ jumlah kunci) × bobot`, "benar" hanya bila tepat sama. Isian: cocok dengan salah satu kunci setelah dinormalkan (huruf kecil, spasi, harakat & tatwil Arab dibuang, variasi alif أ/إ/آ/ٱ disamakan, tanda baca di akhir diabaikan). Menjodohkan: proporsional pasangan tepat. Esai: menunggu koreksi ustadz; nilai ujian baru dikirim ke komponen nilai setelah semua esai dikoreksi.
+
+### D-059 · Rumus: subset LaTeX → MathML bawaan peramban
+Tanpa MathJax/KaTeX (aturan pustaka berat). `$…$` (inline) dan `$$…$$` (blok) diubah server-side oleh `App\Support\Akademik\Rumus` (pecahan, akar, pangkat/indeks, huruf Yunani, simbol umum); semua keluaran di-escape, perintah tak dikenal tampil sebagai teks. Chrome/Edge ≥ 109, Firefox, Safari merender MathML native.
+
+### D-060 · Masuk CBT tanpa akun santri
+Portal santri baru Fase 10, jadi `/cbt` memakai NIS + kode akses pribadi (dibuat saat ujian diterbitkan, dicetak di kartu ujian) + token ujian dari pengawas. Satu peserta terkunci ke satu `sesi_id` peramban; pindah perangkat hanya lewat "Reset sesi" pengawas (R1, teraudit). Sesi Laravel diregenerasi setelah masuk; percobaan masuk dibatasi 10/menit per IP. Aktor = `Actor::pesertaUjian()` (tanpa user), jawaban tidak diaudit per ketukan (hanya masuk, selesai, kejadian pindah tab, tindakan pengawas). Ujian kedaluwarsa dikumpulkan otomatis lewat `cbt:kumpulkan-kedaluwarsa` (scheduler tiap menit).
+
+### D-061 · Kelas pembantu akademik di `app/Support/Akademik`
+Arch test mewajibkan setiap kelas di `App\Actions` turunan `Action`. Penghitung murni (HitungNilai, SkorJawaban, AnalisisButir, Rumus, TeksSoal) dan penulis bersama (PenulisNilai, PenilaiPeserta, AksesNilai) diletakkan di `App\Support\Akademik`; logika bisnis yang menulis tetap hanya lewat Action.
+
+### D-062 · CBT & verifikasi SKL: CSS saja, `motion/mini` tetap khusus Kiosk
+Layar CBT (Zona Operasional bebas distraksi) dan halaman publik `/verifikasi/{kode}` (Zona Showcase ringan) memakai CSS + Alpine: lencana verifikasi dengan cincin & centang/silang yang "tergambar" (`stroke-dashoffset`, 250–600 ms, statis bila `prefers-reduced-motion`), aksen Emas hanya pada lencana sah. Tidak ada pustaka JS baru; JS CBT (Alpine `cbtUjian`) ±2,5 KB gzip, digabung ke `app.js`.
+
+### D-063 · Unduhan dokumen akademik selalu lewat Action teraudit
+Pratinjau/unduh rapor, legger (PDF/Excel), SKL, dan kartu ujian memakai rute panel `filament.admin.akademik.*` yang memanggil `CatatUnduhAkademik` (R1) lebih dulu: izin dicek per jenis (rapor → `rapor.cetak` + cakupan D-054; SKL → `skl.view`; kartu → pengawas ujian), lalu unduhan dicatat di audit. Berkas Excel sementara dihapus setelah dikirim. Halaman verifikasi publik tidak menampilkan tanggal lahir/NIK dan menyamarkan NIS.

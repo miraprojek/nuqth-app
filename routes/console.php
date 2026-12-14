@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Absensi\HapusFotoBuktiKedaluwarsa;
+use App\Actions\Akademik\Ujian\SelesaikanUjian;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use Illuminate\Foundation\Inspiring;
@@ -18,3 +19,18 @@ Artisan::command('absensi:hapus-foto-bukti', function () {
 })->purpose('Hapus berkas foto bukti absen lokasi yang melewati masa retensi');
 
 Schedule::command('absensi:hapus-foto-bukti')->dailyAt('02:30');
+
+// Fase 4: kumpulkan otomatis jawaban CBT peserta yang waktunya habis tetapi tidak menekan "Selesai".
+Artisan::command('cbt:kumpulkan-kedaluwarsa', function () {
+    $runner = app(ActionRunner::class);
+    $jumlah = 0;
+
+    foreach (SelesaikanUjian::kedaluwarsa() as $id) {
+        $hasil = $runner->run(app(SelesaikanUjian::class), Actor::system(), ['peserta_id' => $id, 'alasan' => 'waktu_habis']);
+        $jumlah += $hasil->isOk() ? 1 : 0;
+    }
+
+    $this->info("{$jumlah} pengerjaan CBT dikumpulkan otomatis.");
+})->purpose('Kumpulkan & nilai otomatis pengerjaan CBT yang melewati batas waktu');
+
+Schedule::command('cbt:kumpulkan-kedaluwarsa')->everyMinute()->withoutOverlapping();
