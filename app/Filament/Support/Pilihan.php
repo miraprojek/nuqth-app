@@ -2,11 +2,14 @@
 
 namespace App\Filament\Support;
 
+use App\Enums\StatusSantri;
 use App\Models\Kelas;
 use App\Models\Pegawai;
 use App\Models\Ruang;
+use App\Models\Santri;
 use App\Models\TahunAjaran;
 use App\Models\Unit;
+use Filament\Forms\Components\Select;
 
 /**
  * Daftar pilihan untuk form Filament. Semua query memakai cakupan unit pengguna (global scope).
@@ -60,6 +63,29 @@ final class Pilihan
             ->mapWithKeys(fn (Pegawai $p): array => [$p->id => $p->nama().($p->niy ? " ({$p->niy})" : '')])
             ->sort()
             ->all();
+    }
+
+    /**
+     * Select santri aktif dengan pencarian nama/NIS (cakupan unit & kelas pengguna lewat global scope).
+     * $banyak = pilih beberapa santri.
+     */
+    public static function santri(string $nama = 'santri_id', bool $banyak = false, ?string $label = null): Select
+    {
+        $teks = fn (Santri $s): string => "{$s->nis} — {$s->nama}".($s->kelas ? " ({$s->kelas->nama})" : '');
+        $cari = fn (string $search): array => Santri::query()->with('kelas')
+            ->where('status', StatusSantri::Aktif->value)
+            ->where(fn ($q) => $q->where('nama', 'like', "%{$search}%")->orWhere('nis', 'like', "%{$search}%"))
+            ->orderBy('nama')->limit(30)->get()->mapWithKeys(fn (Santri $s): array => [$s->id => $teks($s)])->all();
+
+        $select = Select::make($nama)->label($label ?? istilah('santri'))->searchable()->getSearchResultsUsing($cari);
+
+        if ($banyak) {
+            return $select->multiple()
+                ->getOptionLabelsUsing(fn (array $values): array => Santri::query()->with('kelas')->whereIn('id', $values)->get()
+                    ->mapWithKeys(fn (Santri $s): array => [$s->id => $teks($s)])->all());
+        }
+
+        return $select->getOptionLabelUsing(fn (mixed $value): ?string => ($s = Santri::query()->with('kelas')->find($value)) ? $teks($s) : null);
     }
 
     /** @return array<int, string> */

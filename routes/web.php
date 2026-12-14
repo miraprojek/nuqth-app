@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\HalamanAman;
 use App\Http\Controllers\KembaliDariMasukSebagai;
 use App\Http\Controllers\Perangkat\ApiPerangkat;
 use App\Http\Controllers\Perangkat\LayarKiosk;
@@ -34,3 +35,10 @@ Route::get('/verifikasi/{kode}', VerifikasiSkl::class)->middleware('throttle:30,
 // CBT santri (SPEC §6.3, D-060): tanpa akun; NIS + kode akses + token ujian.
 Route::livewire('/cbt', CbtMasuk::class)->name('cbt.masuk');
 Route::livewire('/cbt/ujian', CbtKerjakan::class)->name('cbt.ujian');
+
+// Program Pondok Aman & Nyaman (BSAN, D-070): lapor perundungan & survei rasa aman — publik, anonim, throttle.
+Route::get('/lapor-aman', [HalamanAman::class, 'lapor'])->name('bsan.lapor');
+Route::post('/lapor-aman', [HalamanAman::class, 'kirim'])->middleware('throttle:5,10')->name('bsan.kirim');
+Route::get('/lapor-aman/cek', [HalamanAman::class, 'cek'])->middleware('throttle:20,1')->name('bsan.cek');
+Route::get('/survei-aman/{kode?}', [HalamanAman::class, 'survei'])->middleware('throttle:30,1')->name('bsan.survei');
+Route::post('/survei-aman/{kode}', [HalamanAman::class, 'isiSurvei'])->middleware('throttle:10,10')->name('bsan.isi-survei');

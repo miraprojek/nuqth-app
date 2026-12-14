@@ -108,6 +108,7 @@ return [
         'istilah.ustadz' => 'Ustadz',
         'istilah.mudir' => 'Mudir',
         'istilah.wali' => 'Wali Santri',
+        'istilah.musyrif' => 'Musyrif', // pembina kamar asrama (Fase 5)
 
         // Kehadiran (Fase 3A, D-033). Hari sekolah ISO-8601 (1 = Senin … 7 = Ahad); bawaan Sabtu–Kamis, Jumat libur.
         'absensi.hari_sekolah' => [6, 7, 1, 2, 3, 4],
@@ -124,6 +125,13 @@ return [
         'absensi.jam_batas_kedatangan' => '17:00', // batas datang pada hari terakhir libur
         'absensi.jeda_tempel_detik' => 60,
         'absensi.retensi_foto_bukti_hari' => 90,
+
+        // Pembinaan (Fase 5, D-064…D-072).
+        'tahfidz.nilai_lulus' => 70, // rata-rata kelancaran & tajwid minimal agar ziyadah dihitung hafal
+        'tahfidz.toleransi_tertinggal' => 10, // persen di bawah laju target sebelum ditandai tertinggal
+        'bk.jeda_panggilan_hari' => 3, // jadwal panggilan wali otomatis = hari ini + N hari kerja
+        'bk.jam_panggilan' => '09:00',
+        'bk.tempat_panggilan' => 'Ruang Bimbingan Konseling',
     ],
 
     /*

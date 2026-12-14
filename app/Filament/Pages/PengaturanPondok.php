@@ -187,6 +187,7 @@ class PengaturanPondok extends Page
                                 TextInput::make('istilah.ustadz')->label('Sebutan pengajar')->helperText('mis. "Ustadz" atau "Guru".')->required()->maxLength(50),
                                 TextInput::make('istilah.mudir')->label('Sebutan pimpinan')->helperText('mis. "Mudir" atau "Kepala Sekolah".')->required()->maxLength(50),
                                 TextInput::make('istilah.wali')->label('Sebutan orang tua/wali')->helperText('mis. "Wali Santri" atau "Orang Tua".')->required()->maxLength(50),
+                                TextInput::make('istilah.musyrif')->label('Sebutan pembina asrama')->helperText('mis. "Musyrif" atau "Wali Asrama".')->required()->maxLength(50),
                             ]),
                         Tab::make('Kehadiran')
                             ->icon(Heroicon::OutlinedClipboardDocumentCheck)

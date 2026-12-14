@@ -239,6 +239,64 @@ return [
             'label' => 'E-Ijazah / SKL Digital',
             'aksi' => ['view' => 'Lihat SKL', 'terbitkan' => 'Terbitkan SKL', 'cabut' => 'Cabut SKL'],
         ],
+        // Fase 5 — Pembinaan. Cakupan tambahan: pembimbing halaqah, musyrif kamar, pembina ekskul (D-066).
+        'tahfidz' => [
+            'label' => 'Tahfidz, BTQ & Halaqah',
+            'aksi' => [
+                'view' => 'Lihat setoran, progres 30 juz & raport tahfidz',
+                'setoran' => 'Catat setoran hafalan halaqah yang dibimbing',
+                'tasmi' => "Uji tasmi' per juz",
+                'target' => 'Atur target hafalan santri/kelas',
+                'halaqah' => 'Kelola halaqah, anggota & setoran semua halaqah',
+                'btq' => 'Kelola level BTQ & kenaikan level',
+                'cetak' => 'Cetak raport tahfidz',
+            ],
+        ],
+        'asrama' => [
+            'label' => 'Asrama',
+            'aksi' => [
+                'view' => 'Lihat gedung, kamar, penghuni & presensi',
+                'kelola' => 'Kelola gedung, kamar, musyrif & penempatan',
+                'presensi' => 'Presensi malam/subuh kamar yang dibina',
+                'kejadian' => 'Catat & tindak lanjuti kejadian asrama',
+            ],
+        ],
+        'bk' => [
+            'label' => 'BK & Kedisiplinan',
+            'aksi' => [
+                'view' => 'Lihat poin, rekap kasus & surat panggilan',
+                'kategori' => 'Atur kategori poin & ambang tindakan',
+                'catat' => 'Catat pelanggaran & prestasi',
+                'batal' => 'Batalkan catatan poin',
+                'surat' => 'Buat, terbitkan & tindak lanjuti surat panggilan',
+                'kirim' => 'Kirim surat panggilan ke wali',
+                'kasus' => 'Kelola kasus BK & rujukan',
+                'karier' => 'Bimbingan karier & tes minat (RIASEC)',
+            ],
+        ],
+        'konseling' => [
+            'label' => 'Konseling (rahasia)',
+            'aksi' => [
+                'view' => 'Lihat jadwal & daftar sesi (tanpa isi catatan)',
+                'catat' => 'Catat sesi & buka catatan rahasia (khusus konselor & mudir)',
+            ],
+        ],
+        'uks' => [
+            'label' => 'UKS / Poskestren',
+            'aksi' => ['view' => 'Lihat kunjungan, pemeriksaan & imunisasi', 'catat' => 'Catat kunjungan, pemeriksaan & imunisasi'],
+        ],
+        'kesiswaan' => [
+            'label' => 'Kesiswaan (7 Kebiasaan & Prestasi)',
+            'aksi' => ['view' => 'Lihat rekap 7 kebiasaan, prestasi & talenta', 'kebiasaan' => 'Isi jurnal 7 Kebiasaan Anak Indonesia Hebat'],
+        ],
+        'ekskul' => [
+            'label' => 'Ekstrakurikuler',
+            'aksi' => ['view' => 'Lihat ekskul & anggota', 'kelola' => 'Kelola ekskul & anggota', 'presensi' => 'Presensi & nilai ekskul yang dibina'],
+        ],
+        'bsan' => [
+            'label' => 'Pondok Aman & Nyaman',
+            'aksi' => ['view' => 'Lihat laporan perundungan & hasil survei rasa aman', 'kelola' => 'Tindak lanjuti laporan & kelola survei'],
+        ],
     ],
 
     /*
@@ -269,6 +327,7 @@ return [
                 'absensi.*', 'izin_santri.*', 'jurnal.view', 'piket.*', 'keamanan_kelas.*', 'absensi_pegawai.*',
                 'absensi_wajah.*', 'rfid.*', 'perangkat.*', 'kedatangan.*', 'persetujuan_data.*',
                 'komponen_nilai.*', 'nilai.view', 'bank_soal.view', 'ujian.view', 'tugas.view', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.*',
+                'tahfidz.*', 'asrama.*', 'bk.view', 'bk.kategori', 'uks.view', 'kesiswaan.*', 'ekskul.*',
             ],
         ],
         'mudir' => [
@@ -276,7 +335,7 @@ return [
             'istilah' => 'mudir',
             'panel' => true,
             'istimewa' => true,
-            'izin' => ['*.view', 'unit.akses_semua', 'absensi_wajah.mandiri', 'absensi_wajah.putuskan'],
+            'izin' => ['*.view', 'unit.akses_semua', 'absensi_wajah.mandiri', 'absensi_wajah.putuskan', 'bk.kirim'],
         ],
         'wakil_kurikulum' => [
             'label' => 'Wakil Bidang Kurikulum',
@@ -284,7 +343,8 @@ return [
             'istimewa' => true,
             'izin' => ['unit.view', 'tahun_ajaran.view', 'kalender.*', 'santri.view', 'pegawai.view', 'kelas.*', 'mapel.*', 'jadwal.*', 'ruang.view', 'kenaikan_kelas.run',
                 'absensi.view', 'absensi.koreksi', 'jurnal.*', 'piket.*', 'keamanan_kelas.view', 'absensi_pegawai.view', 'absensi_wajah.mandiri',
-                'komponen_nilai.*', 'nilai.*', 'bank_soal.*', 'ujian.*', 'tugas.*', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.view', 'skl.terbitkan'],
+                'komponen_nilai.*', 'nilai.*', 'bank_soal.*', 'ujian.*', 'tugas.*', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.view', 'skl.terbitkan',
+                'tahfidz.view', 'tahfidz.target', 'tahfidz.btq', 'tahfidz.cetak', 'ekskul.view'],
         ],
         'wakil_kesiswaan' => [
             'label' => 'Wakil Bidang Kesiswaan',
@@ -292,7 +352,8 @@ return [
             'istimewa' => true,
             'izin' => ['unit.view', 'tahun_ajaran.view', 'kalender.view', 'santri.view', 'santri.update', 'santri.cetak', 'wali.view', 'wali.update', 'kelas.view', 'mutasi.view',
                 'absensi.view', 'absensi.koreksi', 'izin_santri.*', 'piket.view', 'keamanan_kelas.*',
-                'absensi_wajah.mandiri', 'rfid.view', 'kedatangan.*', 'persetujuan_data.*'],
+                'absensi_wajah.mandiri', 'rfid.view', 'kedatangan.*', 'persetujuan_data.*',
+                'tahfidz.view', 'asrama.*', 'bk.*', 'konseling.view', 'uks.view', 'kesiswaan.*', 'ekskul.*', 'bsan.*'],
         ],
         'wakil_sarpras' => [
             'label' => 'Wakil Bidang Sarpras',
@@ -313,7 +374,8 @@ return [
             'istimewa' => false,
             'izin' => ['kalender.view', 'santri.view_kelas', 'kelas.view', 'mapel.view', 'jadwal.view',
                 'absensi.view', 'absensi.catat_sesi', 'jurnal.view', 'jurnal.isi', 'piket.view', 'keamanan_kelas.lapor', 'absensi_wajah.mandiri',
-                'nilai.input', 'nilai.finalkan', 'nilai.remedial', 'bank_soal.*', 'ujian.view', 'ujian.kelola', 'ujian.awasi', 'ujian.koreksi', 'tugas.*'],
+                'nilai.input', 'nilai.finalkan', 'nilai.remedial', 'bank_soal.*', 'ujian.view', 'ujian.kelola', 'ujian.awasi', 'ujian.koreksi', 'tugas.*',
+                'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'bk.catat', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi'],
         ],
         'wali_kelas' => [
             'label' => 'Wali Kelas',
@@ -323,7 +385,8 @@ return [
                 'absensi.view', 'absensi.catat_harian', 'absensi.catat_sesi', 'jurnal.view', 'jurnal.isi',
                 'izin_santri.view', 'izin_santri.create', 'piket.view', 'keamanan_kelas.lapor', 'absensi_wajah.mandiri',
                 'nilai.input', 'nilai.finalkan', 'nilai.remedial', 'bank_soal.*', 'ujian.view', 'ujian.kelola', 'ujian.awasi', 'ujian.koreksi', 'tugas.*',
-                'rapor.view', 'rapor.wali_kelas', 'rapor.cetak'],
+                'rapor.view', 'rapor.wali_kelas', 'rapor.cetak',
+                'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'tahfidz.cetak', 'bk.view', 'bk.catat', 'kesiswaan.view', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi'],
         ],
         'musyrif' => [
             'label' => 'Musyrif / Pembina Asrama',
@@ -331,19 +394,21 @@ return [
             'istimewa' => false,
             'izin' => ['kalender.view', 'santri.view', 'wali.view',
                 'absensi.view', 'izin_santri.view', 'izin_santri.create', 'izin_santri.gerbang',
-                'absensi_wajah.mandiri', 'rfid.view', 'kedatangan.*', 'persetujuan_data.*'],
+                'absensi_wajah.mandiri', 'rfid.view', 'kedatangan.*', 'persetujuan_data.*',
+                'tahfidz.view', 'asrama.view', 'asrama.presensi', 'asrama.kejadian', 'bk.catat', 'kesiswaan.kebiasaan'],
         ],
         'konselor' => [
             'label' => 'Konselor / BK',
             'panel' => true,
             'istimewa' => false,
-            'izin' => ['kalender.view', 'santri.view', 'wali.view', 'absensi.view', 'keamanan_kelas.view', 'keamanan_kelas.tindak_lanjut', 'absensi_wajah.mandiri'],
+            'izin' => ['kalender.view', 'santri.view', 'wali.view', 'absensi.view', 'keamanan_kelas.view', 'keamanan_kelas.tindak_lanjut', 'absensi_wajah.mandiri',
+                'asrama.view', 'bk.*', 'konseling.*', 'kesiswaan.view', 'ekskul.view', 'bsan.*'],
         ],
         'petugas_uks' => [
             'label' => 'Petugas UKS',
             'panel' => true,
             'istimewa' => false,
-            'izin' => ['kalender.view', 'santri.view', 'izin_santri.view', 'izin_santri.create', 'absensi_wajah.mandiri'],
+            'izin' => ['kalender.view', 'santri.view', 'izin_santri.view', 'izin_santri.create', 'absensi_wajah.mandiri', 'uks.*', 'asrama.view'],
         ],
         'bendahara' => [
             'label' => 'Bendahara / Keuangan',

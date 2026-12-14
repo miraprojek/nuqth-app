@@ -6,12 +6,15 @@ use App\Models\AbsensiWajah;
 use App\Models\AuditLog;
 use App\Models\FaceEmbedding;
 use App\Models\FeatureFlag;
+use App\Models\Halaqah;
 use App\Models\Jadwal;
 use App\Models\KalenderEvent;
+use App\Models\KamarPenghuni;
 use App\Models\KartuRfid;
 use App\Models\KedatanganSantri;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
+use App\Models\LaporanPerundungan;
 use App\Models\Nilai;
 use App\Models\Pegawai;
 use App\Models\PengaturanRapor;
@@ -20,13 +23,17 @@ use App\Models\PersetujuanData;
 use App\Models\Rapor;
 use App\Models\Remedial;
 use App\Models\Santri;
+use App\Models\SetoranHafalan;
 use App\Models\Setting;
 use App\Models\Skl;
 use App\Models\Soal;
+use App\Models\SuratPanggilan;
+use App\Models\TahfidzCapaian;
 use App\Models\TahunAjaran;
 use App\Models\TempelRfid;
 use App\Models\Tugas;
 use App\Models\Ujian;
+use App\Models\UksKunjungan;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\Wali;
@@ -92,7 +99,7 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
     expect(Kelas::query()->count())->toBe(18)
         ->and(Santri::query()->count())->toBe(540)
         ->and(Wali::query()->count())->toBe(700)
-        ->and(Pegawai::query()->where('jenis', 'ustadz')->count())->toBe(45)
+        ->and(Pegawai::query()->where('jenis', 'ustadz')->count())->toBe(46) // 45 + akun musyrif@ (Fase 5)
         ->and(KelasSantri::query()->where('status', 'aktif')->count())->toBe(540)
         ->and(Jadwal::query()->count())->toBeGreaterThan(0)
         ->and(Wali::query()->has('santri', '>', 1)->count())->toBeGreaterThan(0)
@@ -124,4 +131,13 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
         ->and(Ujian::query()->withoutGlobalScopes()->where('status', StatusUjian::Selesai->value)->whereNotNull('analisis')->count())->toBe(1)
         ->and(Ujian::query()->withoutGlobalScopes()->where('status', StatusUjian::Terbit->value)->count())->toBe(1)
         ->and(Tugas::query()->withoutGlobalScopes()->count())->toBe(2);
+
+    // Fase 5: pembinaan (tetap sekali walau seeder dua kali).
+    expect(Halaqah::query()->withoutGlobalScopes()->count())->toBe(2)
+        ->and(SetoranHafalan::query()->withoutGlobalScopes()->count())->toBeGreaterThan(1000)
+        ->and(TahfidzCapaian::query()->where('juz_penuh', '>=', 2)->count())->toBeGreaterThan(0)
+        ->and(KamarPenghuni::query()->whereNull('selesai')->count())->toBeGreaterThan(0)
+        ->and(SuratPanggilan::query()->withoutGlobalScopes()->where('otomatis', true)->where('status', 'terbit')->count())->toBeGreaterThanOrEqual(1)
+        ->and(UksKunjungan::query()->withoutGlobalScopes()->where('prioritas', true)->count())->toBe(2)
+        ->and(LaporanPerundungan::query()->withoutGlobalScopes()->count())->toBe(2);
 });

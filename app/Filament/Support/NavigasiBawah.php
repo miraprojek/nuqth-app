@@ -6,6 +6,7 @@ use App\Filament\Pages\AbsenKelas;
 use App\Filament\Pages\AbsenSaya;
 use App\Filament\Pages\AbsenWajahSaya;
 use App\Filament\Pages\DaftarWajah;
+use App\Filament\Pages\Pembinaan\SetoranHafalan;
 use App\Filament\Resources\JurnalMengajar\JurnalMengajarResource;
 use App\Models\User;
 use Filament\Pages\Dashboard;
@@ -15,7 +16,7 @@ use Illuminate\Contracts\View\View;
  * Bottom Navigation Bar untuk pengguna HP yang mengajar (SPEC §15A.5 B): maks. 5 item, tinggi 64 px.
  * Tampil hanya < 1024 px (CSS) dan hanya bagi yang boleh membuka Absen Saya.
  * Disembunyikan di layar tugas fokus (Absen Kelas, kamera wajah) agar tombol Simpan tidak tertutup.
- * Item "Tahfidz" menyusul di Fase 5.
+ * Item "Tahfidz" (Fase 5) bagi pembimbing halaqah; bila ada, item "Wajah" digeser ke menu Lainnya (maks. 5 item).
  */
 final class NavigasiBawah
 {
@@ -43,7 +44,16 @@ final class NavigasiBawah
             ];
         }
 
-        if (AbsenWajahSaya::canAccess()) {
+        if (SetoranHafalan::canAccess()) {
+            $item[] = [
+                'label' => 'Tahfidz',
+                'url' => SetoranHafalan::getUrl(),
+                'ikon' => 'tahfidz',
+                'aktif' => request()->routeIs(SetoranHafalan::getRouteName()),
+            ];
+        }
+
+        if (count($item) < 4 && AbsenWajahSaya::canAccess()) {
             $item[] = [
                 'label' => 'Wajah',
                 'url' => AbsenWajahSaya::getUrl(),

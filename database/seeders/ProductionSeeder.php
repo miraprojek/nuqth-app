@@ -11,7 +11,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Data bawaan yang aman untuk produksi (SPEC §18): pengaturan, modul, peran & izin, baris yayasan.
- * Fase berikutnya menambah COA dan data mushaf.
+ * Fase 5 menambah referensi mushaf (6.236 ayat) & bawaan pembinaan; fase berikutnya menambah COA.
  *
  * Idempoten dan tidak menimpa kustomisasi pondok (D-016): izin bawaan hanya diberikan
  * untuk peran yang baru dibuat atau izin yang baru terdaftar.
@@ -31,7 +31,7 @@ class ProductionSeeder extends Seeder
             );
         }
 
-        $this->call(PeranSeeder::class);
+        $this->call([PeranSeeder::class, MushafSeeder::class, PembinaanBawaanSeeder::class]);
 
         Yayasan::current();
 

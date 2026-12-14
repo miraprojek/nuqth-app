@@ -180,3 +180,27 @@ Layar CBT (Zona Operasional bebas distraksi) dan halaman publik `/verifikasi/{ko
 
 ### D-063 · Unduhan dokumen akademik selalu lewat Action teraudit
 Pratinjau/unduh rapor, legger (PDF/Excel), SKL, dan kartu ujian memakai rute panel `filament.admin.akademik.*` yang memanggil `CatatUnduhAkademik` (R1) lebih dulu: izin dicek per jenis (rapor → `rapor.cetak` + cakupan D-054; SKL → `skl.view`; kartu → pengawas ujian), lalu unduhan dicatat di audit. Berkas Excel sementara dihapus setelah dikirim. Halaman verifikasi publik tidak menampilkan tanggal lahir/NIK dan menyamarkan NIS.
+
+### D-064 · Mushaf standar sebagai berkas referensi + capaian dari rentang ziyadah yang lulus
+Data 114 surah / 6.236 ayat / 30 juz (mushaf Madinah) disimpan di `database/data/quran_ayat.json` dan dibaca `App\Support\Tahfidz\Mushaf` (indeks global ayat 1–6.236); `MushafSeeder` menyalinnya ke tabel `quran_surah`/`quran_ayat` untuk kueri. Setiap setoran divalidasi terhadap mushaf (ayat harus ada, akhir ≥ awal). Capaian 30 juz (`tahfidz_capaian`) disusun ulang dari gabungan rentang setoran **ziyadah yang lulus** (nilai lulus di pengaturan `tahfidz.nilai_lulus`, bawaan 70); murajaah & tasmi' tidak menambah capaian. Pembatalan setoran = soft delete + hitung ulang.
+
+### D-065 · Izin pulang asrama memakai alur izin santri yang sudah ada
+Tidak ada tabel izin asrama terpisah: izin pulang/keluar tetap lewat `izin_santri` (Fase 3A). Presensi asrama otomatis mengubah "alpa" menjadi izin/sakit/pulang bila santri sedang punya izin berjalan, dan menolak santri yang bukan penghuni kamar pada tanggal itu.
+
+### D-066 · Cakupan tambahan pembinaan: pembimbing halaqah, musyrif kamar, pembina ekskul
+`App\Support\Pembinaan\AksesPembinaan` menambah cakupan di atas unit/kelas: ustadz pembimbing hanya mencatat setoran anggota halaqahnya; musyrif hanya presensi/kejadian kamar yang dibinanya dan boleh mengakses santri penghuninya; pembina ekskul hanya ekskulnya. Peran pengelola (`*.kelola`) tidak dibatasi. Sebutan "Musyrif" diambil dari setting `istilah.musyrif`.
+
+### D-067 · Poin disiplin, ambang, dan Surat Panggilan Wali otomatis
+Poin bersih = Σ poin pelanggaran − Σ poin prestasi (yang tidak dibatalkan) pada tahun ajaran aktif. Ambang per unit menimpa ambang global (bawaan 25 teguran lisan, 50 teguran tertulis, 75 panggilan wali, 100 skorsing). Setiap ambang memicu tindakan **sekali per santri per tahun ajaran**; ambang `surat_panggilan`/`skorsing` langsung menerbitkan surat bernomor (`nnn/<kode surat>/BK-<unit>/<bulan romawi>/<tahun>`) dengan jadwal hari kerja berikutnya pada jam `bk.jam_panggilan` (bawaan 09.00), PDF dibuat setelah commit dan disimpan di disk `local`. Membatalkan catatan poin tidak mencabut surat yang sudah terbit (pencabutan lewat aksi Batalkan surat, R2).
+
+### D-068 · Catatan konseling rahasia
+Isi catatan & tindak lanjut dienkripsi (cast `encrypted`), Action R3, hanya peran konselor & mudir (dan aktor sistem untuk seeder) yang boleh mencatat/membuka; AI agent selalu ditolak. Audit hanya mencatat metadata (santri, topik, waktu) — tidak pernah isi. UI hanya menampilkan isi setelah tombol "Buka catatan" (Action `BukaCatatanKonseling`, teraudit) dan isi tidak ikut ke state tabel.
+
+### D-069 · Data UKS sensitif
+Keluhan, tindakan medis, obat, dan catatan medis dienkripsi dan disamarkan di log audit (`Masker`). Kondisi pulang "dijemput wali" dan "dirujuk RS" otomatis menandai kunjungan **prioritas** (garis merah + ikon + teks di tabel). Notifikasi WhatsApp ke wali menyusul di Fase 8.
+
+### D-070 · BSAN: halaman publik anonim tanpa jejak identitas
+`/lapor-aman` (lapor anonim/rahasia/dengan identitas + cek tanggapan via kode lacak `AMN-XXXXXXXX`) dan `/survei-aman/{kode}` memakai `Actor::publik()` tanpa IP/user agent, tidak menyimpan nama untuk mode anonim, `noindex` + `no-store` + `no-referrer`, dan dibatasi throttle (kirim laporan 5/10 menit, isi survei 10/10 menit). Isi laporan terenkripsi; tindak lanjut (R2, izin `bsan.kelola`) boleh membuka kasus BK.
+
+### D-071 · Policy berbasis peta izin & UI Pembinaan
+Model Pembinaan memakai policy turunan `App\Policies\BerbasisPeta` (view/create/update → izin; delete selalu false karena hapus = Action soft delete). Panel memakai `ManageRecords` + aksi modal yang memanggil Action lewat `Aksi::modal()` (modal tetap terbuka bila gagal). Menu dikelompokkan di grup Pembinaan dengan induk Tahfidz, Asrama, BK & Disiplin, UKS, Kesiswaan, Aman & Nyaman. Kueri lintas unit di kode Pembinaan memakai `withoutGlobalScopes(['unit', 'kelas'])` — **bukan** `withoutGlobalScopes()` — agar scope soft delete tetap berlaku.

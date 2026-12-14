@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -147,6 +148,24 @@ class Santri extends Model
     public function mutasi(): HasMany
     {
         return $this->hasMany(MutasiSantri::class)->orderBy('tanggal')->orderBy('id');
+    }
+
+    /** @return HasOne<TahfidzCapaian, $this> */
+    public function capaianTahfidz(): HasOne
+    {
+        return $this->hasOne(TahfidzCapaian::class);
+    }
+
+    /** @return HasMany<KamarPenghuni, $this> */
+    public function penghunianKamar(): HasMany
+    {
+        return $this->hasMany(KamarPenghuni::class);
+    }
+
+    /** @return HasMany<HalaqahAnggota, $this> */
+    public function keanggotaanHalaqah(): HasMany
+    {
+        return $this->hasMany(HalaqahAnggota::class);
     }
 
     public function nikSamar(): ?string

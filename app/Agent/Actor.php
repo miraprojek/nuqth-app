@@ -111,6 +111,15 @@ readonly class Actor
         return new self(userId: null, channel: Channel::Web, ip: $ip, userAgent: $userAgent, pesertaUjianId: $pesertaId);
     }
 
+    /**
+     * Actor untuk formulir publik anonim (laporan perundungan, survei rasa aman — D-070). Tanpa akun dan
+     * tanpa izin; Action publik tidak memakai permission(). IP tidak disimpan demi anonimitas.
+     */
+    public static function publik(): self
+    {
+        return new self(userId: null, channel: Channel::Web);
+    }
+
     public function isPesertaUjian(): bool
     {
         return $this->pesertaUjianId !== null;
