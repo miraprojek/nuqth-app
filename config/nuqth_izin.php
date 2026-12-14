@@ -131,6 +131,44 @@ return [
             'label' => 'Kenaikan Kelas',
             'aksi' => ['run' => 'Proses kenaikan kelas massal'],
         ],
+        'absensi' => [
+            'label' => 'Absensi Santri',
+            'aksi' => [
+                'view' => 'Lihat absensi, laporan kehadiran & rekap bolos',
+                'catat_harian' => 'Absen harian kelas',
+                'catat_sesi' => 'Absen per sesi/jam pelajaran',
+                'koreksi' => 'Koreksi & susulan absensi hari yang sudah lewat',
+            ],
+        ],
+        'izin_santri' => [
+            'label' => 'Izin Keluar/Masuk Santri',
+            'aksi' => [
+                'view' => 'Lihat & cetak surat izin',
+                'create' => 'Ajukan izin',
+                'putuskan' => 'Setujui/tolak izin',
+                'gerbang' => 'Catat santri keluar & kembali',
+            ],
+        ],
+        'jurnal' => [
+            'label' => 'Jurnal Mengajar',
+            'aksi' => ['view' => 'Lihat', 'isi' => 'Isi jurnal sesi yang diajar', 'verifikasi' => 'Verifikasi jurnal'],
+        ],
+        'piket' => [
+            'label' => 'Piket & Kelas Kosong',
+            'aksi' => [
+                'view' => 'Lihat jadwal piket & kelas kosong',
+                'update' => 'Kelola jadwal piket',
+                'pengganti' => 'Tugaskan ustadz pengganti',
+            ],
+        ],
+        'keamanan_kelas' => [
+            'label' => 'Keamanan Kelas',
+            'aksi' => ['view' => 'Lihat laporan', 'lapor' => 'Laporkan santri tidak di kelas', 'tindak_lanjut' => 'Teruskan ke BK & tindak lanjut'],
+        ],
+        'absensi_pegawai' => [
+            'label' => 'Absensi Pegawai',
+            'aksi' => ['view' => 'Lihat & rekap', 'catat' => 'Catat absensi pegawai'],
+        ],
     ],
 
     /*
@@ -158,6 +196,7 @@ return [
                 'akun.view', 'akun.create', 'akun.update', 'akun.status', 'akun.reset_sandi',
                 'santri.*', 'wali.*', 'pegawai.view', 'pegawai.create', 'pegawai.update', 'kelas.*', 'mapel.*',
                 'jadwal.*', 'ruang.*', 'impor.*', 'mutasi.*', 'kenaikan_kelas.*',
+                'absensi.*', 'izin_santri.*', 'jurnal.view', 'piket.*', 'keamanan_kelas.*', 'absensi_pegawai.*',
             ],
         ],
         'mudir' => [
@@ -171,13 +210,15 @@ return [
             'label' => 'Wakil Bidang Kurikulum',
             'panel' => true,
             'istimewa' => true,
-            'izin' => ['unit.view', 'tahun_ajaran.view', 'kalender.*', 'santri.view', 'pegawai.view', 'kelas.*', 'mapel.*', 'jadwal.*', 'ruang.view', 'kenaikan_kelas.run'],
+            'izin' => ['unit.view', 'tahun_ajaran.view', 'kalender.*', 'santri.view', 'pegawai.view', 'kelas.*', 'mapel.*', 'jadwal.*', 'ruang.view', 'kenaikan_kelas.run',
+                'absensi.view', 'absensi.koreksi', 'jurnal.*', 'piket.*', 'keamanan_kelas.view', 'absensi_pegawai.view'],
         ],
         'wakil_kesiswaan' => [
             'label' => 'Wakil Bidang Kesiswaan',
             'panel' => true,
             'istimewa' => true,
-            'izin' => ['unit.view', 'tahun_ajaran.view', 'kalender.view', 'santri.view', 'santri.update', 'santri.cetak', 'wali.view', 'wali.update', 'kelas.view', 'mutasi.view'],
+            'izin' => ['unit.view', 'tahun_ajaran.view', 'kalender.view', 'santri.view', 'santri.update', 'santri.cetak', 'wali.view', 'wali.update', 'kelas.view', 'mutasi.view',
+                'absensi.view', 'absensi.koreksi', 'izin_santri.*', 'piket.view', 'keamanan_kelas.*'],
         ],
         'wakil_sarpras' => [
             'label' => 'Wakil Bidang Sarpras',
@@ -196,31 +237,35 @@ return [
             'istilah' => 'ustadz',
             'panel' => true,
             'istimewa' => false,
-            'izin' => ['kalender.view', 'santri.view_kelas', 'kelas.view', 'mapel.view', 'jadwal.view'],
+            'izin' => ['kalender.view', 'santri.view_kelas', 'kelas.view', 'mapel.view', 'jadwal.view',
+                'absensi.view', 'absensi.catat_sesi', 'jurnal.view', 'jurnal.isi', 'piket.view', 'keamanan_kelas.lapor'],
         ],
         'wali_kelas' => [
             'label' => 'Wali Kelas',
             'panel' => true,
             'istimewa' => false,
-            'izin' => ['kalender.view', 'santri.view_kelas', 'santri.cetak', 'kelas.view', 'mapel.view', 'jadwal.view'],
+            'izin' => ['kalender.view', 'santri.view_kelas', 'santri.cetak', 'kelas.view', 'mapel.view', 'jadwal.view',
+                'absensi.view', 'absensi.catat_harian', 'absensi.catat_sesi', 'jurnal.view', 'jurnal.isi',
+                'izin_santri.view', 'izin_santri.create', 'piket.view', 'keamanan_kelas.lapor'],
         ],
         'musyrif' => [
             'label' => 'Musyrif / Pembina Asrama',
             'panel' => true,
             'istimewa' => false,
-            'izin' => ['kalender.view', 'santri.view', 'wali.view'],
+            'izin' => ['kalender.view', 'santri.view', 'wali.view',
+                'absensi.view', 'izin_santri.view', 'izin_santri.create', 'izin_santri.gerbang'],
         ],
         'konselor' => [
             'label' => 'Konselor / BK',
             'panel' => true,
             'istimewa' => false,
-            'izin' => ['kalender.view', 'santri.view', 'wali.view'],
+            'izin' => ['kalender.view', 'santri.view', 'wali.view', 'absensi.view', 'keamanan_kelas.view', 'keamanan_kelas.tindak_lanjut'],
         ],
         'petugas_uks' => [
             'label' => 'Petugas UKS',
             'panel' => true,
             'istimewa' => false,
-            'izin' => ['kalender.view', 'santri.view'],
+            'izin' => ['kalender.view', 'santri.view', 'izin_santri.view', 'izin_santri.create'],
         ],
         'bendahara' => [
             'label' => 'Bendahara / Keuangan',

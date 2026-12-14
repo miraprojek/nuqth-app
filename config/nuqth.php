@@ -108,6 +108,13 @@ return [
         'istilah.ustadz' => 'Ustadz',
         'istilah.mudir' => 'Mudir',
         'istilah.wali' => 'Wali Santri',
+
+        // Kehadiran (Fase 3A, D-033). Hari sekolah ISO-8601 (1 = Senin … 7 = Ahad); bawaan Sabtu–Kamis, Jumat libur.
+        'absensi.hari_sekolah' => [6, 7, 1, 2, 3, 4],
+        'absensi.ambang_alpa_30_hari' => 3,
+        'absensi.ambang_alpa_beruntun' => 2,
+        'absensi.ambang_bolos_sesi' => 3,
+        'absensi.toleransi_kembali_menit' => 15,
     ],
 
     /*

@@ -5,7 +5,7 @@
 | 0 Fondasi | SELESAI | 2026-12-13 | 72 test hijau, Pint & Larastan (level 6) lolos, `migrate:fresh --seed` bersih. CI belum diverifikasi di GitHub (repo belum ada). |
 | 1 Organisasi & akun | SELESAI | 2026-12-13 | 178 test hijau (termasuk matriks izin 19 peran), Pint & Larastan lolos, `migrate:fresh --seed` bersih, dicek manual di browser. Branch `fase-1-organisasi-akun`, belum di-push. |
 | 2 Master data & impor | SELESAI | 2026-12-13 | 240 test hijau (impor 500 santri + wali ≈ 2 detik), Pint & Larastan lolos, `migrate:fresh --seed --seeder=DemoSeeder` bersih (±35 detik), dicek manual di browser. Branch `fase-2-master-data`, belum di-push. |
-| 3 Kehadiran | BELUM | | |
+| 3 Kehadiran | 3A SELESAI · 3B BELUM | 2026-12-14 | 3A: 284 test hijau, Pint & Larastan lolos, `migrate:fresh --seed --seeder=DemoSeeder` bersih (±2 menit 10 detik). Belum dicek manual di browser HP. Branch `fase-3a-absensi`, belum di-push. 3B (RFID, wajah, geofence, kiosk) belum. |
 | 4 Akademik & rapor | BELUM | | |
 | 5 Pembinaan | BELUM | | |
 | 6 Keuangan inti | BELUM | | |
@@ -18,6 +18,26 @@
 | 13 Pengerasan & rilis | BELUM | | |
 
 ## Log sesi
+
+### 2026-12-14 — Fase 3A Kehadiran
+**Selesai**
+- Skema: `absensi_harian` (unik santri+tanggal), `absensi_sesi` (unik jadwal+tanggal+santri, `metode` manual/qr, `waktu_scan`), `izin_santri` (nomor surat, status diajukan→disetujui→keluar→kembali / ditolak / batal, petugas & GPS keluar-kembali), `jurnal_mengajar` (+verifikasi), `penugasan_pengganti`, `jadwal_piket`, `laporan_keamanan_kelas` + `laporan_keamanan_santri`, `absensi_pegawai`. Soft delete, `created_by/updated_by`.
+- Izin baru: `absensi` (view, catat_harian, catat_sesi, koreksi), `izin_santri` (view, create, putuskan, gerbang), `jurnal` (view, isi, verifikasi), `piket` (view, update, pengganti), `keamanan_kelas` (view, lapor, tindak_lanjut), `absensi_pegawai` (view, catat). Pengaturan baru `absensi.*` (hari sekolah, 3 ambang bolos, toleransi kembali) + tab **Kehadiran** di Pengaturan Pondok.
+- Actions (`app/Actions/Absensi`, `Kepegawaian\CatatAbsensiPegawai`): Catat Absensi Harian (wali kelas, R1), Catat Absensi Sesi & Scan Kartu (ustadz pengampu/pengganti, R1), Koreksi Absensi (R2, alasan), Ajukan/Putuskan Izin (R1/R2, nomor `NNN/kode/IZN/romawi/tahun`), Catat Gerbang Izin (keluar/kembali, terlambat), Isi & Verifikasi Jurnal, Tugaskan Pengganti (R2, cek bentrok), Buat/Hapus Jadwal Piket, Lapor & Tindak Lanjut Keamanan Kelas, Catat Absensi Pegawai (R2).
+- Query: `HariEfektif`, `SesiMengajar`, `KelasKosong`, `KartuSantri`, `IzinBerjalan`, `RekapKehadiran`, `PolaBolos`, `RekapAbsensiPegawai`.
+- UI (grup navigasi **Kehadiran**): **Absen Saya** (mobile: sesi hari ini + kelas perwalian), **layar Absen Kelas** (tombol H/S/I/A/D besar, bawaan Hadir, Simpan menempel di bawah, jurnal disimpan dalam ketukan yang sama, izin terisi otomatis, mode pindai QR kamera/USB, koreksi tanggal lampau untuk pemegang izin), Laporan Kehadiran (per kelas/per santri, unduh Excel & PDF), Rekap Bolos, Izin Keluar/Masuk (+surat izin PDF A5 ber-QR, tercatat di audit cetak), Jurnal Mengajar (verifikasi per baris & massal), Kelas Kosong & Pengganti, Jadwal Piket, Keamanan Kelas, Absensi Pegawai (kisi harian + rekap bulan & jumlah jurnal).
+- DemoSeeder: `DemoKehadiranSeeder` — 30 hari ke belakang: ±13.500 absen harian, ±54.600 absen sesi, ±1.640 jurnal (±75% terverifikasi), 12 santri berpola bolos (alpa tersebar, beruntun, bolos jam pelajaran), 40 izin (sebagian terlambat, ditolak, masih di luar), 36 jadwal piket, 10 laporan keamanan, ±1.080 absensi pegawai, 1 hari libur demo di tengah rentang, 2 pengganti hari ini. Kelas perwalian & sesi akun demo `ustadz@`/`wali-kelas@` hari ini sengaja belum diabsen supaya bisa dicoba. Deterministik, idempoten; `migrate:fresh --seed --seeder=DemoSeeder` ±2 menit 10 detik (sebelumnya ±35 detik).
+
+**Test yang ditambah (44, total 284)**: absen harian/sesi (wali kelas vs kelas lain, anggota kelas, libur kalender, bukan hari sekolah, efektif khusus, tanggal lampau → koreksi beralasan, ustadz lain ditolak, hari selain jadwal, pengganti hanya pada tanggalnya, QR ganda/kelas lain/palsu, **32 santri dalam < 45 query**, agent R1 jalan & R2 tertahan, dry-run tidak menyimpan), izin (alur lengkap + nomor + terlambat 40 menit, irisan izin, cakupan wali kelas, prefill keluar vs sakit), jurnal (kunci setelah verifikasi, verifikasi massal lintas unit ditolak), kelas kosong (jam, libur, hilang setelah diabsen), pengganti (pengampu sendiri, bentrok jam), piket, keamanan kelas, absensi pegawai, rekap (hari efektif, belum tercatat ≠ alpa, %), pola bolos (beruntun melompati Jumat), matriks akses 10 peran × 12 halaman, alur Livewire (Absen Saya, **simpan 32 santri + jurnal satu ketukan**, prefill izin & pindai kartu, koreksi beralasan, verifikasi jurnal, tugaskan pengganti, setujui izin + cetak surat, laporan + unduh Excel/PDF, kisi absensi pegawai, pengaturan kehadiran).
+
+**Belum diverifikasi**: pengecekan manual di browser pada lebar 375px (dan pengukuran waktu < 30 detik per kelas) belum dilakukan — masuk ke panel butuh sandi akun demo. Alur layar absen sudah diuji lewat Livewire; perilaku Alpine/kamera di HP sungguhan belum.
+
+**Tertunda / catatan**
+- Fase 3B: RFID, wajah, geofence/fake GPS, kiosk, absensi pegawai otomatis (D-032).
+- Notifikasi WA ke wali saat alpa/izin/terlambat → Fase 8; pemeriksa harian & dasbor → Fase 9; tool MCP kehadiran → Fase 12.
+- Hari sekolah masih global, belum per unit (D-033). Pelapor keamanan kelas oleh santri menunggu portal (Fase 10).
+- Demo jadwal hanya 4 hari (Sab, Ahad, Sen, Sel), jadi absen sesi demo hanya di hari itu.
+- `npm i -D jsqr` memperingatkan skrip instal esbuild tidak dijalankan (kebijakan npm 11); build Vite tidak dicek ulang di fase ini.
 
 ### 2026-12-13 — Fase 2 Master data & impor
 **Selesai**

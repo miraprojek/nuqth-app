@@ -66,6 +66,7 @@ class DemoSeeder extends Seeder
         $this->kalender($units['TMI']);
         $this->akun($units['TMI']);
         $this->call(DemoMasterDataSeeder::class);
+        $this->call(DemoKehadiranSeeder::class);
     }
 
     /**

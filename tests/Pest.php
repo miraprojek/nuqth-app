@@ -14,6 +14,7 @@ use App\Enums\Semester;
 use App\Enums\StatusKelasSantri;
 use App\Enums\StatusKepegawaian;
 use App\Enums\StatusSantri;
+use App\Models\Jadwal;
 use App\Models\JamPelajaran;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
@@ -25,6 +26,7 @@ use App\Models\TahunAjaran;
 use App\Models\Unit;
 use App\Models\User;
 use App\Support\Peran;
+use Carbon\CarbonImmutable;
 use Database\Seeders\PeranSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
@@ -224,4 +226,55 @@ function mapelKelasUji(Kelas $kelas, ?Pegawai $pengampu = null, string $kode = '
         'pegawai_id' => $pengampu?->id,
         'jam_per_minggu' => 2,
     ]);
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helper Fase 3A (kehadiran)
+|--------------------------------------------------------------------------
+*/
+
+/** Senin, 14 Desember 2026 pukul 08.00 — hari sekolah bawaan (Sabtu–Kamis). */
+function hariUji(string $waktu = '2026-12-14 08:00:00'): void
+{
+    Illuminate\Support\Carbon::setTestNow($waktu);
+    CarbonImmutable::setTestNow($waktu);
+}
+
+/**
+ * Kelas lengkap untuk uji kehadiran: santri, ustadz pengampu (akun), jam & jadwal Senin.
+ *
+ * @return array{unit: Unit, kelas: Kelas, santri: list<Santri>, ustadz: Pegawai, jadwal: Jadwal, jam: JamPelajaran}
+ */
+function kelasAbsen(int $jumlahSantri = 3, ?Unit $unit = null, string $nama = '7A', string $mulai = '07:00', string $selesai = '07:40'): array
+{
+    $unit ??= unit('SMP', 'smp');
+    $kelas = kelasUji($unit, nama: $nama);
+    $santri = [];
+
+    for ($i = 0; $i < $jumlahSantri; $i++) {
+        $santri[] = santriUji($unit, $kelas);
+    }
+
+    $ustadz = ustadzUji($unit, "Ust. {$nama}");
+    static $urut = 0;
+    $jam = JamPelajaran::query()->where('unit_id', $unit->id)->where('mulai', $mulai.':00')->first() ?? jamUji($unit, ++$urut, $mulai, $selesai);
+    $jadwal = Jadwal::query()->create([
+        'kelas_id' => $kelas->id,
+        'mapel_kelas_id' => mapelKelasUji($kelas, $ustadz, 'M'.$kelas->id)->id,
+        'hari' => 1,
+        'jam_pelajaran_id' => $jam->id,
+    ]);
+
+    return ['unit' => $unit, 'kelas' => $kelas, 'santri' => $santri, 'ustadz' => $ustadz, 'jadwal' => $jadwal, 'jam' => $jam];
+}
+
+/**
+ * @param  list<Santri>  $santri
+ * @param  array<int, string>  $kecuali  santri_id => status
+ * @return list<array{santri_id: int, status: string}>
+ */
+function entriAbsen(array $santri, array $kecuali = [], string $bawaan = 'hadir'): array
+{
+    return array_map(fn (Santri $s): array => ['santri_id' => $s->id, 'status' => $kecuali[$s->id] ?? $bawaan], $santri);
 }

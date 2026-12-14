@@ -25,7 +25,12 @@ use Illuminate\Validation\Rule;
 final class UbahPengaturan extends Action
 {
     /** Pengaturan bernilai daftar (bukan teks). */
-    public const KUNCI_DAFTAR = ['pondok.sponsor_kartu', 'pondok.rekening'];
+    public const KUNCI_DAFTAR = ['pondok.sponsor_kartu', 'pondok.rekening', 'absensi.hari_sekolah'];
+
+    /** Pengaturan bernilai bilangan bulat. */
+    public const KUNCI_ANGKA = [
+        'absensi.ambang_alpa_30_hari', 'absensi.ambang_alpa_beruntun', 'absensi.ambang_bolos_sesi', 'absensi.toleransi_kembali_menit',
+    ];
 
     public function __construct(private readonly Settings $settings) {}
 
@@ -67,7 +72,7 @@ final class UbahPengaturan extends Action
         }
 
         foreach (self::kunciTerdaftar() as $key) {
-            if (! in_array($key, self::KUNCI_DAFTAR, true)) {
+            if (! in_array($key, [...self::KUNCI_DAFTAR, ...self::KUNCI_ANGKA], true)) {
                 $rules["values.{$key}"] = ['nullable', 'string', 'max:500'];
             }
         }
@@ -90,6 +95,12 @@ final class UbahPengaturan extends Action
             'values.pondok.rekening.*.nama' => ['required', 'string', 'max:100'],
             'values.pondok.rekening.*.nomor' => ['required', 'string', 'max:50'],
             'values.pondok.rekening.*.atas_nama' => ['required', 'string', 'max:150'],
+            'values.absensi.hari_sekolah' => ['sometimes', 'array', 'min:1', 'max:7'],
+            'values.absensi.hari_sekolah.*' => ['integer', 'between:1,7'],
+            'values.absensi.ambang_alpa_30_hari' => ['sometimes', 'integer', 'between:1,30'],
+            'values.absensi.ambang_alpa_beruntun' => ['sometimes', 'integer', 'between:1,30'],
+            'values.absensi.ambang_bolos_sesi' => ['sometimes', 'integer', 'between:1,30'],
+            'values.absensi.toleransi_kembali_menit' => ['sometimes', 'integer', 'between:0,240'],
         ]);
     }
 
@@ -139,6 +150,17 @@ final class UbahPengaturan extends Action
      */
     private static function normalisasi(string $key, mixed $value): mixed
     {
+        if (in_array($key, self::KUNCI_ANGKA, true)) {
+            return is_numeric($value) ? (int) $value : $value;
+        }
+
+        if ($key === 'absensi.hari_sekolah') {
+            $hari = array_map('intval', is_array($value) ? array_values($value) : []);
+            sort($hari);
+
+            return array_values(array_unique($hari));
+        }
+
         if (in_array($key, self::KUNCI_DAFTAR, true)) {
             if (! is_array($value)) {
                 return [];

@@ -4,12 +4,14 @@ namespace App\Filament\Pages;
 
 use App\Actions\Organisasi\UbahYayasan;
 use App\Actions\Sistem\UbahPengaturan;
+use App\Enums\Hari;
 use App\Enums\StatusPondok;
 use App\Filament\Concerns\RunsActions;
 use App\Models\Yayasan;
 use App\Support\Settings;
 use BackedEnum;
 use Filament\Actions\Action as FilamentAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -184,6 +186,18 @@ class PengaturanPondok extends Page
                                 TextInput::make('istilah.ustadz')->label('Sebutan pengajar')->helperText('mis. "Ustadz" atau "Guru".')->required()->maxLength(50),
                                 TextInput::make('istilah.mudir')->label('Sebutan pimpinan')->helperText('mis. "Mudir" atau "Kepala Sekolah".')->required()->maxLength(50),
                                 TextInput::make('istilah.wali')->label('Sebutan orang tua/wali')->helperText('mis. "Wali Santri" atau "Orang Tua".')->required()->maxLength(50),
+                            ]),
+                        Tab::make('Kehadiran')
+                            ->icon(Heroicon::OutlinedClipboardDocumentCheck)
+                            ->columns(2)
+                            ->schema([
+                                CheckboxList::make('absensi.hari_sekolah')->label('Hari sekolah')->options(collect(Hari::cases())->mapWithKeys(fn (Hari $h): array => [$h->value => $h->getLabel()])->all())->columns(4)->required()->columnSpanFull()
+                                    ->helperText('Hari di luar daftar ini dan hari libur kalender akademik tidak dihitung dalam absensi (tidak pernah alpa).'),
+                                TextInput::make('absensi.ambang_alpa_30_hari')->label('Ambang alpa dalam 30 hari')->numeric()->minValue(1)->maxValue(30)->required()->suffix('hari'),
+                                TextInput::make('absensi.ambang_alpa_beruntun')->label('Ambang alpa berturut-turut')->numeric()->minValue(1)->maxValue(30)->required()->suffix('hari efektif'),
+                                TextInput::make('absensi.ambang_bolos_sesi')->label('Ambang bolos jam pelajaran (30 hari)')->numeric()->minValue(1)->maxValue(30)->required()->suffix('jam')
+                                    ->helperText('Hadir harian tetapi alpa di jam pelajaran.'),
+                                TextInput::make('absensi.toleransi_kembali_menit')->label('Toleransi terlambat kembali izin')->numeric()->minValue(0)->maxValue(240)->required()->suffix('menit'),
                             ]),
                     ]),
             ]);

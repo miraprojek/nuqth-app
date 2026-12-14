@@ -57,7 +57,7 @@ final class AksesKelas
      */
     public static function kelasMilik(int $userId): array
     {
-        $pegawaiId = DB::table('pegawai')->where('user_id', $userId)->whereNull('deleted_at')->value('id');
+        $pegawaiId = self::pegawaiId($userId);
 
         if ($pegawaiId === null) {
             return [];
@@ -65,7 +65,21 @@ final class AksesKelas
 
         $wali = DB::table('kelas')->where('wali_kelas_id', $pegawaiId)->whereNull('deleted_at')->pluck('id');
         $ampu = DB::table('mapel_kelas')->where('pegawai_id', $pegawaiId)->pluck('kelas_id');
+        // Ustadz pengganti mendapat akses sementara ke kelas yang ia gantikan hari ini (Fase 3A).
+        $ganti = DB::table('penugasan_pengganti')
+            ->where('pegawai_pengganti_id', $pegawaiId)
+            ->whereDate('tanggal', today())
+            ->whereNull('deleted_at')
+            ->pluck('kelas_id');
 
-        return $wali->merge($ampu)->map(fn (mixed $id): int => (int) $id)->unique()->values()->all();
+        return $wali->merge($ampu)->merge($ganti)->map(fn (mixed $id): int => (int) $id)->unique()->values()->all();
+    }
+
+    /** Id pegawai milik akun ini (null bila akun bukan pegawai). */
+    public static function pegawaiId(int $userId): ?int
+    {
+        $id = DB::table('pegawai')->where('user_id', $userId)->whereNull('deleted_at')->value('id');
+
+        return is_numeric($id) ? (int) $id : null;
     }
 }

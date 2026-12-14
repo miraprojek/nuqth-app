@@ -2,6 +2,7 @@
 
 namespace App\Support\Dokumen;
 
+use App\Models\IzinSantri;
 use App\Models\MutasiSantri;
 use App\Models\Santri;
 use App\Models\Unit;
@@ -64,6 +65,18 @@ final class DokumenSantri
             'pondok' => $this->pondok(),
             'penandatangan' => $unit instanceof Unit ? $unit->kepala?->name : null,
         ])->setPaper('a4')->output();
+    }
+
+    public function suratIzin(IzinSantri $izin): string
+    {
+        $izin->loadMissing(['santri' => fn ($q) => $q->withoutGlobalScopes()->withTrashed()->with(['kelas' => fn ($k) => $k->withoutGlobalScopes()]), 'unit', 'pemutus']);
+
+        return Pdf::loadView('dokumen.surat-izin', [
+            'izin' => $izin,
+            'santri' => $izin->santri,
+            'pondok' => $this->pondok(),
+            'qr' => $this->qr('NUQTH:IZN:'.$izin->nomor),
+        ])->setPaper('a5')->output();
     }
 
     /**

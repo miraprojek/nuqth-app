@@ -7,6 +7,7 @@ use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Agent\Channel;
 use App\Enums\StatusSantri;
+use App\Models\IzinSantri;
 use App\Models\Kelas;
 use App\Models\MutasiSantri;
 use App\Models\Santri;
@@ -65,6 +66,13 @@ class CetakDokumen extends Controller
         $this->catat($request, ['jenis' => CatatCetakDokumen::SURAT_MUTASI, 'mutasi_id' => $mutasi->id]);
 
         return $this->pdf($this->dokumen->suratMutasi($mutasi), 'surat-mutasi-'.Str::slug($mutasi->nomor_surat).'.pdf');
+    }
+
+    public function suratIzin(Request $request, IzinSantri $izin): Response
+    {
+        $this->catat($request, ['jenis' => CatatCetakDokumen::SURAT_IZIN, 'izin_id' => $izin->id]);
+
+        return $this->pdf($this->dokumen->suratIzin($izin), 'surat-izin-'.Str::slug((string) $izin->nomor).'.pdf');
     }
 
     /** @param array<string, mixed> $input */

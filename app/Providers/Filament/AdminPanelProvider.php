@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\Auth\Profil;
 use App\Filament\Pages\PengaturanPondok;
 use App\Http\Controllers\CetakDokumen;
+use App\Http\Controllers\UnduhLaporanKehadiran;
 use App\Http\Middleware\PastikanKeamananAkun;
 use App\Http\Middleware\WajibkanDuaLangkah;
 use App\Models\User;
@@ -50,7 +51,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(fn (): string => (string) pengaturan('pondok.nama', config('app.name')))
             ->brandLogo(fn (): ?string => self::urlLogo())
             ->brandLogoHeight('2.5rem')
-            ->navigationGroups(['Kesantrian', 'Akademik', 'Kepegawaian', 'Data Master', 'Sistem & Pengaturan'])
+            ->navigationGroups(['Kehadiran', 'Kesantrian', 'Akademik', 'Kepegawaian', 'Data Master', 'Sistem & Pengaturan'])
             ->colors([
                 'primary' => Color::Emerald,
             ])
@@ -80,6 +81,8 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('cetak/kartu-santri', [CetakDokumen::class, 'kartu'])->name('cetak.kartu-santri');
                 Route::get('cetak/buku-induk/{santri}', [CetakDokumen::class, 'bukuInduk'])->name('cetak.buku-induk');
                 Route::get('cetak/surat-mutasi/{mutasi}', [CetakDokumen::class, 'suratMutasi'])->name('cetak.surat-mutasi');
+                Route::get('cetak/surat-izin/{izin}', [CetakDokumen::class, 'suratIzin'])->name('cetak.surat-izin');
+                Route::get('laporan/kehadiran.{format}', UnduhLaporanKehadiran::class)->name('laporan.kehadiran');
             })
             ->authMiddleware([
                 Authenticate::class,

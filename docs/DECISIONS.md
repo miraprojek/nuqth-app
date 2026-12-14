@@ -100,3 +100,26 @@ Izin `santri.view_kelas` (ustadz, wali kelas) membatasi global scope `kelas` di 
 
 ### D-031 · Ubah sebagian di Action `Ubah*`
 `UbahSantri`, `UbahWali`, `UbahPegawai` melengkapi kolom wajib dari data lama di `prepare()` sehingga form, API, dan agent boleh mengirim hanya kolom yang berubah; NIK/rekening yang tidak dikirim tidak ikut terhapus.
+
+## Fase 3A — Kehadiran (2026-12-14)
+
+### D-032 · Fase 3 dibagi 3A dan 3B
+3A (sekarang): absensi harian & per sesi (manual + QR kartu), rekap bolos, laporan kehadiran, izin keluar/masuk, jurnal mengajar + verifikasi, kelas kosong & pengganti, jadwal piket, keamanan kelas, absensi pegawai manual. 3B: RFID, pengenalan wajah, geofence & deteksi fake GPS, mode kiosk, absensi pegawai non-manual. Kolom `metode` (`manual|qr|rfid|wajah`) dan `lat/lng` izin sudah disiapkan.
+
+### D-033 · Hari efektif = hari sekolah ∩ bukan libur kalender
+`App\Queries\HariEfektif`: tanggal efektif bila hari-nya ada di pengaturan `absensi.hari_sekolah` (bawaan Sabtu–Kamis) dan tidak tertutup agenda `libur` (global atau unit). Agenda `efektif_khusus` mengalahkan keduanya. Mencatat absen di hari tidak efektif ditolak dengan alasan yang jelas; rekap & pola bolos hanya menghitung hari efektif, jadi libur tidak pernah menjadi alpa. Hari sekolah masih global (belum per unit).
+
+### D-034 · Absen normal hanya hari ini; tanggal lampau lewat Koreksi Absensi
+`CatatAbsensiHarian`/`CatatAbsensiSesi` (R1) menolak tanggal lampau kecuali aktor sistem (seeder/impor). Mengubah hari lampau = `KoreksiAbsensi` (R2, izin `absensi.koreksi`, alasan wajib, tercatat di audit). Penyimpanan per kelas sekaligus (bulk insert/update, satu entri audit berisi ringkasan + perubahan per santri); kirim ulang tanpa perubahan tidak menulis audit.
+
+### D-035 · Izin berjalan mengisi status otomatis
+Layar absen mengisi Izin/Sakit dari surat izin yang disetujui/sedang berjalan (`IzinBerjalan`) dan menautkan `izin_santri_id`. Izin keluar hanya memengaruhi sesi yang jamnya beririsan; izin pulang & sakit juga absen harian. Status tetap bisa diubah ustadz. Terlambat kembali = melewati rencana + `absensi.toleransi_kembali_menit`.
+
+### D-036 · "Belum tercatat" ≠ alpa; persentase dari hari tercatat
+Hari efektif tanpa catatan dilaporkan "belum tercatat". % hadir = (hadir + dispensasi) ÷ hari tercatat. Pola bolos 30 hari: alpa ≥ ambang, alpa beruntun (hari efektif berturut-turut, melompati libur) ≥ ambang, atau hadir harian tetapi alpa di ≥ ambang jam pelajaran. Ambang di pengaturan `absensi.*`.
+
+### D-037 · Layar absen mobile-first tanpa round-trip per ketukan
+`AbsenKelas` menyimpan status di Alpine dan mengirim semuanya sekali saat Simpan (bersama jurnal mengajar). Bawaan Hadir; mode pindai QR menjadikan yang belum terpindai Alpa. Kamera memakai `BarcodeDetector` dengan cadangan `jsQR` (berkas statis `public/js/nuqth/jsQR.js`, Apache-2.0, dimuat hanya bila perlu), pemindai USB lewat input teks. Gaya inline ber-scope `.nq` (tanpa tema Filament khusus/`@vite`, agar test tidak butuh manifest build).
+
+### D-038 · Ustadz pengganti & akses sementara
+`TugaskanPengganti` (R2, hari ini/ke depan) menolak pengampu sendiri dan ustadz yang mengajar atau menggantikan di jam beririsan. Pengganti mendapat akses kelas itu hanya pada tanggal penugasan (`AksesKelas`) dan jurnalnya tertaut ke penugasan. Kelas kosong = sesi yang jam mulainya lewat tanpa absen sesi maupun jurnal. Pelapor keamanan kelas untuk sementara staf; pelaporan oleh santri (ketua kelas) menunggu portal Fase 10.
