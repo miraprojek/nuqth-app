@@ -132,6 +132,11 @@ return [
         'bk.jeda_panggilan_hari' => 3, // jadwal panggilan wali otomatis = hari ini + N hari kerja
         'bk.jam_panggilan' => '09:00',
         'bk.tempat_panggilan' => 'Ruang Bimbingan Konseling',
+
+        // Keuangan (Fase 6, D-072…).
+        'keuangan.ambang_transaksi_besar' => 5000000, // rupiah; ≥ ambang wajib persetujuan Mudir
+        'keuangan.hari_verifikasi_bukti' => 2, // bukti transfer lebih lama dari N hari = peringatan
+        'keuangan.batas_kas_tunai' => 10000000, // saldo kas tunai di atas ini = peringatan setor ke bank
     ],
 
     /*

@@ -1,5 +1,6 @@
 <?php
 
+use App\Accounting\PetaAkun;
 use App\Actions\Absensi\AktifkanKiosk;
 use App\Actions\Absensi\BuatPerangkat;
 use App\Actions\Absensi\CatatPersetujuanData;
@@ -11,14 +12,17 @@ use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Agent\Risk;
 use App\Enums\BahasaPengantar;
+use App\Enums\Dana;
 use App\Enums\JenisKelamin;
 use App\Enums\JenisPegawai;
+use App\Enums\KategoriTagihan;
 use App\Enums\KelompokMapel;
 use App\Enums\ProfilJam;
 use App\Enums\Semester;
 use App\Enums\StatusKelasSantri;
 use App\Enums\StatusKepegawaian;
 use App\Enums\StatusSantri;
+use App\Models\Akun;
 use App\Models\Jadwal;
 use App\Models\JamPelajaran;
 use App\Models\Kelas;
@@ -29,14 +33,17 @@ use App\Models\MapelKelas;
 use App\Models\Pegawai;
 use App\Models\PerangkatAbsen;
 use App\Models\Santri;
+use App\Models\TagihanJenis;
 use App\Models\TahunAjaran;
 use App\Models\Unit;
 use App\Models\User;
 use App\Support\Peran;
 use Carbon\CarbonImmutable;
+use Database\Seeders\KeuanganBawaanSeeder;
 use Database\Seeders\PeranSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
@@ -449,4 +456,39 @@ function entriNilai(array $santri, array $komponen, array $angkaPerSantri, array
     }
 
     return $entri;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helper Fase 6 (keuangan inti)
+|--------------------------------------------------------------------------
+*/
+
+/** Bagan akun bawaan ISAK 35 + peta akun sistem. */
+function coaUji(): PetaAkun
+{
+    app(KeuanganBawaanSeeder::class)->run();
+
+    return PetaAkun::muat();
+}
+
+function akunUji(string $kode): Akun
+{
+    return Akun::query()->where('kode', $kode)->firstOrFail();
+}
+
+/** Jenis tagihan bulanan (bawaan: SPP Rp500.000 → akun 4101, dana tanpa pembatasan). */
+function jenisTagihanUji(?Unit $unit = null, string $kode = 'SPP', int $nominal = 500000, string $akun = '4101', Dana $dana = Dana::TanpaPembatasan, KategoriTagihan $kategori = KategoriTagihan::Spp, string $periodik = 'bulanan'): TagihanJenis
+{
+    return TagihanJenis::query()->create([
+        'unit_id' => $unit?->id, 'kode' => $kode, 'nama' => $kode === 'SPP' ? 'SPP/Syahriah' : $kode, 'kategori' => $kategori,
+        'akun_pendapatan_id' => akunUji($akun)->id, 'dana' => $dana, 'nominal_bawaan' => $nominal,
+        'periodik' => $periodik, 'jatuh_tempo_hari' => 10, 'is_aktif' => true,
+    ]);
+}
+
+/** Pemeriksaan keseimbangan seluruh jurnal: Σ debit = Σ kredit untuk tiap jurnal & tiap dana. */
+function jurnalSemuaSeimbang(): bool
+{
+    return DB::query()->fromSub(DB::table('jurnal_baris')->groupBy('jurnal_id', 'dana')->havingRaw('SUM(debit) <> SUM(kredit)')->select('jurnal_id'), 't')->count() === 0;
 }

@@ -204,3 +204,33 @@ Keluhan, tindakan medis, obat, dan catatan medis dienkripsi dan disamarkan di lo
 
 ### D-071 · Policy berbasis peta izin & UI Pembinaan
 Model Pembinaan memakai policy turunan `App\Policies\BerbasisPeta` (view/create/update → izin; delete selalu false karena hapus = Action soft delete). Panel memakai `ManageRecords` + aksi modal yang memanggil Action lewat `Aksi::modal()` (modal tetap terbuka bila gagal). Menu dikelompokkan di grup Pembinaan dengan induk Tahfidz, Asrama, BK & Disiplin, UKS, Kesiswaan, Aman & Nyaman. Kueri lintas unit di kode Pembinaan memakai `withoutGlobalScopes(['unit', 'kelas'])` — **bukan** `withoutGlobalScopes()` — agar scope soft delete tetap berlaku.
+
+### D-072 · Double-entry: posting rule murni → `JurnalPoster`, keseimbangan total & per dana
+Setiap kejadian keuangan dibentuk oleh `app/Accounting/PostingRules/*` menjadi `DraftJurnal` murni (tanpa DB, diuji unit), lalu disimpan hanya oleh `JurnalPoster::posting()` yang menolak draf bila: kurang dari dua baris, satu baris berisi debit dan kredit, debit ≠ kredit, **atau debit ≠ kredit per dana** (`tanpa_pembatasan`/`dengan_pembatasan`), atau tanggalnya jatuh di periode yang `ditutup`. Satu jurnal = satu unit (atau tingkat yayasan). Uang `BIGINT` rupiah; DB menambah CHECK satu sisi per baris. Model `Jurnal`/`JurnalBaris` melempar `LogicException` bila diubah/dihapus — satu-satunya perubahan yang diizinkan adalah menandai `void` + tautan pembalik.
+
+### D-073 · Izin jurnal akuntansi di modul `keuangan`
+Nama `jurnal.*` sudah dipakai Jurnal Mengajar (Fase 4), sehingga jurnal akuntansi memakai `keuangan.jurnal`, `keuangan.akun`, `keuangan.laporan`, dst. Izin operasional terpisah: `tagihan.*`, `pembayaran.*`, `kas.*`, `pembatalan.ajukan`/`pembatalan.setujui`, `keuangan.persetujuan`, `keuangan.tutup_buku`/`keuangan.tutup_buku_setujui`.
+
+### D-074 · Antrean persetujuan & pemisahan tugas
+Transaksi kas dan jurnal umum **≥** `keuangan.ambang_transaksi_besar` (bawaan Rp5.000.000, di Pengaturan Pondok › Keuangan) disimpan berstatus `menunggu_persetujuan` (jurnal umum sebagai `jurnal_draf`) dan baru diposting setelah disetujui. Pembatalan (void) dan tutup buku selalu lewat persetujuan. `PutuskanPersetujuan` menolak pemutus yang sama dengan pengaju (berlaku juga untuk Super Admin) dan memeriksa izin per jenis; UI menampilkan tombol nonaktif "Menunggu pejabat lain". Satu pengajuan menunggu per subjek (kolom unik terhitung). Agen AI tidak dapat memutus (R3).
+
+### D-075 · Void = jurnal pembalik, subledger dihitung ulang
+Pembatalan pembayaran, tagihan (hanya bila belum dibayar; potongannya ikut batal), potongan, transaksi kas, dan jurnal manual/saldo awal/opname/rekonsiliasi membuat jurnal pembalik bertanggal asal bila periodenya masih terbuka, atau hari ini bila sudah ditutup. Ringkasan dampak (`Pembatalan::periksa`) ditampilkan di modal sebelum diajukan dan disimpan di `persetujuan.dampak`. Setelah void, `Subledger::hitungUlang` menyusun ulang `terbayar`/`diskon`/status tagihan dari alokasi & potongan yang masih aktif.
+
+### D-076 · Pembayaran: FIFO, lebih bayar ditolak, kode unik 2 digit
+Tanpa alokasi manual, pembayaran dialokasikan ke tagihan/cicilan dengan jatuh tempo paling awal; jumlah melebihi total sisa ditolak (titipan/deposit menyusul Fase 7). Transfer manual memakai `santri.kode_unik_bayar` (2 digit) yang ditambahkan ke nominal; selisih kode unik dibukukan ke Pendapatan Lain-lain. Verifikasi bukti transfer menandai "Kode unik cocok" bila dua digit terakhir nominal sama dengan kode santri. Kwitansi `KW-YYYYMM-NNNNN` (PDF A5, terbilang), tagihan `INV-YYYYMM-NNNNN`, jurnal `{AWALAN}-YYYYMM-NNNN`, kas `BKM/BKK/MTS-…`.
+
+### D-077 · Tutup buku berurutan; Desember membuat jurnal penutupan
+Periode hanya dapat ditutup setelah berakhir, berurutan (periode terbuka sebelumnya harus ditutup dulu), tanpa jurnal tak seimbang, dan tanpa transaksi besar yang masih menunggu. Opname/rekonsiliasi yang belum lengkap dan bukti transfer tertunda menjadi **peringatan**, bukan penghalang. Menutup Desember membuat jurnal penutupan per unit × dana yang menolkan pendapatan/beban ke Aset Neto. Laporan mengecualikan jurnal penutupan agar surplus tahun berjalan tetap tampil; jurnal saldo awal dihitung sebagai saldo pembukaan.
+
+### D-078 · Laporan ISAK 35 dihitung langsung dari `jurnal_baris`
+Posisi Keuangan, Penghasilan Komprehensif, Perubahan Aset Neto, Arus Kas (metode langsung, kelompok dari `akun.kelompok_arus_kas`), CALK ringkas, Neraca Saldo, Piutang & Umur Piutang (per jatuh tempo cicilan), dan Riwayat Pembatalan dihitung dari baris jurnal terposting (void + pembaliknya saling meniadakan), disaring per unit dan per dana. Setiap laporan menampilkan pemeriksaan keseimbangan (✓/✕ + teks). Ekspor PDF (dompdf) & Excel (OpenSpout) lewat rute panel yang memanggil `CatatUnduhKeuangan` (R1) — unduhan tercatat di audit, `Cache-Control: private, no-store`.
+
+### D-079 · Papan Kendali Keuangan: 28 pemeriksaan, cache 60 detik
+`App\Checkers\Keuangan\PapanKendali` menjalankan 28 pemeriksaan (integritas jurnal, kas & bank, piutang & pembayaran, persetujuan & tutup buku), masing-masing satu metode yang mengembalikan lampu `Merah`/`Kuning`/`Hijau` + pesan. Hasil di-cache 60 detik; tombol "Periksa ulang" menghapus cache. Lampu selalu tampil dengan simbol (✕ / ! / ✓) dan teks ("Bermasalah", "Perlu perhatian", "Aman") serta tautan tindak lanjut. Ambang batas kas tunai dan hari verifikasi bukti transfer diambil dari pengaturan.
+
+### D-080 · Modal ringkasan dampak untuk aksi keuangan berisiko
+Terbit tagihan massal memakai modal dua langkah (Sasaran → Ringkasan dampak) yang menjalankan Action secara **dry-run** (jumlah santri, total piutang, contoh nama, jurnal); pengajuan void memakai `AksiKeuangan::ajukanVoid` dengan dampak dari `Pembatalan::periksa`; tutup buku menampilkan hasil `TutupBuku::pemeriksaan` (penghalang, peringatan, ringkasan pendapatan/beban). Tombol eksekusi baru tersedia setelah ringkasan tampil.
+
+### D-081 · Closure Filament harus memakai nama parameter yang dikenali
+Filament menyuntikkan argumen closure berdasarkan **nama** (`$query`, `$record`, `$data`, …). Closure `modifyQueryUsing(fn (Builder $q) => …)` menerima Builder kosong dari container (tanpa model) dan memecah tabel. Resource keuangan memakai `fn (Builder $query) => …`; pola yang sama wajib untuk resource baru.

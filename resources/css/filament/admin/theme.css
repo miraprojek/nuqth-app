@@ -12,6 +12,7 @@
 @import './kehadiran.css';
 @import './akademik.css';
 @import './pembinaan.css';
+@import './keuangan.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../app/Providers/Filament/**/*';

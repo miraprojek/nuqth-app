@@ -11,6 +11,7 @@ use App\Filament\Support\Panduan;
 use App\Http\Controllers\CetakDokumen;
 use App\Http\Controllers\FotoBuktiAbsen;
 use App\Http\Controllers\UnduhAkademik;
+use App\Http\Controllers\UnduhKeuangan;
 use App\Http\Controllers\UnduhLaporanKehadiran;
 use App\Http\Controllers\UnduhPembinaan;
 use App\Http\Middleware\PastikanKeamananAkun;
@@ -118,6 +119,10 @@ class AdminPanelProvider extends PanelProvider
                 // Dokumen pembinaan (Fase 5) — tercatat lewat CatatUnduhPembinaan.
                 Route::get('pembinaan/surat-panggilan/{surat}', [UnduhPembinaan::class, 'suratPanggilan'])->whereNumber('surat')->name('pembinaan.surat-panggilan');
                 Route::get('pembinaan/raport-tahfidz/{santri}', [UnduhPembinaan::class, 'raportTahfidz'])->whereNumber('santri')->name('pembinaan.raport-tahfidz');
+
+                Route::get('keuangan/kwitansi/{pembayaran}', [UnduhKeuangan::class, 'kwitansi'])->whereNumber('pembayaran')->name('keuangan.kwitansi');
+                Route::get('keuangan/laporan/{jenis}.{format}', [UnduhKeuangan::class, 'laporan'])->name('keuangan.laporan');
+                Route::get('keuangan/bukti-transfer/{bukti}/berkas', [UnduhKeuangan::class, 'buktiTransfer'])->whereNumber('bukti')->name('keuangan.bukti-transfer');
             })
             ->authMiddleware([
                 Authenticate::class,

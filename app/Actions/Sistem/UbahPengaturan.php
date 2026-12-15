@@ -31,6 +31,7 @@ final class UbahPengaturan extends Action
     public const KUNCI_ANGKA = [
         'absensi.ambang_alpa_30_hari', 'absensi.ambang_alpa_beruntun', 'absensi.ambang_bolos_sesi', 'absensi.toleransi_kembali_menit',
         'absensi.akurasi_gps_maks_m', 'absensi.kecepatan_maks_kmh', 'absensi.jeda_tempel_detik', 'absensi.retensi_foto_bukti_hari',
+        'keuangan.ambang_transaksi_besar', 'keuangan.hari_verifikasi_bukti', 'keuangan.batas_kas_tunai',
     ];
 
     /** Pengaturan bernilai desimal. */
@@ -116,6 +117,9 @@ final class UbahPengaturan extends Action
             'values.absensi.jam_batas_kedatangan' => ['sometimes', 'date_format:H:i'],
             'values.absensi.jeda_tempel_detik' => ['sometimes', 'integer', 'between:5,3600'],
             'values.absensi.retensi_foto_bukti_hari' => ['sometimes', 'integer', 'between:7,730'],
+            'values.keuangan.ambang_transaksi_besar' => ['sometimes', 'integer', 'between:100000,10000000000'],
+            'values.keuangan.hari_verifikasi_bukti' => ['sometimes', 'integer', 'between:1,30'],
+            'values.keuangan.batas_kas_tunai' => ['sometimes', 'integer', 'between:0,10000000000'],
         ]);
     }
 

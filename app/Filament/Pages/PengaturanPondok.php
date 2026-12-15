@@ -243,6 +243,17 @@ class PengaturanPondok extends Page
                                 TextInput::make('absensi.retensi_foto_bukti_hari')->label('Simpan foto bukti absen lokasi')->numeric()->minValue(7)->maxValue(730)->required()->suffix('hari')
                                     ->helperText('Setelah itu berkas foto dihapus otomatis; catatan absen tetap.'),
                             ]),
+                        Tab::make('Keuangan')
+                            ->icon(Heroicon::OutlinedCalculator)
+                            ->columns(2)
+                            ->schema([
+                                TextInput::make('keuangan.ambang_transaksi_besar')->label('Ambang transaksi besar')->numeric()->minValue(100000)->maxValue(10000000000)->required()->prefix('Rp')
+                                    ->helperText('Kas keluar/masuk & jurnal umum sebesar ini atau lebih menunggu persetujuan pimpinan sebelum diposting.'),
+                                TextInput::make('keuangan.batas_kas_tunai')->label('Batas simpan kas tunai')->numeric()->minValue(0)->maxValue(10000000000)->required()->prefix('Rp')
+                                    ->helperText('Saldo kas tunai melebihi ini ditandai kuning di Papan Kendali (sebaiknya disetor ke bank).'),
+                                TextInput::make('keuangan.hari_verifikasi_bukti')->label('Batas verifikasi bukti transfer')->numeric()->minValue(1)->maxValue(30)->required()->suffix('hari')
+                                    ->helperText('Bukti transfer yang belum diverifikasi lebih lama dari ini ditandai di Papan Kendali.'),
+                            ]),
                     ]),
             ]);
     }

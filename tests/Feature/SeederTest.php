@@ -1,9 +1,12 @@
 <?php
 
+use App\Accounting\CoaBawaan;
 use App\Enums\StatusRapor;
 use App\Enums\StatusUjian;
 use App\Models\AbsensiWajah;
+use App\Models\Akun;
 use App\Models\AuditLog;
+use App\Models\BuktiTransfer;
 use App\Models\FaceEmbedding;
 use App\Models\FeatureFlag;
 use App\Models\Halaqah;
@@ -17,8 +20,11 @@ use App\Models\KelasSantri;
 use App\Models\LaporanPerundungan;
 use App\Models\Nilai;
 use App\Models\Pegawai;
+use App\Models\Pembayaran;
 use App\Models\PengaturanRapor;
 use App\Models\PerangkatAbsen;
+use App\Models\PeriodeAkuntansi;
+use App\Models\Persetujuan;
 use App\Models\PersetujuanData;
 use App\Models\Rapor;
 use App\Models\Remedial;
@@ -28,6 +34,7 @@ use App\Models\Setting;
 use App\Models\Skl;
 use App\Models\Soal;
 use App\Models\SuratPanggilan;
+use App\Models\Tagihan;
 use App\Models\TahfidzCapaian;
 use App\Models\TahunAjaran;
 use App\Models\TempelRfid;
@@ -140,4 +147,26 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
         ->and(SuratPanggilan::query()->withoutGlobalScopes()->where('otomatis', true)->where('status', 'terbit')->count())->toBeGreaterThanOrEqual(1)
         ->and(UksKunjungan::query()->withoutGlobalScopes()->where('prioritas', true)->count())->toBe(2)
         ->and(LaporanPerundungan::query()->withoutGlobalScopes()->count())->toBe(2);
+
+    // Fase 6: keuangan inti (tetap sekali walau seeder dua kali; seluruh buku seimbang).
+    $lalu = now()->subMonthNoOverflow();
+    expect(Tagihan::query()->withoutGlobalScopes()->count())->toBe(720) // 180 santri TMI × (SPP + makan) × 2 bulan
+        ->and(Tagihan::query()->withoutGlobalScopes()->where('status', 'lunas')->count())->toBeGreaterThan(100)
+        ->and(Tagihan::query()->withoutGlobalScopes()->where('periode', $lalu->format('Y-m'))->where('status', 'belum')->count())->toBeGreaterThan(0)
+        ->and(Pembayaran::query()->withoutGlobalScopes()->whereNotNull('jurnal_id')->count())->toBeGreaterThan(150)
+        ->and(BuktiTransfer::query()->withoutGlobalScopes()->where('status', 'menunggu')->where('created_at', '<', now()->subDays(2))->count())->toBe(2)
+        ->and(PeriodeAkuntansi::query()->where('tahun', $lalu->year)->where('bulan', $lalu->month)->sole()->ditutup())->toBeTrue()
+        ->and(Persetujuan::query()->where('status', 'menunggu')->pluck('jenis')->map(fn ($j) => $j->value)->sort()->values()->all())->toBe(['pembatalan', 'transaksi_besar'])
+        ->and(jurnalSemuaSeimbang())->toBeTrue();
+});
+
+it('ProductionSeeder memasang bagan akun ISAK 35 bawaan beserta akun sistem, idempoten', function () {
+    $this->seed(ProductionSeeder::class);
+    $this->seed(ProductionSeeder::class);
+
+    expect(Akun::query()->count())->toBe(count(CoaBawaan::daftar()))
+        ->and(Akun::query()->count())->toBe(61)
+        ->and(Akun::query()->whereNotNull('kode_sistem')->count())->toBe(12)
+        ->and(Akun::query()->where('is_kas_bank', true)->count())->toBe(4)
+        ->and(Akun::query()->where('kode', '3201')->value('kode_sistem'))->toBe('aset_neto_dengan');
 });

@@ -297,6 +297,36 @@ return [
             'label' => 'Pondok Aman & Nyaman',
             'aksi' => ['view' => 'Lihat laporan perundungan & hasil survei rasa aman', 'kelola' => 'Tindak lanjuti laporan & kelola survei'],
         ],
+        // Fase 6 — Keuangan inti (SPEC §6.11, §9). Modul `jurnal` sudah dipakai Jurnal Mengajar (Fase 3),
+        // maka jurnal akuntansi berada di bawah `keuangan` (D-072).
+        'keuangan' => [
+            'label' => 'Keuangan (Pembukuan & Laporan)',
+            'aksi' => [
+                'view' => 'Lihat papan kendali, jurnal, bagan akun & periode',
+                'laporan' => 'Lihat & unduh laporan keuangan ISAK 35',
+                'akun' => 'Kelola bagan akun, saldo awal & vendor',
+                'jurnal' => 'Buat jurnal umum',
+                'tutup_buku' => 'Ajukan tutup buku bulanan/tahunan',
+                'tutup_buku_setujui' => 'Setujui tutup buku',
+                'persetujuan' => 'Setujui/tolak transaksi besar',
+            ],
+        ],
+        'tagihan' => [
+            'label' => 'Tagihan & Piutang Santri',
+            'aksi' => ['view' => 'Lihat tagihan & piutang', 'kelola' => 'Jenis tagihan, terbitkan tagihan, diskon/beasiswa & cicilan'],
+        ],
+        'pembayaran' => [
+            'label' => 'Pembayaran Santri',
+            'aksi' => ['view' => 'Lihat pembayaran & kwitansi', 'terima' => 'Terima pembayaran tunai/transfer', 'verifikasi' => 'Verifikasi bukti transfer'],
+        ],
+        'kas' => [
+            'label' => 'Kas & Bank',
+            'aksi' => ['view' => 'Lihat buku kas & bank', 'catat' => 'Catat kas masuk/keluar & mutasi bank', 'opname' => 'Opname kas & rekonsiliasi bank'],
+        ],
+        'pembatalan' => [
+            'label' => 'Pembatalan Transaksi (Void)',
+            'aksi' => ['ajukan' => 'Ajukan pembatalan transaksi terposting', 'setujui' => 'Setujui/tolak pembatalan (pemisahan tugas)'],
+        ],
     ],
 
     /*
@@ -328,6 +358,7 @@ return [
                 'absensi_wajah.*', 'rfid.*', 'perangkat.*', 'kedatangan.*', 'persetujuan_data.*',
                 'komponen_nilai.*', 'nilai.view', 'bank_soal.view', 'ujian.view', 'tugas.view', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.*',
                 'tahfidz.*', 'asrama.*', 'bk.view', 'bk.kategori', 'uks.view', 'kesiswaan.*', 'ekskul.*',
+                'tagihan.view', 'pembayaran.view',
             ],
         ],
         'mudir' => [
@@ -335,7 +366,8 @@ return [
             'istilah' => 'mudir',
             'panel' => true,
             'istimewa' => true,
-            'izin' => ['*.view', 'unit.akses_semua', 'absensi_wajah.mandiri', 'absensi_wajah.putuskan', 'bk.kirim'],
+            'izin' => ['*.view', 'unit.akses_semua', 'absensi_wajah.mandiri', 'absensi_wajah.putuskan', 'bk.kirim',
+                'keuangan.laporan', 'keuangan.persetujuan', 'keuangan.tutup_buku_setujui', 'pembatalan.setujui'],
         ],
         'wakil_kurikulum' => [
             'label' => 'Wakil Bidang Kurikulum',
@@ -414,7 +446,8 @@ return [
             'label' => 'Bendahara / Keuangan',
             'panel' => true,
             'istimewa' => true,
-            'izin' => ['unit.view', 'unit.akses_semua', 'tahun_ajaran.view', 'kalender.view', 'santri.view', 'wali.view', 'pegawai.view', 'pegawai.lihat_rekening', 'absensi_wajah.mandiri'],
+            'izin' => ['unit.view', 'unit.akses_semua', 'tahun_ajaran.view', 'kalender.view', 'santri.view', 'wali.view', 'pegawai.view', 'pegawai.lihat_rekening', 'absensi_wajah.mandiri',
+                'keuangan.view', 'keuangan.laporan', 'keuangan.akun', 'keuangan.jurnal', 'keuangan.tutup_buku', 'tagihan.*', 'pembayaran.*', 'kas.*', 'pembatalan.ajukan'],
         ],
         'kasir_koperasi' => [
             'label' => 'Kasir Koperasi',
