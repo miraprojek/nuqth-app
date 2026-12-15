@@ -26,13 +26,13 @@ readonly class Actor
         public Risk $maxDirectRisk = Risk::R3,
         public ?string $ip = null,
         public ?string $userAgent = null,
+        public ?int $perangkatId = null,
+        public ?int $pesertaUjianId = null,
     ) {}
 
     /**
-     * Actor untuk user manusia.
-     *
-     * Fase 0: user aktif mendapat semua izin (lihat docs/DECISIONS.md D-008).
-     * Fase 1 menggantinya dengan izin dari spatie/laravel-permission.
+     * Actor untuk user manusia. Izin dari spatie/laravel-permission (SPEC §5);
+     * Super Admin mendapat wildcard, user nonaktif tidak punya izin apa pun.
      */
     public static function fromUser(
         User $user,
@@ -43,10 +43,27 @@ readonly class Actor
         return new self(
             userId: $user->id,
             channel: $channel,
-            permissions: $user->isActive() ? [self::ALL_PERMISSIONS] : [],
+            permissions: self::permissionsOf($user),
             ip: $ip,
             userAgent: $userAgent,
         );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function permissionsOf(User $user): array
+    {
+        if (! $user->isActive()) {
+            return [];
+        }
+
+        if ($user->isSuperAdmin()) {
+            return [self::ALL_PERMISSIONS];
+        }
+
+        /** @var list<string> */
+        return $user->getAllPermissions()->pluck('name')->values()->all();
     }
 
     /** Actor untuk job terjadwal, seeder, dan proses internal. */
@@ -76,6 +93,43 @@ readonly class Actor
         );
     }
 
+    /**
+     * Actor untuk perangkat absen (kiosk/pembaca RFID) yang lolos token perangkat (D-042).
+     * Tidak punya penanggung jawab manusia; Action perangkat memeriksa `perangkatId` sendiri.
+     */
+    public static function perangkat(int $perangkatId, ?string $ip = null, ?string $userAgent = null): self
+    {
+        return new self(userId: null, channel: Channel::Perangkat, ip: $ip, userAgent: $userAgent, perangkatId: $perangkatId);
+    }
+
+    /**
+     * Actor untuk peserta CBT yang masuk dengan NIS + kode akses + token ujian (D-060). Santri belum
+     * punya akun (Fase 10), sehingga tidak ada userId; Action CBT memeriksa `pesertaUjianId` sendiri.
+     */
+    public static function pesertaUjian(int $pesertaId, ?string $ip = null, ?string $userAgent = null): self
+    {
+        return new self(userId: null, channel: Channel::Web, ip: $ip, userAgent: $userAgent, pesertaUjianId: $pesertaId);
+    }
+
+    /**
+     * Actor untuk formulir publik anonim (laporan perundungan, survei rasa aman — D-070). Tanpa akun dan
+     * tanpa izin; Action publik tidak memakai permission(). IP tidak disimpan demi anonimitas.
+     */
+    public static function publik(): self
+    {
+        return new self(userId: null, channel: Channel::Web);
+    }
+
+    public function isPesertaUjian(): bool
+    {
+        return $this->pesertaUjianId !== null;
+    }
+
+    public function isPerangkat(): bool
+    {
+        return $this->perangkatId !== null;
+    }
+
     public function isAgent(): bool
     {
         return $this->agentTokenId !== null;
@@ -90,6 +144,12 @@ readonly class Actor
     {
         return in_array(self::ALL_PERMISSIONS, $this->permissions, true)
             || in_array($permission, $this->permissions, true);
+    }
+
+    /** Super Admin (atau sistem): memegang semua izin. */
+    public function hasAllPermissions(): bool
+    {
+        return in_array(self::ALL_PERMISSIONS, $this->permissions, true);
     }
 
     public function user(): ?User

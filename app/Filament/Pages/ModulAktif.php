@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Actions\Sistem\UbahModulAktif;
 use App\Filament\Concerns\RunsActions;
+use App\Filament\Support\GrupNavigasi;
 use App\Support\FeatureFlags;
 use BackedEnum;
 use Filament\Actions\Action as FilamentAction;
@@ -29,7 +30,7 @@ class ModulAktif extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sistem & Pengaturan';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Sistem;
 
     protected static ?string $navigationLabel = 'Modul Aktif';
 
@@ -41,6 +42,11 @@ class ModulAktif extends Page
 
     /** @var array<string, mixed>|null */
     public ?array $data = [];
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->can('modul.view') ?? false;
+    }
 
     public function mount(): void
     {
@@ -58,6 +64,7 @@ class ModulAktif extends Page
 
         return $schema
             ->statePath('data')
+            ->disabled(! (auth()->user()?->can('modul.update') ?? false))
             ->components([
                 Section::make('Modul opsional')
                     ->description('Modul yang dimatikan hilang dari menu. Data yang sudah ada tidak dihapus.')
@@ -76,7 +83,8 @@ class ModulAktif extends Page
                     Actions::make([
                         FilamentAction::make('save')
                             ->label('Simpan')
-                            ->submit('save'),
+                            ->submit('save')
+                            ->visible(auth()->user()?->can('modul.update') ?? false),
                     ]),
                 ]),
         ]);

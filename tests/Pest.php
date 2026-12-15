@@ -1,9 +1,51 @@
 <?php
 
+use App\Accounting\PetaAkun;
+use App\Actions\Absensi\AktifkanKiosk;
+use App\Actions\Absensi\BuatPerangkat;
+use App\Actions\Absensi\CatatPersetujuanData;
+use App\Actions\Absensi\DaftarkanWajah;
+use App\Actions\Action;
+use App\Actions\Sistem\UbahPengaturan;
+use App\Agent\ActionResult;
+use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Agent\Risk;
+use App\Enums\BahasaPengantar;
+use App\Enums\Dana;
+use App\Enums\JenisKelamin;
+use App\Enums\JenisPegawai;
+use App\Enums\KategoriTagihan;
+use App\Enums\KelompokMapel;
+use App\Enums\ProfilJam;
+use App\Enums\Semester;
+use App\Enums\StatusKelasSantri;
+use App\Enums\StatusKepegawaian;
+use App\Enums\StatusSantri;
+use App\Models\Akun;
+use App\Models\Jadwal;
+use App\Models\JamPelajaran;
+use App\Models\Kelas;
+use App\Models\KelasSantri;
+use App\Models\KomponenNilai;
+use App\Models\Mapel;
+use App\Models\MapelKelas;
+use App\Models\Pegawai;
+use App\Models\PerangkatAbsen;
+use App\Models\Santri;
+use App\Models\TagihanJenis;
+use App\Models\TahunAjaran;
+use App\Models\Unit;
 use App\Models\User;
+use App\Support\Peran;
+use Carbon\CarbonImmutable;
+use Database\Seeders\KeuanganBawaanSeeder;
+use Database\Seeders\PeranSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /*
@@ -24,10 +66,43 @@ pest()->extend(TestCase::class)
 |--------------------------------------------------------------------------
 */
 
-/** Admin aktif (Fase 0: semua user aktif punya semua izin). */
+/** Buat peran & izin bawaan (config/nuqth_izin.php) bila belum ada. */
+function seedPeran(): void
+{
+    if (! Role::query()->where('name', Peran::SUPER_ADMIN)->exists()) {
+        app(PeranSeeder::class)->run(app(PermissionRegistrar::class));
+    }
+}
+
+/**
+ * User aktif berperan tertentu, opsional ditugaskan ke unit.
+ *
+ * @param  list<Unit|int>  $units
+ * @param  array<string, mixed>  $attributes
+ */
+function pengguna(string $peran, array $units = [], array $attributes = []): User
+{
+    seedPeran();
+
+    $user = User::factory()->create($attributes);
+    $user->assignRole($peran);
+    $user->units()->sync(array_map(fn (Unit|int $u): int => $u instanceof Unit ? $u->id : $u, $units));
+
+    return $user->fresh() ?? $user;
+}
+
+/** Super Admin aktif dengan verifikasi dua langkah terpasang (agar tidak dialihkan ke setup 2FA). */
 function admin(): User
 {
-    return User::factory()->create(['name' => 'Admin Uji']);
+    return pengguna(Peran::SUPER_ADMIN, attributes: [
+        'name' => 'Admin Uji',
+        'app_authentication_secret' => 'JBSWY3DPEHPK3PXP',
+    ]);
+}
+
+function unit(string $kode = 'TMI', string $jenjang = 'tmi'): Unit
+{
+    return Unit::query()->create(['kode' => $kode, 'nama' => "Unit {$kode}", 'jenjang' => $jenjang]);
 }
 
 /**
@@ -45,4 +120,375 @@ function agentActor(Risk $maxDirectRisk = Risk::R0, array $permissions = [Actor:
         permissions: $permissions,
         maxDirectRisk: $maxDirectRisk,
     );
+}
+
+/**
+ * Jalankan Action lewat ActionRunner.
+ *
+ * @param  class-string<Action>  $action
+ * @param  array<string, mixed>  $input
+ */
+function jalankan(string $action, Actor|User $actor, array $input = [], bool $dryRun = false): ActionResult
+{
+    $actor = $actor instanceof User ? Actor::fromUser($actor) : $actor;
+
+    return app(ActionRunner::class)->run(app($action), $actor, $input, $dryRun);
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helper Fase 2 (master data). Data awal dibuat langsung lewat model agar cepat;
+| perilaku yang diuji selalu dijalankan lewat Action.
+|--------------------------------------------------------------------------
+*/
+
+function taAktif(Unit $unit, string $nama = '2026/2027', bool $aktif = true): TahunAjaran
+{
+    $tahun = (int) substr($nama, 0, 4);
+
+    return TahunAjaran::query()->create([
+        'unit_id' => $unit->id,
+        'nama' => $nama,
+        'mulai' => "{$tahun}-07-13",
+        'selesai' => ($tahun + 1).'-06-20',
+        'semester_aktif' => Semester::Ganjil,
+        'is_aktif' => $aktif,
+    ]);
+}
+
+/** @param array<string, mixed> $attrs */
+function kelasUji(Unit $unit, ?TahunAjaran $ta = null, string $nama = '7A', int $tingkat = 7, array $attrs = []): Kelas
+{
+    $ta ??= TahunAjaran::query()->where('unit_id', $unit->id)->where('is_aktif', true)->first() ?? taAktif($unit);
+
+    return Kelas::query()->create([
+        'unit_id' => $unit->id,
+        'tahun_ajaran_id' => $ta->id,
+        'tingkat' => $tingkat,
+        'nama' => $nama,
+        'profil_jam' => ProfilJam::Pagi,
+        'kapasitas' => 32,
+        ...$attrs,
+    ]);
+}
+
+/** @param array<string, mixed> $attrs */
+function santriUji(Unit $unit, ?Kelas $kelas = null, array $attrs = []): Santri
+{
+    static $urut = 0;
+    $urut++;
+
+    $santri = Santri::query()->create([
+        'unit_id' => $unit->id,
+        'nis' => $attrs['nis'] ?? sprintf('S%05d', $urut),
+        'nama' => $attrs['nama'] ?? "Santri Uji {$urut}",
+        'jk' => JenisKelamin::L,
+        'status' => StatusSantri::Aktif,
+        'tanggal_masuk' => '2026-07-13',
+        'kelas_id' => $kelas?->id,
+        ...$attrs,
+    ]);
+
+    if ($kelas !== null) {
+        KelasSantri::query()->create([
+            'kelas_id' => $kelas->id,
+            'santri_id' => $santri->id,
+            'tahun_ajaran_id' => $kelas->tahun_ajaran_id,
+            'status' => StatusKelasSantri::Aktif,
+            'mulai' => '2026-07-13',
+        ]);
+    }
+
+    return $santri;
+}
+
+/** Pegawai ustadz + akunnya. */
+function ustadzUji(?Unit $unit = null, string $nama = 'Ustadz Uji'): Pegawai
+{
+    $user = pengguna('ustadz', $unit ? [$unit] : [], ['name' => $nama]);
+
+    return Pegawai::query()->create([
+        'user_id' => $user->id,
+        'unit_id' => $unit?->id,
+        'jenis' => JenisPegawai::Ustadz,
+        'status_kepegawaian' => StatusKepegawaian::Tetap,
+        'is_aktif' => true,
+    ]);
+}
+
+function jamUji(Unit $unit, int $urutan, string $mulai, string $selesai, ProfilJam $profil = ProfilJam::Pagi): JamPelajaran
+{
+    return JamPelajaran::query()->create([
+        'unit_id' => $unit->id,
+        'profil' => $profil,
+        'urutan' => $urutan,
+        'mulai' => $mulai,
+        'selesai' => $selesai,
+        'is_istirahat' => false,
+    ]);
+}
+
+function mapelKelasUji(Kelas $kelas, ?Pegawai $pengampu = null, string $kode = 'FIQ'): MapelKelas
+{
+    $mapel = Mapel::query()->firstOrCreate(
+        ['unit_id' => $kelas->unit_id, 'kode' => $kode],
+        ['nama' => "Mapel {$kode}", 'kelompok' => KelompokMapel::Diniyah, 'kkm' => 70, 'bahasa_pengantar' => BahasaPengantar::Indonesia, 'urutan' => 1],
+    );
+
+    return MapelKelas::query()->create([
+        'kelas_id' => $kelas->id,
+        'mapel_id' => $mapel->id,
+        'pegawai_id' => $pengampu?->id,
+        'jam_per_minggu' => 2,
+    ]);
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helper Fase 3A (kehadiran)
+|--------------------------------------------------------------------------
+*/
+
+/** Senin, 14 Desember 2026 pukul 08.00 — hari sekolah bawaan (Sabtu–Kamis). */
+function hariUji(string $waktu = '2026-12-14 08:00:00'): void
+{
+    Carbon::setTestNow($waktu);
+    CarbonImmutable::setTestNow($waktu);
+}
+
+/**
+ * Kelas lengkap untuk uji kehadiran: santri, ustadz pengampu (akun), jam & jadwal Senin.
+ *
+ * @return array{unit: Unit, kelas: Kelas, santri: list<Santri>, ustadz: Pegawai, jadwal: Jadwal, jam: JamPelajaran}
+ */
+function kelasAbsen(int $jumlahSantri = 3, ?Unit $unit = null, string $nama = '7A', string $mulai = '07:00', string $selesai = '07:40'): array
+{
+    $unit ??= unit('SMP', 'smp');
+    $kelas = kelasUji($unit, nama: $nama);
+    $santri = [];
+
+    for ($i = 0; $i < $jumlahSantri; $i++) {
+        $santri[] = santriUji($unit, $kelas);
+    }
+
+    $ustadz = ustadzUji($unit, "Ust. {$nama}");
+    static $urut = 0;
+    $jam = JamPelajaran::query()->where('unit_id', $unit->id)->where('mulai', $mulai.':00')->first() ?? jamUji($unit, ++$urut, $mulai, $selesai);
+    $jadwal = Jadwal::query()->create([
+        'kelas_id' => $kelas->id,
+        'mapel_kelas_id' => mapelKelasUji($kelas, $ustadz, 'M'.$kelas->id)->id,
+        'hari' => 1,
+        'jam_pelajaran_id' => $jam->id,
+    ]);
+
+    return ['unit' => $unit, 'kelas' => $kelas, 'santri' => $santri, 'ustadz' => $ustadz, 'jadwal' => $jadwal, 'jam' => $jam];
+}
+
+/**
+ * @param  list<Santri>  $santri
+ * @param  array<int, string>  $kecuali  santri_id => status
+ * @return list<array{santri_id: int, status: string}>
+ */
+function entriAbsen(array $santri, array $kecuali = [], string $bawaan = 'hadir'): array
+{
+    return array_map(fn (Santri $s): array => ['santri_id' => $s->id, 'status' => $kecuali[$s->id] ?? $bawaan], $santri);
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helper Fase 3B (wajah, lokasi, perangkat).
+|--------------------------------------------------------------------------
+*/
+
+const LAT_PONDOK = -7.8687;
+const LNG_PONDOK = 111.4621;
+
+/**
+ * Vektor wajah SINTETIS 128 angka (ternormalisasi), deterministik per benih.
+ *
+ * @return list<float>
+ */
+function vektorWajah(int $benih): array
+{
+    mt_srand($benih);
+    $v = [];
+    for ($i = 0; $i < 128; $i++) {
+        $v[] = (mt_rand() / mt_getrandmax()) * 2 - 1;
+    }
+    $norma = sqrt(array_sum(array_map(fn (float $x): float => $x * $x, $v)));
+
+    return array_map(fn (float $x): float => round($x / $norma, 6), $v);
+}
+
+/**
+ * Geser vektor sedikit (derau seragam ±besar/2), meniru jepretan lain dari wajah yang sama.
+ *
+ * @param  list<float>  $v
+ * @return list<float>
+ */
+function geserVektor(array $v, float $besar = 0.02, int $benih = 7): array
+{
+    mt_srand($benih);
+
+    return array_map(fn (float $x): float => round($x + ((mt_rand() / mt_getrandmax()) - 0.5) * $besar, 6), $v);
+}
+
+/** Catat persetujuan wali (gps/wajah) untuk santri. */
+function izinkanData(Santri $santri, string ...$jenis): void
+{
+    foreach ($jenis ?: ['gps', 'wajah'] as $j) {
+        jalankan(CatatPersetujuanData::class, Actor::system(), [
+            'santri_id' => $santri->id, 'jenis' => $j, 'status' => 'diberikan', 'cara' => 'formulir_kertas',
+        ]);
+    }
+}
+
+function aturGeofence(int $radius = 300): void
+{
+    jalankan(UbahPengaturan::class, Actor::system(), ['values' => ['absensi' => [
+        'geofence' => [['nama' => 'Kompleks pondok', 'lat' => LAT_PONDOK, 'lng' => LNG_PONDOK, 'radius_m' => $radius]],
+    ]]]);
+}
+
+/**
+ * Daftarkan wajah sintetis untuk santri/pegawai.
+ *
+ * @return list<float> vektor dasar
+ */
+function daftarkanWajahUji(Santri|Pegawai $orang, int $benih): array
+{
+    $v = vektorWajah($benih);
+    $santri = $orang instanceof Santri;
+
+    jalankan(DaftarkanWajah::class, Actor::system(), [
+        'person_type' => $santri ? 'santri' : 'pegawai',
+        'person_id' => $orang->id,
+        'sampel' => [geserVektor($v, 0.02, 1), geserVektor($v, 0.02, 2), geserVektor($v, 0.02, 3)],
+        'persetujuan_diri' => ! $santri,
+    ]);
+
+    return $v;
+}
+
+/**
+ * Perangkat + token Bearer siap pakai (kiosk sudah diaktifkan).
+ *
+ * @return array{perangkat: PerangkatAbsen, token: string}
+ */
+function perangkatUji(string $jenis = 'pembaca_rfid', string $mode = 'harian', ?Unit $unit = null): array
+{
+    $hasil = jalankan(BuatPerangkat::class, Actor::system(), array_filter([
+        'nama' => "Perangkat {$jenis} {$mode}", 'jenis' => $jenis, 'mode' => $mode, 'unit_id' => $unit?->id,
+    ]));
+    $id = (int) $hasil->data['id'];
+    $token = $hasil->data['token'] ?? (string) jalankan(AktifkanKiosk::class, Actor::perangkat($id), ['kode' => $hasil->data['kode_aktivasi']])->data['token'];
+
+    return ['perangkat' => PerangkatAbsen::query()->withoutGlobalScopes()->findOrFail($id), 'token' => $token];
+}
+
+/** Masuk sebagai user (2FA dianggap terpasang). */
+function masukSebagai(User $user): User
+{
+    $user->forceFill(['app_authentication_secret' => 'JBSWY3DPEHPK3PXP'])->save();
+    test()->actingAs($user);
+
+    return $user;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helper Fase 4 (akademik & rapor)
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * Kelas siap dinilai: santri, ustadz pengampu (akun), mapel diniyah (KKM 70) dan komponen bawaan unit.
+ *
+ * @return array{unit: Unit, kelas: Kelas, santri: list<Santri>, ustadz: Pegawai, mk: MapelKelas, komponen: array<string, int>}
+ */
+function kelasNilai(int $jumlahSantri = 3, ?Unit $unit = null, string $nama = '7A'): array
+{
+    $unit ??= unit('SMP', 'smp');
+    $kelas = kelasUji($unit, nama: $nama);
+    $santri = [];
+
+    for ($i = 1; $i <= $jumlahSantri; $i++) {
+        $santri[] = santriUji($unit, $kelas, ['nama' => sprintf('Santri %s %02d', $nama, $i)]);
+    }
+
+    $ustadz = ustadzUji($unit);
+    $mk = mapelKelasUji($kelas, $ustadz);
+
+    foreach (KomponenNilai::BAWAAN as $i => $k) {
+        KomponenNilai::query()->firstOrCreate(['unit_id' => $unit->id, 'kode' => $k['kode']], [...$k, 'urutan' => $i + 1, 'is_aktif' => true]);
+    }
+
+    return [
+        'unit' => $unit,
+        'kelas' => $kelas,
+        'santri' => $santri,
+        'ustadz' => $ustadz,
+        'mk' => $mk,
+        'komponen' => KomponenNilai::query()->where('unit_id', $unit->id)->pluck('id', 'kode')->map(fn ($id): int => (int) $id)->all(),
+    ];
+}
+
+/**
+ * Entri SimpanNilai: angka sama untuk semua komponen berlaku (diniyah: tanpa praktik).
+ *
+ * @param  list<Santri>  $santri
+ * @param  array<string, int>  $komponen
+ * @param  array<int, float|int|null>  $angkaPerSantri  indeks santri => angka
+ * @return list<array{santri_id: int, komponen_nilai_id: int, angka: float|int|null}>
+ */
+function entriNilai(array $santri, array $komponen, array $angkaPerSantri, array $kecualiKomponen = ['praktik']): array
+{
+    $entri = [];
+
+    foreach ($santri as $i => $s) {
+        foreach ($komponen as $kode => $id) {
+            if (in_array($kode, $kecualiKomponen, true)) {
+                continue;
+            }
+
+            $entri[] = ['santri_id' => $s->id, 'komponen_nilai_id' => $id, 'angka' => $angkaPerSantri[$i] ?? null];
+        }
+    }
+
+    return $entri;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helper Fase 6 (keuangan inti)
+|--------------------------------------------------------------------------
+*/
+
+/** Bagan akun bawaan ISAK 35 + peta akun sistem. */
+function coaUji(): PetaAkun
+{
+    app(KeuanganBawaanSeeder::class)->run();
+
+    return PetaAkun::muat();
+}
+
+function akunUji(string $kode): Akun
+{
+    return Akun::query()->where('kode', $kode)->firstOrFail();
+}
+
+/** Jenis tagihan bulanan (bawaan: SPP Rp500.000 → akun 4101, dana tanpa pembatasan). */
+function jenisTagihanUji(?Unit $unit = null, string $kode = 'SPP', int $nominal = 500000, string $akun = '4101', Dana $dana = Dana::TanpaPembatasan, KategoriTagihan $kategori = KategoriTagihan::Spp, string $periodik = 'bulanan'): TagihanJenis
+{
+    return TagihanJenis::query()->create([
+        'unit_id' => $unit?->id, 'kode' => $kode, 'nama' => $kode === 'SPP' ? 'SPP/Syahriah' : $kode, 'kategori' => $kategori,
+        'akun_pendapatan_id' => akunUji($akun)->id, 'dana' => $dana, 'nominal_bawaan' => $nominal,
+        'periodik' => $periodik, 'jatuh_tempo_hari' => 10, 'is_aktif' => true,
+    ]);
+}
+
+/** Pemeriksaan keseimbangan seluruh jurnal: Σ debit = Σ kredit untuk tiap jurnal & tiap dana. */
+function jurnalSemuaSeimbang(): bool
+{
+    return DB::query()->fromSub(DB::table('jurnal_baris')->groupBy('jurnal_id', 'dana')->havingRaw('SUM(debit) <> SUM(kredit)')->select('jurnal_id'), 't')->count() === 0;
 }

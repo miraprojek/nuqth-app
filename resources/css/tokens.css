@@ -1,0 +1,147 @@
+/*
+ * Token desain NUQTH APP — SPEC §15A.2, §15A.7, §15A.8.
+ * Satu sumber warna/tipografi/gerak untuk Panel (Filament), Portal, Publik, dan Kiosk.
+ * Jangan menulis HEX baru di view: pakai variabel di bawah.
+ */
+:root {
+    /* Kanvas 60% */
+    --nuqth-canvas: #F9FBFB;
+    --nuqth-surface: #FFFFFF;
+    --nuqth-border: #D9EAE7;
+    --nuqth-ink: #0B2824;
+    --nuqth-ink-muted: #476561;
+
+    /* Struktur brand 30% — Toska */
+    --nuqth-primary: #006D63;
+    --nuqth-primary-hover: #00574F;
+    --nuqth-primary-bright: #14A094;
+    --nuqth-primary-soft: #E5F6F4;
+
+    /* Aksen 10% — Emas (teks di atasnya WAJIB --nuqth-ink, bukan putih) */
+    --nuqth-gold: #D4AF37;
+    --nuqth-gold-warm: #F4C447;
+    --nuqth-gold-soft: #FDF8E6;
+
+    /* Semantik lampu lalu lintas — selalu disertai ikon/teks (§15A.3 butir 3) */
+    --status-ok: #15803D;
+    --status-ok-bg: #DCFCE7;
+    --status-warn: #D97706;
+    --status-warn-bg: #FEF3C7;
+    --status-danger: #DC2626;
+    --status-danger-bg: #FEE2E2;
+    --status-info: #0284C7;
+    --status-info-bg: #E0F2FE;
+
+    /* Tinta di atas warna solid: amber & emas memakai tinta gelap (putih < 4,5:1) */
+    --on-primary: #FFFFFF;
+    --on-ok: #FFFFFF;
+    --on-danger: #FFFFFF;
+    --on-info: #FFFFFF;
+    --on-warn: var(--nuqth-ink);
+    --on-gold: var(--nuqth-ink);
+
+    /* Tingkat risiko AI Agent (§15A.2) */
+    --risk-r0-bg: var(--nuqth-primary-soft);
+    --risk-r0-fg: var(--nuqth-primary);
+    --risk-r1-bg: var(--status-info-bg);
+    --risk-r1-fg: var(--status-info);
+    --risk-r2-bg: var(--nuqth-gold-soft);
+    --risk-r2-border: var(--nuqth-gold);
+    --risk-r2-fg: var(--nuqth-ink);
+    --risk-r3-bg: var(--status-danger-bg);
+    --risk-r3-fg: var(--status-danger);
+
+    /* Tipografi (§15A.4) */
+    --nuqth-font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --nuqth-font-arab: Amiri, 'Noto Naskh Arabic', 'Scheherazade New', serif;
+    --nuqth-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Bentuk & elevasi datar (§15A.5) */
+    --nuqth-radius-card: 0.75rem;   /* rounded-xl */
+    --nuqth-radius-control: 0.5rem; /* rounded-lg */
+
+    /* Gerak (§15A.8) — Zona Operasional 150–250 ms */
+    --nq-dur-1: 150ms;
+    --nq-dur-2: 200ms;
+    --nq-dur-3: 250ms;
+    --nq-ease: cubic-bezier(0.22, 1, 0.36, 1);       /* keluar cepat, mendarat lembut */
+    --nq-ease-press: cubic-bezier(0.3, 0, 0.5, 1);
+    --nq-touch: 44px;                                /* target sentuh minimum */
+}
+
+/* ---------- Utilitas bersama ---------- */
+
+/* Teks Arab: wajib dir="rtl" lang="ar" (komponen <x-nq.arab>). */
+:lang(ar),
+.nq-arab {
+    font-family: var(--nuqth-font-arab);
+    font-size: max(1.25rem, 1em);
+    line-height: 2;
+    font-feature-settings: normal;
+}
+
+/* Angka, jam, persen, rupiah: digit sejajar. */
+.nq-angka { font-variant-numeric: tabular-nums; }
+
+/* Kode unik, NIS, nomor jurnal, token. */
+.nq-kode { font-family: var(--nuqth-font-mono); font-variant-numeric: tabular-nums slashed-zero; }
+
+/* Skeleton loader (§15A.6 butir 4). */
+.nq-skeleton {
+    display: block;
+    border-radius: var(--nuqth-radius-control);
+    background: linear-gradient(90deg, var(--nuqth-primary-soft) 0%, #F2FBFA 50%, var(--nuqth-primary-soft) 100%);
+    background-size: 200% 100%;
+    animation: nq-shimmer 1.4s ease-in-out infinite;
+    min-height: 1rem;
+}
+
+@keyframes nq-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+}
+
+@keyframes nq-masuk {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes nq-pudar {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes nq-pop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+@keyframes nq-goyang {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+}
+
+@keyframes nq-garis {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes nq-denyut {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.8; }
+}
+
+/* ---------- Aksesibilitas gerak (§15A.8 aturan 3) ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .nq-skeleton { animation: none; }
+}

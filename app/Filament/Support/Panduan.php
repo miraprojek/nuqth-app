@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Filament\Support;
+
+use App\Filament\Pages\AbsenKelas;
+use App\Filament\Pages\AbsenSaya;
+use App\Filament\Pages\InputNilai;
+use App\Filament\Pages\Keuangan\LaporanKeuangan;
+use App\Filament\Pages\Keuangan\PapanKendaliKeuangan;
+use App\Filament\Pages\Keuangan\TutupBuku;
+use App\Filament\Pages\Pembinaan\PresensiAsrama;
+use App\Filament\Pages\Pembinaan\SetoranHafalan;
+use App\Filament\Pages\PusatImpor;
+use App\Filament\Pages\RaporKelas;
+use App\Filament\Resources\AbsensiWajah\AbsensiWajahResource;
+use App\Filament\Resources\BuktiTransfer\BuktiTransferResource;
+use App\Filament\Resources\IzinSantri\IzinSantriResource;
+use App\Filament\Resources\JurnalMengajar\JurnalMengajarResource;
+use App\Filament\Resources\KartuRfid\KartuRfidResource;
+use App\Filament\Resources\KasTransaksi\KasTransaksiResource;
+use App\Filament\Resources\Pelanggaran\PelanggaranResource;
+use App\Filament\Resources\Pembayaran\PembayaranResource;
+use App\Filament\Resources\PerangkatAbsen\PerangkatAbsenResource;
+use App\Filament\Resources\Soal\SoalResource;
+use App\Filament\Resources\Tagihan\TagihanResource;
+use App\Filament\Resources\Ujian\UjianResource;
+use App\Filament\Resources\UksKunjungan\UksKunjunganResource;
+use Illuminate\Contracts\View\View;
+
+/**
+ * Tombol "Panduan & Contoh" per halaman (SPEC §15A.6 butir 1).
+ * Tombol hanya tampil bila halaman punya isi panduan — tidak ada panel kosong.
+ * Isi panduan halaman lain menyusul di Fase 13 (dokumentasi pengguna).
+ */
+final class Panduan
+{
+    /** @var array<class-string, array{judul: string, view: string}> */
+    private const PETA = [
+        AbsenSaya::class => ['judul' => 'Absen Saya', 'view' => 'panduan.absen-saya'],
+        AbsenKelas::class => ['judul' => 'Mengabsen kelas', 'view' => 'panduan.absen-kelas'],
+        IzinSantriResource::class => ['judul' => 'Izin keluar/masuk', 'view' => 'panduan.izin-santri'],
+        JurnalMengajarResource::class => ['judul' => 'Jurnal mengajar', 'view' => 'panduan.jurnal-mengajar'],
+        AbsensiWajahResource::class => ['judul' => 'Antrean absen wajah & lokasi', 'view' => 'panduan.antrean-absen-lokasi'],
+        PerangkatAbsenResource::class => ['judul' => 'Perangkat absen & kiosk', 'view' => 'panduan.perangkat-absen'],
+        KartuRfidResource::class => ['judul' => 'Kartu RFID', 'view' => 'panduan.kartu-rfid'],
+        PusatImpor::class => ['judul' => 'Pusat Impor Data', 'view' => 'panduan.pusat-impor'],
+        InputNilai::class => ['judul' => 'Input nilai', 'view' => 'panduan.input-nilai'],
+        SoalResource::class => ['judul' => 'Bank soal', 'view' => 'panduan.bank-soal'],
+        UjianResource::class => ['judul' => 'Ujian & CBT', 'view' => 'panduan.ujian'],
+        RaporKelas::class => ['judul' => 'Rapor & legger', 'view' => 'panduan.rapor-kelas'],
+        SetoranHafalan::class => ['judul' => 'Setoran hafalan', 'view' => 'panduan.setoran-hafalan'],
+        PresensiAsrama::class => ['judul' => 'Presensi asrama', 'view' => 'panduan.presensi-asrama'],
+        PelanggaranResource::class => ['judul' => 'Pelanggaran & poin', 'view' => 'panduan.pelanggaran'],
+        UksKunjunganResource::class => ['judul' => 'Kunjungan UKS', 'view' => 'panduan.uks-kunjungan'],
+        PapanKendaliKeuangan::class => ['judul' => 'Papan Kendali Keuangan', 'view' => 'panduan.keuangan-papan-kendali'],
+        TagihanResource::class => ['judul' => 'Tagihan & piutang', 'view' => 'panduan.keuangan-tagihan'],
+        PembayaranResource::class => ['judul' => 'Pembayaran & kwitansi', 'view' => 'panduan.keuangan-pembayaran'],
+        BuktiTransferResource::class => ['judul' => 'Verifikasi bukti transfer', 'view' => 'panduan.keuangan-bukti-transfer'],
+        KasTransaksiResource::class => ['judul' => 'Kas & bank', 'view' => 'panduan.keuangan-kas'],
+        LaporanKeuangan::class => ['judul' => 'Laporan keuangan ISAK 35', 'view' => 'panduan.keuangan-laporan'],
+        TutupBuku::class => ['judul' => 'Tutup buku', 'view' => 'panduan.keuangan-tutup-buku'],
+    ];
+
+    /**
+     * @param  array<string>  $scopes  render-hook scopes halaman (kelas Page, dan kelas Resource bila ada)
+     * @return array{judul: string, view: string}|null
+     */
+    public static function untuk(array $scopes): ?array
+    {
+        foreach ($scopes as $scope) {
+            if (isset(self::PETA[$scope]) && view()->exists(self::PETA[$scope]['view'])) {
+                return self::PETA[$scope];
+            }
+        }
+
+        return null;
+    }
+
+    /** @param  array<string>  $scopes */
+    public static function tombol(array $scopes): string
+    {
+        $panduan = self::untuk($scopes);
+
+        if ($panduan === null) {
+            return '';
+        }
+
+        /** @var View $view */
+        $view = view('filament.panduan.tombol', $panduan);
+
+        return $view->render();
+    }
+}

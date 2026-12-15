@@ -1,11 +1,49 @@
+/* CSS portal (santri/wali/ustadz) & halaman publik — SPEC §15A.7. */
 @import 'tailwindcss';
+@import './tokens.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import '@fontsource/amiri/arabic-400.css';
+@import '@fontsource/amiri/arabic-700.css';
+@import './verifikasi.css';
+@import './cbt.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/* Token → utilitas Tailwind: bg-canvas, text-ink, bg-primary, border-garis, dst. */
 @theme {
-    --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+    --font-arab: Amiri, 'Noto Naskh Arabic', serif;
+
+    --color-canvas: #F9FBFB;
+    --color-surface: #FFFFFF;
+    --color-garis: #D9EAE7;
+    --color-ink: #0B2824;
+    --color-ink-muted: #476561;
+    --color-primary: #006D63;
+    --color-primary-hover: #00574F;
+    --color-primary-bright: #14A094;
+    --color-primary-soft: #E5F6F4;
+    --color-gold: #D4AF37;
+    --color-gold-warm: #F4C447;
+    --color-gold-soft: #FDF8E6;
+    --color-ok: #15803D;
+    --color-warn: #D97706;
+    --color-danger: #DC2626;
+    --color-info: #0284C7;
+}
+
+body {
+    font-size: 1rem; /* 16 px — portal HP & publik (§15A.4) */
+}
+
+/* Tactile press untuk tautan/tombol bergaya tombol */
+.nq-tekan {
+    transition: background-color var(--nq-dur-1) var(--nq-ease), transform 120ms var(--nq-ease-press);
+}
+
+.nq-tekan:active {
+    transform: scale(0.97);
 }

@@ -56,11 +56,23 @@ abstract class Action
     }
 
     /**
-     * Aturan validasi Laravel. Hanya kunci yang tervalidasi yang diteruskan ke handle().
+     * Normalisasi input sebelum izin & validasi (mis. nomor HP ke E.164).
      *
+     * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */
-    public function rules(): array
+    public function prepare(array $input): array
+    {
+        return $input;
+    }
+
+    /**
+     * Aturan validasi Laravel. Hanya kunci yang tervalidasi yang diteruskan ke handle().
+     *
+     * @param  array<string, mixed>  $input  input mentah (mis. untuk aturan unique yang mengabaikan baris sendiri)
+     * @return array<string, mixed>
+     */
+    public function rules(array $input): array
     {
         return [];
     }
@@ -79,5 +91,17 @@ abstract class Action
         $permission = $this->permission();
 
         return $permission === null || $actor->can($permission);
+    }
+
+    /**
+     * Ambil id bulat dari input (null bila kosong/tidak valid — biar validasi yang menolak).
+     *
+     * @param  array<string, mixed>  $input
+     */
+    protected static function id(array $input, string $key): ?int
+    {
+        $value = $input[$key] ?? null;
+
+        return is_numeric($value) ? (int) $value : null;
     }
 }

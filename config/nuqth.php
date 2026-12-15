@@ -95,11 +95,79 @@ return [
         'pondok.telepon' => '',
         'pondok.email' => '',
         'pondok.kota_ttd' => '',
+        'pondok.logo' => '',
+        'pondok.status' => 'swasta',
+        'pondok.kode_surat' => '',
+        'pondok.sambutan_mudir' => '',
+        'pondok.foto_hero' => '',
+        'pondok.janji_santri' => '',
+        'pondok.sponsor_kartu' => [],
+        'pondok.rekening' => [],
 
         'istilah.santri' => 'Santri',
         'istilah.ustadz' => 'Ustadz',
         'istilah.mudir' => 'Mudir',
         'istilah.wali' => 'Wali Santri',
+        'istilah.musyrif' => 'Musyrif', // pembina kamar asrama (Fase 5)
+
+        // Kehadiran (Fase 3A, D-033). Hari sekolah ISO-8601 (1 = Senin … 7 = Ahad); bawaan Sabtu–Kamis, Jumat libur.
+        'absensi.hari_sekolah' => [6, 7, 1, 2, 3, 4],
+        'absensi.ambang_alpa_30_hari' => 3,
+        'absensi.ambang_alpa_beruntun' => 2,
+        'absensi.ambang_bolos_sesi' => 3,
+        'absensi.toleransi_kembali_menit' => 15,
+
+        // Wajah, lokasi, kiosk, RFID (Fase 3B, D-039…D-046). Geofence: daftar {nama, lat, lng, radius_m}.
+        'absensi.geofence' => [],
+        'absensi.wajah_ambang' => 0.5, // jarak Euclid descriptor face-api; makin kecil makin ketat
+        'absensi.akurasi_gps_maks_m' => 100,
+        'absensi.kecepatan_maks_kmh' => 200,
+        'absensi.jam_batas_kedatangan' => '17:00', // batas datang pada hari terakhir libur
+        'absensi.jeda_tempel_detik' => 60,
+        'absensi.retensi_foto_bukti_hari' => 90,
+
+        // Pembinaan (Fase 5, D-064…D-072).
+        'tahfidz.nilai_lulus' => 70, // rata-rata kelancaran & tajwid minimal agar ziyadah dihitung hafal
+        'tahfidz.toleransi_tertinggal' => 10, // persen di bawah laju target sebelum ditandai tertinggal
+        'bk.jeda_panggilan_hari' => 3, // jadwal panggilan wali otomatis = hari ini + N hari kerja
+        'bk.jam_panggilan' => '09:00',
+        'bk.tempat_panggilan' => 'Ruang Bimbingan Konseling',
+
+        // Keuangan (Fase 6, D-072…).
+        'keuangan.ambang_transaksi_besar' => 5000000, // rupiah; ≥ ambang wajib persetujuan Mudir
+        'keuangan.hari_verifikasi_bukti' => 2, // bukti transfer lebih lama dari N hari = peringatan
+        'keuangan.batas_kas_tunai' => 10000000, // saldo kas tunai di atas ini = peringatan setor ke bank
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Identitas minimal pondok (banner "identitas belum lengkap")
+    |--------------------------------------------------------------------------
+    |
+    | kunci pengaturan atau yayasan.<kolom> => label yang ditampilkan.
+    |
+    */
+    'identitas_wajib' => [
+        'pondok.nama' => 'Nama pondok',
+        'pondok.logo' => 'Logo',
+        'pondok.alamat' => 'Alamat',
+        'pondok.kota_ttd' => 'Kota tanda tangan',
+        'pondok.telepon' => 'Telepon',
+        'pondok.email' => 'Email',
+        'yayasan.nama' => 'Nama yayasan',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Dokumen PDF (Fase 4, D-057)
+    |--------------------------------------------------------------------------
+    |
+    | bentuk_arab: bentuk huruf & urutan visual Arab dikerjakan aplikasi (wajib untuk dompdf).
+    | Set false bila memakai mesin PDF berbasis peramban (Browsershot) yang membentuk sendiri.
+    |
+    */
+    'pdf' => [
+        'bentuk_arab' => env('NUQTH_PDF_BENTUK_ARAB', true),
     ],
 
     /*

@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Actions\Akademik\Rapor\CatatUnduhAkademik;
+use App\Agent\ActionRunner;
+use App\Agent\Actor;
+use App\Agent\Channel;
+use App\Enums\Semester;
+use App\Enums\StatusCetak;
+use App\Models\Kelas;
+use App\Models\RaporCetak;
+use App\Models\Skl;
+use App\Models\Ujian;
+use App\Models\User;
+use App\Support\Dokumen\DokumenAkademik;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Unduh dokumen akademik (SPEC §6.3): rapor (hasil antrean/pratinjau), legger PDF/Excel, SKL,
+ * kartu peserta ujian. Rute di panel admin (autentikasi + cakupan unit); setiap unduhan dicatat
+ * lewat Action CatatUnduhAkademik (R1).
+ */
+class UnduhAkademik extends Controller
+{
+    public function __construct(
+        private readonly ActionRunner $runner,
+        private readonly DokumenAkademik $dokumen,
+    ) {}
+
+    /** Hasil cetak rapor 1 kelas dari antrean. */
+    public function raporCetak(Request $request, RaporCetak $raporCetak): Response
+    {
+        abort_unless($raporCetak->status === StatusCetak::Selesai && $raporCetak->path !== null && Storage::disk('local')->exists($raporCetak->path), 404, 'Berkas rapor belum tersedia.');
+        $this->catat($request, ['jenis' => CatatUnduhAkademik::RAPOR_CETAK, 'rapor_cetak_id' => $raporCetak->id]);
+
+        return response(Storage::disk('local')->get($raporCetak->path), 200, $this->kepala(basename($raporCetak->path)));
+    }
+
+    /** Pratinjau rapor langsung (?santri=ID untuk satu santri). */
+    public function rapor(Request $request, Kelas $kelas, int $semester): Response
+    {
+        $smt = Semester::tryFrom($semester) ?? abort(404);
+        $santri = $request->integer('santri') ?: null;
+        $this->catat($request, ['jenis' => CatatUnduhAkademik::RAPOR, 'kelas_id' => $kelas->id, 'semester' => $smt->value, 'santri_ids' => $santri === null ? null : [$santri]]);
+
+        return response($this->dokumen->raporKelas($kelas, $smt, $santri === null ? null : [$santri]), 200,
+            $this->kepala('rapor-'.Str::slug($kelas->nama).'-s'.$smt->value.($santri ? '-'.$santri : '').'.pdf'));
+    }
+
+    public function legger(Request $request, Kelas $kelas, int $semester, string $format): Response|BinaryFileResponse
+    {
+        $smt = Semester::tryFrom($semester) ?? abort(404);
+        abort_unless(in_array($format, ['pdf', 'xlsx'], true), 404);
+        $this->catat($request, ['jenis' => CatatUnduhAkademik::LEGGER, 'kelas_id' => $kelas->id, 'semester' => $smt->value, 'format' => $format]);
+        $nama = 'legger-'.Str::slug($kelas->nama).'-s'.$smt->value;
+
+        if ($format === 'xlsx') {
+            return response()->download($this->dokumen->leggerExcel($kelas, $smt), $nama.'.xlsx', ['Cache-Control' => 'private, no-store'])->deleteFileAfterSend();
+        }
+
+        return response($this->dokumen->leggerPdf($kelas, $smt), 200, $this->kepala($nama.'.pdf'));
+    }
+
+    public function skl(Request $request, Skl $skl): Response
+    {
+        $this->catat($request, ['jenis' => CatatUnduhAkademik::SKL, 'skl_id' => $skl->id]);
+
+        return response($this->dokumen->skl($skl), 200, $this->kepala('skl-'.Str::slug(str_replace('/', '-', $skl->nomor)).'.pdf'));
+    }
+
+    public function kartuUjian(Request $request, Ujian $ujian): Response
+    {
+        $this->catat($request, ['jenis' => CatatUnduhAkademik::KARTU_UJIAN, 'ujian_id' => $ujian->id]);
+        $peserta = $ujian->peserta()->with(['santri' => fn ($q) => $q->withoutGlobalScopes(), 'kelas' => fn ($q) => $q->withoutGlobalScopes()])->get()
+            ->sortBy(fn ($p): string => $p->kelas->nama.'|'.$p->santri->nama)->values();
+        abort_if($peserta->isEmpty(), 404, 'Ujian belum diterbitkan.');
+
+        return response($this->dokumen->kartuUjian($ujian, $peserta), 200, $this->kepala('kartu-ujian-'.Str::slug($ujian->judul).'.pdf'));
+    }
+
+    /** @param  array<string, mixed>  $input */
+    private function catat(Request $request, array $input): void
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        try {
+            $hasil = $this->runner->run(app(CatatUnduhAkademik::class), Actor::fromUser($user, Channel::Web, $request->ip(), $request->userAgent()), array_filter($input, fn (mixed $v): bool => $v !== null));
+        } catch (AuthorizationException) {
+            abort(403, 'Anda tidak berhak mengunduh dokumen ini.');
+        } catch (ValidationException $e) {
+            abort(422, implode(' ', $e->validator->errors()->all()));
+        }
+
+        abort_unless($hasil->isOk(), 403, (string) $hasil->message);
+    }
+
+    /** @return array<string, string> */
+    private function kepala(string $nama): array
+    {
+        return [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$nama.'"',
+            'Cache-Control' => 'private, no-store',
+        ];
+    }
+}

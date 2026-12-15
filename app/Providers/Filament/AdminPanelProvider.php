@@ -2,6 +2,25 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Profil;
+use App\Filament\Pages\PengaturanPondok;
+use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\NavigasiBawah;
+use App\Filament\Support\Palet;
+use App\Filament\Support\Panduan;
+use App\Http\Controllers\CetakDokumen;
+use App\Http\Controllers\FotoBuktiAbsen;
+use App\Http\Controllers\UnduhAkademik;
+use App\Http\Controllers\UnduhKeuangan;
+use App\Http\Controllers\UnduhLaporanKehadiran;
+use App\Http\Controllers\UnduhPembinaan;
+use App\Http\Middleware\PastikanKeamananAkun;
+use App\Http\Middleware\WajibkanDuaLangkah;
+use App\Models\User;
+use App\Queries\IdentitasPondok;
+use App\Support\PengalihSesi;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -10,12 +29,16 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -27,20 +50,47 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->profile(Profil::class, isSimple: false)
+            // Verifikasi dua langkah TOTP (SPEC §3, §14; D-017). "Wajib" diterapkan per peran oleh WajibkanDuaLangkah.
+            ->multiFactorAuthentication(
+                [AppAuthentication::make()->recoverable()],
+                isRequired: true,
+            )
+            ->multiFactorAuthenticationRequiredMiddlewareName(WajibkanDuaLangkah::class)
             ->brandName(fn (): string => (string) pengaturan('pondok.nama', config('app.name')))
-            ->navigationGroups(['Sistem & Pengaturan'])
+            ->brandLogo(fn (): ?string => self::urlLogo())
+            ->brandLogoHeight('2.5rem')
+            // Sistem desain (SPEC §15A.7; D-047): Toska–Off-White–Emas, tanpa dark mode di v1.
+            ->navigationGroups(GrupNavigasi::untukPanel())
             ->colors([
-                'primary' => Color::Emerald,
+                'primary' => Palet::toska(), // Deep Toska #006D63 dipatok di shade 600 (lihat Palet)
+                'gray' => Color::Slate,             // kanvas/teks disesuaikan di theme.css ke #F9FBFB & #0B2824
+                'success' => Color::hex('#15803D'), // Hijau lampu lalu lintas
+                'warning' => Color::hex('#D97706'), // Amber — terpisah dari Emas brand
+                'danger' => Color::hex('#DC2626'),  // Merah kritis
+                'info' => Color::hex('#0284C7'),    // Biru informasi
+                'gold' => Color::hex('#D4AF37'),    // Emas: khusus AI/MCP & prestasi; teks di atasnya #0B2824
             ])
+            ->font('Plus Jakarta Sans Variable', provider: LocalFontProvider::class)
+            ->monoFont('JetBrains Mono Variable', provider: LocalFontProvider::class)
+            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->darkMode(false)
+            ->sidebarCollapsibleOnDesktop()
+            ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
+            ->globalSearchFieldKeyBindingSuffix()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
+            ->renderHook(PanelsRenderHook::CONTENT_START, fn (): string => self::bannerMasukSebagai().self::bannerIdentitas())
+            // Komponen UI wajib (SPEC §15A.6) & gerak dua zona (§15A.8).
+            ->renderHook(PanelsRenderHook::BODY_START, fn (): string => view('filament.banner-jaringan')->render())
+            ->renderHook(PanelsRenderHook::BODY_END, fn (): string => NavigasiBawah::render())
+            ->renderHook(PanelsRenderHook::PAGE_HEADER_ACTIONS_AFTER, fn (array $scopes): string => Panduan::tombol($scopes))
+            ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn (): string => view('filament.login-hiasan')->render())
+            ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn (): string => Blade::render('@vite("resources/js/filament/admin.js")'))
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,
@@ -52,8 +102,74 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DispatchServingFilamentEvent::class,
             ])
+            // Dokumen PDF (kartu santri, buku induk, surat mutasi) — di dalam panel agar 2FA & cakupan berlaku.
+            ->authenticatedRoutes(function (): void {
+                Route::get('cetak/kartu-santri', [CetakDokumen::class, 'kartu'])->name('cetak.kartu-santri');
+                Route::get('cetak/buku-induk/{santri}', [CetakDokumen::class, 'bukuInduk'])->name('cetak.buku-induk');
+                Route::get('cetak/surat-mutasi/{mutasi}', [CetakDokumen::class, 'suratMutasi'])->name('cetak.surat-mutasi');
+                Route::get('cetak/surat-izin/{izin}', [CetakDokumen::class, 'suratIzin'])->name('cetak.surat-izin');
+                Route::get('laporan/kehadiran.{format}', UnduhLaporanKehadiran::class)->name('laporan.kehadiran');
+                Route::get('absensi-lokasi/{absensiWajah}/foto', FotoBuktiAbsen::class)->middleware('signed')->name('absensi-lokasi.foto');
+                // Dokumen akademik (Fase 4) — setiap unduhan tercatat di audit (CatatUnduhAkademik).
+                Route::get('akademik/rapor-cetak/{raporCetak}', [UnduhAkademik::class, 'raporCetak'])->name('akademik.rapor-cetak');
+                Route::get('akademik/rapor/{kelas}/{semester}', [UnduhAkademik::class, 'rapor'])->whereNumber('semester')->name('akademik.rapor');
+                Route::get('akademik/legger/{kelas}/{semester}.{format}', [UnduhAkademik::class, 'legger'])->whereNumber('semester')->name('akademik.legger');
+                Route::get('akademik/skl/{skl}', [UnduhAkademik::class, 'skl'])->name('akademik.skl');
+                Route::get('akademik/ujian/{ujian}/kartu', [UnduhAkademik::class, 'kartuUjian'])->name('akademik.kartu-ujian');
+                // Dokumen pembinaan (Fase 5) — tercatat lewat CatatUnduhPembinaan.
+                Route::get('pembinaan/surat-panggilan/{surat}', [UnduhPembinaan::class, 'suratPanggilan'])->whereNumber('surat')->name('pembinaan.surat-panggilan');
+                Route::get('pembinaan/raport-tahfidz/{santri}', [UnduhPembinaan::class, 'raportTahfidz'])->whereNumber('santri')->name('pembinaan.raport-tahfidz');
+
+                Route::get('keuangan/kwitansi/{pembayaran}', [UnduhKeuangan::class, 'kwitansi'])->whereNumber('pembayaran')->name('keuangan.kwitansi');
+                Route::get('keuangan/laporan/{jenis}.{format}', [UnduhKeuangan::class, 'laporan'])->name('keuangan.laporan');
+                Route::get('keuangan/bukti-transfer/{bukti}/berkas', [UnduhKeuangan::class, 'buktiTransfer'])->whereNumber('bukti')->name('keuangan.bukti-transfer');
+            })
             ->authMiddleware([
                 Authenticate::class,
+                PastikanKeamananAkun::class,
             ]);
+    }
+
+    private static function urlLogo(): ?string
+    {
+        $logo = pengaturan('pondok.logo');
+
+        return is_string($logo) && $logo !== '' ? Storage::disk('public')->url($logo) : null;
+    }
+
+    /** Banner "identitas belum lengkap" untuk pemegang izin ubah pengaturan. */
+    private static function bannerIdentitas(): string
+    {
+        $user = auth()->user();
+
+        if (! $user instanceof User || ! $user->can('pengaturan.update')) {
+            return '';
+        }
+
+        $kurang = app(IdentitasPondok::class)->belumLengkap();
+
+        if ($kurang === []) {
+            return '';
+        }
+
+        /** @var View $view */
+        $view = view('filament.banner-identitas', ['kurang' => $kurang, 'url' => PengaturanPondok::getUrl()]);
+
+        return $view->render();
+    }
+
+    private static function bannerMasukSebagai(): string
+    {
+        if (! PengalihSesi::sedangAktif()) {
+            return '';
+        }
+
+        /** @var View $view */
+        $view = view('filament.banner-masuk-sebagai', [
+            'nama' => auth()->user()->name ?? '',
+            'asal' => PengalihSesi::asal()->name ?? '',
+        ]);
+
+        return $view->render();
     }
 }

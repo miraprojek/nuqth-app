@@ -6,6 +6,7 @@ use App\Agent\Channel;
 use App\Agent\Risk;
 use App\Filament\Resources\AuditLogs\Pages\ListAuditLogs;
 use App\Filament\Resources\AuditLogs\Pages\ViewAuditLog;
+use App\Filament\Support\GrupNavigasi;
 use App\Models\AuditLog;
 use BackedEnum;
 use Filament\Actions\ViewAction;
@@ -30,7 +31,7 @@ class AuditLogResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sistem & Pengaturan';
+    protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Sistem;
 
     protected static ?string $navigationLabel = 'Riwayat Aktivitas';
 

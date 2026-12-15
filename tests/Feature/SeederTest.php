@@ -1,11 +1,55 @@
 <?php
 
+use App\Accounting\CoaBawaan;
+use App\Enums\StatusRapor;
+use App\Enums\StatusUjian;
+use App\Models\AbsensiWajah;
+use App\Models\Akun;
 use App\Models\AuditLog;
+use App\Models\BuktiTransfer;
+use App\Models\FaceEmbedding;
 use App\Models\FeatureFlag;
+use App\Models\Halaqah;
+use App\Models\Jadwal;
+use App\Models\KalenderEvent;
+use App\Models\KamarPenghuni;
+use App\Models\KartuRfid;
+use App\Models\KedatanganSantri;
+use App\Models\Kelas;
+use App\Models\KelasSantri;
+use App\Models\LaporanPerundungan;
+use App\Models\Nilai;
+use App\Models\Pegawai;
+use App\Models\Pembayaran;
+use App\Models\PengaturanRapor;
+use App\Models\PerangkatAbsen;
+use App\Models\PeriodeAkuntansi;
+use App\Models\Persetujuan;
+use App\Models\PersetujuanData;
+use App\Models\Rapor;
+use App\Models\Remedial;
+use App\Models\Santri;
+use App\Models\SetoranHafalan;
 use App\Models\Setting;
+use App\Models\Skl;
+use App\Models\Soal;
+use App\Models\SuratPanggilan;
+use App\Models\Tagihan;
+use App\Models\TahfidzCapaian;
+use App\Models\TahunAjaran;
+use App\Models\TempelRfid;
+use App\Models\Tugas;
+use App\Models\Ujian;
+use App\Models\UksKunjungan;
+use App\Models\Unit;
 use App\Models\User;
+use App\Models\Wali;
+use App\Models\Yayasan;
+use App\Support\Peran;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\ProductionSeeder;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 it('ProductionSeeder mengisi pengaturan & modul bawaan tanpa menimpa nilai yang ada', function () {
     Setting::create(['key' => 'istilah.santri', 'value' => 'Siswa']);
@@ -26,4 +70,103 @@ it('DatabaseSeeder membuat admin demo dan mencatat perubahan identitas di audit'
     expect($admin->isActive())->toBeTrue()
         ->and(pengaturan('pondok.nama'))->toContain('Demo')
         ->and(AuditLog::where('action', 'sistem.ubah_pengaturan')->where('channel', 'system')->exists())->toBeTrue();
+});
+
+it('ProductionSeeder membuat peran & izin bawaan tanpa menimpa kustomisasi pondok', function () {
+    $this->seed(ProductionSeeder::class);
+
+    $ustadz = Role::findByName('ustadz');
+    $ustadz->givePermissionTo('kalender.create');
+
+    $this->seed(ProductionSeeder::class);
+
+    expect(Role::count())->toBe(count(config('nuqth_izin.peran')))
+        ->and(Permission::count())->toBe(count(Peran::semuaIzin()))
+        ->and($ustadz->fresh()->hasPermissionTo('kalender.create'))->toBeTrue()
+        ->and(Yayasan::count())->toBe(1);
+});
+
+it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data master Fase 2 secara idempoten', function () {
+    $this->seed(DatabaseSeeder::class);
+    $this->seed(DatabaseSeeder::class);
+
+    $peran = array_keys(config('nuqth_izin.peran'));
+
+    foreach ($peran as $slug) {
+        expect(User::role($slug)->count())->toBeGreaterThanOrEqual(1, "Akun contoh untuk {$slug}");
+    }
+
+    expect(Unit::count())->toBe(3)
+        ->and(TahunAjaran::query()->where('is_aktif', true)->count())->toBe(3)
+        ->and(KalenderEvent::count())->toBeGreaterThan(0)
+        ->and(User::query()->where('email', 'ustadz@nuqth.test')->sole()->units()->count())->toBe(1)
+        ->and(User::role('super_admin')->count())->toBe(1);
+
+    // Fase 2: data master demo.
+    expect(Kelas::query()->count())->toBe(18)
+        ->and(Santri::query()->count())->toBe(540)
+        ->and(Wali::query()->count())->toBe(700)
+        ->and(Pegawai::query()->where('jenis', 'ustadz')->count())->toBe(46) // 45 + akun musyrif@ (Fase 5)
+        ->and(KelasSantri::query()->where('status', 'aktif')->count())->toBe(540)
+        ->and(Jadwal::query()->count())->toBeGreaterThan(0)
+        ->and(Wali::query()->has('santri', '>', 1)->count())->toBeGreaterThan(0)
+        ->and(Pegawai::query()->whereHas('user', fn ($query) => $query->where('email', 'wali-kelas@nuqth.test'))->sole()->kelasPerwalian()->exists())->toBeTrue();
+
+    foreach (Kelas::query()->get() as $kelas) {
+        expect($kelas->jumlahAnggotaAktif())->toBe(30);
+    }
+
+    // Fase 3B: wajah, lokasi, perangkat (tetap sekali walau seeder dijalankan dua kali).
+    expect(PerangkatAbsen::query()->withoutGlobalScopes()->count())->toBe(2)
+        ->and(AbsensiWajah::query()->withoutGlobalScopes()->where('status_persetujuan', 'menunggu')->count())->toBe(6)
+        ->and(AbsensiWajah::query()->withoutGlobalScopes()->where('flag_fakegps', true)->count())->toBe(2)
+        ->and(FaceEmbedding::query()->count())->toBeGreaterThan(100)
+        ->and(KartuRfid::query()->withoutGlobalScopes()->where('pemilik_type', 'santri')->count())->toBe(60)
+        ->and(TempelRfid::query()->withoutGlobalScopes()->count())->toBeGreaterThan(200)
+        ->and(KedatanganSantri::query()->withoutGlobalScopes()->where('terlambat', true)->count())->toBeGreaterThan(0)
+        ->and(PersetujuanData::query()->where('status', 'dicabut')->count())->toBe(1)
+        ->and(pengaturan('absensi.geofence'))->toHaveCount(2);
+
+    // Fase 4: akademik & rapor (alur lengkap satu kelas perwalian; tetap sekali walau seeder dua kali).
+    $perwalian = Pegawai::query()->whereHas('user', fn ($query) => $query->where('email', 'wali-kelas@nuqth.test'))->sole()->kelasPerwalian()->firstOrFail();
+    expect(Nilai::query()->withoutGlobalScopes()->count())->toBeGreaterThan(5000)
+        ->and(PengaturanRapor::query()->withoutGlobalScopes()->where('template', 'diniyah')->count())->toBe(1)
+        ->and(Rapor::query()->withoutGlobalScopes()->where('kelas_id', $perwalian->id)->where('status', StatusRapor::Terbit->value)->count())->toBe(30)
+        ->and(Remedial::query()->withoutGlobalScopes()->count())->toBeGreaterThan(0)
+        ->and(Skl::query()->withoutGlobalScopes()->count())->toBe(1)
+        ->and(Soal::query()->withoutGlobalScopes()->count())->toBe(8)
+        ->and(Ujian::query()->withoutGlobalScopes()->where('status', StatusUjian::Selesai->value)->whereNotNull('analisis')->count())->toBe(1)
+        ->and(Ujian::query()->withoutGlobalScopes()->where('status', StatusUjian::Terbit->value)->count())->toBe(1)
+        ->and(Tugas::query()->withoutGlobalScopes()->count())->toBe(2);
+
+    // Fase 5: pembinaan (tetap sekali walau seeder dua kali).
+    expect(Halaqah::query()->withoutGlobalScopes()->count())->toBe(2)
+        ->and(SetoranHafalan::query()->withoutGlobalScopes()->count())->toBeGreaterThan(1000)
+        ->and(TahfidzCapaian::query()->where('juz_penuh', '>=', 2)->count())->toBeGreaterThan(0)
+        ->and(KamarPenghuni::query()->whereNull('selesai')->count())->toBeGreaterThan(0)
+        ->and(SuratPanggilan::query()->withoutGlobalScopes()->where('otomatis', true)->where('status', 'terbit')->count())->toBeGreaterThanOrEqual(1)
+        ->and(UksKunjungan::query()->withoutGlobalScopes()->where('prioritas', true)->count())->toBe(2)
+        ->and(LaporanPerundungan::query()->withoutGlobalScopes()->count())->toBe(2);
+
+    // Fase 6: keuangan inti (tetap sekali walau seeder dua kali; seluruh buku seimbang).
+    $lalu = now()->subMonthNoOverflow();
+    expect(Tagihan::query()->withoutGlobalScopes()->count())->toBe(720) // 180 santri TMI × (SPP + makan) × 2 bulan
+        ->and(Tagihan::query()->withoutGlobalScopes()->where('status', 'lunas')->count())->toBeGreaterThan(100)
+        ->and(Tagihan::query()->withoutGlobalScopes()->where('periode', $lalu->format('Y-m'))->where('status', 'belum')->count())->toBeGreaterThan(0)
+        ->and(Pembayaran::query()->withoutGlobalScopes()->whereNotNull('jurnal_id')->count())->toBeGreaterThan(150)
+        ->and(BuktiTransfer::query()->withoutGlobalScopes()->where('status', 'menunggu')->where('created_at', '<', now()->subDays(2))->count())->toBe(2)
+        ->and(PeriodeAkuntansi::query()->where('tahun', $lalu->year)->where('bulan', $lalu->month)->sole()->ditutup())->toBeTrue()
+        ->and(Persetujuan::query()->where('status', 'menunggu')->pluck('jenis')->map(fn ($j) => $j->value)->sort()->values()->all())->toBe(['pembatalan', 'transaksi_besar'])
+        ->and(jurnalSemuaSeimbang())->toBeTrue();
+});
+
+it('ProductionSeeder memasang bagan akun ISAK 35 bawaan beserta akun sistem, idempoten', function () {
+    $this->seed(ProductionSeeder::class);
+    $this->seed(ProductionSeeder::class);
+
+    expect(Akun::query()->count())->toBe(count(CoaBawaan::daftar()))
+        ->and(Akun::query()->count())->toBe(61)
+        ->and(Akun::query()->whereNotNull('kode_sistem')->count())->toBe(12)
+        ->and(Akun::query()->where('is_kas_bank', true)->count())->toBe(4)
+        ->and(Akun::query()->where('kode', '3201')->value('kode_sistem'))->toBe('aset_neto_dengan');
 });

@@ -1,0 +1,89 @@
+/*
+ * Layar Keuangan (Fase 6) — Zona Operasional §15A.8.
+ * Semua nominal rupiah: tabular-nums + rata kanan. Lampu Papan Kendali selalu ikon + teks (ramah buta warna).
+ * Gerak mikro 150–250 ms (token --nq-dur-*), aman untuk morphing Livewire, hormat prefers-reduced-motion.
+ */
+.nq-ku { display: flex; flex-direction: column; gap: 1rem; }
+.nq-ku-kanan { text-align: right !important; }
+.nq-ku-uang { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.nq-ku-negatif { color: var(--status-danger); }
+
+/* Kolom tabel Filament bernilai rupiah */
+.fi-ta-cell .nq-ku-uang, .nq-ku-uang .fi-ta-text-item-label { font-variant-numeric: tabular-nums; }
+
+/* ---------- Ringkasan dampak (modal konfirmasi) ---------- */
+.nq-ku-dampak { display: flex; flex-direction: column; gap: 0.875rem; }
+.nq-ku-dampak-daftar { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.5rem; margin: 0; }
+.nq-ku-dampak-daftar > div {
+    display: flex; flex-direction: column; gap: 0.125rem; padding: 0.625rem 0.75rem;
+    border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-control); background: var(--nuqth-canvas);
+}
+.nq-ku-dampak-daftar dt { font-size: 0.75rem; color: var(--nuqth-ink-muted); }
+.nq-ku-dampak-daftar dd { margin: 0; font-weight: 700; color: var(--nuqth-ink); }
+.nq-ku-dampak-blok { display: flex; flex-direction: column; gap: 0.375rem; align-items: flex-start; }
+.nq-ku-dampak-judul { font-size: 0.8125rem; font-weight: 700; color: var(--nuqth-ink); }
+.nq-ku-dampak-ul { list-style: disc; padding-left: 1.25rem; font-size: 0.875rem; line-height: 1.55; color: var(--nuqth-ink); }
+.nq-ku-dampak-catatan { font-size: 0.8125rem; color: var(--nuqth-ink-muted); }
+
+/* ---------- Papan Kendali ---------- */
+.nq-ku-skor { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; }
+.nq-ku-skor > div {
+    display: flex; flex-direction: column; gap: 0.25rem; padding: 0.875rem 1rem;
+    background: var(--nuqth-surface); border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-card);
+    font-size: 0.8125rem; color: var(--nuqth-ink-muted);
+}
+.nq-ku-skor strong { font-size: 1.5rem; line-height: 1.1; color: var(--nuqth-ink); font-variant-numeric: tabular-nums; }
+.nq-ku-skor .nq-ku-skor-merah { border-left: 4px solid var(--status-danger); }
+.nq-ku-skor .nq-ku-skor-kuning { border-left: 4px solid var(--status-warn); }
+.nq-ku-skor .nq-ku-skor-hijau { border-left: 4px solid var(--status-ok); }
+
+.nq-ku-kategori { display: flex; flex-direction: column; gap: 0.5rem; }
+.nq-ku-kategori h3 { font-size: 0.875rem; font-weight: 700; color: var(--nuqth-ink); margin-top: 0.5rem; }
+.nq-ku-cek {
+    display: grid; grid-template-columns: 9.5rem 1fr auto; gap: 0.75rem; align-items: center;
+    padding: 0.75rem 1rem; background: var(--nuqth-surface); border: 1px solid var(--nuqth-border);
+    border-radius: var(--nuqth-radius-control);
+    animation: nq-pudar var(--nq-dur-2) var(--nq-ease);
+    transition: border-color var(--nq-dur-1) var(--nq-ease), background-color var(--nq-dur-1) var(--nq-ease);
+}
+.nq-ku-cek:hover { border-color: var(--nuqth-primary-bright); }
+.nq-ku-cek-merah { border-left: 4px solid var(--status-danger); }
+.nq-ku-cek-kuning { border-left: 4px solid var(--status-warn); }
+.nq-ku-cek-hijau { border-left: 4px solid var(--status-ok); }
+.nq-ku-cek-judul { font-weight: 600; color: var(--nuqth-ink); }
+.nq-ku-cek-pesan { display: block; font-size: 0.8125rem; color: var(--nuqth-ink-muted); margin-top: 0.125rem; }
+@media (max-width: 640px) {
+    .nq-ku-cek { grid-template-columns: 1fr; gap: 0.375rem; }
+}
+
+/* ---------- Laporan keuangan (ISAK 35) ---------- */
+.nq-ku-filter { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
+.nq-ku-filter label { display: flex; flex-direction: column; gap: 0.25rem; min-width: 10rem; flex: 1 1 10rem; font-weight: 600; }
+.nq-ku-filter label > span { font-size: 0.8125rem; color: var(--nuqth-ink-muted); }
+.nq-ku-tab { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.nq-ku-tab button {
+    min-height: 2.25rem; padding: 0 0.875rem; border-radius: 9999px; border: 1px solid var(--nuqth-border);
+    background: var(--nuqth-surface); color: var(--nuqth-ink); font-size: 0.8125rem; font-weight: 500;
+    transition: background-color var(--nq-dur-1) var(--nq-ease), border-color var(--nq-dur-1) var(--nq-ease), transform var(--nq-dur-1) var(--nq-ease-press);
+}
+.nq-ku-tab button:hover { border-color: var(--nuqth-primary-bright); }
+.nq-ku-tab button:active { transform: scale(0.97); }
+.nq-ku-tab button[aria-pressed='true'] { background: var(--nuqth-primary-soft); border-color: var(--nuqth-primary); color: var(--nuqth-primary); font-weight: 700; }
+
+.nq-lap { background: var(--nuqth-surface); border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-card); padding: 1.25rem; overflow-x: auto; animation: nq-pudar var(--nq-dur-2) var(--nq-ease); }
+.nq-lap-judul { font-size: 1.125rem; font-weight: 700; color: var(--nuqth-ink); text-align: center; }
+.nq-lap-sub { font-size: 0.8125rem; color: var(--nuqth-ink-muted); text-align: center; margin-bottom: 1rem; }
+.nq-lap-tabel { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.nq-lap-tabel th { text-align: left; font-size: 0.75rem; font-weight: 600; color: var(--nuqth-ink-muted); background: var(--nuqth-canvas); padding: 0.5rem 0.75rem; }
+.nq-lap-tabel td { padding: 0.375rem 0.75rem; border-top: 1px solid #EEF4F3; }
+.nq-lap-tabel .nq-lap-n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nq-lap-tabel .nq-lap-kelompok td { font-weight: 700; color: var(--nuqth-ink); background: #F7FBFA; }
+.nq-lap-tabel .nq-lap-total td { font-weight: 700; border-top: 2px solid var(--nuqth-ink); }
+.nq-lap-tabel .nq-lap-indent { padding-left: 1.75rem; }
+.nq-lap-tabel .nq-lap-kode { font-family: var(--nuqth-font-mono, monospace); color: var(--nuqth-ink-muted); font-size: 0.8125rem; }
+.nq-lap-cek { margin-top: 0.75rem; }
+
+@media (prefers-reduced-motion: reduce) {
+    .nq-ku-cek, .nq-lap { animation: none; }
+    .nq-ku-tab button, .nq-ku-cek { transition: none; }
+}

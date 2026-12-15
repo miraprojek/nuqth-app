@@ -1,0 +1,309 @@
+/*
+ * Kiosk Gerbang — Zona Showcase (SPEC §15A.8).
+ * Terang (#F9FBFB), header Deep Toska, area kamera berbingkai, umpan balik scan besar
+ * yang terbaca dari jarak 1–2 meter. Gerak showcase ada di resources/js/kiosk.js (Motion);
+ * file ini hanya tata letak, warna, dan animasi CSS ringan.
+ */
+@import './tokens.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--nuqth-canvas);
+    color: var(--nuqth-ink);
+    font-family: var(--nuqth-font-sans);
+    -webkit-tap-highlight-color: transparent;
+}
+
+body.nq-k { overflow: hidden; }
+
+/* ---------- Kerangka ---------- */
+.nq-k-layar {
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr;
+}
+
+.nq-k-kepala {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem clamp(1rem, 3vw, 2rem);
+    padding-top: max(1rem, env(safe-area-inset-top));
+    background: var(--nuqth-primary);
+    color: var(--on-primary);
+}
+
+/* Garis tipis emas di dasar header */
+.nq-k-kepala::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--nuqth-primary-bright), var(--nuqth-gold-warm) 55%, var(--nuqth-primary-bright));
+}
+
+.nq-k-sirkuit {
+    position: absolute;
+    right: 9rem;
+    top: 50%;
+    width: 26rem;
+    height: 6rem;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--nuqth-gold-warm);
+    animation: nq-denyut 5s ease-in-out infinite;
+}
+
+.nq-k-identitas { position: relative; min-width: 0; }
+.nq-k-pondok { font-weight: 800; font-size: clamp(1.15rem, 2.4vw, 1.6rem); letter-spacing: -0.01em; }
+.nq-k-mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+    padding: 0.15rem 0.65rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.14);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.nq-k-jam {
+    position: relative;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    font-size: clamp(2.25rem, 6vw, 3.5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+
+.nq-k-isi {
+    min-height: 0;
+    display: grid;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    padding: clamp(0.75rem, 2vw, 1.5rem) clamp(1rem, 3vw, 2rem);
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    grid-template-rows: 1fr auto;
+}
+
+@media (orientation: landscape) and (min-width: 900px) {
+    .nq-k-isi { grid-template-columns: 1.6fr 1fr; grid-template-rows: 1fr; }
+}
+
+/* ---------- Area kamera ---------- */
+.nq-k-bingkai {
+    position: relative;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: var(--nuqth-radius-card);
+    border: 1px solid var(--nuqth-border);
+    background: #0B2824;
+}
+
+.nq-k-bingkai video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+}
+
+.nq-k-oval {
+    position: absolute;
+    width: min(42vh, 55%);
+    aspect-ratio: 3 / 4;
+    border: 4px dashed rgb(255 255 255 / 0.7);
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow: 0 0 0 200vmax rgb(11 40 36 / 0.28);
+}
+
+.nq-k-bingkai[data-keadaan='siap'] .nq-k-oval { border-color: var(--nuqth-primary-bright); border-style: solid; }
+
+/* ---------- Panel petunjuk & kesiapan ---------- */
+.nq-k-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+    padding: clamp(1rem, 2.5vw, 1.75rem);
+    border-radius: var(--nuqth-radius-card);
+    border: 1px solid var(--nuqth-border);
+    background: var(--nuqth-surface);
+}
+
+.nq-k-petunjuk { margin: 0; font-size: clamp(1.25rem, 2.6vw, 1.75rem); font-weight: 800; line-height: 1.3; }
+.nq-k-petunjuk-sub { margin: 0; color: var(--nuqth-ink-muted); font-size: 1.05rem; line-height: 1.5; }
+
+.nq-k-siap { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+
+.nq-k-siap li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: var(--nuqth-radius-control, 0.5rem);
+    border: 1px solid var(--nuqth-border);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.nq-k-siap .nq-k-titik {
+    flex: none;
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 999px;
+    background: var(--nuqth-ink-muted);
+}
+
+.nq-k-siap .nq-k-ket { margin-left: auto; font-weight: 600; font-size: 0.95rem; color: var(--nuqth-ink-muted); }
+
+.nq-k-siap li[data-keadaan='siap'] { background: var(--status-ok-bg); border-color: transparent; }
+.nq-k-siap li[data-keadaan='siap'] .nq-k-titik { background: var(--status-ok); }
+.nq-k-siap li[data-keadaan='siap'] .nq-k-ket { color: #166534; }
+.nq-k-siap li[data-keadaan='memuat'] .nq-k-titik { background: var(--status-warn); animation: nq-denyut 1.2s ease-in-out infinite; }
+.nq-k-siap li[data-keadaan='gagal'] { background: var(--status-danger-bg); border-color: transparent; }
+.nq-k-siap li[data-keadaan='gagal'] .nq-k-titik { background: var(--status-danger); }
+.nq-k-siap li[data-keadaan='gagal'] .nq-k-ket { color: #991B1B; }
+
+.nq-k-status { margin: 0; color: var(--nuqth-ink-muted); font-size: 0.95rem; }
+
+/* ---------- Umpan balik scan: besar, terbaca dari jauh ---------- */
+.nq-k-hasil {
+    position: fixed;
+    left: 50%;
+    bottom: clamp(1rem, 4vh, 2.5rem);
+    z-index: 20;
+    width: min(56rem, calc(100% - 2rem));
+    min-height: 40vh;
+    translate: -50% 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    padding: clamp(1.25rem, 4vw, 3rem);
+    border-radius: 1.25rem;
+    color: #FFFFFF;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--nq-dur-3) var(--nq-ease), visibility 0s linear var(--nq-dur-3);
+}
+
+.nq-k-hasil.tampil { opacity: 1; visibility: visible; transition: opacity var(--nq-dur-2) var(--nq-ease); }
+
+.nq-k-hasil[data-jenis='ok'] { background: var(--status-ok); }
+.nq-k-hasil[data-jenis='info'] { background: var(--status-info); }
+.nq-k-hasil[data-jenis='gagal'] { background: var(--status-danger); }
+
+.nq-k-ikon {
+    position: relative;
+    width: clamp(5rem, 14vw, 9rem);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.18);
+}
+
+.nq-k-ikon svg { width: 62%; height: 62%; }
+.nq-k-ikon svg path, .nq-k-ikon svg circle { fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.nq-k-ikon [data-ikon] { display: none; }
+.nq-k-hasil[data-jenis='ok'] [data-ikon='ok'],
+.nq-k-hasil[data-jenis='info'] [data-ikon='info'],
+.nq-k-hasil[data-jenis='gagal'] [data-ikon='gagal'] { display: block; }
+
+.nq-k-cincin {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    border: 4px solid rgb(255 255 255 / 0.75);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.nq-k-judul { margin: 0; font-size: clamp(2rem, 5.5vw, 3rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.nq-k-sub { margin: 0.5rem 0 0; font-size: clamp(1.25rem, 2.6vw, 1.5rem); font-weight: 600; line-height: 1.4; }
+.nq-k-sub:empty { display: none; }
+
+/* ---------- Layar mulai ---------- */
+.nq-k-mulai {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    background:
+        radial-gradient(60rem 30rem at 85% -10%, var(--nuqth-primary-soft), transparent 70%),
+        radial-gradient(40rem 24rem at -10% 110%, var(--nuqth-gold-soft), transparent 70%),
+        var(--nuqth-canvas);
+}
+
+.nq-k-mulai-kotak { display: grid; justify-items: center; gap: 1.25rem; text-align: center; max-width: 30rem; }
+.nq-k-mulai-kotak > * { animation: nq-masuk 420ms var(--nq-ease) backwards; }
+.nq-k-mulai-kotak > :nth-child(2) { animation-delay: 80ms; }
+.nq-k-mulai-kotak > :nth-child(3) { animation-delay: 160ms; }
+.nq-k-mulai-kotak > :nth-child(4) { animation-delay: 240ms; }
+
+.nq-k-bintang { width: 6rem; height: 6rem; color: var(--nuqth-primary); }
+.nq-k-bintang .nq-k-garis { stroke-dasharray: 1; stroke-dashoffset: 1; animation: nq-garis 1.4s var(--nq-ease) 200ms forwards; }
+
+.nq-k-mulai h1 { margin: 0; font-size: 1.75rem; font-weight: 800; }
+.nq-k-mulai p { margin: 0; color: var(--nuqth-ink-muted); font-size: 1.05rem; line-height: 1.5; }
+
+.nq-k-tombol {
+    min-height: 3.5rem;
+    padding: 0 2.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--nuqth-primary);
+    color: var(--on-primary);
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color var(--nq-dur-1) var(--nq-ease), transform var(--nq-dur-1) var(--nq-ease-press);
+}
+
+.nq-k-tombol:hover { background: var(--nuqth-primary-hover); }
+.nq-k-tombol:active { transform: scale(0.97); }
+.nq-k-tombol:focus-visible { outline: 3px solid var(--nuqth-primary-bright); outline-offset: 3px; }
+
+/* Masuk bertahap saat layar dibuka */
+[data-nq-muncul] { animation: nq-masuk 420ms var(--nq-ease) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+
+#rfid { position: absolute; left: -9999px; opacity: 0; }
+
+/* ---------- Halaman pesan (aktivasi, tautan tidak berlaku) ---------- */
+.nq-k-pesan {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+}
+
+.nq-k-pesan-kotak {
+    width: min(30rem, 100%);
+    padding: 2rem 1.75rem;
+    text-align: center;
+    border-radius: var(--nuqth-radius-card);
+    border: 1px solid var(--nuqth-border);
+    border-top: 4px solid var(--nuqth-primary);
+    background: var(--nuqth-surface);
+    animation: nq-masuk 380ms var(--nq-ease) backwards;
+}
+
+.nq-k-pesan-kotak h1 { margin: 0 0 0.75rem; font-size: 1.5rem; font-weight: 800; }
+.nq-k-pesan-kotak p { margin: 0 0 1rem; color: var(--nuqth-ink-muted); line-height: 1.6; }
+.nq-k-pesan-kotak a { color: var(--nuqth-primary); font-weight: 700; }

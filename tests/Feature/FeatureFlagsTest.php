@@ -20,12 +20,13 @@ it('baris global menimpa default', function () {
 });
 
 it('baris unit menimpa baris global', function () {
+    $tmi = unit();
     $this->flags->set('koperasi', true);
-    $this->flags->set('koperasi', false, unitId: 2);
+    $this->flags->set('koperasi', false, unitId: $tmi->id);
 
     expect($this->flags->enabled('koperasi'))->toBeTrue()
-        ->and($this->flags->enabled('koperasi', unitId: 2))->toBeFalse()
-        ->and($this->flags->enabled('koperasi', unitId: 5))->toBeTrue();
+        ->and($this->flags->enabled('koperasi', unitId: $tmi->id))->toBeFalse()
+        ->and($this->flags->enabled('koperasi', unitId: $tmi->id + 1))->toBeTrue(); // unit lain (id tetap seperti 5 bisa bertabrakan saat paralel)
 });
 
 it('tidak membuat baris ganda untuk modul global yang sama', function () {

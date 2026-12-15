@@ -1,5 +1,12 @@
 <?php
 
+use App\Http\Controllers\HalamanAman;
+use App\Http\Controllers\KembaliDariMasukSebagai;
+use App\Http\Controllers\Perangkat\ApiPerangkat;
+use App\Http\Controllers\Perangkat\LayarKiosk;
+use App\Http\Controllers\VerifikasiSkl;
+use App\Livewire\Cbt\Kerjakan as CbtKerjakan;
+use App\Livewire\Cbt\Masuk as CbtMasuk;
 use Illuminate\Support\Facades\Route;
 
 // Halaman publik (SPEC §11) — diisi lengkap di Fase 10.
@@ -7,3 +14,31 @@ Route::view('/', 'public.beranda')->name('beranda');
 
 // Portal santri & wali (SPEC §2 prinsip 5) — autentikasi & isi di Fase 10.
 Route::view('/portal', 'portal.index')->name('portal');
+
+// Kembali dari "masuk sebagai" (SPEC §6.1, hanya Super Admin, tercatat di audit).
+Route::post('/admin/masuk-sebagai/kembali', KembaliDariMasukSebagai::class)
+    ->middleware('auth')
+    ->name('masuk-sebagai.kembali');
+
+// Mode Kiosk (SPEC §6.4): tablet gerbang, tanpa login pengguna; autentikasi = cookie perangkat.
+Route::get('/kiosk', [LayarKiosk::class, 'tampil'])->name('kiosk');
+Route::get('/kiosk/aktivasi/{kode}', [LayarKiosk::class, 'aktivasi'])->middleware('throttle:10,1')->name('kiosk.aktivasi');
+Route::prefix('kiosk')->middleware(['perangkat', 'throttle:perangkat'])->name('kiosk.')->group(function (): void {
+    Route::get('ping', [ApiPerangkat::class, 'ping'])->name('ping');
+    Route::post('tempel', [ApiPerangkat::class, 'tempel'])->name('tempel');
+    Route::post('wajah', [ApiPerangkat::class, 'wajah'])->name('wajah');
+});
+
+// Verifikasi QR SKL/E-Ijazah (SPEC §6.3) — publik, hanya data minimum.
+Route::get('/verifikasi/{kode}', VerifikasiSkl::class)->middleware('throttle:30,1')->name('verifikasi.skl');
+
+// CBT santri (SPEC §6.3, D-060): tanpa akun; NIS + kode akses + token ujian.
+Route::livewire('/cbt', CbtMasuk::class)->name('cbt.masuk');
+Route::livewire('/cbt/ujian', CbtKerjakan::class)->name('cbt.ujian');
+
+// Program Pondok Aman & Nyaman (BSAN, D-070): lapor perundungan & survei rasa aman — publik, anonim, throttle.
+Route::get('/lapor-aman', [HalamanAman::class, 'lapor'])->name('bsan.lapor');
+Route::post('/lapor-aman', [HalamanAman::class, 'kirim'])->middleware('throttle:5,10')->name('bsan.kirim');
+Route::get('/lapor-aman/cek', [HalamanAman::class, 'cek'])->middleware('throttle:20,1')->name('bsan.cek');
+Route::get('/survei-aman/{kode?}', [HalamanAman::class, 'survei'])->middleware('throttle:30,1')->name('bsan.survei');
+Route::post('/survei-aman/{kode}', [HalamanAman::class, 'isiSurvei'])->middleware('throttle:10,10')->name('bsan.isi-survei');

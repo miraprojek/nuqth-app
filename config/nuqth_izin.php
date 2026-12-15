@@ -1,0 +1,498 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Registri izin & peran bawaan (SPEC §5, docs/DECISIONS.md D-016)
+|--------------------------------------------------------------------------
+|
+| Izin berformat `modul.aksi`. Setiap fase MENAMBAH modulnya di sini;
+| ProductionSeeder membuat izin/peran yang belum ada dan memberi izin bawaan
+| hanya untuk izin/peran baru (kustomisasi pondok tidak tertimpa).
+|
+| Pola izin peran: '*' = semua, 'modul.*' = semua aksi modul, '*.view' = semua aksi view.
+|
+*/
+
+return [
+
+    'modul' => [
+        'pengaturan' => [
+            'label' => 'Pengaturan Pondok',
+            'aksi' => ['view' => 'Lihat', 'update' => 'Ubah'],
+        ],
+        'modul' => [
+            'label' => 'Modul Aktif',
+            'aksi' => ['view' => 'Lihat', 'update' => 'Nyalakan/matikan'],
+        ],
+        'audit' => [
+            'label' => 'Riwayat Aktivitas',
+            'aksi' => ['view' => 'Lihat'],
+        ],
+        'unit' => [
+            'label' => 'Unit Pendidikan',
+            'aksi' => [
+                'view' => 'Lihat',
+                'create' => 'Tambah',
+                'update' => 'Ubah',
+                'delete' => 'Hapus',
+                'akses_semua' => 'Akses data semua unit',
+            ],
+        ],
+        'tahun_ajaran' => [
+            'label' => 'Tahun Ajaran & Semester',
+            'aksi' => [
+                'view' => 'Lihat',
+                'create' => 'Tambah',
+                'update' => 'Ubah',
+                'aktifkan' => 'Aktifkan, ganti semester, tutup',
+            ],
+        ],
+        'kalender' => [
+            'label' => 'Kalender Akademik',
+            'aksi' => ['view' => 'Lihat', 'create' => 'Tambah', 'update' => 'Ubah', 'delete' => 'Hapus'],
+        ],
+        'akun' => [
+            'label' => 'Pengguna & Akun',
+            'aksi' => [
+                'view' => 'Lihat',
+                'create' => 'Tambah',
+                'update' => 'Ubah data & unit',
+                'status' => 'Aktifkan/nonaktifkan',
+                'reset_sandi' => 'Reset kata sandi',
+                'reset_2fa' => 'Reset verifikasi dua langkah',
+                'login_as' => 'Masuk sebagai pengguna lain',
+            ],
+        ],
+        'peran' => [
+            'label' => 'Peran & Izin',
+            'aksi' => [
+                'view' => 'Lihat',
+                'assign' => 'Berikan/cabut peran istimewa',
+                'update' => 'Ubah izin peran & buat peran',
+            ],
+        ],
+        'santri' => [
+            'label' => 'Data Santri',
+            'aksi' => [
+                'view' => 'Lihat semua santri di unitnya',
+                'view_kelas' => 'Lihat santri di kelas yang diampu/diwalikan',
+                'create' => 'Tambah',
+                'update' => 'Ubah',
+                'delete' => 'Hapus',
+                'lihat_nik' => 'Lihat NIK & catatan kesehatan lengkap',
+                'cetak' => 'Cetak kartu santri & buku induk',
+            ],
+        ],
+        'wali' => [
+            'label' => 'Wali Santri',
+            'aksi' => ['view' => 'Lihat', 'create' => 'Tambah', 'update' => 'Ubah & hubungkan ke santri'],
+        ],
+        'pegawai' => [
+            'label' => 'Data Pegawai',
+            'aksi' => [
+                'view' => 'Lihat',
+                'create' => 'Tambah',
+                'update' => 'Ubah',
+                'nonaktifkan' => 'Nonaktifkan',
+                'lihat_rekening' => 'Lihat NIK & rekening lengkap',
+            ],
+        ],
+        'kelas' => [
+            'label' => 'Kelas / Rombel',
+            'aksi' => [
+                'view' => 'Lihat',
+                'create' => 'Tambah',
+                'update' => 'Ubah & atur pengampu',
+                'delete' => 'Hapus',
+                'anggota' => 'Tempatkan santri',
+            ],
+        ],
+        'mapel' => [
+            'label' => 'Mata Pelajaran',
+            'aksi' => ['view' => 'Lihat', 'create' => 'Tambah', 'update' => 'Ubah', 'delete' => 'Hapus'],
+        ],
+        'jadwal' => [
+            'label' => 'Jadwal & Jam Pelajaran',
+            'aksi' => ['view' => 'Lihat', 'create' => 'Tambah', 'update' => 'Ubah', 'delete' => 'Hapus'],
+        ],
+        'ruang' => [
+            'label' => 'Ruang',
+            'aksi' => ['view' => 'Lihat', 'create' => 'Tambah', 'update' => 'Ubah', 'delete' => 'Hapus'],
+        ],
+        'impor' => [
+            'label' => 'Pusat Impor Data',
+            'aksi' => ['view' => 'Lihat riwayat impor', 'run' => 'Impor data'],
+        ],
+        'mutasi' => [
+            'label' => 'Mutasi Santri',
+            'aksi' => ['view' => 'Lihat', 'create' => 'Catat mutasi'],
+        ],
+        'kenaikan_kelas' => [
+            'label' => 'Kenaikan Kelas',
+            'aksi' => ['run' => 'Proses kenaikan kelas massal'],
+        ],
+        'absensi' => [
+            'label' => 'Absensi Santri',
+            'aksi' => [
+                'view' => 'Lihat absensi, laporan kehadiran & rekap bolos',
+                'catat_harian' => 'Absen harian kelas',
+                'catat_sesi' => 'Absen per sesi/jam pelajaran',
+                'koreksi' => 'Koreksi & susulan absensi hari yang sudah lewat',
+            ],
+        ],
+        'izin_santri' => [
+            'label' => 'Izin Keluar/Masuk Santri',
+            'aksi' => [
+                'view' => 'Lihat & cetak surat izin',
+                'create' => 'Ajukan izin',
+                'putuskan' => 'Setujui/tolak izin',
+                'gerbang' => 'Catat santri keluar & kembali',
+            ],
+        ],
+        'jurnal' => [
+            'label' => 'Jurnal Mengajar',
+            'aksi' => ['view' => 'Lihat', 'isi' => 'Isi jurnal sesi yang diajar', 'verifikasi' => 'Verifikasi jurnal'],
+        ],
+        'piket' => [
+            'label' => 'Piket & Kelas Kosong',
+            'aksi' => [
+                'view' => 'Lihat jadwal piket & kelas kosong',
+                'update' => 'Kelola jadwal piket',
+                'pengganti' => 'Tugaskan ustadz pengganti',
+            ],
+        ],
+        'keamanan_kelas' => [
+            'label' => 'Keamanan Kelas',
+            'aksi' => ['view' => 'Lihat laporan', 'lapor' => 'Laporkan santri tidak di kelas', 'tindak_lanjut' => 'Teruskan ke BK & tindak lanjut'],
+        ],
+        'absensi_pegawai' => [
+            'label' => 'Absensi Pegawai',
+            'aksi' => ['view' => 'Lihat & rekap', 'catat' => 'Catat absensi pegawai'],
+        ],
+        'absensi_wajah' => [
+            'label' => 'Absensi Wajah & Lokasi',
+            'aksi' => [
+                'view' => 'Lihat riwayat absen wajah & lokasi',
+                'mandiri' => 'Absen diri sendiri dengan wajah & lokasi',
+                'daftar' => 'Daftarkan/hapus data wajah',
+                'putuskan' => 'Setujui/tolak absen di luar geofence',
+            ],
+        ],
+        'rfid' => [
+            'label' => 'Kartu RFID',
+            'aksi' => ['view' => 'Lihat kartu & riwayat tempel', 'kelola' => 'Daftarkan & blokir kartu'],
+        ],
+        'perangkat' => [
+            'label' => 'Perangkat Absen (kiosk & pembaca)',
+            'aksi' => ['view' => 'Lihat', 'kelola' => 'Tambah, putar token, nonaktifkan'],
+        ],
+        'kedatangan' => [
+            'label' => 'Kedatangan Santri',
+            'aksi' => ['view' => 'Lihat kedatangan setelah libur', 'catat' => 'Catat kedatangan'],
+        ],
+        'persetujuan_data' => [
+            'label' => 'Persetujuan Data Wali (UU PDP)',
+            'aksi' => ['view' => 'Lihat', 'catat' => 'Catat/cabut persetujuan GPS & wajah'],
+        ],
+        // Fase 4 — Akademik & Rapor. Pemegang `nilai.view` = staf kurikulum seunit (D-054).
+        'komponen_nilai' => [
+            'label' => 'Komponen Nilai & Pengaturan Rapor',
+            'aksi' => ['view' => 'Lihat', 'kelola' => 'Atur komponen, bobot, predikat & template rapor'],
+        ],
+        'nilai' => [
+            'label' => 'Nilai & Ketuntasan',
+            'aksi' => [
+                'view' => 'Lihat & kelola nilai semua kelas di unitnya',
+                'input' => 'Input nilai mapel yang diampu',
+                'finalkan' => 'Finalkan & kunci nilai mapel yang diampu',
+                'buka_kunci' => 'Buka kunci nilai yang sudah final',
+                'remedial' => 'Catat remedial',
+            ],
+        ],
+        'bank_soal' => [
+            'label' => 'Bank Soal',
+            'aksi' => ['view' => 'Lihat bank soal unit', 'kelola' => 'Tambah & ubah soal'],
+        ],
+        'ujian' => [
+            'label' => 'Ujian, Kuis & CBT',
+            'aksi' => [
+                'view' => 'Lihat ujian & hasil',
+                'kelola' => 'Buat & terbitkan ujian',
+                'awasi' => 'Awasi sesi CBT (token, jeda, reset login)',
+                'koreksi' => 'Koreksi esai & kirim nilai ujian',
+            ],
+        ],
+        'tugas' => [
+            'label' => 'Tugas',
+            'aksi' => ['view' => 'Lihat tugas', 'kelola' => 'Buat tugas, catat pengumpulan & beri nilai'],
+        ],
+        'rapor' => [
+            'label' => 'Rapor & Legger',
+            'aksi' => [
+                'view' => 'Lihat rapor & legger',
+                'wali_kelas' => 'Isi catatan & finalkan rapor kelas perwalian',
+                'terbitkan' => 'Terbitkan rapor',
+                'cetak' => 'Cetak rapor & legger PDF',
+            ],
+        ],
+        'skl' => [
+            'label' => 'E-Ijazah / SKL Digital',
+            'aksi' => ['view' => 'Lihat SKL', 'terbitkan' => 'Terbitkan SKL', 'cabut' => 'Cabut SKL'],
+        ],
+        // Fase 5 — Pembinaan. Cakupan tambahan: pembimbing halaqah, musyrif kamar, pembina ekskul (D-066).
+        'tahfidz' => [
+            'label' => 'Tahfidz, BTQ & Halaqah',
+            'aksi' => [
+                'view' => 'Lihat setoran, progres 30 juz & raport tahfidz',
+                'setoran' => 'Catat setoran hafalan halaqah yang dibimbing',
+                'tasmi' => "Uji tasmi' per juz",
+                'target' => 'Atur target hafalan santri/kelas',
+                'halaqah' => 'Kelola halaqah, anggota & setoran semua halaqah',
+                'btq' => 'Kelola level BTQ & kenaikan level',
+                'cetak' => 'Cetak raport tahfidz',
+            ],
+        ],
+        'asrama' => [
+            'label' => 'Asrama',
+            'aksi' => [
+                'view' => 'Lihat gedung, kamar, penghuni & presensi',
+                'kelola' => 'Kelola gedung, kamar, musyrif & penempatan',
+                'presensi' => 'Presensi malam/subuh kamar yang dibina',
+                'kejadian' => 'Catat & tindak lanjuti kejadian asrama',
+            ],
+        ],
+        'bk' => [
+            'label' => 'BK & Kedisiplinan',
+            'aksi' => [
+                'view' => 'Lihat poin, rekap kasus & surat panggilan',
+                'kategori' => 'Atur kategori poin & ambang tindakan',
+                'catat' => 'Catat pelanggaran & prestasi',
+                'batal' => 'Batalkan catatan poin',
+                'surat' => 'Buat, terbitkan & tindak lanjuti surat panggilan',
+                'kirim' => 'Kirim surat panggilan ke wali',
+                'kasus' => 'Kelola kasus BK & rujukan',
+                'karier' => 'Bimbingan karier & tes minat (RIASEC)',
+            ],
+        ],
+        'konseling' => [
+            'label' => 'Konseling (rahasia)',
+            'aksi' => [
+                'view' => 'Lihat jadwal & daftar sesi (tanpa isi catatan)',
+                'catat' => 'Catat sesi & buka catatan rahasia (khusus konselor & mudir)',
+            ],
+        ],
+        'uks' => [
+            'label' => 'UKS / Poskestren',
+            'aksi' => ['view' => 'Lihat kunjungan, pemeriksaan & imunisasi', 'catat' => 'Catat kunjungan, pemeriksaan & imunisasi'],
+        ],
+        'kesiswaan' => [
+            'label' => 'Kesiswaan (7 Kebiasaan & Prestasi)',
+            'aksi' => ['view' => 'Lihat rekap 7 kebiasaan, prestasi & talenta', 'kebiasaan' => 'Isi jurnal 7 Kebiasaan Anak Indonesia Hebat'],
+        ],
+        'ekskul' => [
+            'label' => 'Ekstrakurikuler',
+            'aksi' => ['view' => 'Lihat ekskul & anggota', 'kelola' => 'Kelola ekskul & anggota', 'presensi' => 'Presensi & nilai ekskul yang dibina'],
+        ],
+        'bsan' => [
+            'label' => 'Pondok Aman & Nyaman',
+            'aksi' => ['view' => 'Lihat laporan perundungan & hasil survei rasa aman', 'kelola' => 'Tindak lanjuti laporan & kelola survei'],
+        ],
+        // Fase 6 — Keuangan inti (SPEC §6.11, §9). Modul `jurnal` sudah dipakai Jurnal Mengajar (Fase 3),
+        // maka jurnal akuntansi berada di bawah `keuangan` (D-072).
+        'keuangan' => [
+            'label' => 'Keuangan (Pembukuan & Laporan)',
+            'aksi' => [
+                'view' => 'Lihat papan kendali, jurnal, bagan akun & periode',
+                'laporan' => 'Lihat & unduh laporan keuangan ISAK 35',
+                'akun' => 'Kelola bagan akun, saldo awal & vendor',
+                'jurnal' => 'Buat jurnal umum',
+                'tutup_buku' => 'Ajukan tutup buku bulanan/tahunan',
+                'tutup_buku_setujui' => 'Setujui tutup buku',
+                'persetujuan' => 'Setujui/tolak transaksi besar',
+            ],
+        ],
+        'tagihan' => [
+            'label' => 'Tagihan & Piutang Santri',
+            'aksi' => ['view' => 'Lihat tagihan & piutang', 'kelola' => 'Jenis tagihan, terbitkan tagihan, diskon/beasiswa & cicilan'],
+        ],
+        'pembayaran' => [
+            'label' => 'Pembayaran Santri',
+            'aksi' => ['view' => 'Lihat pembayaran & kwitansi', 'terima' => 'Terima pembayaran tunai/transfer', 'verifikasi' => 'Verifikasi bukti transfer'],
+        ],
+        'kas' => [
+            'label' => 'Kas & Bank',
+            'aksi' => ['view' => 'Lihat buku kas & bank', 'catat' => 'Catat kas masuk/keluar & mutasi bank', 'opname' => 'Opname kas & rekonsiliasi bank'],
+        ],
+        'pembatalan' => [
+            'label' => 'Pembatalan Transaksi (Void)',
+            'aksi' => ['ajukan' => 'Ajukan pembatalan transaksi terposting', 'setujui' => 'Setujui/tolak pembatalan (pemisahan tugas)'],
+        ],
+    ],
+
+    /*
+    | slug => [
+    |   label     : label bawaan (dapat ditimpa pengaturan `peran.<slug>`),
+    |   istilah   : bila diisi, label bawaan = istilah(<kunci>) (SPEC §2 prinsip 6),
+    |   panel     : boleh masuk panel admin (/admin),
+    |   istimewa  : memberi/mencabut peran ini butuh izin `peran.assign`,
+    |   izin      : izin bawaan,
+    | ]
+    */
+    'peran' => [
+        'super_admin' => [
+            'label' => 'Super Admin',
+            'panel' => true,
+            'istimewa' => true,
+            'izin' => ['*'],
+        ],
+        'admin_unit' => [
+            'label' => 'Admin Unit / TU',
+            'panel' => true,
+            'istimewa' => true,
+            'izin' => [
+                'pengaturan.view', 'unit.view', 'tahun_ajaran.*', 'kalender.*',
+                'akun.view', 'akun.create', 'akun.update', 'akun.status', 'akun.reset_sandi',
+                'santri.*', 'wali.*', 'pegawai.view', 'pegawai.create', 'pegawai.update', 'kelas.*', 'mapel.*',
+                'jadwal.*', 'ruang.*', 'impor.*', 'mutasi.*', 'kenaikan_kelas.*',
+                'absensi.*', 'izin_santri.*', 'jurnal.view', 'piket.*', 'keamanan_kelas.*', 'absensi_pegawai.*',
+                'absensi_wajah.*', 'rfid.*', 'perangkat.*', 'kedatangan.*', 'persetujuan_data.*',
+                'komponen_nilai.*', 'nilai.view', 'bank_soal.view', 'ujian.view', 'tugas.view', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.*',
+                'tahfidz.*', 'asrama.*', 'bk.view', 'bk.kategori', 'uks.view', 'kesiswaan.*', 'ekskul.*',
+                'tagihan.view', 'pembayaran.view',
+            ],
+        ],
+        'mudir' => [
+            'label' => 'Mudir / Pimpinan',
+            'istilah' => 'mudir',
+            'panel' => true,
+            'istimewa' => true,
+            'izin' => ['*.view', 'unit.akses_semua', 'absensi_wajah.mandiri', 'absensi_wajah.putuskan', 'bk.kirim',
+                'keuangan.laporan', 'keuangan.persetujuan', 'keuangan.tutup_buku_setujui', 'pembatalan.setujui'],
+        ],
+        'wakil_kurikulum' => [
+            'label' => 'Wakil Bidang Kurikulum',
+            'panel' => true,
+            'istimewa' => true,
+            'izin' => ['unit.view', 'tahun_ajaran.view', 'kalender.*', 'santri.view', 'pegawai.view', 'kelas.*', 'mapel.*', 'jadwal.*', 'ruang.view', 'kenaikan_kelas.run',
+                'absensi.view', 'absensi.koreksi', 'jurnal.*', 'piket.*', 'keamanan_kelas.view', 'absensi_pegawai.view', 'absensi_wajah.mandiri',
+                'komponen_nilai.*', 'nilai.*', 'bank_soal.*', 'ujian.*', 'tugas.*', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.view', 'skl.terbitkan',
+                'tahfidz.view', 'tahfidz.target', 'tahfidz.btq', 'tahfidz.cetak', 'ekskul.view'],
+        ],
+        'wakil_kesiswaan' => [
+            'label' => 'Wakil Bidang Kesiswaan',
+            'panel' => true,
+            'istimewa' => true,
+            'izin' => ['unit.view', 'tahun_ajaran.view', 'kalender.view', 'santri.view', 'santri.update', 'santri.cetak', 'wali.view', 'wali.update', 'kelas.view', 'mutasi.view',
+                'absensi.view', 'absensi.koreksi', 'izin_santri.*', 'piket.view', 'keamanan_kelas.*',
+                'absensi_wajah.mandiri', 'rfid.view', 'kedatangan.*', 'persetujuan_data.*',
+                'tahfidz.view', 'asrama.*', 'bk.*', 'konseling.view', 'uks.view', 'kesiswaan.*', 'ekskul.*', 'bsan.*'],
+        ],
+        'wakil_sarpras' => [
+            'label' => 'Wakil Bidang Sarpras',
+            'panel' => true,
+            'istimewa' => true,
+            'izin' => ['unit.view', 'kalender.view', 'ruang.*', 'absensi_wajah.mandiri'],
+        ],
+        'wakil_humas' => [
+            'label' => 'Wakil Bidang Humas',
+            'panel' => true,
+            'istimewa' => true,
+            'izin' => ['unit.view', 'kalender.view', 'santri.view', 'wali.view', 'absensi_wajah.mandiri'],
+        ],
+        'ustadz' => [
+            'label' => 'Ustadz',
+            'istilah' => 'ustadz',
+            'panel' => true,
+            'istimewa' => false,
+            'izin' => ['kalender.view', 'santri.view_kelas', 'kelas.view', 'mapel.view', 'jadwal.view',
+                'absensi.view', 'absensi.catat_sesi', 'jurnal.view', 'jurnal.isi', 'piket.view', 'keamanan_kelas.lapor', 'absensi_wajah.mandiri',
+                'nilai.input', 'nilai.finalkan', 'nilai.remedial', 'bank_soal.*', 'ujian.view', 'ujian.kelola', 'ujian.awasi', 'ujian.koreksi', 'tugas.*',
+                'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'bk.catat', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi'],
+        ],
+        'wali_kelas' => [
+            'label' => 'Wali Kelas',
+            'panel' => true,
+            'istimewa' => false,
+            'izin' => ['kalender.view', 'santri.view_kelas', 'santri.cetak', 'kelas.view', 'mapel.view', 'jadwal.view',
+                'absensi.view', 'absensi.catat_harian', 'absensi.catat_sesi', 'jurnal.view', 'jurnal.isi',
+                'izin_santri.view', 'izin_santri.create', 'piket.view', 'keamanan_kelas.lapor', 'absensi_wajah.mandiri',
+                'nilai.input', 'nilai.finalkan', 'nilai.remedial', 'bank_soal.*', 'ujian.view', 'ujian.kelola', 'ujian.awasi', 'ujian.koreksi', 'tugas.*',
+                'rapor.view', 'rapor.wali_kelas', 'rapor.cetak',
+                'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'tahfidz.cetak', 'bk.view', 'bk.catat', 'kesiswaan.view', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi'],
+        ],
+        'musyrif' => [
+            'label' => 'Musyrif / Pembina Asrama',
+            'panel' => true,
+            'istimewa' => false,
+            'izin' => ['kalender.view', 'santri.view', 'wali.view',
+                'absensi.view', 'izin_santri.view', 'izin_santri.create', 'izin_santri.gerbang',
+                'absensi_wajah.mandiri', 'rfid.view', 'kedatangan.*', 'persetujuan_data.*',
+                'tahfidz.view', 'asrama.view', 'asrama.presensi', 'asrama.kejadian', 'bk.catat', 'kesiswaan.kebiasaan'],
+        ],
+        'konselor' => [
+            'label' => 'Konselor / BK',
+            'panel' => true,
+            'istimewa' => false,
+            'izin' => ['kalender.view', 'santri.view', 'wali.view', 'absensi.view', 'keamanan_kelas.view', 'keamanan_kelas.tindak_lanjut', 'absensi_wajah.mandiri',
+                'asrama.view', 'bk.*', 'konseling.*', 'kesiswaan.view', 'ekskul.view', 'bsan.*'],
+        ],
+        'petugas_uks' => [
+            'label' => 'Petugas UKS',
+            'panel' => true,
+            'istimewa' => false,
+            'izin' => ['kalender.view', 'santri.view', 'izin_santri.view', 'izin_santri.create', 'absensi_wajah.mandiri', 'uks.*', 'asrama.view'],
+        ],
+        'bendahara' => [
+            'label' => 'Bendahara / Keuangan',
+            'panel' => true,
+            'istimewa' => true,
+            'izin' => ['unit.view', 'unit.akses_semua', 'tahun_ajaran.view', 'kalender.view', 'santri.view', 'wali.view', 'pegawai.view', 'pegawai.lihat_rekening', 'absensi_wajah.mandiri',
+                'keuangan.view', 'keuangan.laporan', 'keuangan.akun', 'keuangan.jurnal', 'keuangan.tutup_buku', 'tagihan.*', 'pembayaran.*', 'kas.*', 'pembatalan.ajukan'],
+        ],
+        'kasir_koperasi' => [
+            'label' => 'Kasir Koperasi',
+            'panel' => true,
+            'istimewa' => false,
+            'izin' => ['absensi_wajah.mandiri'],
+        ],
+        'pustakawan' => [
+            'label' => 'Pustakawan',
+            'panel' => true,
+            'istimewa' => false,
+            'izin' => ['kalender.view', 'absensi_wajah.mandiri'],
+        ],
+        'tendik' => [
+            'label' => 'Tendik / Staf',
+            'panel' => true,
+            'istimewa' => false,
+            'izin' => ['kalender.view', 'absensi_wajah.mandiri'],
+        ],
+        'santri' => [
+            'label' => 'Santri',
+            'istilah' => 'santri',
+            'panel' => false,
+            'istimewa' => false,
+            'izin' => [],
+        ],
+        'wali_santri' => [
+            'label' => 'Wali Santri',
+            'istilah' => 'wali',
+            'panel' => false,
+            'istimewa' => false,
+            'izin' => [],
+        ],
+        'alumni' => [
+            'label' => 'Alumni',
+            'panel' => false,
+            'istimewa' => false,
+            'izin' => [],
+        ],
+    ],
+
+    /* Peran yang wajib memakai verifikasi dua langkah (SPEC §14). */
+    'wajib_2fa' => ['super_admin', 'bendahara', 'mudir'],
+
+    /* Batas jumlah akun aktif Super Admin (SPEC §5.1). */
+    'maks_super_admin' => 2,
+
+];

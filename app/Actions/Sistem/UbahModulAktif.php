@@ -33,12 +33,12 @@ final class UbahModulAktif extends Action
         return 'modul.update';
     }
 
-    public function rules(): array
+    public function rules(array $input): array
     {
         return [
             'key' => ['required', 'string', Rule::in(array_keys($this->features->modules()))],
             'enabled' => ['required', 'boolean'],
-            'unit_id' => ['nullable', 'integer', 'min:1'],
+            'unit_id' => ['nullable', 'integer', Rule::exists('units', 'id')->whereNull('deleted_at')],
         ];
     }
 

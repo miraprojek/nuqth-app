@@ -26,7 +26,7 @@ Redis + Horizon (SPEC §3) ditunda sampai ada job berat (Fase 4/8). `database` a
 ### D-007 · Docker/Sail dilewati
 Opsional di SPEC §17. Pengembangan lokal memakai PHP + MySQL native di Windows.
 
-### D-008 · Gerbang panel admin sementara = `users.status = aktif`
+### D-008 · Gerbang panel admin sementara = `users.status = aktif` — DIGANTI di Fase 1 (D-016)
 Peran & izin (spatie/laravel-permission) baru di Fase 1. Sampai saat itu semua user aktif boleh masuk panel; hanya akun demo yang ada.
 
 ### D-009 · Antrean persetujuan & idempotency ditunda
@@ -44,5 +44,193 @@ Bila `ActionResult` tidak punya subjek dan `before`/`after` kosong (`changedNoth
 ### D-014 · Lingkungan lokal Windows
 PHP 8.4.28 resmi (windows.php.net, ada ekstensi `intl` yang diwajibkan Filament) di `~/.config/herd-lite/php84`; build php.new tidak punya `intl`. MySQL 8.4 lokal memakai user `root` (pilihan pemilik produk); di CI/produksi pakai user khusus berhak `nuqth\_%`.
 
-### D-012 · Terjemahan pesan validasi Indonesia penuh ditunda ke Fase 1
+### D-012 · Terjemahan pesan validasi Indonesia penuh ditunda ke Fase 1 — SELESAI di Fase 1
 `APP_LOCALE=id`; Filament sudah punya terjemahan `id`. File `lang/id/validation.php` ditambahkan di Fase 1 bersama form akun.
+
+## Fase 1 — Organisasi & akun (2026-12-13)
+
+### D-015 · Cakupan unit = pivot `unit_user` + peran global
+Bukan fitur *teams* spatie: satu akun bisa mengajar di beberapa unit dengan peran yang sama, dan teams memaksa peran per tim. Unit yang boleh diakses diambil dari pivot; izin `unit.akses_semua` (Super Admin, Mudir, Bendahara) melewatinya. Trait `TerikatUnit` memasang global scope `unit` hanya bila ada aktor web/agent yang terbatas (`AksesUnit`); sistem/console tidak dibatasi. Action yang menulis data berunit tetap memeriksa `unit_id` (scope bukan pengganti otorisasi). Data tanpa unit (agenda "semua unit") hanya boleh ditulis aktor dengan akses semua unit.
+
+### D-016 · Registri izin di `config/nuqth_izin.php`, seeder tidak menimpa
+Izin berpola `modul.aksi`; peran bawaan memakai pola (`*`, `kalender.*`, `*.view`). `PeranSeeder` membuat izin/peran yang belum ada dan memberi izin bawaan **hanya** untuk peran baru atau izin baru, sehingga kustomisasi pondok lewat halaman Peran & Izin aman saat deploy. Slug peran stabil; label = `pengaturan('peran.<slug>')` bila diisi, kalau tidak dari istilah (`ustadz`, `mudir`, `wali`, `santri`). Panel `/admin` hanya untuk peran dengan `panel: true` (santri, wali santri, alumni ke portal Fase 10). Menggantikan D-008.
+
+### D-017 · 2FA = MFA bawaan Filament 5 + middleware per peran
+`AppAuthentication` (TOTP) dengan kode pemulihan, tanpa Fortify. Panel diset `isRequired: true` agar rute setup terdaftar, lalu middleware `WajibkanDuaLangkah` hanya meneruskan pemeriksaan wajib-2FA untuk peran di `nuqth_izin.wajib_2fa` (super_admin, mudir, bendahara — SPEC §14). Peran lain mengaktifkan sendiri di Profil. Saat "masuk sebagai", kewajiban 2FA dan ganti sandi pengguna target dilewati.
+
+### D-018 · Satu tahun ajaran aktif per unit dijamin di DB
+Kolom generated `aktif_unit_id = CASE WHEN is_aktif = 1 AND deleted_at IS NULL THEN unit_id END` + unique index, selain pemeriksaan di Action. Tahun ajaran dibuat nonaktif; diaktifkan lewat `AktifkanTahunAjaran` (R3) yang menonaktifkan yang lama dalam satu transaksi. Tahun ajaran yang ditutup tidak bisa diubah.
+
+### D-019 · Pemisahan tugas akun (sementara sampai Fase 6)
+Tidak bisa mengubah peran/status akun sendiri; Super Admin aktif maksimal 2 (`nuqth_izin.maks_super_admin`); Super Admin aktif terakhir tidak bisa dicabut/dinonaktifkan; peran istimewa (Super Admin, Admin Unit, Mudir, para Wakil, Bendahara, dan peran kustom) hanya bisa diberikan pemegang `peran.assign` — Super Admin hanya oleh Super Admin; admin unit hanya mengelola akun di unitnya dan perubahan unitnya tidak menyentuh unit di luar cakupannya. Persetujuan dua orang untuk perubahan peran menunggu tabel `persetujuan` (Fase 6).
+
+### D-020 · Unggahan identitas di disk `public` folder `pondok/`
+Logo, foto hero, dan logo sponsor disimpan sebagai path di settings. `spatie/laravel-medialibrary` baru dipakai untuk foto santri & dokumen (Fase 2). Butuh `php artisan storage:link` di setiap lingkungan.
+
+### D-021 · Kait `prepare()` dan `rules($input)` di Action; `ActorContext`
+`Action::prepare()` menormalkan input sebelum otorisasi/validasi (mis. HP `0812…` → `62812…`; input tidak valid dibiarkan agar validasi menolaknya). `rules()` kini menerima input (untuk unique per unit, abaikan id sendiri). `ActionRunner` memasang aktor aktif di `ActorContext` agar global scope unit dan `created_by/updated_by` (trait `HasPembuat`) tahu siapa pelakunya, termasuk untuk agent.
+
+### D-022 · Sandi & sesi
+`Password::defaults()` = min. 8 + huruf + angka + tidak bocor (produksi), min. 8 (lokal/test). Profil mengirim sandi yang sudah di-hash Filament ke `UbahProfilSendiri`; sandi tidak pernah muncul di `ActionResult` atau audit. Reset sandi/nonaktifkan akun menghapus baris `sessions` milik akun itu. Akun yang dibuat/direset admin wajib ganti sandi (`PastikanKeamananAkun`).
+## Fase 2 — Master data & impor (2026-12-13)
+
+### D-023 · NIK & rekening dienkripsi; duplikat NIK lewat `nik_hash`
+`santri.nik`, `wali.nik`, `pegawai.nik` memakai cast `encrypted`, `pegawai.rekening` `encrypted:array`, `santri.catatan_kesehatan_terbatas` `encrypted`. Karena nilai terenkripsi tidak bisa di-unique/dicari, setiap NIK punya `nik_hash` = HMAC-SHA256 (kunci turunan `APP_KEY`, `App\Support\Nik`) dengan unique index. Ganti `APP_KEY` wajib memakai `APP_PREVIOUS_KEYS` dan menghitung ulang hash. NIK utuh hanya terlihat di form ubah untuk pemegang `santri.lihat_nik` / `pegawai.lihat_rekening`; tabel, detail, audit, dan `ActionResult` selalu termasking (`Masker`).
+
+### D-024 · openspout + dompdf, bukan maatwebsite/browsershot
+Baca/tulis .xlsx/.csv dengan `openspout/openspout` (streaming, tanpa PhpSpreadsheet); PDF kartu, buku induk, surat mutasi dengan `barryvdh/laravel-dompdf` (tanpa Chromium di server). QR = SVG `bacon/bacon-qr-code` sebagai data URI, isinya `NUQTH:S:<uuid>` (bukan data pribadi). Kartu hanya PDF (CR80 depan-belakang); ekspor JPG dan rapor berbahasa Arab RTL diputuskan di Fase 4. Di dompdf semua elemen kartu diposisikan dengan `top` (elemen ber-`bottom` meluber ke halaman baru).
+
+### D-025 · Akun dari impor pegawai memakai satu hash acak per batch
+bcrypt per baris membuat 500 baris jauh di atas 30 detik. `ImporPegawai` membuat satu `Hash::make(Str::password(40))` per batch (rahasia tidak diketahui siapa pun) dan semua akun `wajib_ganti_sandi`; admin memberi akses lewat "Reset sandi" (OTP WhatsApp di Fase 8). Email yang sudah terdaftar dilewati, bukan galat.
+
+### D-026 · Santri & wali dari impor belum dibuatkan akun
+Akun portal santri/wali dibuat di Fase 10. Wali dicocokkan lewat nomor HP (E.164) sehingga kakak-adik berbagi baris wali, termasuk lintas berkas.
+
+### D-027 · `ruang` minimal, `kamar_id`/`halaqah_id` tanpa FK
+Tabel `ruang` hanya kode/nama/kapasitas/unit; diperluas Sarpras (Fase 8). Kolom `santri.kamar_id`/`halaqah_id` nullable tanpa FK sampai tabelnya dibuat di Fase 5. Foto santri/pegawai = path di disk privat `local` (kolom `foto`); `spatie/laravel-medialibrary` tidak dipasang karena butuh ekstensi `exif` yang belum ada di PHP lokal — ditinjau lagi saat dokumen santri (Fase 5/8).
+
+### D-028 · Bentrok jadwal = irisan waktu, bukan id jam
+`App\Queries\BentrokJadwal` membandingkan jam mulai–selesai pada hari yang sama di tahun ajaran aktif (dicocokkan per nama tahun ajaran karena tiap unit punya baris TA sendiri). Ustadz yang mengajar lintas unit dengan profil jam berbeda tetap terdeteksi. Tiga jenis: ustadz, ruang, slot kelas. Dipakai Action (`BuatJadwal`, `UbahJadwal`, `AturPengampu` saat ganti pengampu) dan form (peringatan sebelum simpan).
+
+### D-029 · Impor = satu Action per berkas, satu audit per batch
+`ImporSantri`/`ImporWali`/`ImporPegawai` (R2) memvalidasi semua baris (maks. 500), lalu menyimpan dalam satu transaksi + baris `impor_batch` + satu entri audit berisi ringkasan & id yang dibuat. "Periksa dulu" = Action yang sama lewat dry-run (rollback, tanpa audit). Bila ada galat, tidak ada yang disimpan kecuali "Simpan sebagian" dicentang. Membaca berkas (`BerkasImpor`) di luar Action; Action menerima larik baris sehingga API/agent memakai jalur yang sama.
+
+### D-030 · Cakupan santri per kelas untuk ustadz & wali kelas
+Izin `santri.view_kelas` (ustadz, wali kelas) membatasi global scope `kelas` di `Santri` ke kelas yang diampu/diperwalikan (`AksesKelas`); `santri.view` penuh tetap dibatasi unit. Akses cetak dicatat lewat `CatatCetakDokumen` (R1) karena dokumen memuat data pribadi; rute cetak berada di dalam panel (`authenticatedRoutes`).
+
+### D-031 · Ubah sebagian di Action `Ubah*`
+`UbahSantri`, `UbahWali`, `UbahPegawai` melengkapi kolom wajib dari data lama di `prepare()` sehingga form, API, dan agent boleh mengirim hanya kolom yang berubah; NIK/rekening yang tidak dikirim tidak ikut terhapus.
+
+## Fase 3A — Kehadiran (2026-12-14)
+
+### D-032 · Fase 3 dibagi 3A dan 3B
+3A (sekarang): absensi harian & per sesi (manual + QR kartu), rekap bolos, laporan kehadiran, izin keluar/masuk, jurnal mengajar + verifikasi, kelas kosong & pengganti, jadwal piket, keamanan kelas, absensi pegawai manual. 3B: RFID, pengenalan wajah, geofence & deteksi fake GPS, mode kiosk, absensi pegawai non-manual. Kolom `metode` (`manual|qr|rfid|wajah`) dan `lat/lng` izin sudah disiapkan.
+
+### D-033 · Hari efektif = hari sekolah ∩ bukan libur kalender
+`App\Queries\HariEfektif`: tanggal efektif bila hari-nya ada di pengaturan `absensi.hari_sekolah` (bawaan Sabtu–Kamis) dan tidak tertutup agenda `libur` (global atau unit). Agenda `efektif_khusus` mengalahkan keduanya. Mencatat absen di hari tidak efektif ditolak dengan alasan yang jelas; rekap & pola bolos hanya menghitung hari efektif, jadi libur tidak pernah menjadi alpa. Hari sekolah masih global (belum per unit).
+
+### D-034 · Absen normal hanya hari ini; tanggal lampau lewat Koreksi Absensi
+`CatatAbsensiHarian`/`CatatAbsensiSesi` (R1) menolak tanggal lampau kecuali aktor sistem (seeder/impor). Mengubah hari lampau = `KoreksiAbsensi` (R2, izin `absensi.koreksi`, alasan wajib, tercatat di audit). Penyimpanan per kelas sekaligus (bulk insert/update, satu entri audit berisi ringkasan + perubahan per santri); kirim ulang tanpa perubahan tidak menulis audit.
+
+### D-035 · Izin berjalan mengisi status otomatis
+Layar absen mengisi Izin/Sakit dari surat izin yang disetujui/sedang berjalan (`IzinBerjalan`) dan menautkan `izin_santri_id`. Izin keluar hanya memengaruhi sesi yang jamnya beririsan; izin pulang & sakit juga absen harian. Status tetap bisa diubah ustadz. Terlambat kembali = melewati rencana + `absensi.toleransi_kembali_menit`.
+
+### D-036 · "Belum tercatat" ≠ alpa; persentase dari hari tercatat
+Hari efektif tanpa catatan dilaporkan "belum tercatat". % hadir = (hadir + dispensasi) ÷ hari tercatat. Pola bolos 30 hari: alpa ≥ ambang, alpa beruntun (hari efektif berturut-turut, melompati libur) ≥ ambang, atau hadir harian tetapi alpa di ≥ ambang jam pelajaran. Ambang di pengaturan `absensi.*`.
+
+### D-037 · Layar absen mobile-first tanpa round-trip per ketukan
+`AbsenKelas` menyimpan status di Alpine dan mengirim semuanya sekali saat Simpan (bersama jurnal mengajar). Bawaan Hadir; mode pindai QR menjadikan yang belum terpindai Alpa. Kamera memakai `BarcodeDetector` dengan cadangan `jsQR` (berkas statis `public/js/nuqth/jsQR.js`, Apache-2.0, dimuat hanya bila perlu), pemindai USB lewat input teks. Gaya inline ber-scope `.nq` (tanpa tema Filament khusus/`@vite`, agar test tidak butuh manifest build).
+
+### D-038 · Ustadz pengganti & akses sementara
+`TugaskanPengganti` (R2, hari ini/ke depan) menolak pengampu sendiri dan ustadz yang mengajar atau menggantikan di jam beririsan. Pengganti mendapat akses kelas itu hanya pada tanggal penugasan (`AksesKelas`) dan jurnalnya tertaut ke penugasan. Kelas kosong = sesi yang jam mulainya lewat tanpa absen sesi maupun jurnal. Pelapor keamanan kelas untuk sementara staf; pelaporan oleh santri (ketua kelas) menunggu portal Fase 10.
+
+## Sinkronisasi Sistem Desain & Animasi (2026-12-14, SPEC v1.2 §15A, §15A.8, Lampiran A)
+
+> D-039…D-046 (Fase 3B) dirujuk di kode tetapi belum ditulis; nomor itu sengaja dibiarkan untuk catatan 3B.
+
+### D-047 · Tema panel Filament kustom lewat Vite; token tunggal di `tokens.css`
+Repo memakai Filament 5.12 + Livewire 4.4 + Tailwind 4 (SPEC menulis Livewire 3). Tema `resources/css/filament/admin/theme.css` (`->viteTheme()`) mengimpor tema vendor + `resources/css/tokens.css`; `app.css` dan `kiosk.css` mengimpor token yang sama. Gaya inline `.nq` dari D-037 dipindah ke `resources/css/filament/admin/kehadiran.css`, jadi test kini butuh manifest build (CI sudah `npm run build` sebelum test). Warna primer memakai palet eksplisit `App\Filament\Support\Palet` (600 = `#006D63`, 700 = hover `#00574F`) karena `Color::hex()` hanya mengambil hue dan menghasilkan shade 600 yang terlalu terang (tombol berubah toska muda berteks gelap). Dark mode dimatikan (`darkMode(false)`), sidebar Deep Toska bisa diciutkan di desktop, pencarian global Ctrl/Cmd+K pada resource yang sudah punya `recordTitleAttribute` (tidak membuka resource baru, menjaga cakupan D-030).
+
+### D-048 · Animasi dua zona: CSS dulu, Motion hanya di Kiosk
+Zona Operasional (tabel, form, Absen Kelas): CSS murni + Alpine `x-transition`, durasi token `--nq-dur-1/2/3` (150/200/250 ms), tekan `scale(.97)`, shimmer `#E5F6F4`. Tidak butuh `wire:ignore` karena tidak bergantung pada node JS yang di-morph Livewire. `.fi-page` hanya pudar (opacity), tanpa transform, agar modal/overlay `position:fixed` di dalamnya tidak rusak. Zona Showcase: Login & hero Ringkasan = stagger CSS (`animation-fill-mode: backwards`, tanpa FOUC, 0 KB JS); Kiosk = `motion/mini` (±3,7 KB gzip, Web Animations API) untuk pegas panel hasil, centang tergambar, cincin, goyang. `motion/mini` tidak punya `stagger`, jadi jeda diberikan manual. Tidak dipakai: React/Framer Motion, GSAP, Three.js, AutoAnimate, View Transitions. `prefers-reduced-motion` dihormati global di `tokens.css` dan dijaga lagi di `kiosk.js`. Count-up angka KPI ditunda ke Fase 9 (belum ada metrik).
+
+### D-049 · Font self-host lewat Fontsource
+Plus Jakarta Sans Variable (UI), Amiri 400/700 subset Arab (teks Arab, `unicode-range` sehingga hanya diunduh bila ada huruf Arab), JetBrains Mono Variable (kode/nomor surat) dipasang dari npm dan didaftarkan dengan `LocalFontProvider`. Tidak memakai CDN Bunny/Google: privasi (§14) dan tablet gerbang yang sering luring. Teks Arab memakai `<x-nq.arab>` / `:lang(ar)` (`dir="rtl"`, line-height 2, min 1.25rem).
+
+### D-050 · Lima grup navigasi sebagai enum
+`App\Filament\Support\GrupNavigasi` (Akademik & Pengajaran, Pembinaan {istilah santri}, Keuangan & Koperasi, SDM Sarpras & Layanan, AI Agent & Sistem) + Ringkasan tanpa grup = 6 kelompok §15A. Label berupa closure sehingga istilah dibaca dari pengaturan tanpa query saat boot. Grup kosong (Keuangan) otomatis tersembunyi sampai Fase 6. Hanya grup halaman aktif yang terbuka (diatur di `admin.js` lewat `$store.sidebar`); grup lain tetap bisa dibuka manual. URL dan izin tidak berubah.
+
+### D-051 · Kontras & status ramah buta warna
+Putih di atas Amber `#D97706` hanya 3,2:1, sehingga Amber, seperti Emas, memakai tinta `#0B2824` (`--on-warn`). Huruf tombol status H/S/I/A/D diperbesar ke 1.2rem tebal (kategori teks besar WCAG) agar putih di atas biru info `#0284C7` (4,1:1) tetap lolos. Badge status selalu berikon: enum `StatusKehadiran`, `StatusPersetujuanAbsen`, `StatusIzinSantri`, `StatusPersetujuanData` kini `HasIcon` (nilai & label tidak berubah), dan lencana `.nq-l-*` memakai ikon mask CSS. Angka memakai `tabular-nums`.
+
+### D-052 · Banner luring jujur; antrean luring tetap Fase 10
+Banner tipis Amber muncul saat `navigator.onLine` false: "Mode luring — data belum terkirim. Tetap di halaman ini dan tekan Simpan setelah tersambung." SPEC menulis "akan dikirim saat tersambung", tetapi antrean luring/service worker baru dibuat di Fase 10, jadi janji itu belum benar. Selama luring, Simpan di Absen Kelas dinonaktifkan ("Menunggu sinyal…"); isian tetap di state Alpine.
+
+### D-053 · Navigasi bawah, Panduan, dan Empty State
+Navigasi bawah (≤ 5 item, 64 px + safe-area, hanya < 1024 px) tampil untuk pengguna yang boleh membuka Absen Saya: Ringkasan · Absensi · Jurnal · Wajah · Lainnya (membuka sidebar). Item tanpa izin disembunyikan. Tidak tampil di layar fokus Absen Kelas, Absen Wajah Saya, dan Daftar Wajah agar tombol Simpan yang menempel tidak tertutup. Tahfidz ditambah di Fase 5. Tombol "?" Panduan & Contoh (slide-over) hanya muncul bila ada konten di `resources/views/panduan` dan terdaftar di `Panduan::PETA` (8 halaman Fase 2–3); halaman lain menyusul di Fase 13. Empty State: default global lewat `Table::configureUsing()` plus kalimat dan aksi khusus di 8 resource utama (Santri → "Impor Data Santri"), dan `<x-nq.empty-state>` di layar kehadiran.
+
+## Fase 4 — Akademik & rapor (2026-12-14)
+
+### D-054 · Cakupan nilai: staf kurikulum = pemegang `nilai.view`
+SPEC tidak punya peran "staf kurikulum". Siapa pun yang memegang `nilai.view` (Wakil Kurikulum, Admin Unit, Mudir, Super Admin) melihat semua mapel-kelas di unit yang boleh ia akses. Ustadz tanpa izin itu hanya melihat/mengisi mapel-kelas yang ia ampu (`mapel_kelas.pegawai_id`), wali kelas hanya rapor kelas perwaliannya (`kelas.wali_kelas_id`). Satu tempat: `App\Support\Akademik\AksesNilai`, dipakai Action, Query, halaman, dan unduhan.
+
+### D-055 · Nilai akhir berbobot, komponen berlaku per kelompok mapel, snapshot saat final
+Komponen nilai per unit (bawaan: Harian 20, Tugas 15, PTS 25, PAS 30, Praktik 10 untuk umum/kejuruan/mulok, Hafalan 10 untuk diniyah) dengan `berlaku_untuk` opsional. Nilai akhir = Σ(angka × bobot) ÷ Σ bobot komponen berlaku **yang terisi**, dihitung dalam perseratus (bebas galat pecahan biner) dan dibulatkan 2 desimal setengah ke atas. Kosong tidak dihitung nol; `lengkap` hanya bila semua komponen berlaku terisi, dan finalisasi menolak santri yang belum lengkap. Saat final, bobot & KKM disalin ke `nilai_akhir` (snapshot) sehingga mengubah bobot komponen (R2) tidak mengubah rapor yang sudah final. Buka kunci = R2 + alasan ≥ 10 karakter.
+
+### D-056 · Remedial: `max(awal, min(remedial, KKM))`
+Nilai setelah remedial tidak pernah melebihi KKM dan tidak pernah menurunkan nilai awal. Remedial dicatat terpisah (riwayat) dan boleh setelah nilai mapel final; ditolak hanya bila rapor santri sudah final.
+
+### D-057 · Teks Arab di PDF dompdf: pembentuk huruf sendiri + Amiri
+dompdf tidak punya shaping maupun bidi, jadi `App\Support\Dokumen\ArabPdf` memilih bentuk sambung (Presentation Forms-B, termasuk lam-alif), menyusun urutan visual, dan memecah baris sebelum dibalik. Font Amiri TTF (subset Arab) disimpan di `resources/fonts` dan dimuat lewat `@font-face` di `dokumen/_gaya-akademik`. Bila nanti memakai Browsershot, set `nuqth.pdf.bentuk_arab = false` agar teks dikirim mentah dengan `dir="rtl" lang="ar"`. Angka Arab-Hindi opsional per unit (`angka_arab`).
+
+### D-058 · Aturan skor CBT otomatis
+PG: benar penuh/nol. PG kompleks: `max(0, (benar dipilih − salah dipilih) ÷ jumlah kunci) × bobot`, "benar" hanya bila tepat sama. Isian: cocok dengan salah satu kunci setelah dinormalkan (huruf kecil, spasi, harakat & tatwil Arab dibuang, variasi alif أ/إ/آ/ٱ disamakan, tanda baca di akhir diabaikan). Menjodohkan: proporsional pasangan tepat. Esai: menunggu koreksi ustadz; nilai ujian baru dikirim ke komponen nilai setelah semua esai dikoreksi.
+
+### D-059 · Rumus: subset LaTeX → MathML bawaan peramban
+Tanpa MathJax/KaTeX (aturan pustaka berat). `$…$` (inline) dan `$$…$$` (blok) diubah server-side oleh `App\Support\Akademik\Rumus` (pecahan, akar, pangkat/indeks, huruf Yunani, simbol umum); semua keluaran di-escape, perintah tak dikenal tampil sebagai teks. Chrome/Edge ≥ 109, Firefox, Safari merender MathML native.
+
+### D-060 · Masuk CBT tanpa akun santri
+Portal santri baru Fase 10, jadi `/cbt` memakai NIS + kode akses pribadi (dibuat saat ujian diterbitkan, dicetak di kartu ujian) + token ujian dari pengawas. Satu peserta terkunci ke satu `sesi_id` peramban; pindah perangkat hanya lewat "Reset sesi" pengawas (R1, teraudit). Sesi Laravel diregenerasi setelah masuk; percobaan masuk dibatasi 10/menit per IP. Aktor = `Actor::pesertaUjian()` (tanpa user), jawaban tidak diaudit per ketukan (hanya masuk, selesai, kejadian pindah tab, tindakan pengawas). Ujian kedaluwarsa dikumpulkan otomatis lewat `cbt:kumpulkan-kedaluwarsa` (scheduler tiap menit).
+
+### D-061 · Kelas pembantu akademik di `app/Support/Akademik`
+Arch test mewajibkan setiap kelas di `App\Actions` turunan `Action`. Penghitung murni (HitungNilai, SkorJawaban, AnalisisButir, Rumus, TeksSoal) dan penulis bersama (PenulisNilai, PenilaiPeserta, AksesNilai) diletakkan di `App\Support\Akademik`; logika bisnis yang menulis tetap hanya lewat Action.
+
+### D-062 · CBT & verifikasi SKL: CSS saja, `motion/mini` tetap khusus Kiosk
+Layar CBT (Zona Operasional bebas distraksi) dan halaman publik `/verifikasi/{kode}` (Zona Showcase ringan) memakai CSS + Alpine: lencana verifikasi dengan cincin & centang/silang yang "tergambar" (`stroke-dashoffset`, 250–600 ms, statis bila `prefers-reduced-motion`), aksen Emas hanya pada lencana sah. Tidak ada pustaka JS baru; JS CBT (Alpine `cbtUjian`) ±2,5 KB gzip, digabung ke `app.js`.
+
+### D-063 · Unduhan dokumen akademik selalu lewat Action teraudit
+Pratinjau/unduh rapor, legger (PDF/Excel), SKL, dan kartu ujian memakai rute panel `filament.admin.akademik.*` yang memanggil `CatatUnduhAkademik` (R1) lebih dulu: izin dicek per jenis (rapor → `rapor.cetak` + cakupan D-054; SKL → `skl.view`; kartu → pengawas ujian), lalu unduhan dicatat di audit. Berkas Excel sementara dihapus setelah dikirim. Halaman verifikasi publik tidak menampilkan tanggal lahir/NIK dan menyamarkan NIS.
+
+### D-064 · Mushaf standar sebagai berkas referensi + capaian dari rentang ziyadah yang lulus
+Data 114 surah / 6.236 ayat / 30 juz (mushaf Madinah) disimpan di `database/data/quran_ayat.json` dan dibaca `App\Support\Tahfidz\Mushaf` (indeks global ayat 1–6.236); `MushafSeeder` menyalinnya ke tabel `quran_surah`/`quran_ayat` untuk kueri. Setiap setoran divalidasi terhadap mushaf (ayat harus ada, akhir ≥ awal). Capaian 30 juz (`tahfidz_capaian`) disusun ulang dari gabungan rentang setoran **ziyadah yang lulus** (nilai lulus di pengaturan `tahfidz.nilai_lulus`, bawaan 70); murajaah & tasmi' tidak menambah capaian. Pembatalan setoran = soft delete + hitung ulang.
+
+### D-065 · Izin pulang asrama memakai alur izin santri yang sudah ada
+Tidak ada tabel izin asrama terpisah: izin pulang/keluar tetap lewat `izin_santri` (Fase 3A). Presensi asrama otomatis mengubah "alpa" menjadi izin/sakit/pulang bila santri sedang punya izin berjalan, dan menolak santri yang bukan penghuni kamar pada tanggal itu.
+
+### D-066 · Cakupan tambahan pembinaan: pembimbing halaqah, musyrif kamar, pembina ekskul
+`App\Support\Pembinaan\AksesPembinaan` menambah cakupan di atas unit/kelas: ustadz pembimbing hanya mencatat setoran anggota halaqahnya; musyrif hanya presensi/kejadian kamar yang dibinanya dan boleh mengakses santri penghuninya; pembina ekskul hanya ekskulnya. Peran pengelola (`*.kelola`) tidak dibatasi. Sebutan "Musyrif" diambil dari setting `istilah.musyrif`.
+
+### D-067 · Poin disiplin, ambang, dan Surat Panggilan Wali otomatis
+Poin bersih = Σ poin pelanggaran − Σ poin prestasi (yang tidak dibatalkan) pada tahun ajaran aktif. Ambang per unit menimpa ambang global (bawaan 25 teguran lisan, 50 teguran tertulis, 75 panggilan wali, 100 skorsing). Setiap ambang memicu tindakan **sekali per santri per tahun ajaran**; ambang `surat_panggilan`/`skorsing` langsung menerbitkan surat bernomor (`nnn/<kode surat>/BK-<unit>/<bulan romawi>/<tahun>`) dengan jadwal hari kerja berikutnya pada jam `bk.jam_panggilan` (bawaan 09.00), PDF dibuat setelah commit dan disimpan di disk `local`. Membatalkan catatan poin tidak mencabut surat yang sudah terbit (pencabutan lewat aksi Batalkan surat, R2).
+
+### D-068 · Catatan konseling rahasia
+Isi catatan & tindak lanjut dienkripsi (cast `encrypted`), Action R3, hanya peran konselor & mudir (dan aktor sistem untuk seeder) yang boleh mencatat/membuka; AI agent selalu ditolak. Audit hanya mencatat metadata (santri, topik, waktu) — tidak pernah isi. UI hanya menampilkan isi setelah tombol "Buka catatan" (Action `BukaCatatanKonseling`, teraudit) dan isi tidak ikut ke state tabel.
+
+### D-069 · Data UKS sensitif
+Keluhan, tindakan medis, obat, dan catatan medis dienkripsi dan disamarkan di log audit (`Masker`). Kondisi pulang "dijemput wali" dan "dirujuk RS" otomatis menandai kunjungan **prioritas** (garis merah + ikon + teks di tabel). Notifikasi WhatsApp ke wali menyusul di Fase 8.
+
+### D-070 · BSAN: halaman publik anonim tanpa jejak identitas
+`/lapor-aman` (lapor anonim/rahasia/dengan identitas + cek tanggapan via kode lacak `AMN-XXXXXXXX`) dan `/survei-aman/{kode}` memakai `Actor::publik()` tanpa IP/user agent, tidak menyimpan nama untuk mode anonim, `noindex` + `no-store` + `no-referrer`, dan dibatasi throttle (kirim laporan 5/10 menit, isi survei 10/10 menit). Isi laporan terenkripsi; tindak lanjut (R2, izin `bsan.kelola`) boleh membuka kasus BK.
+
+### D-071 · Policy berbasis peta izin & UI Pembinaan
+Model Pembinaan memakai policy turunan `App\Policies\BerbasisPeta` (view/create/update → izin; delete selalu false karena hapus = Action soft delete). Panel memakai `ManageRecords` + aksi modal yang memanggil Action lewat `Aksi::modal()` (modal tetap terbuka bila gagal). Menu dikelompokkan di grup Pembinaan dengan induk Tahfidz, Asrama, BK & Disiplin, UKS, Kesiswaan, Aman & Nyaman. Kueri lintas unit di kode Pembinaan memakai `withoutGlobalScopes(['unit', 'kelas'])` — **bukan** `withoutGlobalScopes()` — agar scope soft delete tetap berlaku.
+
+### D-072 · Double-entry: posting rule murni → `JurnalPoster`, keseimbangan total & per dana
+Setiap kejadian keuangan dibentuk oleh `app/Accounting/PostingRules/*` menjadi `DraftJurnal` murni (tanpa DB, diuji unit), lalu disimpan hanya oleh `JurnalPoster::posting()` yang menolak draf bila: kurang dari dua baris, satu baris berisi debit dan kredit, debit ≠ kredit, **atau debit ≠ kredit per dana** (`tanpa_pembatasan`/`dengan_pembatasan`), atau tanggalnya jatuh di periode yang `ditutup`. Satu jurnal = satu unit (atau tingkat yayasan). Uang `BIGINT` rupiah; DB menambah CHECK satu sisi per baris. Model `Jurnal`/`JurnalBaris` melempar `LogicException` bila diubah/dihapus — satu-satunya perubahan yang diizinkan adalah menandai `void` + tautan pembalik.
+
+### D-073 · Izin jurnal akuntansi di modul `keuangan`
+Nama `jurnal.*` sudah dipakai Jurnal Mengajar (Fase 4), sehingga jurnal akuntansi memakai `keuangan.jurnal`, `keuangan.akun`, `keuangan.laporan`, dst. Izin operasional terpisah: `tagihan.*`, `pembayaran.*`, `kas.*`, `pembatalan.ajukan`/`pembatalan.setujui`, `keuangan.persetujuan`, `keuangan.tutup_buku`/`keuangan.tutup_buku_setujui`.
+
+### D-074 · Antrean persetujuan & pemisahan tugas
+Transaksi kas dan jurnal umum **≥** `keuangan.ambang_transaksi_besar` (bawaan Rp5.000.000, di Pengaturan Pondok › Keuangan) disimpan berstatus `menunggu_persetujuan` (jurnal umum sebagai `jurnal_draf`) dan baru diposting setelah disetujui. Pembatalan (void) dan tutup buku selalu lewat persetujuan. `PutuskanPersetujuan` menolak pemutus yang sama dengan pengaju (berlaku juga untuk Super Admin) dan memeriksa izin per jenis; UI menampilkan tombol nonaktif "Menunggu pejabat lain". Satu pengajuan menunggu per subjek (kolom unik terhitung). Agen AI tidak dapat memutus (R3).
+
+### D-075 · Void = jurnal pembalik, subledger dihitung ulang
+Pembatalan pembayaran, tagihan (hanya bila belum dibayar; potongannya ikut batal), potongan, transaksi kas, dan jurnal manual/saldo awal/opname/rekonsiliasi membuat jurnal pembalik bertanggal asal bila periodenya masih terbuka, atau hari ini bila sudah ditutup. Ringkasan dampak (`Pembatalan::periksa`) ditampilkan di modal sebelum diajukan dan disimpan di `persetujuan.dampak`. Setelah void, `Subledger::hitungUlang` menyusun ulang `terbayar`/`diskon`/status tagihan dari alokasi & potongan yang masih aktif.
+
+### D-076 · Pembayaran: FIFO, lebih bayar ditolak, kode unik 2 digit
+Tanpa alokasi manual, pembayaran dialokasikan ke tagihan/cicilan dengan jatuh tempo paling awal; jumlah melebihi total sisa ditolak (titipan/deposit menyusul Fase 7). Transfer manual memakai `santri.kode_unik_bayar` (2 digit) yang ditambahkan ke nominal; selisih kode unik dibukukan ke Pendapatan Lain-lain. Verifikasi bukti transfer menandai "Kode unik cocok" bila dua digit terakhir nominal sama dengan kode santri. Kwitansi `KW-YYYYMM-NNNNN` (PDF A5, terbilang), tagihan `INV-YYYYMM-NNNNN`, jurnal `{AWALAN}-YYYYMM-NNNN`, kas `BKM/BKK/MTS-…`.
+
+### D-077 · Tutup buku berurutan; Desember membuat jurnal penutupan
+Periode hanya dapat ditutup setelah berakhir, berurutan (periode terbuka sebelumnya harus ditutup dulu), tanpa jurnal tak seimbang, dan tanpa transaksi besar yang masih menunggu. Opname/rekonsiliasi yang belum lengkap dan bukti transfer tertunda menjadi **peringatan**, bukan penghalang. Menutup Desember membuat jurnal penutupan per unit × dana yang menolkan pendapatan/beban ke Aset Neto. Laporan mengecualikan jurnal penutupan agar surplus tahun berjalan tetap tampil; jurnal saldo awal dihitung sebagai saldo pembukaan.
+
+### D-078 · Laporan ISAK 35 dihitung langsung dari `jurnal_baris`
+Posisi Keuangan, Penghasilan Komprehensif, Perubahan Aset Neto, Arus Kas (metode langsung, kelompok dari `akun.kelompok_arus_kas`), CALK ringkas, Neraca Saldo, Piutang & Umur Piutang (per jatuh tempo cicilan), dan Riwayat Pembatalan dihitung dari baris jurnal terposting (void + pembaliknya saling meniadakan), disaring per unit dan per dana. Setiap laporan menampilkan pemeriksaan keseimbangan (✓/✕ + teks). Ekspor PDF (dompdf) & Excel (OpenSpout) lewat rute panel yang memanggil `CatatUnduhKeuangan` (R1) — unduhan tercatat di audit, `Cache-Control: private, no-store`.
+
+### D-079 · Papan Kendali Keuangan: 28 pemeriksaan, cache 60 detik
+`App\Checkers\Keuangan\PapanKendali` menjalankan 28 pemeriksaan (integritas jurnal, kas & bank, piutang & pembayaran, persetujuan & tutup buku), masing-masing satu metode yang mengembalikan lampu `Merah`/`Kuning`/`Hijau` + pesan. Hasil di-cache 60 detik; tombol "Periksa ulang" menghapus cache. Lampu selalu tampil dengan simbol (✕ / ! / ✓) dan teks ("Bermasalah", "Perlu perhatian", "Aman") serta tautan tindak lanjut. Ambang batas kas tunai dan hari verifikasi bukti transfer diambil dari pengaturan.
+
+### D-080 · Modal ringkasan dampak untuk aksi keuangan berisiko
+Terbit tagihan massal memakai modal dua langkah (Sasaran → Ringkasan dampak) yang menjalankan Action secara **dry-run** (jumlah santri, total piutang, contoh nama, jurnal); pengajuan void memakai `AksiKeuangan::ajukanVoid` dengan dampak dari `Pembatalan::periksa`; tutup buku menampilkan hasil `TutupBuku::pemeriksaan` (penghalang, peringatan, ringkasan pendapatan/beban). Tombol eksekusi baru tersedia setelah ringkasan tampil.
+
+### D-081 · Closure Filament harus memakai nama parameter yang dikenali
+Filament menyuntikkan argumen closure berdasarkan **nama** (`$query`, `$record`, `$data`, …). Closure `modifyQueryUsing(fn (Builder $q) => …)` menerima Builder kosong dari container (tanpa model) dan memecah tabel. Resource keuangan memakai `fn (Builder $query) => …`; pola yang sama wajib untuk resource baru.
