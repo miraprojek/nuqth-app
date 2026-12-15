@@ -40,7 +40,7 @@ final class AjukanPembatalan extends Action
     public function rules(array $input): array
     {
         return [
-            'subjek_type' => ['required', Rule::in(Pembatalan::SUBJEK)],
+            'subjek_type' => ['required', Rule::in(Pembatalan::semuaSubjek())],
             'subjek_id' => ['required', 'integer', 'min:1'],
             'alasan' => ['required', 'string', 'min:10', 'max:500'],
         ];

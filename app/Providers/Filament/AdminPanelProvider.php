@@ -50,6 +50,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->databaseNotifications()
             ->profile(Profil::class, isSimple: false)
             // Verifikasi dua langkah TOTP (SPEC §3, §14; D-017). "Wajib" diterapkan per peran oleh WajibkanDuaLangkah.
             ->multiFactorAuthentication(
@@ -121,6 +122,8 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('pembinaan/raport-tahfidz/{santri}', [UnduhPembinaan::class, 'raportTahfidz'])->whereNumber('santri')->name('pembinaan.raport-tahfidz');
 
                 Route::get('keuangan/kwitansi/{pembayaran}', [UnduhKeuangan::class, 'kwitansi'])->whereNumber('pembayaran')->name('keuangan.kwitansi');
+                Route::get('keuangan/slip-gaji/{slip}', [UnduhKeuangan::class, 'slipGaji'])->whereNumber('slip')->name('keuangan.slip-gaji');
+                Route::get('keuangan/kwitansi-donasi/{donasi}', [UnduhKeuangan::class, 'kwitansiDonasi'])->whereNumber('donasi')->name('keuangan.kwitansi-donasi');
                 Route::get('keuangan/laporan/{jenis}.{format}', [UnduhKeuangan::class, 'laporan'])->name('keuangan.laporan');
                 Route::get('keuangan/bukti-transfer/{bukti}/berkas', [UnduhKeuangan::class, 'buktiTransfer'])->whereNumber('bukti')->name('keuangan.bukti-transfer');
             })

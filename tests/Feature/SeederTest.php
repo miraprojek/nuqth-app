@@ -7,8 +7,10 @@ use App\Models\AbsensiWajah;
 use App\Models\Akun;
 use App\Models\AuditLog;
 use App\Models\BuktiTransfer;
+use App\Models\CutiJenis;
 use App\Models\FaceEmbedding;
 use App\Models\FeatureFlag;
+use App\Models\GajiKomponen;
 use App\Models\Halaqah;
 use App\Models\Jadwal;
 use App\Models\KalenderEvent;
@@ -165,8 +167,11 @@ it('ProductionSeeder memasang bagan akun ISAK 35 bawaan beserta akun sistem, ide
     $this->seed(ProductionSeeder::class);
 
     expect(Akun::query()->count())->toBe(count(CoaBawaan::daftar()))
-        ->and(Akun::query()->count())->toBe(61)
-        ->and(Akun::query()->whereNotNull('kode_sistem')->count())->toBe(12)
-        ->and(Akun::query()->where('is_kas_bank', true)->count())->toBe(4)
-        ->and(Akun::query()->where('kode', '3201')->value('kode_sistem'))->toBe('aset_neto_dengan');
+        ->and(Akun::query()->count())->toBe(68)
+        ->and(Akun::query()->whereNotNull('kode_sistem')->count())->toBe(31)
+        ->and(Akun::query()->where('is_kas_bank', true)->count())->toBe(5)
+        ->and(Akun::query()->where('kode', '3201')->value('kode_sistem'))->toBe('aset_neto_dengan')
+        ->and(GajiKomponen::query()->count())->toBe(4)
+        ->and(GajiKomponen::query()->where('kode', 'PPH21')->value('akun_id'))->toBe(Akun::query()->where('kode', '2105')->value('id'))
+        ->and(CutiJenis::query()->count())->toBe(4);
 });

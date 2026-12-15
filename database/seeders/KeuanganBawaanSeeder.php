@@ -8,7 +8,8 @@ use Illuminate\Database\Seeder;
 
 /**
  * COA bawaan ISAK 35 (SPEC §18). Idempoten: akun yang sudah ada (berdasarkan kode) tidak ditimpa,
- * agar nama/kustomisasi pondok tetap; hanya akun baru yang ditambahkan.
+ * agar nama/kustomisasi pondok tetap; hanya akun baru yang ditambahkan. Akun lama yang belum bertanda
+ * kode sistem (mis. Utang Gaji dari Fase 6) diberi kode sistemnya bila kode itu belum dipakai akun lain.
  */
 class KeuanganBawaanSeeder extends Seeder
 {
@@ -17,7 +18,14 @@ class KeuanganBawaanSeeder extends Seeder
         $id = Akun::withTrashed()->pluck('id', 'kode')->all();
 
         foreach (CoaBawaan::daftar() as $a) {
+            $sistem = $a['sistem'] ?? null;
+            $sistemTerpakai = $sistem !== null && Akun::withTrashed()->where('kode_sistem', $sistem)->exists();
+
             if (isset($id[$a['kode']])) {
+                if ($sistem !== null && ! $sistemTerpakai) {
+                    Akun::withTrashed()->whereKey($id[$a['kode']])->whereNull('kode_sistem')->update(['kode_sistem' => $sistem]);
+                }
+
                 continue;
             }
 
@@ -31,7 +39,7 @@ class KeuanganBawaanSeeder extends Seeder
                 'is_kas_bank' => isset($a['kas']),
                 'jenis_kas' => $a['kas'] ?? null,
                 'kelompok_arus_kas' => isset($a['kas']) ? null : ($a['arus'] ?? $a['tipe']->arusKasBawaan()),
-                'kode_sistem' => Akun::query()->where('kode_sistem', $a['sistem'] ?? '')->exists() ? null : ($a['sistem'] ?? null),
+                'kode_sistem' => $sistemTerpakai ? null : $sistem,
                 'is_aktif' => true,
             ]);
 

@@ -137,6 +137,13 @@ return [
         'keuangan.ambang_transaksi_besar' => 5000000, // rupiah; ≥ ambang wajib persetujuan Mudir
         'keuangan.hari_verifikasi_bukti' => 2, // bukti transfer lebih lama dari N hari = peringatan
         'keuangan.batas_kas_tunai' => 10000000, // saldo kas tunai di atas ini = peringatan setor ke bank
+
+        // Keuangan lanjutan (Fase 7, D-082…). Kredensial gateway TIDAK di sini, melainkan .env → config/services.php.
+        'keuangan.gateway' => 'nonaktif', // nonaktif|midtrans|xendit
+        'keuangan.gateway_kedaluwarsa_jam' => 24,
+        'koperasi.batas_belanja_harian' => 50000, // rupiah per santri per hari; 0 = tanpa batas (bisa ditimpa per santri)
+        'bos.batas_honor_persen_negeri' => 20, // batas belanja honor dari Dana BOS (persen pagu), dapat disesuaikan juknis terbaru
+        'bos.batas_honor_persen_swasta' => 40,
     ],
 
     /*

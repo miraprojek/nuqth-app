@@ -234,3 +234,38 @@ Terbit tagihan massal memakai modal dua langkah (Sasaran → Ringkasan dampak) y
 
 ### D-081 · Closure Filament harus memakai nama parameter yang dikenali
 Filament menyuntikkan argumen closure berdasarkan **nama** (`$query`, `$record`, `$data`, …). Closure `modifyQueryUsing(fn (Builder $q) => …)` menerima Builder kosong dari container (tanpa model) dan memecah tabel. Resource keuangan memakai `fn (Builder $query) => …`; pola yang sama wajib untuk resource baru.
+
+## Fase 7 — Keuangan lanjutan (2026-12-15)
+
+### D-082 · Titipan lebih bayar sebagai liabilitas, bukan pendapatan
+Menggantikan aturan "lebih bayar ditolak" di D-076: kelebihan pembayaran hanya diterima bila kasir mencentang `lebih_jadi_titipan`, lalu dicatat ke 2104 Titipan Santri dan subledger `titipan_mutasi` (+ masuk, − pakai/kembali). `PakaiTitipan` melunasi tagihan terbuka tertua (FIFO yang sama dengan pembayaran); `KembalikanTitipan` membayar tunai/transfer dengan keterangan wajib dan dapat dibatalkan lewat persetujuan. Papan Kendali membandingkan saldo 2104 dengan Σ mutasi aktif.
+
+### D-083 · Payment gateway: driver tertancap, webhook bertanda tangan, idempoten
+`App\Integrations\Payment` memilih driver Midtrans/Xendit (sandbox) dari pengaturan `keuangan.gateway`; kunci & secret **hanya** di `.env` → `config/services.php`, tidak pernah di tabel pengaturan, layar, API, atau MCP. Webhook memverifikasi tanda tangan per driver; setiap event disimpan di `payment_gateway_events` dengan kunci unik (gateway, event_id) sehingga kiriman ulang tidak dobel. Event bertanda tangan tidak sah disimpan dengan kunci acak `tolak:{uuid}` berstatus `ditolak_signature` (jejak audit tanpa membuka celah pemblokiran event asli). Pembayaran lunas otomatis memakai alur `TerimaPembayaran` yang sama (akun 1113 Kas Gateway), kwitansi PDF dibuat oleh job antrean setelah commit dan petugas berizin `pembayaran.terima` di unit itu menerima notifikasi panel (notifikasi WhatsApp ke wali menyusul Fase 8).
+
+### D-084 · Penggajian, honor per jam, dan cuti
+Komponen gaji: pendapatan/potongan × hitung `tetap`/`per_hadir`/`persen` (basis poin). Honor = sesi jurnal mengajar bulan itu × tarif dengan prioritas pegawai → status kepegawaian → unit → umum, berdasarkan `berlaku_mulai`. Cicilan pinjaman aktif dipotong otomatis. Periode gaji: draf (boleh dihitung ulang, slip lama diganti) → posting (jurnal beban/utang gaji/utang pajak/piutang pegawai, bukti potong PPh 21; ≥ ambang menunggu persetujuan) → bayar. Slip PDF hanya setelah posting dan unduhannya teraudit. Cuti: jenis + kuota tahunan, pengajuan dihitung hari kerja, diputuskan pejabat lain, persetujuan menulis absensi pegawai berstatus cuti. Komponen & jenis cuti bawaan dipasang `KepegawaianBawaanSeeder`.
+
+### D-085 · Utang usaha, PPh 23, dan pinjaman pegawai
+Utang dicatat ke 2101 dengan akun beban/aset lawan; tanda `kena_pph23` memotong 2% saat pembayaran (bukti potong PPh 23, 2105 Utang Pajak). Pinjaman pegawai dicairkan dari kas ke 1203, dicicil lewat potongan gaji atau angsuran tunai; status `aktif` → `lunas`. Utang/pinjaman yang sudah dibayar sebagian tidak dapat dibatalkan sebelum pembayarannya dibatalkan.
+
+### D-086 · Aset tetap & penyusutan otomatis
+Garis lurus (harga − residu) ÷ umur bulan; tanah tidak disusutkan. Penyusutan mulai **bulan setelah** perolehan, dijurnal satu jurnal per unit per bulan oleh `keuangan:susutkan` (terjadwal tanggal 1) atau tombol "Susutkan bulan lalu"; tabel `penyusutan` unik per aset-bulan sehingga idempoten. Bulan yang belum berakhir ditolak. Aset yang sudah disusutkan tidak dapat dibatalkan; aset yang dibeli secara utang ikut membatalkan utangnya (dan ditolak bila utang itu sudah dibayar). Catatan "penyusutan manual" Fase 6 dihapus.
+
+### D-087 · Persetujuan & pembatalan untuk subjek Fase 7
+`PersetujuanLanjutan` dan `PembatalanLanjutan` memperluas antrean D-074/D-075 ke penggajian, pinjaman, utang, aset, realisasi BOS, tabungan, donasi, titipan, top-up, dan penjualan koperasi, dengan ringkasan dampak yang sama sebelum diajukan. Pembatalan mengembalikan subledger (saldo tabungan/koperasi, stok, terbayar utang/pinjaman, bukti potong) di transaksi DB yang sama dengan jurnal pembaliknya.
+
+### D-088 · Anggaran RAPBS/RKAS & Dana BOS
+Anggaran disusun (`anggaran.kelola`) dan disahkan oleh pejabat berbeda (`anggaran.sahkan`, pengesah ≠ penyusun/pengubah); setelah disahkan terkunci. RKAS dan realisasi BOS hanya tersedia bila flag `bos` aktif. Belanja honor BOS dibatasi `bos.batas_honor_persen_negeri` (20%) atau `bos.batas_honor_persen_swasta` (40%) dari pagu sesuai `pondok.status`; realisasi tidak boleh melebihi sisa baris RKAS dan dicatat sebagai dana dengan pembatasan. Realisasi anggaran & Buku Kas Umum dibaca langsung dari jurnal (`App\Queries\Keuangan\BukuKas`).
+
+### D-089 · Pusat Pajak
+Bukti potong PPh 21 (dari posting gaji) dan PPh 23 (dari pembayaran utang jasa) tercatat per masa berstatus `terutang`. `SetorPajak` menjumlah bukti potong terutang satu jenis & masa, memposting jurnal Utang Pajak → Kas, dan menandainya `disetor` (dengan NTPN). Setoran ganda untuk masa yang sama ditolak.
+
+### D-090 · Tabungan santri & donasi menurut ISAK 35
+Tabungan adalah liabilitas 2106 (bukan pendapatan); rekening dibuka otomatis pada setoran pertama, penarikan melebihi saldo ditolak. Donasi: kampanye menentukan dana; zakat & wakaf selalu dengan pembatasan (4202), infak tanpa kampanye tanpa pembatasan (4201) kecuali dipilih lain. Donatur anonim tampil "Hamba Allah" di layar & kwitansi; kwitansi donasi PDF diunduh lewat rute teraudit.
+
+### D-091 · Koperasi & laundry, kasir POS, saldo santri
+Flag `koperasi`. Outlet bertipe barang (berstok, HPP rata-rata tertimbang, opname menjurnal selisih ke 5209) atau jasa (tanpa stok). Kasir mencari santri berurutan: QR kartu (`NUQTH:S:…`) → UID RFID aktif (format UID dinormalkan) → NIS; kartu hilang ditolak; respons tidak pernah memuat NIK. Pembayaran saldo ditolak bila saldo kurang atau melampaui batas belanja harian (pengaturan bawaan, dapat ditimpa per santri; 0 = tanpa batas). Saldo santri = Σ `saldo_santri_mutasi` = 2107. Top-up diajukan wali (hanya untuk santri tertautnya, maks. 3 menunggu) atau loket, diverifikasi bendahara. Layar kasir: target sentuh ≥ 44 px, saldo & sisa batas selalu tampil, status selalu dengan simbol + teks.
+
+### D-092 · Papan Kendali: 35 pemeriksaan
+Kategori baru "Modul lanjutan": titipan, tabungan, dan saldo koperasi buku besar = subledger (merah bila beda); persediaan buku besar = Σ stok × HPP (kuning — selisih pembulatan HPP rata-rata dibereskan lewat opname); penyusutan bulan lalu sudah dijurnal (kuning); penggajian terposting/dibayar tanpa jurnal (merah); webhook gagal/bertanda tangan palsu dalam 7 hari (kuning).

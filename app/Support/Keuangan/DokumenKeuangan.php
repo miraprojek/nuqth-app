@@ -3,6 +3,8 @@
 namespace App\Support\Keuangan;
 
 use App\Accounting\Rupiah;
+use App\Models\Donasi;
+use App\Models\GajiSlip;
 use App\Models\Pembayaran;
 use App\Queries\Keuangan\FilterLaporan;
 use App\Queries\Keuangan\LaporanKeuangan;
@@ -233,6 +235,33 @@ final class DokumenKeuangan
         }
 
         return $r;
+    }
+
+    public function slipGaji(GajiSlip $s): string
+    {
+        $s->loadMissing(['periode', 'pegawai.unit', 'item']);
+
+        return Pdf::loadView('dokumen.slip-gaji', ['s' => $s, 'terbilang' => Rupiah::terbilang($s->neto), 'pondok' => $this->pondok()])
+            ->setPaper([0, 0, 595.28, 420.94])->output();
+    }
+
+    public function kwitansiDonasi(Donasi $d): string
+    {
+        $d->loadMissing(['kampanye', 'akunKas']);
+
+        return Pdf::loadView('dokumen.kwitansi-donasi', ['d' => $d, 'terbilang' => Rupiah::terbilang($d->jumlah), 'pondok' => $this->pondok()])
+            ->setPaper([0, 0, 595.28, 420.94])->output();
+    }
+
+    /** @return array{nama: string, alamat: string, kota: string, telepon: string} */
+    private function pondok(): array
+    {
+        return [
+            'nama' => (string) pengaturan('pondok.nama', 'Pondok Pesantren'),
+            'alamat' => (string) pengaturan('pondok.alamat', ''),
+            'kota' => (string) pengaturan('pondok.kota_ttd', ''),
+            'telepon' => (string) pengaturan('pondok.telepon', ''),
+        ];
     }
 
     public function kwitansi(Pembayaran $p): string

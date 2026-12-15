@@ -24,6 +24,8 @@ use Illuminate\Support\Carbon;
  * @property int $jumlah
  * @property int $kode_unik
  * @property int $jumlah_diterima
+ * @property int $titipan kelebihan bayar yang menjadi titipan santri (D-082)
+ * @property int|null $payment_invoice_id
  * @property string|null $penyetor
  * @property string|null $catatan
  * @property string|null $ref_gateway
@@ -46,11 +48,11 @@ class Pembayaran extends Model
 
     protected $table = 'pembayaran';
 
-    protected $fillable = ['nomor', 'unit_id', 'santri_id', 'tanggal', 'metode', 'akun_kas_id', 'jumlah', 'kode_unik', 'jumlah_diterima', 'penyetor', 'catatan', 'ref_gateway', 'status', 'jurnal_id', 'diterima_oleh'];
+    protected $fillable = ['nomor', 'unit_id', 'santri_id', 'tanggal', 'metode', 'akun_kas_id', 'jumlah', 'kode_unik', 'jumlah_diterima', 'titipan', 'penyetor', 'catatan', 'ref_gateway', 'payment_invoice_id', 'status', 'jurnal_id', 'diterima_oleh'];
 
     protected function casts(): array
     {
-        return ['tanggal' => 'date', 'metode' => MetodeBayar::class, 'jumlah' => 'integer', 'kode_unik' => 'integer', 'jumlah_diterima' => 'integer'];
+        return ['tanggal' => 'date', 'metode' => MetodeBayar::class, 'jumlah' => 'integer', 'kode_unik' => 'integer', 'jumlah_diterima' => 'integer', 'titipan' => 'integer'];
     }
 
     /** @return BelongsTo<Santri, $this> */

@@ -9,6 +9,7 @@ enum MetodeBayar: string implements HasLabel
     case Tunai = 'tunai';
     case Transfer = 'transfer';
     case Gateway = 'gateway';
+    case Titipan = 'titipan'; // pemakaian saldo titipan (lebih bayar) santri, Fase 7
 
     public function getLabel(): string
     {
@@ -16,6 +17,7 @@ enum MetodeBayar: string implements HasLabel
             self::Tunai => 'Tunai',
             self::Transfer => 'Transfer manual',
             self::Gateway => 'Pembayaran daring',
+            self::Titipan => 'Saldo titipan',
         };
     }
 }

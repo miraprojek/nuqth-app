@@ -7,6 +7,7 @@ use App\Accounting\PetaAkun;
 use App\Accounting\Rupiah;
 use App\Enums\Lampu;
 use App\Enums\StatusBuktiTransfer;
+use App\Enums\StatusDokumen;
 use App\Enums\StatusPersetujuan;
 use App\Enums\StatusSantri;
 use App\Enums\StatusTagihan;
@@ -61,6 +62,13 @@ final class PapanKendali
         'periode_lalu_ditutup' => ['Periode bulan lalu sudah ditutup', 'Persetujuan & tutup buku', 'tutup_buku'],
         'tahun_lalu_ditutup' => ['Tahun buku lalu sudah ditutup', 'Persetujuan & tutup buku', 'tutup_buku'],
         'saldo_awal' => ['Saldo awal pembukuan diposting', 'Persetujuan & tutup buku', 'saldo_awal'],
+        'titipan_subledger' => ['Titipan buku besar = subledger titipan', 'Modul lanjutan', 'titipan'],
+        'tabungan_subledger' => ['Tabungan buku besar = saldo rekening', 'Modul lanjutan', 'tabungan'],
+        'saldo_santri_subledger' => ['Saldo koperasi buku besar = mutasi saldo', 'Modul lanjutan', 'topup'],
+        'persediaan_subledger' => ['Persediaan buku besar = stok × HPP', 'Modul lanjutan', 'produk'],
+        'aset_belum_disusutkan' => ['Penyusutan bulan lalu sudah dijurnal', 'Modul lanjutan', 'aset'],
+        'gaji_tanpa_jurnal' => ['Setiap penggajian terposting berjurnal', 'Modul lanjutan', 'gaji'],
+        'webhook_galat' => ['Webhook pembayaran daring tanpa galat (7 hari)', 'Modul lanjutan', 'pembayaran_daring'],
     ];
 
     /**
@@ -462,5 +470,104 @@ final class PapanKendali
         $ada = DB::table('jurnal')->where('sumber', SumberJurnal::SaldoAwal->value)->where('status', 'posted')->exists();
 
         return $ada ? [Lampu::Hijau, 'Saldo awal sudah diposting.'] : [Lampu::Kuning, 'Saldo awal pembukuan belum diposting.'];
+    }
+    // ------------------------------------------------------------ modul lanjutan (Fase 7)
+
+    /**
+     * Bandingkan saldo kredit akun liabilitas sistem dengan subledger-nya.
+     *
+     * @return array{0: Lampu, 1: string}
+     */
+    private function subledgerLiabilitas(string $kodeSistem, int $sub, string $nama): array
+    {
+        $peta = PetaAkun::muat();
+
+        if (! $peta->ada($kodeSistem)) {
+            return [Lampu::Merah, "Akun {$nama} tidak ada di bagan akun."];
+        }
+
+        $gl = -SaldoAkun::bersih($peta->id($kodeSistem));
+
+        return $gl !== $sub
+            ? [Lampu::Merah, ucfirst($nama).' buku besar '.Rupiah::format($gl).' ≠ subledger '.Rupiah::format($sub).' (selisih '.Rupiah::format($gl - $sub).').']
+            : [Lampu::Hijau, ucfirst($nama).' buku besar = subledger ('.Rupiah::format($gl).').'];
+    }
+
+    /** @return array{0: Lampu, 1: string} */
+    private function cekTitipanSubledger(): array
+    {
+        return $this->subledgerLiabilitas(PetaAkun::TITIPAN_SANTRI,
+            (int) DB::table('titipan_mutasi')->where('status', 'aktif')->sum('jumlah'), 'titipan '.mb_strtolower(istilah('santri')));
+    }
+
+    /** @return array{0: Lampu, 1: string} */
+    private function cekTabunganSubledger(): array
+    {
+        return $this->subledgerLiabilitas(PetaAkun::UTANG_TABUNGAN, (int) DB::table('tabungan_rekening')->sum('saldo'), 'tabungan');
+    }
+
+    /** @return array{0: Lampu, 1: string} */
+    private function cekSaldoSantriSubledger(): array
+    {
+        return $this->subledgerLiabilitas(PetaAkun::UTANG_SALDO_SANTRI, (int) DB::table('saldo_santri_mutasi')->sum('jumlah'), 'saldo koperasi');
+    }
+
+    /** @return array{0: Lampu, 1: string} */
+    private function cekPersediaanSubledger(): array
+    {
+        $peta = PetaAkun::muat();
+
+        if (! $peta->ada(PetaAkun::PERSEDIAAN)) {
+            return [Lampu::Merah, 'Akun persediaan tidak ada di bagan akun.'];
+        }
+
+        $gl = SaldoAkun::bersih($peta->id(PetaAkun::PERSEDIAAN));
+        $sub = (int) DB::table('produk')->where('stok', '>', 0)->selectRaw('COALESCE(SUM(stok * harga_pokok), 0) AS s')->value('s');
+
+        // Selisih kecil wajar dari pembulatan HPP rata-rata tertimbang; tetap ditandai agar dibereskan lewat opname.
+        return $gl !== $sub
+            ? [Lampu::Kuning, 'Persediaan buku besar '.Rupiah::format($gl).' ≠ stok × HPP '.Rupiah::format($sub).' (selisih '.Rupiah::format($gl - $sub).'). Lakukan opname stok.']
+            : [Lampu::Hijau, 'Persediaan buku besar = stok × HPP ('.Rupiah::format($gl).').'];
+    }
+
+    /** @return array{0: Lampu, 1: string} */
+    private function cekAsetBelumDisusutkan(): array
+    {
+        $lalu = Carbon::today()->subMonthNoOverflow();
+        $n = DB::table('aset_tetap as a')->where('a.status', 'aktif')->where('a.umur_bulan', '>', 0)
+            ->where('a.tanggal_perolehan', '<', $lalu->copy()->startOfMonth()->toDateString())
+            ->whereRaw('a.akumulasi < a.harga_perolehan - a.nilai_residu')
+            ->whereNotExists(fn ($q) => $q->from('penyusutan as p')->whereColumn('p.aset_tetap_id', 'a.id')
+                ->where('p.tahun', $lalu->year)->where('p.bulan', $lalu->month))
+            ->count();
+
+        return $n > 0
+            ? [Lampu::Kuning, "{$n} aset belum disusutkan untuk {$lalu->translatedFormat('F Y')}. Jalankan \"Susutkan bulan lalu\" di Aset Tetap."]
+            : [Lampu::Hijau, 'Penyusutan bulan lalu sudah dijurnal.'];
+    }
+
+    /** @return array{0: Lampu, 1: string} */
+    private function cekGajiTanpaJurnal(): array
+    {
+        $n = DB::table('gaji_periode')
+            ->where(fn ($q) => $q->where(fn ($p) => $p->whereIn('status', [StatusDokumen::Diposting->value, StatusDokumen::Dibayar->value])->whereNull('jurnal_id'))
+                ->orWhere(fn ($p) => $p->where('status', StatusDokumen::Dibayar->value)->whereNull('jurnal_bayar_id')))
+            ->count();
+
+        return $n > 0 ? [Lampu::Merah, "{$n} penggajian terposting/dibayar tanpa jurnal."] : [Lampu::Hijau, 'Semua penggajian terposting berjurnal.'];
+    }
+
+    /** @return array{0: Lampu, 1: string} */
+    private function cekWebhookGalat(): array
+    {
+        $baris = DB::table('payment_gateway_events')->whereIn('hasil', ['galat', 'ditolak_signature'])
+            ->where('created_at', '>=', now()->subDays(7))->selectRaw('hasil, COUNT(*) AS n')->groupBy('hasil')->pluck('n', 'hasil');
+
+        if ($baris->isEmpty()) {
+            return [Lampu::Hijau, 'Tidak ada webhook gagal dalam 7 hari terakhir.'];
+        }
+
+        return [Lampu::Kuning, sprintf('%d webhook gagal diproses dan %d bertanda tangan tidak sah dalam 7 hari terakhir.',
+            (int) ($baris['galat'] ?? 0), (int) ($baris['ditolak_signature'] ?? 0))];
     }
 }
