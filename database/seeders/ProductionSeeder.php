@@ -31,7 +31,7 @@ class ProductionSeeder extends Seeder
             );
         }
 
-        $this->call([PeranSeeder::class, MushafSeeder::class, PembinaanBawaanSeeder::class, KeuanganBawaanSeeder::class, KepegawaianBawaanSeeder::class]);
+        $this->call([PeranSeeder::class, MushafSeeder::class, PembinaanBawaanSeeder::class, KeuanganBawaanSeeder::class, KepegawaianBawaanSeeder::class, NotifikasiBawaanSeeder::class]);
 
         Yayasan::current();
 

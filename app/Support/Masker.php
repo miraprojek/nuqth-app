@@ -19,7 +19,9 @@ final class Masker
         'kode_akses',
         // Pembinaan (Fase 5): rincian kesehatan, isi laporan perundungan & identitas pelapor (D-068, D-070).
         'keluhan', 'obat', 'tindakan_medis', 'catatan_medis', 'korban', 'terlapor', 'isi_laporan',
-        'pelapor_nama', 'pelapor_kontak', 'tanggapan_laporan'];
+        'pelapor_nama', 'pelapor_kontak', 'tanggapan_laporan',
+        // E-voting (Fase 8, D-098): pilihan & kode pemilih tidak pernah masuk audit agar suara tidak terkait ke pemilih.
+        'evoting_kandidat_id', 'kode_pemilih'];
 
     /** Bagian nama kunci yang menandakan rahasia. */
     private const SECRET_FRAGMENTS = ['password', 'sandi', 'token', 'secret', 'api_key', 'recovery_code', 'rahasia'];

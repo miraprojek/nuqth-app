@@ -10,9 +10,11 @@ use App\Filament\Support\Palet;
 use App\Filament\Support\Panduan;
 use App\Http\Controllers\CetakDokumen;
 use App\Http\Controllers\FotoBuktiAbsen;
+use App\Http\Controllers\NotifikasiPeramban;
 use App\Http\Controllers\UnduhAkademik;
 use App\Http\Controllers\UnduhKeuangan;
 use App\Http\Controllers\UnduhLaporanKehadiran;
+use App\Http\Controllers\UnduhLayanan;
 use App\Http\Controllers\UnduhPembinaan;
 use App\Http\Middleware\PastikanKeamananAkun;
 use App\Http\Middleware\WajibkanDuaLangkah;
@@ -126,6 +128,16 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('keuangan/kwitansi-donasi/{donasi}', [UnduhKeuangan::class, 'kwitansiDonasi'])->whereNumber('donasi')->name('keuangan.kwitansi-donasi');
                 Route::get('keuangan/laporan/{jenis}.{format}', [UnduhKeuangan::class, 'laporan'])->name('keuangan.laporan');
                 Route::get('keuangan/bukti-transfer/{bukti}/berkas', [UnduhKeuangan::class, 'buktiTransfer'])->whereNumber('bukti')->name('keuangan.bukti-transfer');
+
+                // Komunikasi & layanan (Fase 8) — unduhan tercatat lewat CatatUnduhLayanan.
+                Route::get('layanan/surat-keluar/{surat}', [UnduhLayanan::class, 'suratKeluar'])->whereNumber('surat')->name('layanan.surat-keluar');
+                Route::get('layanan/label-ruang', [UnduhLayanan::class, 'labelRuang'])->name('layanan.label-ruang');
+                Route::get('layanan/kartu-pemilih/{evoting}', [UnduhLayanan::class, 'kartuPemilih'])->whereNumber('evoting')->name('layanan.kartu-pemilih');
+                Route::get('layanan/buku-digital/{buku}', [UnduhLayanan::class, 'bukuDigital'])->whereNumber('buku')->name('layanan.buku-digital');
+                Route::get('layanan/foto-kerusakan/{laporan}', [UnduhLayanan::class, 'fotoKerusakan'])->whereNumber('laporan')->name('layanan.foto-kerusakan');
+                // Web Push tickle (D-095).
+                Route::get('notifikasi/terbaru', [NotifikasiPeramban::class, 'terbaru'])->name('notifikasi.terbaru');
+                Route::post('notifikasi/langganan', [NotifikasiPeramban::class, 'langganan'])->middleware('throttle:20,1')->name('notifikasi.langganan');
             })
             ->authMiddleware([
                 Authenticate::class,

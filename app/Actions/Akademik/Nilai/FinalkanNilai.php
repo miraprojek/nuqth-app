@@ -14,6 +14,7 @@ use App\Models\Penilaian;
 use App\Queries\Akademik\LembarNilai;
 use App\Support\Akademik\AksesNilai;
 use App\Support\Akademik\PenulisNilai;
+use App\Support\Notifikasi\Peristiwa;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -104,6 +105,7 @@ final class FinalkanNilai extends Action
         ])->save();
 
         $dikunci = Nilai::query()->where('mapel_kelas_id', $mk->id)->where('semester', $semester->value)->update(['dikunci' => true]);
+        Peristiwa::nilaiBaru((string) $lembar['mapel']->nama, array_map(fn (array $b): array => ['santri_id' => (int) $b['santri_id'], 'nilai' => $b['rapor']], $lembar['baris']));
         $tuntas = count(array_filter($lembar['baris'], fn (array $b): bool => $b['tuntas'] === true));
 
         return ActionResult::ok(

@@ -9,6 +9,7 @@ use App\Agent\Actor;
 use App\Agent\Risk;
 use App\Enums\KondisiPulangUks;
 use App\Models\UksKunjungan;
+use App\Support\Notifikasi\Peristiwa;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -71,6 +72,8 @@ final class SelesaikanKunjunganUks extends Action
             ...(($input['obat'] ?? null) ? ['obat' => $input['obat']] : []),
             ...(($input['catatan_medis'] ?? null) ? ['catatan' => $input['catatan_medis']] : []),
         ])->save();
+
+        Peristiwa::uks($k);
 
         return ActionResult::ok(
             data: ['id' => $k->id, 'prioritas' => $k->prioritas],

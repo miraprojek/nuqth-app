@@ -14,6 +14,8 @@ export default defineConfig({
                 // Mode Kiosk gerbang (Zona Showcase §15A.8)
                 'resources/css/kiosk.css',
                 'resources/js/kiosk.js',
+                // Layar Bel & kiosk Buku Tamu (Fase 8)
+                'resources/js/layanan-kiosk.js',
             ],
             refresh: true,
         }),

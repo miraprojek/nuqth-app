@@ -9,6 +9,7 @@ use App\Agent\Risk;
 use App\Enums\KondisiPulangUks;
 use App\Models\Santri;
 use App\Models\UksKunjungan;
+use App\Support\Notifikasi\Peristiwa;
 use App\Support\Pembinaan\AksesPembinaan;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
@@ -16,7 +17,7 @@ use Illuminate\Validation\Rule;
 /**
  * Mencatat kunjungan UKS/Poskestren (SPEC §6.7). Rincian kesehatan dienkripsi & tidak masuk audit
  * (kunci input `keluhan`, `tindakan_medis`, `obat`, `catatan_medis` disembunyikan Masker). Kondisi
- * "dijemput wali" / "dirujuk RS" menandai prioritas (notifikasi WA nyata menyusul Fase 8). R1.
+ * "dijemput wali" / "dirujuk RS" menandai prioritas (notifikasi wali berprioritas tinggi — menembus jam tenang, Fase 8). R1.
  *
  * Input: santri_id, waktu_datang?, keluhan, suhu?, tindakan_medis?, obat?, kondisi_pulang?, rujukan_ke?, catatan_medis?.
  */
@@ -77,6 +78,8 @@ final class CatatKunjunganUks extends Action
             'catatan' => ($input['catatan_medis'] ?? null) ?: null,
             'petugas_id' => $actor->userId,
         ]);
+
+        Peristiwa::uks($kunjungan);
 
         return ActionResult::ok(
             data: ['id' => $kunjungan->id, 'prioritas' => $kunjungan->prioritas],

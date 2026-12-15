@@ -6,13 +6,12 @@ use App\Actions\Action;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
-use App\Enums\JenisPerangkat;
 use App\Models\PerangkatAbsen;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Tablet membuka tautan aktivasi sekali pakai → mendapat token kiosk (disimpan di cookie terenkripsi). R1.
+ * Tablet (kiosk absen, layar bel, buku tamu — Fase 8) membuka tautan aktivasi sekali pakai → mendapat token kiosk (disimpan di cookie terenkripsi). R1.
  * Aktor = perangkat pemilik kode (dicari pemanggil dari hash kode).
  *
  * Input: kode.
@@ -42,7 +41,7 @@ final class AktifkanKiosk extends Action
     public function handle(Actor $actor, array $input): ActionResult
     {
         $perangkat = PerangkatAbsen::query()->withoutGlobalScopes()->whereNull('deleted_at')->findOrFail((int) $actor->perangkatId);
-        $sah = $perangkat->jenis === JenisPerangkat::Kiosk
+        $sah = $perangkat->jenis->berlayar()
             && $perangkat->aktif
             && $perangkat->kode_aktivasi_hash !== null
             && hash_equals($perangkat->kode_aktivasi_hash, PerangkatAbsen::hashToken((string) $input['kode']))

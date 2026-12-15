@@ -10,6 +10,7 @@ use App\Agent\Risk;
 use App\Models\AbsensiSesi;
 use App\Models\Jadwal;
 use App\Models\Kelas;
+use App\Support\Notifikasi\Peristiwa;
 use Carbon\CarbonImmutable;
 
 /**
@@ -73,6 +74,8 @@ final class CatatAbsensiSesi extends Action
             $input['entri'],
             $actor,
         );
+
+        Peristiwa::absensi('absensi_sesi', $input['entri'], $tanggal->toDateString(), $jadwal->mapelKelas->mapel->nama);
 
         return $this->hasilAbsensi($hasil, $jadwal, $tanggal, "Absensi sesi kelas {$kelas->nama}");
     }

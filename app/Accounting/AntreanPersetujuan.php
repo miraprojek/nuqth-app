@@ -6,6 +6,7 @@ use App\Agent\ActorContext;
 use App\Enums\JenisPersetujuan;
 use App\Enums\StatusPersetujuan;
 use App\Models\Persetujuan;
+use App\Support\Notifikasi\Peristiwa;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -43,7 +44,7 @@ final class AntreanPersetujuan
 
         $actor = ActorContext::current();
 
-        return Persetujuan::query()->create([
+        $persetujuan = Persetujuan::query()->create([
             'jenis' => $jenis,
             'subjek_type' => $subjekType,
             'subjek_id' => $subjekId,
@@ -56,5 +57,9 @@ final class AntreanPersetujuan
             'agent_token_id' => $actor?->agentTokenId,
             'status' => StatusPersetujuan::Menunggu,
         ]);
+
+        Peristiwa::persetujuan($jenis, $persetujuan->ringkasan, $persetujuan->id);
+
+        return $persetujuan;
     }
 }

@@ -269,3 +269,38 @@ Flag `koperasi`. Outlet bertipe barang (berstok, HPP rata-rata tertimbang, opnam
 
 ### D-092 · Papan Kendali: 35 pemeriksaan
 Kategori baru "Modul lanjutan": titipan, tabungan, dan saldo koperasi buku besar = subledger (merah bila beda); persediaan buku besar = Σ stok × HPP (kuning — selisih pembulatan HPP rata-rata dibereskan lewat opname); penyusutan bulan lalu sudah dijurnal (kuning); penggajian terposting/dibayar tanpa jurnal (merah); webhook gagal/bertanda tangan palsu dalam 7 hari (kuning).
+
+## Fase 8 — Komunikasi & Layanan
+
+### D-093 · Mesin notifikasi berbasis outbox
+Semua pesan keluar masuk `notifications_outbox` (satu baris per penerima per kanal) di dalam transaksi Action pemicunya, lalu dikirim job `ProsesOutbox` setelah commit; penjadwal tiap menit menjadi jaring pengaman. Kunci unik per peristiwa mencegah kirim ganda. Gagal → coba ulang eksponensial sampai `notifikasi.maks_percobaan`; batas per menit dijaga per perangkat. Jam tenang (`notifikasi.jam_tenang_mulai/selesai`, bawaan 21.00–05.00) ditegakkan saat kirim: baris prioritas normal non-in-app dijadwal ulang ke jam selesai dan ditandai `ditunda_jam_tenang`; hanya prioritas tinggi (UKS dirujuk RS/dijemput) yang menembus. Nomor tujuan dimasking di log & audit.
+
+### D-094 · Perangkat WhatsApp: driver pasang-ganti, jalur terpisah, cadangan
+`WhatsAppDriver` punya tiga implementasi: `log` (lokal/test, tidak mengirim), `gateway` (self-hosted) dan `fonnte`. Perangkat berperan `otp` atau `broadcast`; urutan 1 = utama, 2+ = cadangan yang dipakai bila utama gagal/terbatas. API key disimpan terenkripsi dan tidak pernah ditampilkan ulang. Tanpa perangkat terdaftar: driver log di luar production, gagal di production. **Mode Uji WA** mengalihkan semua WhatsApp ke `notifikasi.wa_nomor_uji`, menandai isi `[UJI]`, menyimpan tujuan asli termasking, dan membatasi `notifikasi.wa_contoh_per_hari` (bawaan 3) contoh per jenis per hari.
+
+### D-095 · Web Push "tickle" tanpa pustaka
+VAPID (RFC 8292) ditandatangani sendiri dengan OpenSSL; pesan dikirim **tanpa payload** sehingga tidak perlu enkripsi aes128gcm. Service worker `sw-nuqth.js` yang terbangun mengambil notifikasi in-app terbaru dari server (sesi pengguna) lalu menampilkannya. Kunci privat hanya di `.env`; dibuat dengan `php artisan notifikasi:vapid`.
+
+### D-096 · 18 jenis notifikasi bawaan & bundel
+Daftar tetap di `JenisBawaan` (templat, kanal, prioritas, contoh data); `NotifikasiBawaanSeeder` (bagian ProductionSeeder) memasangnya secara idempoten tanpa menimpa ubahan pondok. `Peristiwa` menyambungkan Action fase sebelumnya (UKS, BK, izin, absensi, nilai, pembayaran, bukti transfer, persetujuan) ke jenisnya. Jenis yang dapat banyak (absensi per mapel, nilai baru) dibundel per penerima dalam jendela `bundel_menit`. `psb_diterima`, `agent_menunggu`, dan `jadwal_harian` belum punya pemicu (modulnya belum ada) tetapi dapat diuji lewat "Kirim contoh".
+
+### D-097 · Penomoran & verifikasi surat keluar
+Nomor `001/KODE/BULAN_ROMAWI/TAHUN` diberikan saat **terbit** (draf belum bernomor), urut per (kode, tahun) dengan kunci baris agar tidak ganda, dan reset tiap tahun. Saat terbit dibuat kode verifikasi acak; PDF memuat QR ke `/verifikasi/{kode}` yang menampilkan data minimum (nomor, tanggal, perihal, penanda tangan) dan status "Surat sah" / "Surat dibatalkan". Surat terbit tidak diedit; pembatalan wajib alasan.
+
+### D-098 · E-voting rahasia
+Satu pemilih satu suara: daftar pemilih tetap dibuat saat dibuka (santri/kelas/peran), masing-masing dengan kode kartu (disimpan beserta hash-nya agar kartu dapat dicetak; pencocokan memakai hash). Kotak suara `evoting_suara` berisi UUID v4 acak + kandidat + `pemilih_hash` (HMAC dengan kunci rahasia per pemilihan, mencegah suara ganda) — **tanpa timestamp dan tanpa id pemilih**. Audit mencatat "memberi suara" saja: `evoting_kandidat_id` dan `kode_pemilih` termasuk kunci yang selalu disembunyikan `Masker`. Saat ditutup: hasil agregat disimpan, kunci HMAC dan kode/hash kode dimusnahkan sehingga keterkaitan tidak dapat direkonstruksi.
+
+### D-099 · Pusat Bantuan dengan jawaban AI awal
+Tiket bernomor per kategori. `AiGateway` mencari artikel KB paling cocok; bila penyedia AI terpasang (`services.ai`), pertanyaan dikirim setelah disaring PII oleh `FilterPii` (NIK, nomor HP, email, NIS/NISN, nama orang yang diketahui → alias yang dikembalikan pada jawaban) bersama artikel acuan saja. Balasan ditandai **yakin** (berdasar artikel) atau **tidak yakin** (diteruskan ke petugas). Tanpa kunci AI: jawaban = ringkasan artikel KB atau "diteruskan ke petugas". Tiket tetap terbuka sampai pengaju/petugas menutupnya.
+
+### D-100 · Sasaran pengumuman
+Target = gabungan {peran, unit, kelas, wali santri kelas}; dihitung saat terbit (bukan saat ditulis) sehingga pengumuman terjadwal mengikuti data terbaru. Pengumuman berjadwal diterbitkan penjadwal tiap menit. Kanal mengikuti jenis notifikasi `pengumuman`, jadi jam tenang & Mode Uji berlaku.
+
+### D-101 · Perpustakaan: sirkulasi & denda
+Pinjam/kembali via barcode eksemplar (`B{id buku 5 digit}-{urut 3 digit}`, huruf besar dinormalkan). Jatuh tempo = tanggal pinjam + `perpustakaan.lama_pinjam_hari`; denda = hari kalender terlambat × `perpustakaan.denda_per_hari` (aturan sederhana: hari libur tidak dikecualikan). Pembayaran denda dijurnal langsung D Kas / K Pendapatan lain-lain (seimbang); pembebasan denda wajib alasan dan tercatat di audit. Buku digital (PDF) disimpan di disk privat dan dibaca lewat rute teraudit.
+
+### D-102 · Tracer study bertoken
+Tautan `/tracer/{token}`: token acak 40 karakter dikirim lewat notifikasi `tracer_alumni`; yang disimpan hanya hash SHA-256 + kedaluwarsa (`tracer.masa_berlaku_hari`). Token sekali pakai (dikosongkan setelah diisi), kirim ulang memutar token, dan token tidak pernah masuk audit/log. Halaman publik bertanda `noindex` dan dibatasi laju.
+
+### D-103 · Status layanan bersama, sarpras QR, dan bel digital
+Modul Fase 8 memakai satu enum `StatusLayanan`; setiap Action membatasi transisi yang sah bagi modulnya, dan tampilannya selalu ikon + teks. Ruang mendapat `kode_lapor` acak (diisi ulang untuk ruang lama); `/lapor/{kode}` menerima laporan biasa/rahasia/anonim berfoto tanpa login (anonim tidak menyimpan identitas apa pun). Bel: satu profil aktif per unit, jadwal per hari, suara rekaman atau TTS; hari libur kalender tidak berbunyi. `ProsesBelTerjadwal` mencatat `bel_log` unik per jadwal per tanggal (idempoten) dari penjadwal **dan** dari polling Layar Bel (cadangan bila cron mati). Layar menarik status tiap 15 detik: tarikan pertama tanpa `sejak` hanya menampilkan riwayat; tarikan berikutnya memutar bel dengan id > `sejak` yang berbunyi ≤ 2 menit lalu.
