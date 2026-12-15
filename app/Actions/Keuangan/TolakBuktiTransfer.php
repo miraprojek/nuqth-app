@@ -10,6 +10,7 @@ use App\Agent\Actor;
 use App\Agent\Risk;
 use App\Enums\StatusBuktiTransfer;
 use App\Models\BuktiTransfer;
+use App\Support\Notifikasi\Peristiwa;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -63,6 +64,8 @@ final class TolakBuktiTransfer extends Action
             'diverifikasi_oleh' => $actor->userId,
             'diverifikasi_pada' => now(),
         ]);
+
+        Peristiwa::pembayaranDitolak($bukti);
 
         return ActionResult::ok(data: ['id' => $bukti->id], subject: $bukti, before: $before, after: $after, message: 'Bukti transfer ditolak.');
     }

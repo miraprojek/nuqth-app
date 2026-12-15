@@ -12,6 +12,7 @@ use App\Models\Santri;
 use App\Models\Tagihan;
 use App\Models\TitipanMutasi;
 use App\Support\Keuangan\Penomoran;
+use App\Support\Notifikasi\Peristiwa;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
@@ -100,6 +101,8 @@ final class PencatatPembayaran
                 'keterangan' => "Kelebihan bayar {$pembayaran->nomor}",
             ]);
         }
+
+        Peristiwa::pembayaranDiterima($pembayaran, $santri);
 
         return $pembayaran;
     }

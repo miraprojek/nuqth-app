@@ -33,10 +33,15 @@ final class UbahPengaturan extends Action
         'absensi.akurasi_gps_maks_m', 'absensi.kecepatan_maks_kmh', 'absensi.jeda_tempel_detik', 'absensi.retensi_foto_bukti_hari',
         'keuangan.ambang_transaksi_besar', 'keuangan.hari_verifikasi_bukti', 'keuangan.batas_kas_tunai',
         'keuangan.gateway_kedaluwarsa_jam', 'koperasi.batas_belanja_harian', 'bos.batas_honor_persen_negeri', 'bos.batas_honor_persen_swasta',
+        'notifikasi.maks_percobaan', 'notifikasi.wa_contoh_per_hari', 'perpustakaan.denda_per_hari', 'perpustakaan.lama_pinjam_hari',
+        'perpustakaan.maks_pinjam', 'salat.ihtiyat_menit', 'tracer.masa_berlaku_hari',
     ];
 
     /** Pengaturan bernilai desimal. */
-    public const KUNCI_DESIMAL = ['absensi.wajah_ambang'];
+    public const KUNCI_DESIMAL = ['absensi.wajah_ambang', 'bantuan.ambang_yakin', 'salat.lintang', 'salat.bujur'];
+
+    /** Pengaturan bernilai ya/tidak. */
+    public const KUNCI_BOOLEAN = ['notifikasi.wa_mode_uji'];
 
     public function __construct(private readonly Settings $settings) {}
 
@@ -57,9 +62,11 @@ final class UbahPengaturan extends Action
 
     public function prepare(array $input): array
     {
-        if (is_array($input['values'] ?? null) && Arr::has($input['values'], 'pondok.telepon')) {
-            $nomor = Arr::get($input['values'], 'pondok.telepon');
-            Arr::set($input['values'], 'pondok.telepon', Telepon::untukValidasi($nomor) ?? '');
+        foreach (['pondok.telepon', 'notifikasi.wa_nomor_uji'] as $kunci) {
+            if (is_array($input['values'] ?? null) && Arr::has($input['values'], $kunci)) {
+                $nomor = Arr::get($input['values'], $kunci);
+                Arr::set($input['values'], $kunci, Telepon::untukValidasi($nomor) ?? '');
+            }
         }
 
         return $input;
@@ -78,7 +85,7 @@ final class UbahPengaturan extends Action
         }
 
         foreach (self::kunciTerdaftar() as $key) {
-            if (! in_array($key, [...self::KUNCI_DAFTAR, ...self::KUNCI_ANGKA, ...self::KUNCI_DESIMAL], true)) {
+            if (! in_array($key, [...self::KUNCI_DAFTAR, ...self::KUNCI_ANGKA, ...self::KUNCI_DESIMAL, ...self::KUNCI_BOOLEAN], true)) {
                 $rules["values.{$key}"] = ['nullable', 'string', 'max:500'];
             }
         }
@@ -126,6 +133,22 @@ final class UbahPengaturan extends Action
             'values.koperasi.batas_belanja_harian' => ['sometimes', 'integer', 'between:0,10000000'],
             'values.bos.batas_honor_persen_negeri' => ['sometimes', 'integer', 'between:0,100'],
             'values.bos.batas_honor_persen_swasta' => ['sometimes', 'integer', 'between:0,100'],
+            'values.notifikasi.jam_tenang_mulai' => ['sometimes', 'date_format:H:i'],
+            'values.notifikasi.jam_tenang_selesai' => ['sometimes', 'date_format:H:i'],
+            'values.notifikasi.maks_percobaan' => ['sometimes', 'integer', 'between:1,10'],
+            'values.notifikasi.wa_mode_uji' => ['sometimes', 'boolean'],
+            'values.notifikasi.wa_nomor_uji' => ['nullable', 'string', 'regex:/^(62\d{8,13})?$/'],
+            'values.notifikasi.wa_contoh_per_hari' => ['sometimes', 'integer', 'between:1,20'],
+            'values.pesan.jam_kirim_mulai' => ['sometimes', 'date_format:H:i'],
+            'values.pesan.jam_kirim_selesai' => ['sometimes', 'date_format:H:i'],
+            'values.bantuan.ambang_yakin' => ['sometimes', 'numeric', 'between:0.05,1'],
+            'values.perpustakaan.denda_per_hari' => ['sometimes', 'integer', 'between:0,100000'],
+            'values.perpustakaan.lama_pinjam_hari' => ['sometimes', 'integer', 'between:1,90'],
+            'values.perpustakaan.maks_pinjam' => ['sometimes', 'integer', 'between:1,20'],
+            'values.salat.lintang' => ['sometimes', 'numeric', 'between:-90,90'],
+            'values.salat.bujur' => ['sometimes', 'numeric', 'between:-180,180'],
+            'values.salat.ihtiyat_menit' => ['sometimes', 'integer', 'between:0,10'],
+            'values.tracer.masa_berlaku_hari' => ['sometimes', 'integer', 'between:7,365'],
         ]);
     }
 
@@ -180,7 +203,11 @@ final class UbahPengaturan extends Action
         }
 
         if (in_array($key, self::KUNCI_DESIMAL, true)) {
-            return is_numeric($value) ? round((float) $value, 3) : $value;
+            return is_numeric($value) ? round((float) $value, 4) : $value;
+        }
+
+        if (in_array($key, self::KUNCI_BOOLEAN, true)) {
+            return filter_var($value, FILTER_VALIDATE_BOOL);
         }
 
         if ($key === 'absensi.geofence') {

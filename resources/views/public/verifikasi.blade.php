@@ -1,11 +1,11 @@
 @extends('layouts.public')
 
-@section('title', 'Verifikasi SKL')
+@section('title', $surat !== null ? 'Verifikasi Surat' : 'Verifikasi SKL')
 
 @section('content')
     {{-- Zona Showcase ringan (§15A.8): lencana menggambar diri sekali (CSS), tanpa pustaka gerak. --}}
     <div class="nq-verif mx-auto max-w-xl">
-        <p class="text-center text-sm text-ink-muted">Verifikasi dokumen kelulusan</p>
+        <p class="text-center text-sm text-ink-muted">{{ $surat !== null ? 'Verifikasi surat resmi' : 'Verifikasi dokumen kelulusan' }}</p>
         <p class="mt-1 text-center nq-kode text-sm text-ink-muted" aria-label="Kode verifikasi">{{ $kode }}</p>
 
         <div class="nq-verif-kartu nq-verif-{{ $status }} mt-6" role="status">
@@ -20,7 +20,13 @@
                 </svg>
             </div>
 
-            @if ($status === 'valid')
+            @if ($surat !== null && $status === 'valid')
+                <h1 class="nq-verif-judul">Surat sah</h1>
+                <p class="nq-verif-sub">Surat ini diterbitkan resmi oleh {{ pengaturan('pondok.nama') }}.</p>
+            @elseif ($surat !== null)
+                <h1 class="nq-verif-judul">Surat dibatalkan</h1>
+                <p class="nq-verif-sub">Surat ini pernah diterbitkan tetapi sudah dibatalkan. Jangan diterima sebagai surat resmi.</p>
+            @elseif ($status === 'valid')
                 <h1 class="nq-verif-judul">Dokumen sah</h1>
                 <p class="nq-verif-sub">SKL ini diterbitkan resmi oleh {{ pengaturan('pondok.nama') }} dan masih berlaku.</p>
             @elseif ($status === 'dicabut')
@@ -29,6 +35,15 @@
             @else
                 <h1 class="nq-verif-judul">Tidak ditemukan</h1>
                 <p class="nq-verif-sub">Kode verifikasi ini tidak terdaftar. Periksa kembali kode pada dokumen atau hubungi pondok.</p>
+            @endif
+
+            @if ($surat !== null)
+                <dl class="nq-verif-data">
+                    <div><dt>Nomor</dt><dd class="nq-kode">{{ $surat->nomor }}</dd></div>
+                    <div><dt>Tanggal</dt><dd class="nq-angka">{{ $surat->tanggal->translatedFormat('d F Y') }}</dd></div>
+                    <div><dt>Perihal</dt><dd>{{ $surat->perihal }}</dd></div>
+                    @if ($surat->penandatangan_nama)<div><dt>Penanda tangan</dt><dd>{{ $surat->penandatangan_nama }}</dd></div>@endif
+                </dl>
             @endif
 
             @if ($skl !== null)

@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\StatusLayanan;
 use App\Enums\StatusSkl;
 use App\Models\Skl;
+use App\Models\SuratKeluar;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
 
 /**
- * Halaman publik verifikasi QR SKL/E-Ijazah (SPEC §6.3). Hanya data minimum yang ditampilkan
+ * Halaman publik verifikasi QR SKL/E-Ijazah (SPEC §6.3) dan surat keluar bernomor (Fase 8, D-097). Hanya data minimum yang ditampilkan
  * (nama, NIS tersamar, unit, nomor, tanggal lulus) — tanpa tanggal lahir/NIK (UU PDP). Hanya baca.
  */
 final class VerifikasiSkl extends Controller
@@ -20,7 +22,13 @@ final class VerifikasiSkl extends Controller
             ? Skl::query()->withoutGlobalScopes()->with('unit')->where('kode_verifikasi', $kode)->first()
             : null;
 
+        // Bukan SKL → mungkin surat keluar terbit (kode QR sama formatnya).
+        $surat = $skl === null && preg_match('/^[A-Z0-9]{6,20}$/', $kode) === 1
+            ? SuratKeluar::query()->withoutGlobalScopes()->where('kode_verifikasi', $kode)->whereIn('status', [StatusLayanan::Terbit->value, StatusLayanan::Dibatalkan->value])->first()
+            : null;
+
         $status = match (true) {
+            $surat !== null => $surat->status === StatusLayanan::Dibatalkan || $surat->trashed() ? 'dicabut' : 'valid',
             $skl === null => 'tidak_ditemukan',
             $skl->status === StatusSkl::Dicabut || $skl->trashed() => 'dicabut',
             default => 'valid',
@@ -31,6 +39,7 @@ final class VerifikasiSkl extends Controller
             'status' => $status,
             'kode' => $kode,
             'skl' => $skl,
+            'surat' => $surat,
             'nisSamar' => $skl === null ? null : self::samarkan((string) ($skl->data['santri']['nis'] ?? '')),
         ]);
 

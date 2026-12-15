@@ -11,22 +11,32 @@ use App\Filament\Pages\Keuangan\PapanKendaliKeuangan;
 use App\Filament\Pages\Keuangan\TutupBuku;
 use App\Filament\Pages\Pembinaan\PresensiAsrama;
 use App\Filament\Pages\Pembinaan\SetoranHafalan;
+use App\Filament\Pages\Pesan as HalamanPesan;
 use App\Filament\Pages\PusatImpor;
 use App\Filament\Pages\RaporKelas;
 use App\Filament\Resources\AbsensiWajah\AbsensiWajahResource;
+use App\Filament\Resources\Alumni\AlumniResource;
 use App\Filament\Resources\Anggaran\AnggaranResource;
 use App\Filament\Resources\AsetTetap\AsetTetapResource;
+use App\Filament\Resources\BelProfil\BelProfilResource;
 use App\Filament\Resources\BuktiTransfer\BuktiTransferResource;
+use App\Filament\Resources\Evoting\EvotingResource;
 use App\Filament\Resources\GajiPeriode\GajiPeriodeResource;
 use App\Filament\Resources\IzinSantri\IzinSantriResource;
 use App\Filament\Resources\JurnalMengajar\JurnalMengajarResource;
 use App\Filament\Resources\KartuRfid\KartuRfidResource;
 use App\Filament\Resources\KasTransaksi\KasTransaksiResource;
+use App\Filament\Resources\LaporanKerusakan\LaporanKerusakanResource;
+use App\Filament\Resources\NotifikasiJenis\NotifikasiJenisResource;
 use App\Filament\Resources\Pelanggaran\PelanggaranResource;
 use App\Filament\Resources\Pembayaran\PembayaranResource;
+use App\Filament\Resources\Pengumuman\PengumumanResource;
 use App\Filament\Resources\PerangkatAbsen\PerangkatAbsenResource;
+use App\Filament\Resources\PerpustakaanPinjam\PerpustakaanPinjamResource;
 use App\Filament\Resources\Soal\SoalResource;
+use App\Filament\Resources\SuratKeluar\SuratKeluarResource;
 use App\Filament\Resources\Tagihan\TagihanResource;
+use App\Filament\Resources\Tiket\TiketResource;
 use App\Filament\Resources\TitipanMutasi\TitipanMutasiResource;
 use App\Filament\Resources\Ujian\UjianResource;
 use App\Filament\Resources\UksKunjungan\UksKunjunganResource;
@@ -69,6 +79,17 @@ final class Panduan
         AnggaranResource::class => ['judul' => 'Anggaran RAPBS/RKAS', 'view' => 'panduan.keuangan-anggaran'],
         KasirKoperasi::class => ['judul' => 'Kasir koperasi', 'view' => 'panduan.keuangan-kasir'],
         TitipanMutasiResource::class => ['judul' => 'Titipan lebih bayar', 'view' => 'panduan.keuangan-titipan'],
+        // Fase 8 — Komunikasi & Layanan
+        HalamanPesan::class => ['judul' => 'Pesan & grup kelas', 'view' => 'panduan.layanan-pesan'],
+        PengumumanResource::class => ['judul' => 'Pengumuman bersasaran', 'view' => 'panduan.layanan-pengumuman'],
+        TiketResource::class => ['judul' => 'Pusat Bantuan & tiket', 'view' => 'panduan.layanan-tiket'],
+        SuratKeluarResource::class => ['judul' => 'Surat keluar & verifikasi QR', 'view' => 'panduan.layanan-surat-keluar'],
+        PerpustakaanPinjamResource::class => ['judul' => 'Sirkulasi & denda perpustakaan', 'view' => 'panduan.layanan-sirkulasi'],
+        LaporanKerusakanResource::class => ['judul' => 'Laporan kerusakan via QR', 'view' => 'panduan.sarpras-kerusakan'],
+        BelProfilResource::class => ['judul' => 'Bel digital', 'view' => 'panduan.sarpras-bel'],
+        EvotingResource::class => ['judul' => 'E-voting rahasia', 'view' => 'panduan.layanan-evoting'],
+        NotifikasiJenisResource::class => ['judul' => 'Pengaturan notifikasi', 'view' => 'panduan.sistem-notifikasi'],
+        AlumniResource::class => ['judul' => 'Alumni & tracer study', 'view' => 'panduan.layanan-alumni'],
     ];
 
     /**

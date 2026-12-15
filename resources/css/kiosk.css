@@ -307,3 +307,146 @@ body.nq-k { overflow: hidden; }
 .nq-k-pesan-kotak h1 { margin: 0 0 0.75rem; font-size: 1.5rem; font-weight: 800; }
 .nq-k-pesan-kotak p { margin: 0 0 1rem; color: var(--nuqth-ink-muted); line-height: 1.6; }
 .nq-k-pesan-kotak a { color: var(--nuqth-primary); font-weight: 700; }
+
+/* ==========================================================================
+ * Layar Bel (Fase 8) — dibaca dari jarak 3–5 meter: jam raksasa, salat, riwayat.
+ * ========================================================================== */
+.nq-bel { grid-template-rows: auto 1fr auto; }
+.nq-bel-tanggal { text-align: right; font-weight: 700; font-size: clamp(1rem, 2vw, 1.35rem); }
+.nq-bel-hijriah { margin-top: .2rem; color: var(--nuqth-gold-warm); font-weight: 600; }
+
+.nq-bel-isi {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: clamp(1rem, 2vw, 1.75rem);
+    padding: clamp(1rem, 2.5vw, 2rem);
+    min-height: 0;
+}
+.nq-bel-utama {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 1rem;
+    border-radius: 1.25rem;
+    background: var(--nuqth-surface);
+    border: 1px solid var(--nuqth-border);
+}
+.nq-bel-jam {
+    font-size: clamp(5rem, 13vw, 11rem);
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    color: var(--nuqth-primary);
+}
+.nq-bel-berikut { font-size: clamp(1.1rem, 2.2vw, 1.6rem); color: var(--nuqth-ink-muted); font-weight: 600; }
+.nq-bel-dering {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem 1.5rem;
+    border-radius: 999px;
+    background: var(--nuqth-gold);
+    color: var(--on-gold); /* tinta gelap di atas emas — tidak pernah putih */
+    font-size: clamp(1.2rem, 2.4vw, 1.8rem);
+    font-weight: 800;
+    animation: nq-bel-dering 900ms var(--nq-ease) infinite alternate;
+}
+.nq-bel-dering[hidden] { display: none; }
+@keyframes nq-bel-dering { from { transform: scale(1); } to { transform: scale(1.04); } }
+
+.nq-bel-panel {
+    min-height: 0;
+    overflow: hidden;
+    padding: 1.25rem 1.5rem;
+    border-radius: 1.25rem;
+    background: var(--nuqth-surface);
+    border: 1px solid var(--nuqth-border);
+}
+.nq-bel-panel h2 { margin: 0 0 .75rem; font-size: 1.15rem; color: var(--nuqth-primary); }
+.nq-bel-salat, .nq-bel-riwayat { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.nq-bel-salat li, .nq-bel-riwayat li {
+    display: flex;
+    align-items: baseline;
+    gap: .75rem;
+    padding: .5rem .75rem;
+    border-radius: .6rem;
+    font-size: clamp(1rem, 1.8vw, 1.35rem);
+}
+.nq-bel-salat li { justify-content: space-between; }
+.nq-bel-salat b, .nq-bel-riwayat b { font-variant-numeric: tabular-nums; font-weight: 800; }
+.nq-bel-salat li.nq-bel-aktif { background: var(--nuqth-primary); color: var(--on-primary); }
+.nq-bel-riwayat em { margin-left: auto; font-size: .8em; font-style: normal; color: var(--nuqth-ink-muted); }
+.nq-bel-kosong { color: var(--nuqth-ink-muted); }
+.nq-bel-ket { margin: .75rem 0 0; font-size: .85rem; color: var(--nuqth-ink-muted); }
+
+.nq-bel-ticker {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: var(--nuqth-ink);
+    color: #fff;
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+.nq-bel-ticker-label {
+    flex: none;
+    padding: .8rem 1.25rem;
+    background: var(--nuqth-gold);
+    color: var(--on-gold);
+    font-weight: 800;
+}
+.nq-bel-ticker-isi { flex: 1; overflow: hidden; white-space: nowrap; }
+.nq-bel-ticker-isi span { display: inline-block; padding-left: 100%; animation: nq-bel-jalan 40s linear infinite; }
+@keyframes nq-bel-jalan { to { transform: translateX(-100%); } }
+
+.nq-bel-luring {
+    position: fixed;
+    left: 50%;
+    bottom: 4.5rem;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: .6rem 1.2rem;
+    border-radius: 999px;
+    background: var(--status-warn);
+    color: var(--on-warn);
+    font-weight: 700;
+}
+.nq-bel-luring[hidden] { display: none; }
+
+@media (max-width: 900px) {
+    .nq-bel-isi { grid-template-columns: 1fr; overflow: auto; }
+}
+
+/* ==========================================================================
+ * Kiosk Buku Tamu (Fase 8)
+ * ========================================================================== */
+.nq-tamu { overflow: auto; padding: clamp(1rem, 3vw, 2.5rem); max-width: 56rem; width: 100%; margin: 0 auto; }
+.nq-tamu h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); color: var(--nuqth-primary); }
+.nq-tamu-sub { margin: .35rem 0 1.5rem; color: var(--nuqth-ink-muted); font-size: 1.05rem; }
+.nq-tamu-form { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; }
+.nq-tamu-form label { display: grid; gap: .4rem; font-weight: 700; font-size: 1rem; }
+.nq-tamu-form input {
+    min-height: 3.25rem;
+    padding: 0 1rem;
+    border: 1.5px solid var(--nuqth-border);
+    border-radius: var(--nuqth-radius-control);
+    background: var(--nuqth-surface);
+    color: var(--nuqth-ink);
+    font: inherit;
+    font-weight: 500;
+    font-size: 1.1rem;
+    transition: border-color var(--nq-dur-1) var(--nq-ease);
+}
+.nq-tamu-form input:focus { outline: none; border-color: var(--nuqth-primary); box-shadow: 0 0 0 3px var(--nuqth-primary-soft); }
+.nq-tamu-lebar { grid-column: 1 / -1; }
+.nq-tamu-pesan { min-height: 1.5rem; margin-top: 1rem; font-size: 1.15rem; font-weight: 700; }
+.nq-tamu-pesan[data-keadaan='ok'] { color: var(--status-ok); }
+.nq-tamu-pesan[data-keadaan='gagal'] { color: var(--status-danger); }
+@media (max-width: 640px) { .nq-tamu-form { grid-template-columns: 1fr; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .nq-bel-dering, .nq-bel-ticker-isi span { animation: none; }
+    .nq-bel-ticker-isi { white-space: normal; }
+    .nq-bel-ticker-isi span { padding-left: 0; }
+}

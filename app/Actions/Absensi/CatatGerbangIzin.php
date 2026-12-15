@@ -12,6 +12,7 @@ use App\Enums\JenisPersetujuanData;
 use App\Enums\StatusIzinSantri;
 use App\Models\IzinSantri;
 use App\Queries\PersetujuanBerlaku;
+use App\Support\Notifikasi\Peristiwa;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -80,6 +81,7 @@ final class CatatGerbangIzin extends Action
             : ['status' => StatusIzinSantri::Kembali, 'aktual_kembali' => now(), 'petugas_kembali_id' => $actor->userId, 'lat_kembali' => $input['lat'] ?? null, 'lng_kembali' => $input['lng'] ?? null];
 
         [$before, $after] = $this->ubahModel($izin, $data);
+        Peristiwa::izin($izin, $keluar);
 
         $terlambat = $izin->menitTerlambat();
         $peringatan = [...(! $keluar && $terlambat > 0 ? ["{$izin->santri->nama} terlambat kembali {$terlambat} menit."] : []), ...$peringatanGps];

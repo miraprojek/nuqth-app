@@ -47,4 +47,18 @@ return [
         'callback_token' => env('XENDIT_CALLBACK_TOKEN'),
     ],
 
+    // AI Pusat Bantuan (Fase 8, D-099). Kunci hanya di .env; kosong = jawaban dari artikel KB saja.
+    'ai' => [
+        'driver' => env('AI_DRIVER', 'kb'),
+        'api_key' => env('AI_API_KEY'),
+        'model' => env('AI_MODEL'),
+        'base_url' => env('AI_BASE_URL'),
+    ],
+
+    // Web Push VAPID (Fase 8, D-095). Buat dengan `php artisan notifikasi:vapid`.
+    'webpush' => [
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+    ],
+
 ];

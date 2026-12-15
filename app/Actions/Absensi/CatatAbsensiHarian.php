@@ -10,6 +10,7 @@ use App\Agent\Risk;
 use App\Models\AbsensiHarian;
 use App\Models\Kelas;
 use App\Support\AksesUnit;
+use App\Support\Notifikasi\Peristiwa;
 use Carbon\CarbonImmutable;
 
 /**
@@ -85,6 +86,8 @@ final class CatatAbsensiHarian extends Action
             $input['entri'],
             $actor,
         );
+
+        Peristiwa::absensi('absensi_harian', $input['entri'], $tanggal->toDateString());
 
         return $this->hasilAbsensi($hasil, $kelas, $tanggal, "Absensi harian kelas {$kelas->nama}");
     }

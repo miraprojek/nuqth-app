@@ -77,6 +77,27 @@ return [
             'description' => 'Menu harian, jumlah porsi, catatan alergi.',
             'default' => false,
         ],
+        // Fase 8 (Komunikasi & Layanan).
+        'perpustakaan' => [
+            'label' => 'Perpustakaan',
+            'description' => 'Katalog, eksemplar berbarcode, sirkulasi, denda otomatis, buku digital.',
+            'default' => true,
+        ],
+        'evoting' => [
+            'label' => 'E-Voting',
+            'description' => 'Pemilihan ketua OSIS/organisasi: satu pemilih satu suara, rahasia.',
+            'default' => true,
+        ],
+        'bel_digital' => [
+            'label' => 'Bel Digital',
+            'description' => 'Profil bel reguler/Ramadhan/ujian, jadwal per hari, layar bel/kiosk.',
+            'default' => true,
+        ],
+        'alumni' => [
+            'label' => 'Alumni & Tracer Study',
+            'description' => 'Direktori alumni, info lowongan/beasiswa, tracer study bertoken.',
+            'default' => true,
+        ],
     ],
 
     /*
@@ -144,6 +165,26 @@ return [
         'koperasi.batas_belanja_harian' => 50000, // rupiah per santri per hari; 0 = tanpa batas (bisa ditimpa per santri)
         'bos.batas_honor_persen_negeri' => 20, // batas belanja honor dari Dana BOS (persen pagu), dapat disesuaikan juknis terbaru
         'bos.batas_honor_persen_swasta' => 40,
+
+        // Notifikasi (Fase 8, SPEC §10, D-093…). Jam tenang: pesan prioritas normal ditunda sampai jam selesai.
+        'notifikasi.jam_tenang_mulai' => '21:00',
+        'notifikasi.jam_tenang_selesai' => '05:00',
+        'notifikasi.maks_percobaan' => 5,
+        'notifikasi.wa_mode_uji' => false, // semua WA dialihkan ke nomor uji
+        'notifikasi.wa_nomor_uji' => '',
+        'notifikasi.wa_contoh_per_hari' => 3, // maks contoh per jenis per hari dalam mode uji
+
+        // Komunikasi & layanan (Fase 8).
+        'pesan.jam_kirim_mulai' => '05:00', // chat di luar jam ini ditolak (pemegang pesan.moderasi dikecualikan)
+        'pesan.jam_kirim_selesai' => '21:00',
+        'bantuan.ambang_yakin' => 0.35, // skor kecocokan KB minimal agar jawaban AI ditandai "yakin"
+        'perpustakaan.denda_per_hari' => 500, // rupiah per eksemplar per hari terlambat
+        'perpustakaan.lama_pinjam_hari' => 7,
+        'perpustakaan.maks_pinjam' => 3,
+        'salat.lintang' => -6.2, // koordinat pondok untuk jadwal salat di layar bel
+        'salat.bujur' => 106.816,
+        'salat.ihtiyat_menit' => 2,
+        'tracer.masa_berlaku_hari' => 60,
     ],
 
     /*

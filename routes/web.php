@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\HalamanAman;
 use App\Http\Controllers\KembaliDariMasukSebagai;
+use App\Http\Controllers\LayananPublik;
 use App\Http\Controllers\Perangkat\ApiPerangkat;
 use App\Http\Controllers\Perangkat\LayarKiosk;
+use App\Http\Controllers\Perangkat\LayarLayanan;
 use App\Http\Controllers\VerifikasiSkl;
 use App\Http\Controllers\WebhookPembayaran;
 use App\Livewire\Cbt\Kerjakan as CbtKerjakan;
@@ -31,7 +33,22 @@ Route::prefix('kiosk')->middleware(['perangkat', 'throttle:perangkat'])->name('k
     Route::post('wajah', [ApiPerangkat::class, 'wajah'])->name('wajah');
 });
 
-// Verifikasi QR SKL/E-Ijazah (SPEC §6.3) — publik, hanya data minimum.
+// Layar Bel & kiosk Buku Tamu (Fase 8): diaktifkan seperti kiosk (cookie perangkat).
+Route::get('/layar-bel', [LayarLayanan::class, 'bel'])->name('layar-bel');
+Route::get('/layar-bel/status', [LayarLayanan::class, 'status'])->middleware(['perangkat', 'throttle:perangkat'])->name('layar-bel.status');
+Route::get('/buku-tamu/kiosk', [LayarLayanan::class, 'bukuTamu'])->name('buku-tamu.kiosk');
+Route::post('/buku-tamu/kiosk', [LayarLayanan::class, 'catatTamu'])->middleware(['perangkat', 'throttle:perangkat'])->name('buku-tamu.kiosk.catat');
+
+// Layanan publik Fase 8 (SPEC §11): lapor kerusakan via QR ruang, tracer study bertoken, bilik e-voting berkode.
+Route::get('/lapor/{kode}', [LayananPublik::class, 'laporForm'])->middleware('throttle:30,1')->name('lapor.form');
+Route::post('/lapor/{kode}', [LayananPublik::class, 'laporKirim'])->middleware('throttle:5,10')->name('lapor.kirim');
+Route::get('/tracer/{token}', [LayananPublik::class, 'tracerForm'])->middleware('throttle:30,1')->name('tracer.isi');
+Route::post('/tracer/{token}', [LayananPublik::class, 'tracerKirim'])->middleware('throttle:10,10')->name('tracer.kirim');
+Route::get('/e-voting', [LayananPublik::class, 'evoting'])->name('evoting.publik');
+Route::post('/e-voting/cek', [LayananPublik::class, 'evotingCek'])->middleware('throttle:10,1')->name('evoting.cek');
+Route::post('/e-voting/pilih', [LayananPublik::class, 'evotingPilih'])->middleware('throttle:10,1')->name('evoting.pilih');
+
+// Verifikasi QR SKL/E-Ijazah (SPEC §6.3) & surat keluar (Fase 8) — publik, hanya data minimum.
 Route::get('/verifikasi/{kode}', VerifikasiSkl::class)->middleware('throttle:30,1')->name('verifikasi.skl');
 
 // CBT santri (SPEC §6.3, D-060): tanpa akun; NIS + kode akses + token ujian.

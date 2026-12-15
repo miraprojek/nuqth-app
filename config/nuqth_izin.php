@@ -369,6 +369,59 @@ return [
             'aksi' => ['view' => 'Lihat outlet, stok & laporan', 'kasir' => 'Transaksi di Kasir POS', 'kelola' => 'Kelola outlet, produk, stok & batas belanja',
                 'topup_ajukan' => 'Ajukan top-up saldo santri', 'topup_verifikasi' => 'Verifikasi top-up saldo'],
         ],
+        // Fase 8 — Komunikasi & Layanan.
+        'notifikasi' => [
+            'label' => 'Notifikasi & Integrasi WhatsApp',
+            'aksi' => ['view' => 'Lihat antrean & log notifikasi', 'kelola' => 'Atur jenis notifikasi, perangkat WA, mode uji'],
+        ],
+        'pengumuman' => [
+            'label' => 'Pengumuman',
+            'aksi' => ['view' => 'Lihat', 'create' => 'Buat & ubah draf', 'publish' => 'Terbitkan/kirim'],
+        ],
+        'pesan' => [
+            'label' => 'Pesan & Chat',
+            'aksi' => ['kirim' => 'Kirim pesan pribadi', 'grup' => 'Kelola grup kelas', 'moderasi' => 'Moderasi pesan & laporan'],
+        ],
+        'tiket' => [
+            'label' => 'Pusat Bantuan',
+            'aksi' => ['view' => 'Lihat semua tiket', 'ajukan' => 'Ajukan tiket', 'tangani' => 'Tangani & jawab tiket', 'kb' => 'Kelola artikel KB'],
+        ],
+        'surat' => [
+            'label' => 'Persuratan',
+            'aksi' => ['view' => 'Lihat', 'masuk' => 'Catat surat masuk', 'disposisi' => 'Disposisi', 'keluar' => 'Buat & terbitkan surat keluar', 'template' => 'Kelola templat'],
+        ],
+        'rapat' => [
+            'label' => 'Rapat',
+            'aksi' => ['view' => 'Lihat', 'kelola' => 'Jadwalkan, undang, notulen'],
+        ],
+        'survei' => [
+            'label' => 'Survei',
+            'aksi' => ['view' => 'Lihat hasil', 'kelola' => 'Buat & buka/tutup', 'isi' => 'Mengisi survei'],
+        ],
+        'evoting' => [
+            'label' => 'E-Voting',
+            'aksi' => ['view' => 'Lihat', 'kelola' => 'Kelola pemilihan & hitung suara', 'pilih' => 'Memberikan suara'],
+        ],
+        'buku_tamu' => [
+            'label' => 'Buku Tamu',
+            'aksi' => ['view' => 'Lihat', 'catat' => 'Catat tamu'],
+        ],
+        'perpustakaan' => [
+            'label' => 'Perpustakaan',
+            'aksi' => ['view' => 'Lihat katalog', 'sirkulasi' => 'Pinjam/kembali & denda', 'kelola' => 'Kelola katalog & eksemplar'],
+        ],
+        'sarpras' => [
+            'label' => 'Sarana & Prasarana',
+            'aksi' => ['view' => 'Lihat', 'lapor' => 'Lapor kerusakan', 'pinjam' => 'Ajukan peminjaman', 'kelola' => 'Kelola inventaris, laporan, peminjaman & pemeliharaan'],
+        ],
+        'bel' => [
+            'label' => 'Bel Digital',
+            'aksi' => ['view' => 'Lihat', 'kelola' => 'Kelola profil, jadwal & suara', 'bunyikan' => 'Bunyikan bel manual'],
+        ],
+        'alumni' => [
+            'label' => 'Alumni',
+            'aksi' => ['view' => 'Lihat', 'kelola' => 'Kelola alumni & info', 'tracer' => 'Kirim tracer study'],
+        ],
     ],
 
     /*
@@ -401,7 +454,9 @@ return [
                 'komponen_nilai.*', 'nilai.view', 'bank_soal.view', 'ujian.view', 'tugas.view', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.*',
                 'tahfidz.*', 'asrama.*', 'bk.view', 'bk.kategori', 'uks.view', 'kesiswaan.*', 'ekskul.*',
                 'tagihan.view', 'pembayaran.view',
-                'cuti.view', 'cuti.ajukan', 'cuti.kelola'],
+                'cuti.view', 'cuti.ajukan', 'cuti.kelola',
+                'notifikasi.*', 'pengumuman.*', 'pesan.*', 'tiket.*', 'surat.*', 'rapat.*', 'survei.*', 'evoting.*', 'buku_tamu.*',
+                'perpustakaan.view', 'sarpras.*', 'bel.*', 'alumni.*'],
         ],
         'mudir' => [
             'label' => 'Mudir / Pimpinan',
@@ -409,7 +464,8 @@ return [
             'panel' => true,
             'istimewa' => true,
             'izin' => ['*.view', 'unit.akses_semua', 'absensi_wajah.mandiri', 'absensi_wajah.putuskan', 'bk.kirim',
-                'keuangan.laporan', 'keuangan.persetujuan', 'keuangan.tutup_buku_setujui', 'pembatalan.setujui', 'anggaran.sahkan', 'cuti.setujui'],
+                'keuangan.laporan', 'keuangan.persetujuan', 'keuangan.tutup_buku_setujui', 'pembatalan.setujui', 'anggaran.sahkan', 'cuti.setujui',
+                'surat.disposisi', 'rapat.kelola', 'pengumuman.publish', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'wakil_kurikulum' => [
             'label' => 'Wakil Bidang Kurikulum',
@@ -418,7 +474,7 @@ return [
             'izin' => ['unit.view', 'tahun_ajaran.view', 'kalender.*', 'santri.view', 'pegawai.view', 'kelas.*', 'mapel.*', 'jadwal.*', 'ruang.view', 'kenaikan_kelas.run',
                 'absensi.view', 'absensi.koreksi', 'jurnal.*', 'piket.*', 'keamanan_kelas.view', 'absensi_pegawai.view', 'absensi_wajah.mandiri',
                 'komponen_nilai.*', 'nilai.*', 'bank_soal.*', 'ujian.*', 'tugas.*', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.view', 'skl.terbitkan',
-                'tahfidz.view', 'tahfidz.target', 'tahfidz.btq', 'tahfidz.cetak', 'ekskul.view', 'cuti.ajukan'],
+                'tahfidz.view', 'tahfidz.target', 'tahfidz.btq', 'tahfidz.cetak', 'ekskul.view', 'cuti.ajukan', 'pengumuman.view', 'pengumuman.create', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'wakil_kesiswaan' => [
             'label' => 'Wakil Bidang Kesiswaan',
@@ -427,19 +483,21 @@ return [
             'izin' => ['unit.view', 'tahun_ajaran.view', 'kalender.view', 'santri.view', 'santri.update', 'santri.cetak', 'wali.view', 'wali.update', 'kelas.view', 'mutasi.view',
                 'absensi.view', 'absensi.koreksi', 'izin_santri.*', 'piket.view', 'keamanan_kelas.*',
                 'absensi_wajah.mandiri', 'rfid.view', 'kedatangan.*', 'persetujuan_data.*',
-                'tahfidz.view', 'asrama.*', 'bk.*', 'konseling.view', 'uks.view', 'kesiswaan.*', 'ekskul.*', 'bsan.*', 'cuti.ajukan'],
+                'tahfidz.view', 'asrama.*', 'bk.*', 'konseling.view', 'uks.view', 'kesiswaan.*', 'ekskul.*', 'bsan.*', 'cuti.ajukan',
+                'pengumuman.view', 'pengumuman.create', 'pesan.moderasi', 'evoting.*', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'wakil_sarpras' => [
             'label' => 'Wakil Bidang Sarpras',
             'panel' => true,
             'istimewa' => true,
-            'izin' => ['unit.view', 'kalender.view', 'ruang.*', 'absensi_wajah.mandiri', 'cuti.ajukan'],
+            'izin' => ['unit.view', 'kalender.view', 'ruang.*', 'absensi_wajah.mandiri', 'cuti.ajukan', 'sarpras.*', 'bel.*', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'wakil_humas' => [
             'label' => 'Wakil Bidang Humas',
             'panel' => true,
             'istimewa' => true,
-            'izin' => ['unit.view', 'kalender.view', 'santri.view', 'wali.view', 'absensi_wajah.mandiri', 'cuti.ajukan'],
+            'izin' => ['unit.view', 'kalender.view', 'santri.view', 'wali.view', 'absensi_wajah.mandiri', 'cuti.ajukan',
+                'pengumuman.*', 'pesan.*', 'survei.*', 'buku_tamu.*', 'alumni.*', 'surat.view', 'surat.masuk', 'surat.keluar', 'tiket.*', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'ustadz' => [
             'label' => 'Ustadz',
@@ -449,7 +507,7 @@ return [
             'izin' => ['kalender.view', 'santri.view_kelas', 'kelas.view', 'mapel.view', 'jadwal.view',
                 'absensi.view', 'absensi.catat_sesi', 'jurnal.view', 'jurnal.isi', 'piket.view', 'keamanan_kelas.lapor', 'absensi_wajah.mandiri',
                 'nilai.input', 'nilai.finalkan', 'nilai.remedial', 'bank_soal.*', 'ujian.view', 'ujian.kelola', 'ujian.awasi', 'ujian.koreksi', 'tugas.*',
-                'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'bk.catat', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi', 'cuti.ajukan'],
+                'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'bk.catat', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'wali_kelas' => [
             'label' => 'Wali Kelas',
@@ -460,7 +518,8 @@ return [
                 'izin_santri.view', 'izin_santri.create', 'piket.view', 'keamanan_kelas.lapor', 'absensi_wajah.mandiri',
                 'nilai.input', 'nilai.finalkan', 'nilai.remedial', 'bank_soal.*', 'ujian.view', 'ujian.kelola', 'ujian.awasi', 'ujian.koreksi', 'tugas.*',
                 'rapor.view', 'rapor.wali_kelas', 'rapor.cetak',
-                'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'tahfidz.cetak', 'bk.view', 'bk.catat', 'kesiswaan.view', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi', 'cuti.ajukan'],
+                'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'tahfidz.cetak', 'bk.view', 'bk.catat', 'kesiswaan.view', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi', 'cuti.ajukan',
+                'pesan.grup', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'musyrif' => [
             'label' => 'Musyrif / Pembina Asrama',
@@ -469,20 +528,20 @@ return [
             'izin' => ['kalender.view', 'santri.view', 'wali.view',
                 'absensi.view', 'izin_santri.view', 'izin_santri.create', 'izin_santri.gerbang',
                 'absensi_wajah.mandiri', 'rfid.view', 'kedatangan.*', 'persetujuan_data.*',
-                'tahfidz.view', 'asrama.view', 'asrama.presensi', 'asrama.kejadian', 'bk.catat', 'kesiswaan.kebiasaan', 'cuti.ajukan'],
+                'tahfidz.view', 'asrama.view', 'asrama.presensi', 'asrama.kejadian', 'bk.catat', 'kesiswaan.kebiasaan', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'konselor' => [
             'label' => 'Konselor / BK',
             'panel' => true,
             'istimewa' => false,
             'izin' => ['kalender.view', 'santri.view', 'wali.view', 'absensi.view', 'keamanan_kelas.view', 'keamanan_kelas.tindak_lanjut', 'absensi_wajah.mandiri',
-                'asrama.view', 'bk.*', 'konseling.*', 'kesiswaan.view', 'ekskul.view', 'bsan.*', 'cuti.ajukan'],
+                'asrama.view', 'bk.*', 'konseling.*', 'kesiswaan.view', 'ekskul.view', 'bsan.*', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'petugas_uks' => [
             'label' => 'Petugas UKS',
             'panel' => true,
             'istimewa' => false,
-            'izin' => ['kalender.view', 'santri.view', 'izin_santri.view', 'izin_santri.create', 'absensi_wajah.mandiri', 'uks.*', 'asrama.view', 'cuti.ajukan'],
+            'izin' => ['kalender.view', 'santri.view', 'izin_santri.view', 'izin_santri.create', 'absensi_wajah.mandiri', 'uks.*', 'asrama.view', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'bendahara' => [
             'label' => 'Bendahara / Keuangan',
@@ -491,45 +550,45 @@ return [
             'izin' => ['unit.view', 'unit.akses_semua', 'tahun_ajaran.view', 'kalender.view', 'santri.view', 'wali.view', 'pegawai.view', 'pegawai.lihat_rekening', 'absensi_wajah.mandiri',
                 'keuangan.view', 'keuangan.laporan', 'keuangan.akun', 'keuangan.jurnal', 'keuangan.tutup_buku', 'tagihan.*', 'pembayaran.*', 'kas.*', 'pembatalan.ajukan',
                 'gaji.*', 'cuti.view', 'cuti.ajukan', 'utang.*', 'aset.*', 'anggaran.view', 'anggaran.kelola', 'bos.*', 'pajak.*', 'tabungan.*', 'donasi.*',
-                'koperasi.view', 'koperasi.kelola', 'koperasi.topup_verifikasi'],
+                'koperasi.view', 'koperasi.kelola', 'koperasi.topup_verifikasi', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'kasir_koperasi' => [
             'label' => 'Kasir Koperasi',
             'panel' => true,
             'istimewa' => false,
-            'izin' => ['absensi_wajah.mandiri', 'koperasi.view', 'koperasi.kasir', 'cuti.ajukan'],
+            'izin' => ['absensi_wajah.mandiri', 'koperasi.view', 'koperasi.kasir', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'pustakawan' => [
             'label' => 'Pustakawan',
             'panel' => true,
             'istimewa' => false,
-            'izin' => ['kalender.view', 'absensi_wajah.mandiri', 'cuti.ajukan'],
+            'izin' => ['kalender.view', 'absensi_wajah.mandiri', 'cuti.ajukan', 'perpustakaan.*', 'buku_tamu.view', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'tendik' => [
             'label' => 'Tendik / Staf',
             'panel' => true,
             'istimewa' => false,
-            'izin' => ['kalender.view', 'absensi_wajah.mandiri', 'cuti.ajukan'],
+            'izin' => ['kalender.view', 'absensi_wajah.mandiri', 'cuti.ajukan', 'buku_tamu.*', 'surat.view', 'surat.masuk', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'santri' => [
             'label' => 'Santri',
             'istilah' => 'santri',
             'panel' => false,
             'istimewa' => false,
-            'izin' => [],
+            'izin' => ['pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih', 'perpustakaan.view'],
         ],
         'wali_santri' => [
             'label' => 'Wali Santri',
             'istilah' => 'wali',
             'panel' => false,
             'istimewa' => false,
-            'izin' => ['koperasi.topup_ajukan'],
+            'izin' => ['koperasi.topup_ajukan', 'pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih'],
         ],
         'alumni' => [
             'label' => 'Alumni',
             'panel' => false,
             'istimewa' => false,
-            'izin' => [],
+            'izin' => ['pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih'],
         ],
     ],
 

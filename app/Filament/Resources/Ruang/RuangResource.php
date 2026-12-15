@@ -12,6 +12,7 @@ use App\Filament\Support\Pilihan;
 use App\Models\Ruang;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -22,6 +23,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection;
 use UnitEnum;
 
 /** Ruang kelas (minimal, diperluas modul Sarpras — D-027). */
@@ -66,9 +68,21 @@ class RuangResource extends Resource
                 TextColumn::make('nama')->label('Nama')->searchable(),
                 TextColumn::make('unit.nama')->label('Unit')->placeholder('Bersama'),
                 TextColumn::make('kapasitas')->label('Kapasitas')->placeholder('—'),
+                TextColumn::make('kode_lapor')->label('Kode lapor (QR)')->fontFamily('mono')->copyable()->toggleable(isToggledHiddenByDefault: true)
+                    ->visible(fn (): bool => Aksi::bisa('sarpras.kelola')),
             ])
             ->filters([
                 SelectFilter::make('unit_id')->label('Unit')->options(fn (): array => Pilihan::unit()),
+            ])
+            ->headerActions([
+                Action::make('labelQr')->label('Cetak label QR lapor')->icon(Heroicon::OutlinedQrCode)->color('gray')
+                    ->visible(fn (): bool => Aksi::bisa('sarpras.kelola'))
+                    ->url(fn (): string => route('filament.admin.layanan.label-ruang'), shouldOpenInNewTab: true),
+            ])
+            ->toolbarActions([
+                BulkAction::make('labelTerpilih')->label('Label QR ruang terpilih')->icon(Heroicon::OutlinedQrCode)
+                    ->visible(fn (): bool => Aksi::bisa('sarpras.kelola'))
+                    ->action(fn (Collection $records) => redirect()->away(route('filament.admin.layanan.label-ruang', ['ruang' => implode(',', $records->modelKeys())]))),
             ])
             ->recordActions([
                 EditAction::make(),

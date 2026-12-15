@@ -55,8 +55,8 @@ final class LayarKiosk extends Controller
         // tidak ikut pada rantai redirect lintas situs. Halaman ini berpindah sendiri (navigasi satu situs).
         return response()->view('kiosk.pesan', [
             'judul' => 'Kiosk aktif',
-            'pesan' => "Tablet ini sekarang menjadi {$perangkat->nama}. Membuka layar absen…",
-            'lanjut' => route('kiosk'),
+            'pesan' => "Tablet ini sekarang menjadi {$perangkat->nama}. Membuka layar…",
+            'lanjut' => route($perangkat->jenis->ruteLayar()),
         ])->withCookie($cookie);
     }
 

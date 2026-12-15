@@ -10,6 +10,7 @@ use App\Agent\Actor;
 use App\Agent\Risk;
 use App\Enums\StatusSuratPanggilan;
 use App\Models\SuratPanggilan;
+use App\Support\Notifikasi\Peristiwa;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -60,6 +61,7 @@ final class TerbitkanSuratPanggilan extends Action
         }
 
         $this->terbitkan($surat, $actor->userId);
+        Peristiwa::suratPanggilan($surat);
 
         return ActionResult::ok(
             data: ['id' => $surat->id, 'nomor' => $surat->nomor],

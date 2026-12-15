@@ -3,8 +3,14 @@
 use App\Actions\Absensi\HapusFotoBuktiKedaluwarsa;
 use App\Actions\Akademik\Ujian\SelesaikanUjian;
 use App\Actions\Keuangan\SusutkanAsetBulanan;
+use App\Actions\Sarpras\Bel\ProsesBelTerjadwal;
+use App\Actions\Sistem\KirimPengingatTagihan;
+use App\Actions\Sistem\KirimRingkasanKebiasaan;
+use App\Actions\Sistem\TayangkanPengumumanTerjadwal;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
+use App\Support\Notifikasi\PengirimOutbox;
+use App\Support\Notifikasi\WebPush;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -43,3 +49,48 @@ Artisan::command('keuangan:susutkan {tahun?} {bulan?}', function (?string $tahun
 })->purpose('Susutkan aset tetap untuk satu bulan (bawaan: bulan lalu)');
 
 Schedule::command('keuangan:susutkan')->monthlyOn(1, '01:30');
+
+// Fase 8: mesin notifikasi (D-093). Outbox dikirim setelah commit lewat job; penjadwal ini jaring pengaman
+// untuk baris tertunda (jam tenang, retry eksponensial, rate limit perangkat).
+Artisan::command('notifikasi:proses', function (PengirimOutbox $pengirim) {
+    $h = $pengirim->proses();
+    $this->info("Terkirim {$h['terkirim']}, gagal {$h['gagal']}, ditunda {$h['ditunda']}.");
+})->purpose('Kirim antrean notifikasi (WA/Push/Email/In-App) yang jatuh tempo');
+
+Schedule::command('notifikasi:proses')->everyMinute()->withoutOverlapping();
+
+Artisan::command('notifikasi:vapid', function () {
+    $kunci = WebPush::buatKunci();
+    $this->line('Tambahkan ke .env (kunci privat jangan dibagikan):');
+    $this->line('VAPID_PUBLIC_KEY='.$kunci['public']);
+    $this->line('VAPID_PRIVATE_KEY='.$kunci['private']);
+})->purpose('Buat pasangan kunci VAPID untuk Web Push');
+
+Artisan::command('notifikasi:pengingat-tagihan {tanggal?}', function (?string $tanggal = null) {
+    $hasil = app(ActionRunner::class)->run(app(KirimPengingatTagihan::class), Actor::system(), array_filter(['tanggal' => $tanggal]));
+    $this->info((string) $hasil->message);
+})->purpose('Pengingat tagihan H-3, jatuh tempo, dan H+7 ke wali');
+
+Schedule::command('notifikasi:pengingat-tagihan')->dailyAt('08:00');
+
+Artisan::command('notifikasi:kebiasaan {tanggal?}', function (?string $tanggal = null) {
+    $hasil = app(ActionRunner::class)->run(app(KirimRingkasanKebiasaan::class), Actor::system(), array_filter(['tanggal' => $tanggal]));
+    $this->info((string) $hasil->message);
+})->purpose('Ringkasan 7 kebiasaan harian ke wali');
+
+Schedule::command('notifikasi:kebiasaan')->dailyAt('18:30');
+
+Artisan::command('pengumuman:tayangkan', function () {
+    $hasil = app(ActionRunner::class)->run(app(TayangkanPengumumanTerjadwal::class), Actor::system());
+    $this->info((string) $hasil->message);
+})->purpose('Tayangkan pengumuman terjadwal & turunkan yang kedaluwarsa');
+
+Schedule::command('pengumuman:tayangkan')->everyMinute()->withoutOverlapping();
+
+// Fase 8: bel digital — dicatat tiap menit; Layar Bel juga memicu saat polling (cadangan bila cron mati).
+Artisan::command('bel:proses', function () {
+    $hasil = app(ActionRunner::class)->run(app(ProsesBelTerjadwal::class), Actor::system());
+    $this->info((string) $hasil->message);
+})->purpose('Catat bel terjadwal yang jatuh tempo');
+
+Schedule::command('bel:proses')->everyMinute()->withoutOverlapping();

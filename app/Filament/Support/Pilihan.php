@@ -9,6 +9,8 @@ use App\Models\Ruang;
 use App\Models\Santri;
 use App\Models\TahunAjaran;
 use App\Models\Unit;
+use App\Models\User;
+use App\Support\Peran;
 use Filament\Forms\Components\Select;
 
 /**
@@ -97,5 +99,23 @@ final class Pilihan
             ->get()
             ->mapWithKeys(fn (Ruang $r): array => [$r->id => "{$r->kode} — {$r->nama}"])
             ->all();
+    }
+
+    /** Pengguna aktif sebagai Select berpencarian (tanpa memuat semua akun). */
+    public static function pengguna(string $nama, string $label, bool $banyak = false): Select
+    {
+        $select = Select::make($nama)->label($label)->searchable()
+            ->getSearchResultsUsing(fn (string $cari): array => User::query()->where('status', User::STATUS_AKTIF)
+                ->where('name', 'like', '%'.$cari.'%')->orderBy('name')->limit(30)->pluck('name', 'id')->all());
+
+        return $banyak
+            ? $select->multiple()->getOptionLabelsUsing(fn (array $values): array => User::query()->whereIn('id', $values)->pluck('name', 'id')->all())
+            : $select->getOptionLabelUsing(fn (mixed $value): ?string => User::query()->whereKey($value)->value('name'));
+    }
+
+    /** @return array<string, string> slug peran => label (istilah dari pengaturan) */
+    public static function peran(): array
+    {
+        return collect(array_keys(Peran::bawaan()))->mapWithKeys(fn (string $slug): array => [$slug => Peran::label($slug)])->all();
     }
 }
