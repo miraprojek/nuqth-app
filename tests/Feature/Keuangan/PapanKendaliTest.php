@@ -66,18 +66,18 @@ function lampu(string $kunci): HasilPemeriksaan
     return app(PapanKendali::class)->periksa($kunci);
 }
 
-it('data sehat: ke-28 pemeriksaan hijau, masing-masing berjudul, berkategori, dan berpesan', function () {
+it('data sehat: ke-35 pemeriksaan hijau, masing-masing berjudul, berkategori, dan berpesan', function () {
     papanHijau();
     $hasil = app(PapanKendali::class)->jalankan(true);
 
-    expect($hasil)->toHaveCount(28)
+    expect($hasil)->toHaveCount(35)
         ->and(count(PapanKendali::PEMERIKSAAN))->toBeGreaterThanOrEqual(25);
 
     foreach ($hasil as $h) {
         expect($h->lampu)->toBe(Lampu::Hijau, "{$h->kunci}: {$h->pesan}")
             ->and($h->judul)->not->toBe('')
             ->and($h->pesan)->not->toBe('')
-            ->and($h->kategori)->toBeIn(['Integritas jurnal', 'Kas & bank', 'Piutang & pembayaran', 'Persetujuan & tutup buku']);
+            ->and($h->kategori)->toBeIn(['Integritas jurnal', 'Kas & bank', 'Piutang & pembayaran', 'Persetujuan & tutup buku', 'Modul lanjutan']);
     }
 });
 
@@ -137,6 +137,18 @@ dataset('kerusakan', [
     'november belum ditutup' => ['periode_lalu_ditutup', Lampu::Kuning, fn () => DB::table('periode_akuntansi')->insert(['tahun' => 2026, 'bulan' => 11, 'status' => 'terbuka', 'created_at' => now(), 'updated_at' => now()])],
     'tahun 2025 belum ditutup' => ['tahun_lalu_ditutup', Lampu::Kuning, fn () => jurnalMentah('2025-06-01', [['5202', 10_000, 0], ['1101', 0, 10_000]])],
     'saldo awal belum diposting' => ['saldo_awal', Lampu::Kuning, fn () => DB::table('jurnal')->where('sumber', 'saldo_awal')->update(['sumber' => 'manual'])],
+    // Fase 7 — subledger, penyusutan, penggajian, webhook.
+    'titipan dijurnal tanpa subledger' => ['titipan_subledger', Lampu::Merah, fn () => jurnalMentah('2026-12-10', [['1111', 50_000, 0], ['2104', 0, 50_000]])],
+    'tabungan dijurnal tanpa rekening' => ['tabungan_subledger', Lampu::Merah, fn () => jurnalMentah('2026-12-10', [['1111', 75_000, 0], ['2106', 0, 75_000]])],
+    'saldo koperasi dijurnal tanpa mutasi' => ['saldo_santri_subledger', Lampu::Merah, fn () => jurnalMentah('2026-12-10', [['1111', 40_000, 0], ['2107', 0, 40_000]])],
+    'persediaan dijurnal tanpa stok' => ['persediaan_subledger', Lampu::Kuning, fn () => jurnalMentah('2026-12-10', [['1301', 30_000, 0], ['1111', 0, 30_000]])],
+    'aset belum disusutkan' => ['aset_belum_disusutkan', Lampu::Kuning, fn () => DB::table('aset_tetap')->insert([
+        'kode' => 'AT-UJI', 'nama' => 'Proyektor', 'kategori' => 'peralatan', 'akun_aset_id' => akunUji('1504')->id, 'tanggal_perolehan' => '2026-09-10',
+        'harga_perolehan' => 1_200_000, 'umur_bulan' => 12, 'cara_perolehan' => 'saldo_awal', 'status' => 'aktif', 'created_at' => now(), 'updated_at' => now()])],
+    'gaji diposting tanpa jurnal' => ['gaji_tanpa_jurnal', Lampu::Merah, fn () => DB::table('gaji_periode')->insert([
+        'nomor' => 'GJ-UJI', 'tahun' => 2026, 'bulan' => 11, 'status' => 'diposting', 'created_at' => now(), 'updated_at' => now()])],
+    'webhook bertanda tangan palsu' => ['webhook_galat', Lampu::Kuning, fn () => DB::table('payment_gateway_events')->insert([
+        'gateway' => 'midtrans', 'event_id' => 'palsu-1', 'payload' => '{}', 'signature_valid' => false, 'hasil' => 'ditolak_signature', 'created_at' => now(), 'updated_at' => now()])],
 ]);
 
 it('setiap pemeriksaan menyala saat datanya dirusak', function (string $kunci, Lampu $harapan, Closure $rusak) {

@@ -253,6 +253,15 @@ class PengaturanPondok extends Page
                                     ->helperText('Saldo kas tunai melebihi ini ditandai kuning di Papan Kendali (sebaiknya disetor ke bank).'),
                                 TextInput::make('keuangan.hari_verifikasi_bukti')->label('Batas verifikasi bukti transfer')->numeric()->minValue(1)->maxValue(30)->required()->suffix('hari')
                                     ->helperText('Bukti transfer yang belum diverifikasi lebih lama dari ini ditandai di Papan Kendali.'),
+                                Select::make('keuangan.gateway')->label('Payment gateway')->required()->native(false)
+                                    ->options(['nonaktif' => 'Nonaktif', 'midtrans' => 'Midtrans', 'xendit' => 'Xendit'])
+                                    ->helperText('Kunci API diisi di berkas .env server (tidak disimpan di basis data).'),
+                                TextInput::make('keuangan.gateway_kedaluwarsa_jam')->label('Masa berlaku VA/QRIS')->numeric()->minValue(1)->maxValue(168)->required()->suffix('jam'),
+                                TextInput::make('koperasi.batas_belanja_harian')->label(fn (): string => 'Batas belanja harian '.istilah('santri'))->numeric()->minValue(0)->maxValue(10000000)->required()->prefix('Rp')
+                                    ->helperText('Berlaku di Kasir Koperasi bila tidak ada batas khusus. 0 = tanpa batas.'),
+                                TextInput::make('bos.batas_honor_persen_negeri')->label('Batas honor BOS (negeri)')->numeric()->minValue(0)->maxValue(100)->required()->suffix('%'),
+                                TextInput::make('bos.batas_honor_persen_swasta')->label('Batas honor BOS (swasta)')->numeric()->minValue(0)->maxValue(100)->required()->suffix('%')
+                                    ->helperText('Sesuaikan dengan juknis BOS terbaru; status pondok diambil dari Identitas.'),
                             ]),
                     ]),
             ]);

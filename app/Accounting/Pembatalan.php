@@ -36,10 +36,24 @@ final class Pembatalan
     /** Jurnal yang boleh dibatalkan langsung (selainnya lewat subjeknya agar subledger tetap cocok). */
     private const SUMBER_JURNAL_LANGSUNG = [SumberJurnal::Manual, SumberJurnal::SaldoAwal, SumberJurnal::Opname, SumberJurnal::Rekonsiliasi];
 
-    public function __construct(private readonly JurnalPoster $poster) {}
+    public function __construct(private readonly JurnalPoster $poster, private readonly PembatalanLanjutan $lanjutan) {}
+
+    /**
+     * Semua jenis subjek yang dapat dibatalkan (Fase 6 + Fase 7).
+     *
+     * @return list<string>
+     */
+    public static function semuaSubjek(): array
+    {
+        return [...self::SUBJEK, ...array_keys(PembatalanLanjutan::SUBJEK)];
+    }
 
     public function muat(string $tipe, int $id): Model
     {
+        if (PembatalanLanjutan::dikenal($tipe)) {
+            return $this->lanjutan->muat($tipe, $id);
+        }
+
         return match ($tipe) {
             self::PEMBAYARAN => Pembayaran::query()->withoutGlobalScopes(['unit'])->findOrFail($id),
             self::TAGIHAN => Tagihan::query()->withoutGlobalScopes(['unit'])->findOrFail($id),
@@ -59,6 +73,10 @@ final class Pembatalan
      */
     public function periksa(string $tipe, Model $m): array
     {
+        if (PembatalanLanjutan::dikenal($tipe)) {
+            return $this->lanjutan->periksa($tipe, $m);
+        }
+
         $tolak = fn (string $pesan) => throw ValidationException::withMessages(['subjek_id' => $pesan]);
 
         if ($m instanceof Pembayaran) {
@@ -66,7 +84,12 @@ final class Pembatalan
                 $tolak("Pembayaran {$m->nomor} sudah dibatalkan.");
             }
 
-            $dampak = ['Jurnal pembayaran dibalik (kas/bank berkurang '.Rupiah::format($m->jumlah_diterima).').'];
+            Titipan::periksaBatal($m);
+            $dampak = ['Jurnal pembayaran dibalik ('.($m->metode->value === 'titipan' ? 'saldo titipan kembali ' : 'kas/bank berkurang ').Rupiah::format($m->jumlah_diterima).').'];
+
+            if ($m->titipan > 0) {
+                $dampak[] = 'Saldo titipan dari kelebihan bayar ('.Rupiah::format($m->titipan).') ikut dibatalkan.';
+            }
 
             foreach ($m->alokasi()->with('tagihan')->get() as $a) {
                 $dampak[] = "Tagihan {$a->tagihan->nomor} kembali terutang ".Rupiah::format($a->jumlah).'.';
@@ -140,6 +163,10 @@ final class Pembatalan
      */
     public function laksanakan(string $tipe, int $id, string $alasan): array
     {
+        if (PembatalanLanjutan::dikenal($tipe)) {
+            return $this->lanjutan->laksanakan($tipe, $id, $alasan);
+        }
+
         $m = $this->muat($tipe, $id);
         $m->newQuery()->withoutGlobalScopes()->whereKey($m->getKey())->lockForUpdate()->first();
         $m->refresh();
@@ -150,6 +177,7 @@ final class Pembatalan
         if ($m instanceof Pembayaran) {
             $nomor[] = $this->poster->balik($this->jurnal((int) $m->jurnal_id), $alasan)->nomor;
             $m->forceFill(['status' => Pembayaran::BATAL])->save();
+            Titipan::batalkanUntuk($m);
 
             foreach ($m->alokasi()->pluck('tagihan_id') as $tagihanId) {
                 Subledger::hitungUlang((int) $tagihanId);

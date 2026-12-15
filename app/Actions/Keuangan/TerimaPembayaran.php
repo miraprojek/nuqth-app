@@ -21,7 +21,9 @@ use Illuminate\Validation\ValidationException;
  * Terima pembayaran tagihan santri secara tunai atau transfer manual (SPEC §6.11). Transfer manual dapat
  * memakai kode unik 2 digit per santri (masuk sebagai pendapatan lain-lain). Menghasilkan kwitansi. R2.
  *
- * Input: santri_id, jumlah, metode (tunai|transfer), tanggal?, akun_kas_id?, pakai_kode_unik?, penyetor?, catatan?, alokasi?[{tagihan_id, jumlah}]
+ * Kelebihan bayar ditolak kecuali `lebih_jadi_titipan` = true: selisihnya menjadi saldo titipan santri (D-082).
+ *
+ * Input: santri_id, jumlah, metode (tunai|transfer), tanggal?, akun_kas_id?, pakai_kode_unik?, penyetor?, catatan?, alokasi?[{tagihan_id, jumlah}], lebih_jadi_titipan?
  */
 final class TerimaPembayaran extends Action
 {
@@ -58,6 +60,7 @@ final class TerimaPembayaran extends Action
             'tanggal' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'akun_kas_id' => ['nullable', 'integer', 'exists:akun,id'],
             'pakai_kode_unik' => ['sometimes', 'boolean'],
+            'lebih_jadi_titipan' => ['sometimes', 'boolean'],
             'penyetor' => ['nullable', 'string', 'max:120'],
             'catatan' => ['nullable', 'string', 'max:255'],
             'alokasi' => ['nullable', 'array'],
@@ -81,15 +84,16 @@ final class TerimaPembayaran extends Action
 
         $pembayaran = $this->kasir->catat(
             $santri, (string) ($input['tanggal'] ?? Carbon::today()->toDateString()), $metode, $akunKasId, (int) $input['jumlah'], $kodeUnik,
-            $input['penyetor'] ?? null, $input['catatan'] ?? null, $alokasi,
+            $input['penyetor'] ?? null, $input['catatan'] ?? null, $alokasi, (bool) ($input['lebih_jadi_titipan'] ?? false),
         );
 
         return ActionResult::ok(
-            data: ['id' => $pembayaran->id, 'nomor' => $pembayaran->nomor, 'jumlah_diterima' => $pembayaran->jumlah_diterima],
+            data: ['id' => $pembayaran->id, 'nomor' => $pembayaran->nomor, 'jumlah_diterima' => $pembayaran->jumlah_diterima, 'titipan' => $pembayaran->titipan],
             subject: $pembayaran,
             before: [],
-            after: ['nomor' => $pembayaran->nomor, 'santri_id' => $santri->id, 'metode' => $metode->value, 'jumlah' => $pembayaran->jumlah, 'kode_unik' => $kodeUnik],
-            message: "Pembayaran {$pembayaran->nomor} ".Rupiah::format($pembayaran->jumlah_diterima).' diterima.',
+            after: ['nomor' => $pembayaran->nomor, 'santri_id' => $santri->id, 'metode' => $metode->value, 'jumlah' => $pembayaran->jumlah, 'titipan' => $pembayaran->titipan, 'kode_unik' => $kodeUnik],
+            message: "Pembayaran {$pembayaran->nomor} ".Rupiah::format($pembayaran->jumlah_diterima).' diterima.'
+                .($pembayaran->titipan > 0 ? ' Kelebihan '.Rupiah::format($pembayaran->titipan).' masuk saldo titipan.' : ''),
         );
     }
 

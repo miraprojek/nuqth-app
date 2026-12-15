@@ -7,6 +7,8 @@ use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Agent\Channel;
 use App\Models\BuktiTransfer;
+use App\Models\Donasi;
+use App\Models\GajiSlip;
 use App\Models\Pembayaran;
 use App\Models\User;
 use App\Queries\Keuangan\FilterLaporan;
@@ -59,6 +61,22 @@ class UnduhKeuangan extends Controller
         return $format === 'xlsx'
             ? response($this->dokumen->xlsx($jenis, $filter), 200, $this->kepala('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'attachment', $nama.'.xlsx'))
             : response($this->dokumen->pdf($jenis, $filter), 200, $this->kepala('application/pdf', 'inline', $nama.'.pdf'));
+    }
+
+    public function slipGaji(Request $request, int $slip): Response
+    {
+        $s = GajiSlip::query()->findOrFail($slip);
+        $this->catat($request, ['jenis' => CatatUnduhKeuangan::SLIP_GAJI, 'gaji_slip_id' => $s->id, 'format' => 'pdf']);
+
+        return response($this->dokumen->slipGaji($s), 200, $this->kepala('application/pdf', 'inline', 'slip-'.Str::slug($s->nomor).'.pdf'));
+    }
+
+    public function kwitansiDonasi(Request $request, int $donasi): Response
+    {
+        $d = Donasi::query()->withoutGlobalScopes()->findOrFail($donasi);
+        $this->catat($request, ['jenis' => CatatUnduhKeuangan::KWITANSI_DONASI, 'donasi_id' => $d->id, 'format' => 'pdf']);
+
+        return response($this->dokumen->kwitansiDonasi($d), 200, $this->kepala('application/pdf', 'inline', 'kwitansi-donasi-'.Str::slug($d->nomor).'.pdf'));
     }
 
     public function buktiTransfer(Request $request, int $bukti): Response

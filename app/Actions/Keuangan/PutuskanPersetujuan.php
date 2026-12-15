@@ -4,6 +4,7 @@ namespace App\Actions\Keuangan;
 
 use App\Accounting\JurnalPoster;
 use App\Accounting\Pembatalan;
+use App\Accounting\PersetujuanLanjutan;
 use App\Accounting\PostingRules\JurnalUmum;
 use App\Accounting\TutupBuku;
 use App\Actions\Action;
@@ -138,6 +139,10 @@ final class PutuskanPersetujuan extends Action
      */
     private function postingTransaksiBesar(Persetujuan $p): array
     {
+        if (PersetujuanLanjutan::dikenal($p->subjek_type)) {
+            return app(PersetujuanLanjutan::class)->posting($p);
+        }
+
         if ($p->subjek_type === 'kas_transaksi') {
             $trx = KasTransaksi::query()->withoutGlobalScopes(['unit'])->lockForUpdate()->findOrFail($p->subjek_id);
             $this->pastikanMenunggu($trx->status);
@@ -171,6 +176,12 @@ final class PutuskanPersetujuan extends Action
     private function tolakSubjek(Persetujuan $p): void
     {
         if ($p->jenis !== JenisPersetujuan::TransaksiBesar) {
+            return;
+        }
+
+        if (PersetujuanLanjutan::dikenal($p->subjek_type)) {
+            app(PersetujuanLanjutan::class)->tolak($p);
+
             return;
         }
 

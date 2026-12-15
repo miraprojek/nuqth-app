@@ -5,8 +5,10 @@ use App\Http\Controllers\KembaliDariMasukSebagai;
 use App\Http\Controllers\Perangkat\ApiPerangkat;
 use App\Http\Controllers\Perangkat\LayarKiosk;
 use App\Http\Controllers\VerifikasiSkl;
+use App\Http\Controllers\WebhookPembayaran;
 use App\Livewire\Cbt\Kerjakan as CbtKerjakan;
 use App\Livewire\Cbt\Masuk as CbtMasuk;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 // Halaman publik (SPEC §11) — diisi lengkap di Fase 10.
@@ -42,3 +44,10 @@ Route::post('/lapor-aman', [HalamanAman::class, 'kirim'])->middleware('throttle:
 Route::get('/lapor-aman/cek', [HalamanAman::class, 'cek'])->middleware('throttle:20,1')->name('bsan.cek');
 Route::get('/survei-aman/{kode?}', [HalamanAman::class, 'survei'])->middleware('throttle:30,1')->name('bsan.survei');
 Route::post('/survei-aman/{kode}', [HalamanAman::class, 'isiSurvei'])->middleware('throttle:10,10')->name('bsan.isi-survei');
+
+// Webhook payment gateway (SPEC §7.6, D-083): tanpa sesi/CSRF; keaslian = signature gateway. Throttle longgar.
+Route::post('/webhook/pembayaran/{gateway}', WebhookPembayaran::class)
+    ->withoutMiddleware([ValidateCsrfToken::class])
+    ->middleware('throttle:240,1')
+    ->where('gateway', 'midtrans|xendit')
+    ->name('webhook.pembayaran');

@@ -5,6 +5,7 @@ namespace App\Filament\Support;
 use App\Filament\Pages\AbsenKelas;
 use App\Filament\Pages\AbsenSaya;
 use App\Filament\Pages\InputNilai;
+use App\Filament\Pages\Keuangan\KasirKoperasi;
 use App\Filament\Pages\Keuangan\LaporanKeuangan;
 use App\Filament\Pages\Keuangan\PapanKendaliKeuangan;
 use App\Filament\Pages\Keuangan\TutupBuku;
@@ -13,7 +14,10 @@ use App\Filament\Pages\Pembinaan\SetoranHafalan;
 use App\Filament\Pages\PusatImpor;
 use App\Filament\Pages\RaporKelas;
 use App\Filament\Resources\AbsensiWajah\AbsensiWajahResource;
+use App\Filament\Resources\Anggaran\AnggaranResource;
+use App\Filament\Resources\AsetTetap\AsetTetapResource;
 use App\Filament\Resources\BuktiTransfer\BuktiTransferResource;
+use App\Filament\Resources\GajiPeriode\GajiPeriodeResource;
 use App\Filament\Resources\IzinSantri\IzinSantriResource;
 use App\Filament\Resources\JurnalMengajar\JurnalMengajarResource;
 use App\Filament\Resources\KartuRfid\KartuRfidResource;
@@ -23,6 +27,7 @@ use App\Filament\Resources\Pembayaran\PembayaranResource;
 use App\Filament\Resources\PerangkatAbsen\PerangkatAbsenResource;
 use App\Filament\Resources\Soal\SoalResource;
 use App\Filament\Resources\Tagihan\TagihanResource;
+use App\Filament\Resources\TitipanMutasi\TitipanMutasiResource;
 use App\Filament\Resources\Ujian\UjianResource;
 use App\Filament\Resources\UksKunjungan\UksKunjunganResource;
 use Illuminate\Contracts\View\View;
@@ -59,6 +64,11 @@ final class Panduan
         KasTransaksiResource::class => ['judul' => 'Kas & bank', 'view' => 'panduan.keuangan-kas'],
         LaporanKeuangan::class => ['judul' => 'Laporan keuangan ISAK 35', 'view' => 'panduan.keuangan-laporan'],
         TutupBuku::class => ['judul' => 'Tutup buku', 'view' => 'panduan.keuangan-tutup-buku'],
+        GajiPeriodeResource::class => ['judul' => 'Penggajian & honor', 'view' => 'panduan.sdm-penggajian'],
+        AsetTetapResource::class => ['judul' => 'Aset tetap & penyusutan', 'view' => 'panduan.keuangan-aset-tetap'],
+        AnggaranResource::class => ['judul' => 'Anggaran RAPBS/RKAS', 'view' => 'panduan.keuangan-anggaran'],
+        KasirKoperasi::class => ['judul' => 'Kasir koperasi', 'view' => 'panduan.keuangan-kasir'],
+        TitipanMutasiResource::class => ['judul' => 'Titipan lebih bayar', 'view' => 'panduan.keuangan-titipan'],
     ];
 
     /**

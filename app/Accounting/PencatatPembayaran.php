@@ -10,14 +10,16 @@ use App\Models\Pembayaran;
 use App\Models\PembayaranAlokasi;
 use App\Models\Santri;
 use App\Models\Tagihan;
+use App\Models\TitipanMutasi;
 use App\Support\Keuangan\Penomoran;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Pencatatan pembayaran tagihan santri (dipakai TerimaPembayaran & VerifikasiBuktiTransfer):
- * alokasi ke tagihan (manual atau otomatis jatuh tempo terlama dulu), nomor kwitansi, subledger, dan jurnal.
- * Lebih bayar ditolak (titipan/deposit belum didukung di Fase 6).
+ * Pencatatan pembayaran tagihan santri (dipakai TerimaPembayaran, VerifikasiBuktiTransfer, webhook gateway,
+ * dan pemakaian titipan): alokasi ke tagihan (manual atau otomatis jatuh tempo terlama dulu), nomor kwitansi,
+ * subledger, dan jurnal. Kelebihan bayar ditolak kecuali `$lebihJadiTitipan` — selisihnya menjadi saldo
+ * Titipan Santri (liabilitas) yang dapat dipakai untuk tagihan berikutnya (Fase 7, D-082).
  */
 final class PencatatPembayaran
 {
@@ -25,10 +27,11 @@ final class PencatatPembayaran
 
     /**
      * @param  list<array{tagihan_id: int, jumlah: int}>|null  $alokasi  null = otomatis (FIFO jatuh tempo)
+     * @param  array{ref_gateway?: string|null, payment_invoice_id?: int|null}  $tambahan
      *
      * @throws ValidationException
      */
-    public function catat(Santri $santri, string $tanggal, MetodeBayar $metode, int $akunKasId, int $jumlah, int $kodeUnik, ?string $penyetor, ?string $catatan, ?array $alokasi = null): Pembayaran
+    public function catat(Santri $santri, string $tanggal, MetodeBayar $metode, int $akunKasId, int $jumlah, int $kodeUnik, ?string $penyetor, ?string $catatan, ?array $alokasi = null, bool $lebihJadiTitipan = false, array $tambahan = []): Pembayaran
     {
         $terbuka = Tagihan::query()->withoutGlobalScopes(['unit'])
             ->where('santri_id', $santri->id)
@@ -41,14 +44,19 @@ final class PencatatPembayaran
 
         $totalSisa = $terbuka->sum(fn (Tagihan $t): int => $t->sisa());
 
-        if ($jumlah > $totalSisa) {
+        if ($jumlah > $totalSisa && ! $lebihJadiTitipan) {
             throw ValidationException::withMessages(['jumlah' => sprintf(
-                'Jumlah %s melebihi sisa tagihan %s (%s). Kelebihan bayar belum dapat dicatat sebagai titipan.',
+                'Jumlah %s melebihi sisa tagihan %s (%s). Centang "Kelebihan menjadi titipan" untuk menyimpan selisihnya sebagai saldo titipan.',
                 Rupiah::format($jumlah), istilah('santri'), Rupiah::format($totalSisa),
             )]);
         }
 
-        $rencana = $alokasi === null ? $this->fifo($terbuka->values()->all(), $jumlah) : $this->manual($terbuka->all(), $alokasi, $jumlah);
+        $rencana = $alokasi === null
+            ? $this->fifo($terbuka->values()->all(), min($jumlah, $totalSisa))
+            : $this->manual($terbuka->all(), $alokasi, $jumlah, $lebihJadiTitipan);
+
+        $dialokasikan = array_sum($rencana);
+        $titipan = $jumlah - $dialokasikan;
 
         $tgl = Carbon::parse($tanggal);
         $pembayaran = Pembayaran::query()->create([
@@ -58,11 +66,14 @@ final class PencatatPembayaran
             'tanggal' => $tanggal,
             'metode' => $metode,
             'akun_kas_id' => $akunKasId,
-            'jumlah' => $jumlah,
+            'jumlah' => $dialokasikan,
             'kode_unik' => $kodeUnik,
-            'jumlah_diterima' => $jumlah + $kodeUnik,
+            'titipan' => $titipan,
+            'jumlah_diterima' => $dialokasikan + $titipan + $kodeUnik,
             'penyetor' => $penyetor,
             'catatan' => $catatan,
+            'ref_gateway' => $tambahan['ref_gateway'] ?? null,
+            'payment_invoice_id' => $tambahan['payment_invoice_id'] ?? null,
             'status' => Pembayaran::DITERIMA,
             'diterima_oleh' => ActorContext::current()?->userId,
         ]);
@@ -77,10 +88,18 @@ final class PencatatPembayaran
 
         $jurnal = $this->poster->posting(PembayaranDiterima::entri(
             PetaAkun::muat(), $tanggal, $santri->unit_id, $akunKasId, $baris, $kodeUnik,
-            "Pembayaran {$pembayaran->nomor} — {$santri->nama}", $pembayaran->id, $santri->id,
+            "Pembayaran {$pembayaran->nomor} — {$santri->nama}", $pembayaran->id, $santri->id, $titipan,
         ));
 
         $pembayaran->forceFill(['jurnal_id' => $jurnal->id])->save();
+
+        if ($titipan > 0) {
+            TitipanMutasi::query()->create([
+                'santri_id' => $santri->id, 'unit_id' => $santri->unit_id, 'tanggal' => $tanggal, 'jenis' => Titipan::MASUK,
+                'jumlah' => $titipan, 'pembayaran_id' => $pembayaran->id, 'status' => 'aktif', 'jurnal_id' => $jurnal->id,
+                'keterangan' => "Kelebihan bayar {$pembayaran->nomor}",
+            ]);
+        }
 
         return $pembayaran;
     }
@@ -116,7 +135,7 @@ final class PencatatPembayaran
      *
      * @throws ValidationException
      */
-    private function manual(array $terbuka, array $alokasi, int $jumlah): array
+    private function manual(array $terbuka, array $alokasi, int $jumlah, bool $lebihJadiTitipan): array
     {
         $rencana = [];
 
@@ -141,7 +160,9 @@ final class PencatatPembayaran
             }
         }
 
-        if (array_sum($rencana) !== $jumlah) {
+        $total = array_sum($rencana);
+
+        if ($total > $jumlah || (! $lebihJadiTitipan && $total !== $jumlah)) {
             throw ValidationException::withMessages(['alokasi' => 'Total alokasi harus sama dengan jumlah pembayaran.']);
         }
 

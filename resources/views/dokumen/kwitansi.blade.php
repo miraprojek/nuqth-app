@@ -54,6 +54,9 @@
         @foreach ($p->alokasi as $a)
             <tr><td>{{ $a->tagihan?->judul() }} <span class="kecil">({{ $a->tagihan?->nomor }})</span></td><td class="n">{{ Rupiah::format($a->jumlah) }}</td></tr>
         @endforeach
+        @if ($p->titipan > 0)
+            <tr><td>Kelebihan bayar — disimpan sebagai saldo titipan</td><td class="n">{{ Rupiah::format($p->titipan) }}</td></tr>
+        @endif
         @if ($p->kode_unik > 0)
             <tr><td>Kode unik transfer</td><td class="n">{{ Rupiah::format($p->kode_unik) }}</td></tr>
         @endif

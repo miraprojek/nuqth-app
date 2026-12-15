@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class Penomoran
 {
-    public static function berikut(string $tabel, string $awalan, int $panjang = 4): string
+    public static function berikut(string $tabel, string $awalan, int $panjang = 4, string $kolom = 'nomor'): string
     {
-        return self::blok($tabel, $awalan, 1, $panjang)[0];
+        return self::blok($tabel, $awalan, 1, $panjang, $kolom)[0];
     }
 
     /**
@@ -20,9 +20,9 @@ final class Penomoran
      *
      * @return list<string>
      */
-    public static function blok(string $tabel, string $awalan, int $jumlah, int $panjang = 4): array
+    public static function blok(string $tabel, string $awalan, int $jumlah, int $panjang = 4, string $kolom = 'nomor'): array
     {
-        $terakhir = DB::table($tabel)->where('nomor', 'like', $awalan.'%')->lockForUpdate()->max('nomor');
+        $terakhir = DB::table($tabel)->where($kolom, 'like', $awalan.'%')->lockForUpdate()->max($kolom);
         $mulai = is_string($terakhir) ? ((int) substr($terakhir, strlen($awalan))) + 1 : 1;
 
         $hasil = [];

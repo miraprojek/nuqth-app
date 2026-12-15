@@ -32,6 +32,7 @@ final class UbahPengaturan extends Action
         'absensi.ambang_alpa_30_hari', 'absensi.ambang_alpa_beruntun', 'absensi.ambang_bolos_sesi', 'absensi.toleransi_kembali_menit',
         'absensi.akurasi_gps_maks_m', 'absensi.kecepatan_maks_kmh', 'absensi.jeda_tempel_detik', 'absensi.retensi_foto_bukti_hari',
         'keuangan.ambang_transaksi_besar', 'keuangan.hari_verifikasi_bukti', 'keuangan.batas_kas_tunai',
+        'keuangan.gateway_kedaluwarsa_jam', 'koperasi.batas_belanja_harian', 'bos.batas_honor_persen_negeri', 'bos.batas_honor_persen_swasta',
     ];
 
     /** Pengaturan bernilai desimal. */
@@ -120,6 +121,11 @@ final class UbahPengaturan extends Action
             'values.keuangan.ambang_transaksi_besar' => ['sometimes', 'integer', 'between:100000,10000000000'],
             'values.keuangan.hari_verifikasi_bukti' => ['sometimes', 'integer', 'between:1,30'],
             'values.keuangan.batas_kas_tunai' => ['sometimes', 'integer', 'between:0,10000000000'],
+            'values.keuangan.gateway' => ['sometimes', 'in:nonaktif,midtrans,xendit'],
+            'values.keuangan.gateway_kedaluwarsa_jam' => ['sometimes', 'integer', 'between:1,168'],
+            'values.koperasi.batas_belanja_harian' => ['sometimes', 'integer', 'between:0,10000000'],
+            'values.bos.batas_honor_persen_negeri' => ['sometimes', 'integer', 'between:0,100'],
+            'values.bos.batas_honor_persen_swasta' => ['sometimes', 'integer', 'between:0,100'],
         ]);
     }
 

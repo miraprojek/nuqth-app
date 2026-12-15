@@ -9,14 +9,21 @@ use App\Enums\StatusBuktiTransfer;
 use App\Enums\StatusPersetujuan;
 use App\Enums\StatusTagihan;
 use App\Filament\Resources\Akun\AkunResource;
+use App\Filament\Resources\AsetTetap\AsetTetapResource;
 use App\Filament\Resources\BuktiTransfer\BuktiTransferResource;
+use App\Filament\Resources\GajiPeriode\GajiPeriodeResource;
 use App\Filament\Resources\Jurnal\JurnalResource;
 use App\Filament\Resources\KasTransaksi\KasTransaksiResource;
 use App\Filament\Resources\OpnameKas\OpnameKasResource;
+use App\Filament\Resources\PaymentInvoice\PaymentInvoiceResource;
 use App\Filament\Resources\Pembayaran\PembayaranResource;
 use App\Filament\Resources\Persetujuan\PersetujuanResource;
+use App\Filament\Resources\Produk\ProdukResource;
 use App\Filament\Resources\RekonsiliasiBank\RekonsiliasiBankResource;
+use App\Filament\Resources\TabunganMutasi\TabunganMutasiResource;
 use App\Filament\Resources\Tagihan\TagihanResource;
+use App\Filament\Resources\TitipanMutasi\TitipanMutasiResource;
+use App\Filament\Resources\TopupRequest\TopupRequestResource;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
 use App\Models\Akun;
@@ -119,6 +126,13 @@ class PapanKendaliKeuangan extends Page
             'bukti_transfer' => BuktiTransferResource::getUrl(),
             'persetujuan' => PersetujuanResource::getUrl(),
             'tutup_buku' => TutupBuku::getUrl(),
+            'titipan' => TitipanMutasiResource::getUrl(),
+            'tabungan' => TabunganMutasiResource::getUrl(),
+            'topup' => TopupRequestResource::getUrl(),
+            'produk' => ProdukResource::getUrl(),
+            'aset' => AsetTetapResource::getUrl(),
+            'gaji' => GajiPeriodeResource::getUrl(),
+            'pembayaran_daring' => PaymentInvoiceResource::getUrl(),
         ];
     }
 }

@@ -35,6 +35,45 @@ final class PetaAkun
 
     public const ASET_NETO_DENGAN = 'aset_neto_dengan';
 
+    // Fase 7 — keuangan lanjutan.
+    public const KAS_GATEWAY = 'kas_gateway';
+
+    public const PIUTANG_PEGAWAI = 'piutang_pegawai';
+
+    public const PERSEDIAAN = 'persediaan';
+
+    public const AKUMULASI_PENYUSUTAN = 'akumulasi_penyusutan';
+
+    public const UTANG_USAHA = 'utang_usaha';
+
+    public const UTANG_GAJI = 'utang_gaji';
+
+    public const TITIPAN_SANTRI = 'titipan_santri';
+
+    public const UTANG_PAJAK = 'utang_pajak';
+
+    public const UTANG_TABUNGAN = 'utang_tabungan';
+
+    public const UTANG_SALDO_SANTRI = 'utang_saldo_santri';
+
+    public const SUMBANGAN_TANPA = 'sumbangan_tanpa';
+
+    public const SUMBANGAN_DENGAN = 'sumbangan_dengan';
+
+    public const PENDAPATAN_BOS = 'pendapatan_bos';
+
+    public const PENDAPATAN_KOPERASI = 'pendapatan_koperasi';
+
+    public const BEBAN_GAJI_PENGAJAR = 'beban_gaji_pengajar';
+
+    public const BEBAN_GAJI_TENDIK = 'beban_gaji_tendik';
+
+    public const BEBAN_PENYUSUTAN = 'beban_penyusutan';
+
+    public const HPP_KOPERASI = 'hpp_koperasi';
+
+    public const BEBAN_SELISIH_PERSEDIAAN = 'beban_selisih_persediaan';
+
     /** @param  array<string, int>  $peta */
     public function __construct(private readonly array $peta) {}
 

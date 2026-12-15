@@ -2,6 +2,7 @@
 
 use App\Actions\Absensi\HapusFotoBuktiKedaluwarsa;
 use App\Actions\Akademik\Ujian\SelesaikanUjian;
+use App\Actions\Keuangan\SusutkanAsetBulanan;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use Illuminate\Foundation\Inspiring;
@@ -34,3 +35,11 @@ Artisan::command('cbt:kumpulkan-kedaluwarsa', function () {
 })->purpose('Kumpulkan & nilai otomatis pengerjaan CBT yang melewati batas waktu');
 
 Schedule::command('cbt:kumpulkan-kedaluwarsa')->everyMinute()->withoutOverlapping();
+
+// Fase 7: penyusutan aset tetap otomatis (D-086) — tanggal 1 untuk bulan sebelumnya, sebelum tutup buku.
+Artisan::command('keuangan:susutkan {tahun?} {bulan?}', function (?string $tahun = null, ?string $bulan = null) {
+    $hasil = app(ActionRunner::class)->run(app(SusutkanAsetBulanan::class), Actor::system(), array_filter(['tahun' => $tahun, 'bulan' => $bulan]));
+    $this->info((string) $hasil->message);
+})->purpose('Susutkan aset tetap untuk satu bulan (bawaan: bulan lalu)');
+
+Schedule::command('keuangan:susutkan')->monthlyOn(1, '01:30');
