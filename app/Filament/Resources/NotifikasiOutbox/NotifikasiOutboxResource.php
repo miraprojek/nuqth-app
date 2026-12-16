@@ -52,7 +52,11 @@ class NotifikasiOutboxResource extends Resource
                 TextColumn::make('jenis')->label('Jenis')->badge()->color('gray'),
                 TextColumn::make('kanal')->label('Kanal')->badge(),
                 TextColumn::make('tujuan')->label('Tujuan')->fontFamily('mono')
-                    ->formatStateUsing(fn (string $state, NotifikasiOutbox $r): string => $r->kanal === KanalNotifikasi::WhatsApp ? (string) Masker::phone($state) : ($r->kanal === KanalNotifikasi::Email ? (string) preg_replace('/(?<=.).(?=[^@]*@)/', '•', $state) : $state))
+                    ->formatStateUsing(fn (string $state, NotifikasiOutbox $r): string => match (true) {
+                        $r->kanal === KanalNotifikasi::WhatsApp, $r->kanal === KanalNotifikasi::Api && str_starts_with($state, '+') => (string) Masker::phone($state),
+                        $r->kanal === KanalNotifikasi::Email, $r->kanal === KanalNotifikasi::Api => (string) preg_replace('/(?<=.).(?=[^@]*@)/', '•', $state),
+                        default => $state,
+                    })
                     ->description(fn (NotifikasiOutbox $r): ?string => $r->penerima_nama),
                 TextColumn::make('isi')->label('Isi')->limit(60)->tooltip(fn (NotifikasiOutbox $r): string => $r->isi)->wrap(),
                 TextColumn::make('prioritas')->label('Prioritas')->badge(),

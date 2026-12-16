@@ -27,6 +27,8 @@ use Illuminate\Support\Carbon;
  * @property int $percobaan
  * @property Carbon $jadwal_kirim
  * @property Carbon|null $terkirim_pada
+ * @property Carbon|null $diambil_pada
+ * @property int|null $diambil_token_id
  * @property string|null $error
  * @property bool $mode_uji
  * @property string|null $tujuan_asli
@@ -45,12 +47,12 @@ class NotifikasiOutbox extends Model
 {
     protected $table = 'notifications_outbox';
 
-    protected $fillable = ['jenis', 'kanal', 'jalur', 'tujuan', 'tujuan_user_id', 'penerima_nama', 'subjek', 'isi', 'tautan', 'prioritas', 'status', 'percobaan', 'jadwal_kirim', 'terkirim_pada', 'error', 'mode_uji', 'tujuan_asli', 'ditunda_jam_tenang', 'wa_device_id', 'ref_penyedia', 'kunci_unik', 'bundel_kunci', 'sumber_type', 'sumber_id', 'created_by'];
+    protected $fillable = ['jenis', 'kanal', 'jalur', 'tujuan', 'tujuan_user_id', 'penerima_nama', 'subjek', 'isi', 'tautan', 'prioritas', 'status', 'percobaan', 'jadwal_kirim', 'terkirim_pada', 'diambil_pada', 'diambil_token_id', 'error', 'mode_uji', 'tujuan_asli', 'ditunda_jam_tenang', 'wa_device_id', 'ref_penyedia', 'kunci_unik', 'bundel_kunci', 'sumber_type', 'sumber_id', 'created_by'];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['kanal' => KanalNotifikasi::class, 'prioritas' => PrioritasNotifikasi::class, 'status' => StatusOutbox::class, 'percobaan' => 'integer', 'jadwal_kirim' => 'datetime', 'terkirim_pada' => 'datetime', 'mode_uji' => 'boolean', 'ditunda_jam_tenang' => 'boolean'];
+        return ['kanal' => KanalNotifikasi::class, 'prioritas' => PrioritasNotifikasi::class, 'status' => StatusOutbox::class, 'percobaan' => 'integer', 'jadwal_kirim' => 'datetime', 'terkirim_pada' => 'datetime', 'diambil_pada' => 'datetime', 'diambil_token_id' => 'integer', 'mode_uji' => 'boolean', 'ditunda_jam_tenang' => 'boolean'];
     }
 
     /** @return BelongsTo<User, $this> */
