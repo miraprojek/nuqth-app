@@ -18,6 +18,7 @@
 @import './mutu.css';
 @import './showcase.css';
 @import './subhalaman.css';
+@import './operasional.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../app/Providers/Filament/**/*';

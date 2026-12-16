@@ -28,9 +28,23 @@
         @elseif ($penghuni->isEmpty())
             <x-nq.empty-state ikon="orang" judul="Kamar belum berpenghuni">Tempatkan {{ mb_strtolower(istilah('santri')) }} di menu Asrama terlebih dahulu.</x-nq.empty-state>
         @else
+            @php
+                $nTotal = max(1, $penghuni->count());
+                $nHadir = (int) ($rekap['hadir'] ?? 0);
+                $nAlpa = (int) ($rekap['alpa'] ?? 0);
+                $nLain = max(0, $penghuni->count() - $nHadir - $nAlpa);
+            @endphp
+            {{-- Ringkasan sesi (UI v2 Sesi B): dihitung dari $rekap yang sudah ada, tanpa query baru. --}}
+            <x-nq.ringkas-angka label="Kehadiran sesi ini" :nilai="$nHadir.'/'.$penghuni->count()" ket="Hadir dari seluruh penghuni kamar">
+                <div class="nq-progres-tumpuk" role="img" aria-label="Hadir {{ $nHadir }}, izin atau sakit {{ $nLain }}, alpa {{ $nAlpa }}">
+                    <span class="nq-progres-ok" style="width: {{ round($nHadir / $nTotal * 100, 1) }}%"></span>
+                    <span class="nq-progres-netral" style="width: {{ round($nLain / $nTotal * 100, 1) }}%"></span>
+                    <span class="nq-progres-danger" style="width: {{ round($nAlpa / $nTotal * 100, 1) }}%"></span>
+                </div>
+            </x-nq.ringkas-angka>
             <div class="nq-pb-bilah">
                 <div class="nq-pb-chip">
-                    @if ($sudahTercatat)<x-nq.status jenis="ok">✓ Sudah tercatat — simpan ulang untuk mengubah</x-nq.status>@else<x-nq.status jenis="warn">! Belum dicatat</x-nq.status>@endif
+                    @if ($sudahTercatat)<x-nq.status jenis="ok">Sudah tercatat — simpan ulang untuk mengubah</x-nq.status>@else<x-nq.status jenis="warn">Belum dicatat</x-nq.status>@endif
                     <x-nq.status jenis="ok">Hadir <span class="nq-angka">{{ $rekap['hadir'] ?? 0 }}</span></x-nq.status>
                     <x-nq.status jenis="danger">Alpa <span class="nq-angka">{{ $rekap['alpa'] ?? 0 }}</span></x-nq.status>
                 </div>

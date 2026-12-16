@@ -6,8 +6,8 @@
 @include('dokumen._gaya')
 <style>
     @page { margin: 12mm; }
-    table.grid td.angka, table.grid th.angka { text-align: right; }
-    .rendah { color: #b91c1c; font-weight: bold; }
+    table.grid td.angka, table.grid th.angka { text-align: right; font-variant-numeric: tabular-nums; }
+    .rendah { color: #B91C1C; font-weight: bold; }
 </style>
 </head>
 <body>

@@ -29,7 +29,7 @@
 
         <div class="nq-lap" wire:loading.class="opacity-60">
             @if (! $valid)
-                <x-nq.status jenis="warn">! Rentang tanggal tidak valid — tanggal "dari" harus sebelum "sampai".</x-nq.status>
+                <x-nq.status jenis="warn">Rentang tanggal tidak valid — tanggal "dari" harus sebelum "sampai".</x-nq.status>
             @elseif ($bku === null)
                 <x-nq.empty-state judul="Belum ada akun kas/bank">Tambahkan akun kas atau bank di Bagan Akun terlebih dahulu.</x-nq.empty-state>
             @else

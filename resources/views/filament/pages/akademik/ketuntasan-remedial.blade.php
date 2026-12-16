@@ -50,9 +50,9 @@
                         <span>KKM/KKTP <span class="nq-angka">{{ $lembar['kkm'] }}</span></span>
                     </div>
                     <div style="display:flex; gap:.5rem; flex-wrap:wrap">
-                        <x-nq.status jenis="ok">✓ Tuntas <span class="nq-angka">{{ $ringkas['tuntas'] }}</span></x-nq.status>
-                        <x-nq.status jenis="danger">✗ Belum tuntas <span class="nq-angka">{{ $ringkas['belum'] }}</span></x-nq.status>
-                        <x-nq.status jenis="toska">↻ Remedial <span class="nq-angka">{{ $ringkas['remedial'] }}</span></x-nq.status>
+                        <x-nq.status jenis="ok">Tuntas <span class="nq-angka">{{ $ringkas['tuntas'] }}</span></x-nq.status>
+                        <x-nq.status jenis="danger">Belum tuntas <span class="nq-angka">{{ $ringkas['belum'] }}</span></x-nq.status>
+                        <x-nq.status jenis="toska">Remedial <span class="nq-angka">{{ $ringkas['remedial'] }}</span></x-nq.status>
                     </div>
                 </div>
 
@@ -80,9 +80,9 @@
                                         <td class="nq-akd-num nq-angka"><strong>{{ \App\Filament\Pages\InputNilai::angka($b['rapor']) ?: '—' }}</strong></td>
                                         <td>
                                             @if ($b['tuntas'] === true)
-                                                <x-nq.status jenis="ok">✓ Tuntas</x-nq.status>
+                                                <x-nq.status jenis="ok">Tuntas</x-nq.status>
                                             @elseif ($b['tuntas'] === false)
-                                                <x-nq.status jenis="danger">✗ Belum tuntas</x-nq.status>
+                                                <x-nq.status jenis="danger">Belum tuntas</x-nq.status>
                                             @else
                                                 <x-nq.status jenis="netral">Belum dinilai</x-nq.status>
                                             @endif

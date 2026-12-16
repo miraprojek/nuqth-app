@@ -28,7 +28,7 @@
             <div class="nq-pb-chip" role="group" aria-label="Saring status">
                 @foreach (['' => 'Semua', 'ok' => P::labelStatus('ok'), 'warn' => P::labelStatus('warn'), 'danger' => P::labelStatus('danger'), 'netral' => P::labelStatus('netral')] as $k => $label)
                     <button type="button" wire:click="$set('status', '{{ $k }}')" @class(['nq-pb-chip-btn', 'nq-aktif' => $status === $k]) aria-pressed="{{ $status === $k ? 'true' : 'false' }}">
-                        {{ $label }} @if ($k !== '')<span class="nq-angka">{{ $ringkas[$k] ?? 0 }}</span>@endif
+                        @if ($k !== '')<span class="nq-pb-chip-simbol" aria-hidden="true">{{ P::simbolStatus($k) }}</span>@endif{{ $label }} @if ($k !== '')<span class="nq-angka">{{ $ringkas[$k] ?? 0 }}</span>@endif
                     </button>
                 @endforeach
             </div>
@@ -71,7 +71,7 @@
                         </li>
                     @endforeach
                 </ol>
-                <p class="nq-pb-bantuan"><span class="nq-juz-contoh nq-juz-penuh" aria-hidden="true"></span> juz hafal penuh &nbsp; <span class="nq-juz-contoh nq-juz-target" aria-hidden="true"></span> juz target tahun ini</p>
+                <p class="nq-pb-bantuan"><span class="nq-juz-contoh nq-juz-penuh" aria-hidden="true"></span> ✓ juz hafal penuh &nbsp; <span class="nq-juz-contoh nq-juz-sebagian" aria-hidden="true"></span> sebagian (persen tertulis) &nbsp; <span class="nq-juz-contoh nq-juz-target" aria-hidden="true"></span> juz target tahun ini</p>
 
                 <div class="nq-pb-dua">
                     <div>
@@ -83,7 +83,7 @@
                                     <strong>{{ $s->rentang() }}</strong>
                                     <span class="nq-pb-sub">{{ $s->tanggal->translatedFormat('j M Y') }} · {{ $s->jenis->getLabel() }} · <span class="nq-angka">{{ $s->jumlah_ayat }}</span> ayat</span>
                                 </div>
-                                <x-nq.status :jenis="$s->lulus ? 'ok' : 'danger'">{{ $s->lulus ? '✓' : '✗' }} {{ $s->predikat }}</x-nq.status>
+                                <x-nq.status :jenis="$s->lulus ? 'ok' : 'danger'">{{ $s->predikat }}</x-nq.status>
                             </div>
                         @empty
                             <x-nq.empty-state ikon="kosong">Belum ada setoran.</x-nq.empty-state>
@@ -95,7 +95,7 @@
                             <div class="nq-pb-setoran">
                                 <span class="nq-pb-lencana-juz nq-angka">Juz {{ $t->juz }}</span>
                                 <span class="nq-pb-sub">{{ $t->tanggal->translatedFormat('j M Y') }} · nilai <span class="nq-angka">{{ number_format((float) $t->nilai_akhir, 1, ',', '.') }}</span></span>
-                                <x-nq.status :jenis="$t->lulus ? 'ok' : 'danger'">{{ $t->lulus ? '✓' : '✗' }} {{ $t->predikat }}</x-nq.status>
+                                <x-nq.status :jenis="$t->lulus ? 'ok' : 'danger'">{{ $t->predikat }}</x-nq.status>
                             </div>
                         @empty
                             <x-nq.empty-state ikon="kosong">Belum ada ujian tasmi'.</x-nq.empty-state>

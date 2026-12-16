@@ -22,9 +22,9 @@
                             <td class="nq-pb-num">{{ number_format($b['jurnal'], 0, ',', '.') }}</td>
                             <td>
                                 @if ($b['ditutup'])
-                                    <x-nq.status jenis="ok">✓ Ditutup</x-nq.status>
+                                    <x-nq.status jenis="ok">Ditutup</x-nq.status>
                                 @elseif ($b['menunggu'])
-                                    <x-nq.status jenis="warn">! Menunggu persetujuan</x-nq.status>
+                                    <x-nq.status jenis="warn">Menunggu persetujuan</x-nq.status>
                                 @elseif ($b['berjalan'])
                                     <x-nq.status jenis="info">Berjalan</x-nq.status>
                                 @else

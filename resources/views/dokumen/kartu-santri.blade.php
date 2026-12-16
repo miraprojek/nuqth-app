@@ -6,31 +6,31 @@
 <style>
     @page { margin: 0; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: "DejaVu Sans", sans-serif; color: #0f172a; font-size: 6.5pt; }
+    body { margin: 0; font-family: "DejaVu Sans", sans-serif; color: #161A19; font-size: 6.5pt; }
     .kartu { position: relative; width: 85.6mm; height: 53.6mm; overflow: hidden; page-break-after: always; }
     .kartu:last-child { page-break-after: auto; }
-    .pita { position: absolute; left: 0; top: 0; width: 85.6mm; height: 11mm; background: #065f46; color: #fff; }
+    .pita { position: absolute; left: 0; top: 0; width: 85.6mm; height: 11mm; background: #0B5D4B; color: #FFFFFF; }
     .pita .logo { position: absolute; left: 2.5mm; top: 1.5mm; width: 8mm; height: 8mm; }
     .pita .judul { position: absolute; left: 12mm; top: 1.6mm; right: 2.5mm; }
     .pita .nama-pondok { font-size: 8pt; font-weight: bold; line-height: 1.1; }
     .pita .sub { font-size: 5.5pt; letter-spacing: .3pt; opacity: .9; }
-    .foto { position: absolute; left: 3mm; top: 14mm; width: 19mm; height: 25mm; border: .3mm solid #065f46; background: #ecfdf5; text-align: center; }
+    .foto { position: absolute; left: 3mm; top: 14mm; width: 19mm; height: 25mm; border: .3mm solid #0B5D4B; background: #E3F1EC; text-align: center; }
     .foto img { width: 19mm; height: 25mm; }
-    .foto .kosong { padding-top: 10mm; font-size: 5.5pt; color: #64748b; }
+    .foto .kosong { padding-top: 10mm; font-size: 5.5pt; color: #5A6863; }
     .data { position: absolute; left: 25mm; top: 14mm; width: 36mm; }
     .data .nama { font-size: 8.5pt; font-weight: bold; line-height: 1.15; margin-bottom: 1.5mm; }
     .data table { border-collapse: collapse; }
     .data td { padding: .25mm 0; vertical-align: top; font-size: 6.2pt; }
-    .data td.l { color: #475569; width: 11mm; }
+    .data td.l { color: #5A6863; width: 11mm; }
     .qr { position: absolute; right: 3mm; top: 14mm; width: 19mm; height: 19mm; }
-    .qr-ket { position: absolute; right: 3mm; top: 33.5mm; width: 19mm; text-align: center; font-size: 4.8pt; color: #475569; }
-    .kaki { position: absolute; left: 0; top: 48.6mm; width: 85.6mm; height: 5mm; background: #d1fae5; color: #065f46; font-size: 5.5pt; text-align: center; padding-top: 1.2mm; }
+    .qr-ket { position: absolute; right: 3mm; top: 33.5mm; width: 19mm; text-align: center; font-size: 4.8pt; color: #5A6863; }
+    .kaki { position: absolute; left: 0; top: 48.6mm; width: 85.6mm; height: 5mm; background: #E3F1EC; color: #0B5D4B; font-size: 5.5pt; text-align: center; padding-top: 1.2mm; }
     .belakang .isi { position: absolute; left: 4mm; right: 4mm; top: 4mm; }
-    .belakang h3 { margin: 0 0 1.5mm; font-size: 7.5pt; color: #065f46; text-align: center; }
+    .belakang h3 { margin: 0 0 1.5mm; font-size: 7.5pt; color: #0B5D4B; text-align: center; }
     .belakang .janji { font-size: 6pt; line-height: 1.35; text-align: center; white-space: pre-line; }
     .sponsor { position: absolute; left: 4mm; right: 4mm; top: 30mm; text-align: center; }
     .sponsor img { height: 7mm; max-width: 17mm; margin: 0 1.5mm; }
-    .alamat { position: absolute; left: 4mm; right: 4mm; top: 39.5mm; text-align: center; font-size: 5.2pt; color: #334155; }
+    .alamat { position: absolute; left: 4mm; right: 4mm; top: 39.5mm; text-align: center; font-size: 5.2pt; color: #5A6863; }
 </style>
 </head>
 <body>

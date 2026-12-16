@@ -6,9 +6,9 @@
     <style>
         @page { margin: 10mm; }
         table.kartu-grid { width: 100%; border-collapse: separate; border-spacing: 3mm; }
-        td.kartu { width: 50%; border: 1px solid #D9EAE7; border-top: 3px solid #006D63; padding: 3mm; vertical-align: top; }
-        .judul { font-weight: bold; color: #006D63; font-size: 9pt; }
-        .kode { font-family: "DejaVu Sans Mono", monospace; font-size: 15pt; letter-spacing: 2pt; font-weight: bold; color: #0B2824; background: #E5F6F4; padding: 1mm 2mm; }
+        td.kartu { width: 50%; border: 1px solid #DDE5E1; border-top: 3px solid #0B5D4B; padding: 3mm; vertical-align: top; }
+        .judul { font-weight: bold; color: #0B5D4B; font-size: 9pt; }
+        .kode { font-family: "DejaVu Sans Mono", monospace; font-size: 15pt; letter-spacing: 2pt; font-weight: bold; color: #161A19; background: #E3F1EC; padding: 1mm 2mm; }
     </style>
 </head>
 <body>

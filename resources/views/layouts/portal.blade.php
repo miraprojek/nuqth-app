@@ -7,16 +7,22 @@
     <title>@yield('title', 'Portal') — {{ pengaturan('pondok.nama') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-canvas text-ink antialiased">
-    {{-- Layout portal santri & wali, mobile-first (SPEC §2 prinsip 5). Diisi di Fase 10. --}}
-    <header class="sticky top-0 z-10 border-b-2 border-gold-warm bg-primary text-white">
-        <div class="mx-auto flex max-w-md items-center justify-between px-4 py-3">
-            <span class="font-semibold">{{ pengaturan('pondok.nama') }}</span>
-            <span class="text-xs opacity-80">Portal</span>
+{{-- Kerangka portal santri & wali, mobile-first (SPEC §2 prinsip 5, §15A.5 B; UI v2 Sesi B, D-116):
+     header gelap melengkung + area konten sub-halaman + kapsul navigasi bawah (opsional, @section('navbawah')).
+     Isi menu & halaman diisi Fase 10. --}}
+<body class="nq-portal text-ink antialiased">
+    <header class="nq-portal-kepala">
+        <div class="nq-portal-kepala-isi">
+            <span class="nq-portal-merek">{{ pengaturan('pondok.nama') }}</span>
+            <span class="nq-portal-label">Portal</span>
         </div>
+        @hasSection('sapaan')
+            <p class="nq-portal-sapa">@yield('sapaan')</p>
+        @endif
     </header>
-    <main class="mx-auto max-w-md px-4 py-6">
+    <main @class(['nq-portal-isi', 'nq-portal-ada-nav' => View::hasSection('navbawah')])>
         @yield('content')
     </main>
+    @yield('navbawah')
 </body>
 </html>

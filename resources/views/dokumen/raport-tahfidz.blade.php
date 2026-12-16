@@ -12,13 +12,13 @@
 @include('dokumen._gaya-akademik')
 <style>
     table.juz { width: 100%; border-collapse: separate; border-spacing: 1.2mm; }
-    table.juz td { width: 10%; border: 1px solid #D9EAE7; text-align: center; padding: 1.2mm .5mm; font-size: 7.5pt; }
-    table.juz td.penuh { background: #D4AF37; color: #0B2824; border-color: #B8962E; font-weight: bold; }
-    table.juz td.sebagian { background: #E5F6F4; color: #0B2824; }
-    table.juz td.target { border: 1.5px solid #006D63; }
+    table.juz td { width: 10%; border: 1px solid #DDE5E1; text-align: center; padding: 1.2mm .5mm; font-size: 7.5pt; }
+    table.juz td.penuh { background: #22C55E; color: #0E1A16; border-color: #22C55E; font-weight: bold; } /* D-114/D-115: juz penuh = zamrud cerah bertinta gelap + ✓ */
+    table.juz td.sebagian { background: #E3F1EC; color: #161A19; }
+    table.juz td.target { border: 1.5px solid #0B5D4B; }
     .nomor-juz { font-size: 9pt; font-weight: bold; display: block; }
-    .ringkas td { text-align: center; padding: 2mm; border: 1px solid #D9EAE7; }
-    .ringkas .besar { font-size: 15pt; font-weight: bold; color: #006D63; display: block; }
+    .ringkas td { text-align: center; padding: 2mm; border: 1px solid #DDE5E1; }
+    .ringkas .besar { font-size: 15pt; font-weight: bold; color: #0B5D4B; display: block; }
 </style>
 </head>
 <body>
@@ -54,13 +54,13 @@
                     $kelas = $persen >= 100 ? 'penuh' : ($persen > 0 ? 'sebagian' : '');
                 @endphp
                 <td class="{{ $kelas }} {{ in_array($j['juz'], $p['juz_target'], true) ? 'target' : '' }}">
-                    <span class="nomor-juz">{{ $j['juz'] }}</span>{{ $persen }}%
+                    <span class="nomor-juz">{{ $j['juz'] }}</span>@if ($persen >= 100)✓ @endif{{ $persen }}%
                 </td>
             @endforeach
         </tr>
     @endforeach
 </table>
-<p class="kecil">Kotak emas = juz hafal penuh; bergaris toska = juz target tahun ini.</p>
+<p class="kecil">Kotak hijau bertanda ✓ = juz hafal penuh; bergaris zamrud tebal = juz target tahun ini.</p>
 
 <h2>Ujian tasmi'</h2>
 @if ($p['tasmi']->isEmpty())

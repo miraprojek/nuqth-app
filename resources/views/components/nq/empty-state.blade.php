@@ -1,4 +1,4 @@
-{{-- Empty State (SPEC §15A.6 butir 3): ikon garis Toska, 1 kalimat, maks. 1 tombol aksi primer. --}}
+{{-- Empty State (SPEC §15A.6 butir 3): ikon garis Zamrud, 1 kalimat, maks. 1 tombol aksi primer. --}}
 @props([
     'judul' => null,
     'aksi' => null,

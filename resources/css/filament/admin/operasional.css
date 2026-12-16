@@ -1,0 +1,123 @@
+/*
+ * Lapisan bersama halaman kustom operasional — UI v2 Sesi B (SPEC v1.3 §15A.5, §15A.8 Zona Operasional; D-115).
+ * Dipakai Jadwal Kelas, Kenaikan Kelas, Pusat Impor, dan pola kartu/tabel modul padat kerja.
+ * Kartu bento putih (radius 22, elevasi lembut), filter kapsul, tabel berkepala kapital kecil redup dengan
+ * pemisah baris rambut, angka tabular rata kanan. Gerak hanya CSS 150–250 ms; hormat prefers-reduced-motion.
+ */
+.nq-op { display: flex; flex-direction: column; gap: 1.125rem; }
+
+.nq-op-kartu {
+    background: var(--nuqth-surface);
+    border-radius: var(--nuqth-radius-card);
+    box-shadow: var(--nq-elev-1);
+    padding: 1.25rem 1.375rem;
+    animation: nq-pudar var(--nq-dur-2) var(--nq-ease);
+}
+.nq-op-kartu-flush { padding: 0; overflow: hidden; }
+.nq-op-kartu-kepala {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem;
+    padding: 1.125rem 1.375rem 0.875rem;
+}
+.nq-op-kartu-kepala h2, .nq-op-judul { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; color: var(--nuqth-ink); }
+.nq-op-redup { color: var(--nuqth-ink-muted); font-size: var(--nq-teks-sm); }
+.nq-op-meta { display: flex; flex-wrap: wrap; gap: 0.375rem 0.5rem; }
+.nq-op-meta > span {
+    display: inline-flex; align-items: center; gap: 0.375rem; min-height: 1.75rem; padding: 0 0.75rem;
+    border-radius: var(--nq-radius-pil); background: var(--nuqth-surface-2); box-shadow: inset 0 0 0 1px var(--nuqth-border);
+    font-size: var(--nq-teks-sm); color: var(--nuqth-ink-muted);
+}
+.nq-op-meta strong { color: var(--nuqth-ink); font-weight: 700; }
+
+/* Filter: label kecil di atas kontrol kapsul (memoles input Filament di dalamnya). */
+.nq-op-filter { display: flex; flex-wrap: wrap; gap: 0.875rem 1.25rem; align-items: flex-end; }
+.nq-op-field { display: flex; flex-direction: column; gap: 0.375rem; min-width: min(100%, 16rem); }
+.nq-op-field-lebar { flex: 1 1 18rem; }
+.nq-op-field > label, .nq-op-field > span { font-size: var(--nq-teks-xs); font-weight: 700; letter-spacing: var(--nq-lacak-label); text-transform: uppercase; color: var(--nuqth-ink-muted); }
+.nq-op .fi-input-wrp { border-radius: var(--nq-radius-pil); }
+
+/* Pesan inline (peringatan/galat) */
+.nq-op-pesan { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.875rem; }
+.nq-op-daftar-galat { display: flex; flex-direction: column; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
+.nq-op-daftar-galat .nq-lencana { white-space: normal; text-align: left; }
+
+/* Tabel operasional */
+.nq-op-gulir { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.nq-op-gulir-tinggi { max-height: 30rem; overflow: auto; }
+.nq-op-tabel { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--nq-teks-base); color: var(--nuqth-ink); }
+.nq-op-tabel th {
+    position: sticky; top: 0; z-index: 1;
+    padding: 0.75rem 1rem; text-align: left; white-space: nowrap;
+    font-size: var(--nq-teks-xs); font-weight: 700; letter-spacing: var(--nq-lacak-label); text-transform: uppercase;
+    color: var(--nuqth-ink-muted); background: var(--nuqth-surface-2);
+    border-bottom: 1px solid var(--nuqth-border);
+}
+.nq-op-tabel td { padding: 0.875rem 1rem; vertical-align: middle; border-bottom: 1px solid var(--nuqth-border); }
+.nq-op-tabel tbody tr:last-child td { border-bottom: 0; }
+.nq-op-tabel tbody tr { transition: background-color var(--nq-dur-1) var(--nq-ease); }
+.nq-op-tabel tbody tr:hover { background: var(--nuqth-surface-2); }
+.nq-op-tabel .nq-op-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nq-op-tabel .nq-op-kecil { width: 1%; white-space: nowrap; }
+.nq-op-tabel .nq-op-pesan-sel { color: var(--nuqth-ink-muted); font-size: var(--nq-teks-sm); }
+.nq-op-kosong { color: var(--nuqth-border-strong); }
+
+/* ---------- Jadwal kelas: kisi hari × jam ---------- */
+.nq-jadwal { min-width: 46rem; }
+.nq-jadwal th:first-child, .nq-jadwal td:first-child { position: sticky; left: 0; z-index: 2; background: var(--nuqth-surface); width: 8.5rem; }
+.nq-jadwal th:first-child { z-index: 3; background: var(--nuqth-surface-2); }
+.nq-jadwal td { vertical-align: top; border-right: 1px solid var(--nuqth-border); }
+.nq-jadwal td:last-child { border-right: 0; }
+.nq-jadwal-jam { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nq-jadwal-istirahat td { background: var(--nuqth-surface-2) !important; color: var(--nuqth-ink-muted); }
+.nq-jadwal-istirahat td:not(:first-child) { text-align: center; font-size: var(--nq-teks-xs); font-weight: 700; letter-spacing: var(--nq-lacak-label); text-transform: uppercase; }
+.nq-jadwal-slot {
+    display: flex; flex-direction: column; gap: 0.125rem;
+    padding: 0.5rem 0.625rem; border-radius: 0.875rem;
+    background: var(--nuqth-primary-soft); box-shadow: inset 3px 0 0 var(--nuqth-primary);
+    text-decoration: none; color: var(--nuqth-ink);
+    transition: background-color var(--nq-dur-1) var(--nq-ease), transform 90ms var(--nq-ease-press);
+}
+a.nq-jadwal-slot:hover { background: color-mix(in srgb, var(--nuqth-primary-soft) 70%, var(--nuqth-primary-bright) 12%); }
+a.nq-jadwal-slot:active { transform: scale(0.98); }
+a.nq-jadwal-slot:focus-visible { outline: none; box-shadow: inset 3px 0 0 var(--nuqth-primary), var(--nq-fokus); }
+.nq-jadwal-mapel { font-weight: 700; color: var(--nuqth-primary); line-height: 1.3; }
+.nq-jadwal-guru { font-size: var(--nq-teks-sm); color: var(--nuqth-ink-muted); }
+.nq-jadwal-ruang { font-size: var(--nq-teks-xs); color: var(--nuqth-ink-muted); }
+@media (max-width: 640px) {
+    .nq-jadwal th:first-child, .nq-jadwal td:first-child { width: 6.25rem; min-width: 6.25rem; }
+    .nq-jadwal-jam { white-space: normal; }
+}
+
+/* ---------- Kenaikan kelas: baris santri jadi kartu bertumpuk di HP ---------- */
+.nq-kenaikan .fi-input-wrp { min-width: 9rem; }
+@media (max-width: 640px) {
+    .nq-op-tumpuk thead { display: none; }
+    .nq-op-tumpuk, .nq-op-tumpuk tbody, .nq-op-tumpuk tr, .nq-op-tumpuk td { display: block; width: 100%; }
+    .nq-op-tumpuk tr { padding: 0.875rem 1rem; border-bottom: 1px solid var(--nuqth-border); }
+    .nq-op-tumpuk tr:last-child { border-bottom: 0; }
+    .nq-op-tumpuk td { padding: 0.25rem 0; border: 0; }
+    .nq-op-tumpuk td[data-label]::before {
+        content: attr(data-label); display: block; margin-bottom: 0.25rem;
+        font-size: var(--nq-teks-xs); font-weight: 700; letter-spacing: var(--nq-lacak-label); text-transform: uppercase; color: var(--nuqth-ink-muted);
+    }
+}
+
+/* ---------- Pusat impor & kenaikan: progres tumpuk + legenda ---------- */
+.nq-op-legenda { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.nq-progres-tumpuk .nq-progres-netral { background: var(--nq-obsidian); }
+/* Lencana berisi kalimat panjang: boleh membungkus, sudut membulat (tetap ikon + teks). */
+.nq-lencana.nq-l-lebar { white-space: normal; align-items: flex-start; border-radius: 0.875rem; padding: 0.5rem 0.75rem; line-height: 1.45; font-weight: 600; }
+.nq-lencana.nq-l-lebar::before { margin-top: 0.2rem; }
+
+/* Ruang aman di atas kapsul navigasi bawah (< 1024 px), agar baris terakhir & tombol tidak tertutup. */
+@media (max-width: 1023px) {
+    .nq-op { padding-bottom: calc(var(--nq-navbawah-tinggi) + 1.5rem + env(safe-area-inset-bottom)); }
+    .nq-op-kartu { padding: 1.125rem 1rem; }
+    .nq-op-kartu-flush { padding: 0; }
+    .nq-op-kartu-kepala { padding: 1rem 1rem 0.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nq-op-kartu { animation: none; }
+    .nq-op-tabel tbody tr, .nq-jadwal-slot { transition: none; }
+    a.nq-jadwal-slot:active { transform: none; }
+}

@@ -7,16 +7,16 @@
 <style>
     @page { margin: 14mm 14mm 14mm; }
     .nq-lap-tabel { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
-    .nq-lap-tabel th { text-align: left; background: #ecfdf5; padding: 1.2mm 1.5mm; border-bottom: 1px solid #a7f3d0; }
-    .nq-lap-tabel td { padding: 0.9mm 1.5mm; border-bottom: 0.5px solid #e2e8f0; vertical-align: top; }
+    .nq-lap-tabel th { text-align: left; background: #F3F5F4; padding: 1.2mm 1.5mm; border-bottom: 1px solid #DDE5E1; }
+    .nq-lap-tabel td { padding: 0.9mm 1.5mm; border-bottom: 0.5px solid #DDE5E1; vertical-align: top; }
     .nq-lap-n { text-align: right; white-space: nowrap; }
-    .nq-lap-kelompok td { font-weight: bold; background: #f1f5f9; }
-    .nq-lap-total td { font-weight: bold; border-top: 1.2px solid #0f172a; }
+    .nq-lap-kelompok td { font-weight: bold; background: #F3F5F4; }
+    .nq-lap-total td { font-weight: bold; border-top: 1.2px solid #161A19; }
     .nq-lap-indent { padding-left: 5mm !important; }
-    .nq-lap-kode { color: #475569; font-size: 7.5pt; }
+    .nq-lap-kode { color: #5A6863; font-size: 7.5pt; }
     .nq-lap-cek { margin-top: 4mm; font-size: 8pt; }
     .nq-lencana { font-weight: bold; }
-    .nq-l-hijau { color: #166534; } .nq-l-merah { color: #991b1b; } .nq-l-biru { color: #075985; }
+    .nq-l-hijau { color: #166534; } .nq-l-merah { color: #B91C1C; } .nq-l-biru { color: #1E40AF; }
 </style>
 </head>
 <body>

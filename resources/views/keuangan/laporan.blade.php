@@ -6,7 +6,7 @@
     use App\Accounting\Rupiah;
     use App\Queries\Keuangan\UmurPiutang;
     $rp = fn ($n) => Rupiah::format((int) $n);
-    $cek = fn (bool $ok, string $ya, string $tidak) => $ok ? ['ok', '✓ '.$ya] : ['danger', '✕ '.$tidak];
+    $cek = fn (bool $ok, string $ya, string $tidak) => $ok ? ['ok', $ya] : ['danger', $tidak];
 @endphp
 <table class="nq-lap-tabel">
 @switch($jenis)

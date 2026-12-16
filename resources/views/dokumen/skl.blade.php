@@ -6,10 +6,10 @@
     <style>
         .nomor { text-align: center; font-size: 9pt; margin-bottom: 5mm; }
         .lulus { text-align: center; margin: 4mm 0; }
-        .lulus span { display: inline-block; border: 2px solid #006D63; color: #006D63; font-size: 16pt; font-weight: bold; letter-spacing: 6pt; padding: 1.5mm 8mm; }
+        .lulus span { display: inline-block; border: 2px solid #0B5D4B; color: #0B5D4B; font-size: 16pt; font-weight: bold; letter-spacing: 6pt; padding: 1.5mm 8mm; }
         .qr { width: 30mm; text-align: center; vertical-align: top; }
         .qr img { width: 28mm; height: 28mm; }
-        .dicabut { position: fixed; top: 110mm; left: 0; right: 0; text-align: center; font-size: 48pt; color: #DC2626; opacity: .18; font-weight: bold; }
+        .dicabut { position: fixed; top: 110mm; left: 0; right: 0; text-align: center; font-size: 48pt; color: #B91C1C; opacity: .18; font-weight: bold; }
     </style>
 </head>
 <body>

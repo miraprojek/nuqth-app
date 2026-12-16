@@ -5,9 +5,9 @@
 <title>Buku Induk — {{ $santri->nama }}</title>
 @include('dokumen._gaya')
 <style>
-    .foto { width: 30mm; height: 40mm; border: 1px solid #94a3b8; text-align: center; float: right; margin: 0 0 3mm 4mm; }
+    .foto { width: 30mm; height: 40mm; border: 1px solid #5A6863; text-align: center; float: right; margin: 0 0 3mm 4mm; }
     .foto img { width: 30mm; height: 40mm; }
-    .foto span { display: block; padding-top: 17mm; font-size: 8pt; color: #64748b; }
+    .foto span { display: block; padding-top: 17mm; font-size: 8pt; color: #5A6863; }
 </style>
 </head>
 <body>

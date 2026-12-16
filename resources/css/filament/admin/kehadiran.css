@@ -24,9 +24,10 @@
 .nq-kartu {
     display: block;
     background: var(--nuqth-surface);
-    border: 1px solid var(--nuqth-border);
+    border: 1px solid transparent;
     border-radius: var(--nuqth-radius-card);
-    padding: 1rem;
+    box-shadow: var(--nq-elev-1); /* kartu bento (UI v2 Sesi B) */
+    padding: 1.125rem 1.25rem;
     text-decoration: none;
     color: inherit;
     transition: border-color var(--nq-dur-1) var(--nq-ease), transform var(--nq-dur-1) var(--nq-ease), background-color var(--nq-dur-1) var(--nq-ease);
@@ -65,6 +66,10 @@ a.nq-kartu:focus-visible { outline: 2px solid var(--nuqth-primary-bright); outli
 .nq-l-abu { background: var(--nuqth-surface-2); color: var(--nuqth-ink-muted); }
 .nq-l-toska { background: var(--nuqth-primary-soft); color: var(--nuqth-primary); }
 
+/* Tepat satu simbol (D-115): ikon SVG ::before menggantikan simbol teks dari <x-nq.status>.
+   Tanpa CSS ini (PDF), .nq-lencana-simbol yang tampil. .nq-l-polos = tanpa ikon → simbol teks tampil. */
+.nq-lencana:not(.nq-l-polos) .nq-lencana-simbol { display: none; }
+
 /* Ikon via mask: mengikuti currentColor */
 .nq-lencana:not(.nq-l-polos)::before {
     content: '';
@@ -92,8 +97,8 @@ a.nq-kartu:focus-visible { outline: 2px solid var(--nuqth-primary-bright); outli
     justify-content: center;
     gap: 0.4rem;
     min-height: var(--nq-touch);
-    padding: 0.55rem 0.95rem;
-    border-radius: var(--nuqth-radius-control);
+    padding: 0.55rem 1.1rem;
+    border-radius: var(--nq-radius-pil);
     border: 1px solid var(--nuqth-border);
     background: var(--nuqth-surface);
     color: var(--nuqth-ink);
@@ -123,17 +128,18 @@ a.nq-kartu:focus-visible { outline: 2px solid var(--nuqth-primary-bright); outli
 
 .nq-baris {
     background: var(--nuqth-surface);
-    border: 1px solid var(--nuqth-border);
+    border: 1px solid transparent;
     border-radius: var(--nuqth-radius-card);
-    padding: 0.65rem 0.75rem;
+    box-shadow: var(--nq-elev-1);
+    padding: 0.75rem 1rem;
     transition: border-color var(--nq-dur-2) var(--nq-ease), background-color var(--nq-dur-2) var(--nq-ease);
 }
 
 /* Baris yang bukan "hadir" diberi garis kiri sesuai status — terbaca sekilas */
-.nq-baris[data-status='sakit'] { box-shadow: inset 4px 0 0 var(--status-info); }
-.nq-baris[data-status='izin'] { box-shadow: inset 4px 0 0 var(--status-warn); }
-.nq-baris[data-status='alpa'] { box-shadow: inset 4px 0 0 var(--status-danger); background: #FFFBFB; }
-.nq-baris[data-status='dispensasi'] { box-shadow: inset 4px 0 0 var(--nuqth-ink-muted); }
+.nq-baris[data-status='sakit'] { box-shadow: inset 4px 0 0 var(--status-info), var(--nq-elev-1); }
+.nq-baris[data-status='izin'] { box-shadow: inset 4px 0 0 var(--status-warn), var(--nq-elev-1); }
+.nq-baris[data-status='alpa'] { box-shadow: inset 4px 0 0 var(--status-danger), var(--nq-elev-1); background: color-mix(in srgb, var(--status-danger-bg) 35%, var(--nuqth-surface)); }
+.nq-baris[data-status='dispensasi'] { box-shadow: inset 4px 0 0 var(--nuqth-ink-muted), var(--nq-elev-1); }
 
 .nq-baris-atas { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
 .nq-nama { font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
@@ -143,7 +149,7 @@ a.nq-kartu:focus-visible { outline: 2px solid var(--nuqth-primary-bright); outli
 .nq-pilih button {
     min-height: var(--nq-touch);
     min-width: var(--nq-touch);
-    border-radius: var(--nuqth-radius-control);
+    border-radius: var(--nq-radius-pil);
     border: 1.5px solid var(--nuqth-border);
     background: var(--nuqth-surface);
     color: var(--nuqth-ink-muted);
@@ -163,7 +169,7 @@ a.nq-kartu:focus-visible { outline: 2px solid var(--nuqth-primary-bright); outli
 .nq-pilih button.aktif-sakit { background: var(--status-info); border-color: var(--status-info); color: var(--on-info); }
 .nq-pilih button.aktif-izin { background: var(--status-warn); border-color: var(--status-warn); color: var(--on-warn); }
 .nq-pilih button.aktif-alpa { background: var(--status-danger); border-color: var(--status-danger); color: var(--on-danger); }
-.nq-pilih button.aktif-dispensasi { background: var(--nuqth-ink-muted); border-color: var(--nuqth-ink-muted); color: #FFFFFF; }
+.nq-pilih button.aktif-dispensasi { background: var(--nuqth-ink-muted); border-color: var(--nuqth-ink-muted); color: var(--on-obsidian); }
 
 .nq-rinci { margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.4rem; }
 
@@ -208,23 +214,23 @@ textarea.nq-input { min-height: 4.5rem; }
     justify-content: center;
     gap: 1rem;
     padding: 1rem;
-    color: #FFFFFF;
+    color: var(--on-obsidian);
 }
 
-.nq-pindai video { width: 100%; max-width: 28rem; border-radius: var(--nuqth-radius-card); background: #000; box-shadow: 0 0 0 3px var(--nuqth-primary-bright); }
-.nq-pindai .nq-input { max-width: 28rem; background: #FFFFFF; color: var(--nuqth-ink); }
-.nq-pindai .nq-tombol:not(.nq-tombol-utama) { background: #FFFFFF; color: var(--nuqth-ink); }
+.nq-pindai video { width: 100%; max-width: 28rem; border-radius: var(--nuqth-radius-card); background: var(--nq-sc-bg); box-shadow: 0 0 0 3px var(--nuqth-primary-bright); }
+.nq-pindai .nq-input { max-width: 28rem; background: var(--nuqth-surface); color: var(--nuqth-ink); }
+.nq-pindai .nq-tombol:not(.nq-tombol-utama) { background: var(--nuqth-surface); color: var(--nuqth-ink); }
 
 .nq-toast { min-height: 1.5rem; font-weight: 700; text-align: center; font-size: 1.1rem; }
 .nq-label { font-weight: 700; font-size: 0.85rem; margin-bottom: 0.25rem; display: block; color: var(--nuqth-ink); }
 
 /* ---------- Tabel ringkas (laporan, absensi pegawai) ---------- */
-.nq-tabel-ctn { overflow-x: auto; background: var(--nuqth-surface); border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-card); }
+.nq-tabel-ctn { overflow-x: auto; background: var(--nuqth-surface); border: 0; border-radius: var(--nuqth-radius-card); box-shadow: var(--nq-elev-1); }
 .nq-tabel { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
-.nq-tabel th { padding: 0.6rem 0.75rem; white-space: nowrap; text-align: left; font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--nuqth-ink-muted); background: var(--nuqth-canvas); border-bottom: 1px solid var(--nuqth-border); }
-.nq-tabel td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--nuqth-border); }
+.nq-tabel th { padding: 0.75rem 1rem; white-space: nowrap; text-align: left; font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--nuqth-ink-muted); background: var(--nuqth-surface-2); border-bottom: 1px solid var(--nuqth-border); }
+.nq-tabel td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--nuqth-border); }
 .nq-tabel tbody tr { transition: background-color var(--nq-dur-1) var(--nq-ease); }
-.nq-tabel tbody tr:hover { background: var(--nuqth-primary-soft); }
+.nq-tabel tbody tr:hover { background: var(--nuqth-surface-2); }
 .nq-tabel tbody tr:last-child td { border-bottom: 0; }
 .nq-tabel .nq-kanan { text-align: right; }
 .nq-tabel a { color: var(--nuqth-primary); text-decoration: underline; text-underline-offset: 2px; }
@@ -234,7 +240,7 @@ textarea.nq-input { min-height: 4.5rem; }
 
 /* ---------- Kamera wajah (Fase 3B) ---------- */
 .nq-kamera { position: relative; width: 100%; max-width: 28rem; }
-.nq-kamera video { width: 100%; border-radius: var(--nuqth-radius-card); background: #000; transform: scaleX(-1); display: block; }
+.nq-kamera video { width: 100%; border-radius: var(--nuqth-radius-card); background: var(--nq-sc-bg); transform: scaleX(-1); display: block; }
 .nq-oval { position: absolute; left: 50%; top: 50%; width: 55%; height: 75%; transform: translate(-50%, -50%); border: 3px dashed rgb(255 255 255 / 0.8); border-radius: 50%; pointer-events: none; transition: border-color var(--nq-dur-2) var(--nq-ease); }
 .nq-oval-ok { border-style: solid; border-color: var(--nuqth-primary-bright); }
 
@@ -276,8 +282,8 @@ textarea.nq-input { min-height: 4.5rem; }
     font-size: 0.8rem;
     font-weight: 700;
     background: var(--status-warn-bg);
-    color: #78350F;
-    border-bottom: 1px solid #FCD34D;
+    color: var(--status-warn-ink);
+    border-bottom: 1px solid color-mix(in srgb, var(--status-warn) 35%, transparent);
 }
 
 .nq-luring svg { width: 1rem; height: 1rem; flex: none; }
@@ -287,8 +293,8 @@ textarea.nq-input { min-height: 4.5rem; }
 /* Panduan & Contoh dan Hero/Pintasan Ringkasan dipindah ke theme.css & showcase.css (UI v2, D-113). */
 
 /* Penghitung status di bilah Simpan: nada gelap agar kontras ≥ 4,5:1 di atas kanvas */
-.nq-hitung [data-s='hadir'] { color: #166534; }
+.nq-hitung [data-s='hadir'] { color: var(--status-ok-ink); }
 .nq-hitung [data-s='sakit'] { color: var(--status-info-ink); }
-.nq-hitung [data-s='izin'] { color: #92400E; }
-.nq-hitung [data-s='alpa'] { color: #991B1B; }
+.nq-hitung [data-s='izin'] { color: var(--status-warn-ink); }
+.nq-hitung [data-s='alpa'] { color: var(--status-danger-ink); }
 .nq-hitung [data-s='dispensasi'] { color: var(--nuqth-ink-muted); }

@@ -6,12 +6,12 @@
 @include('dokumen._gaya')
 <style>
     @page { margin: 10mm; }
-    body { color: #0B2824; }
+    body { color: #161A19; }
     table.grid { width: 100%; border-collapse: separate; border-spacing: 4mm; }
-    td.label { width: 50%; border: 1.5px solid #006D63; border-radius: 3mm; padding: 4mm; text-align: center; vertical-align: top; }
-    .judul { font-size: 11pt; font-weight: bold; color: #006D63; }
+    td.label { width: 50%; border: 1.5px solid #0B5D4B; border-radius: 3mm; padding: 4mm; text-align: center; vertical-align: top; }
+    .judul { font-size: 11pt; font-weight: bold; color: #0B5D4B; }
     .ruang { font-size: 15pt; font-weight: bold; margin: 1.5mm 0; }
-    .kecil { font-size: 7.5pt; color: #475569; word-break: break-all; }
+    .kecil { font-size: 7.5pt; color: #5A6863; word-break: break-all; }
 </style>
 </head>
 <body>
