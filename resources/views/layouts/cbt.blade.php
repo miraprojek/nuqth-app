@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#006D63">
+    <meta name="theme-color" content="#0B5D4B">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ $title ?? 'Ujian' }} — CBT {{ pengaturan('pondok.nama') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])

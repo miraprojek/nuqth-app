@@ -94,10 +94,92 @@ function rapikanGrupSidebar() {
         return;
     }
 
+    // Grup tanpa label (Ringkasan, Pesan) tidak pernah diciutkan: di rel ia adalah ikon Beranda.
     store.collapsedGroups = grup
-        .filter((g) => g !== aktif)
+        .filter((g) => g !== aktif && g.dataset.groupLabel !== '')
         .map((g) => g.dataset.groupLabel);
 }
 
 document.addEventListener('livewire:navigated', () => requestAnimationFrame(rapikanGrupSidebar));
 document.addEventListener('alpine:initialized', () => requestAnimationFrame(rapikanGrupSidebar));
+
+/*
+ * Zona Showcase (D-112): modul gerak dimuat terpisah (import dinamis) hanya bila halaman memerlukannya,
+ * sehingga layar operasional tidak mengunduh Motion/kanvas sama sekali.
+ */
+function pasangShowcase() {
+    if (document.querySelector('canvas[data-nq-latar]')) {
+        import('../showcase/latar.js').then((m) => m.pasangLatar()).catch(() => {});
+    }
+    if (document.querySelector('[data-nq-tampak], [data-nq-cincin], [data-nq-grafik]')) {
+        import('../showcase/muncul.js').then((m) => m.pasangMuncul()).catch(() => {});
+    }
+}
+
+document.addEventListener('livewire:navigated', () => requestAnimationFrame(pasangShowcase));
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', pasangShowcase);
+} else {
+    pasangShowcase();
+}
+
+// Konten Livewire yang dirender ulang (mis. tombol Perbarui Rapor Pondok) dapat membawa penanda baru.
+document.addEventListener('livewire:init', () => {
+    window.Livewire?.hook?.('morphed', () => requestAnimationFrame(pasangShowcase));
+});
+
+/*
+ * Shell Light Fintech (UI v2, D-113).
+ * 1) ≥ 1024 px sidebar SELALU ringkas (rel ikon + flyout). CSS sudah mengunci lebar & menyembunyikan label (anti-kedip);
+ *    di sini status Alpine ikut ditutup agar localStorage "terbuka" tidak membuat konten bergeser. < 1024 px: laci tak diubah.
+ * 2) Tab pil grup topbar disinkronkan dengan grup aktif sidebar setelah wire:navigate.
+ * 3) Aksi tombol kapsul navigasi bawah: Cari (fokus pencarian global) & Notifikasi (modal notifikasi database Filament).
+ */
+const LEBAR_DESKTOP = window.matchMedia('(min-width: 1024px)');
+
+function ringkaskanSidebar() {
+    const store = window.Alpine?.store?.('sidebar');
+    if (LEBAR_DESKTOP.matches && store?.isOpen) {
+        store.close();
+    }
+}
+
+function selaraskanTabGrup() {
+    const tab = document.querySelectorAll('.nq-tab-grup a[data-grup]');
+    if (tab.length === 0) {
+        return;
+    }
+    const aktif = document.querySelector('.fi-sidebar-group.fi-active[data-group-label]');
+    const label = aktif?.dataset.groupLabel ?? '';
+    tab.forEach((a) => {
+        const cocok = label !== '' ? a.getAttribute('title') === label : a.dataset.grup === 'Ringkasan' && location.pathname.replace(/\/$/, '') === new URL(a.href).pathname.replace(/\/$/, '');
+        a.classList.toggle('nq-aktif', cocok);
+        if (cocok) {
+            a.setAttribute('aria-current', 'page');
+        } else {
+            a.removeAttribute('aria-current');
+        }
+    });
+}
+
+function shell() {
+    ringkaskanSidebar();
+    selaraskanTabGrup();
+}
+
+document.addEventListener('alpine:initialized', () => requestAnimationFrame(shell));
+document.addEventListener('livewire:navigated', () => requestAnimationFrame(shell));
+LEBAR_DESKTOP.addEventListener('change', ringkaskanSidebar);
+
+window.nqBukaCari = () => {
+    const input = document.querySelector('.fi-topbar .fi-global-search-field input, .fi-global-search-field input');
+    if (!input) {
+        return;
+    }
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    input.focus({ preventScroll: true });
+};
+
+window.nqBukaNotifikasi = () => {
+    window.dispatchEvent(new CustomEvent('open-modal', { detail: { id: 'database-notifications' } }));
+};

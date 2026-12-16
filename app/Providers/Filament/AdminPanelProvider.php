@@ -9,6 +9,7 @@ use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\NavigasiBawah;
 use App\Filament\Support\Palet;
 use App\Filament\Support\Panduan;
+use App\Filament\Support\TabGrup;
 use App\Http\Controllers\CetakDokumen;
 use App\Http\Controllers\FotoBuktiAbsen;
 use App\Http\Controllers\NotifikasiPeramban;
@@ -63,23 +64,25 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(fn (): string => (string) pengaturan('pondok.nama', config('app.name')))
             ->brandLogo(fn (): ?string => self::urlLogo())
             ->brandLogoHeight('2.5rem')
-            // Sistem desain (SPEC §15A.7; D-047): Toska–Off-White–Emas, tanpa dark mode di v1.
+            // Sistem desain v2 (SPEC v1.3 §15A.7; D-047, D-110): Light Fintech Zamrud, Obsidian & Kuningan, tanpa dark mode di v1.
             ->navigationGroups(GrupNavigasi::untukPanel())
             ->colors([
-                'primary' => Palet::toska(), // Deep Toska #006D63 dipatok di shade 600 (lihat Palet)
-                'gray' => Color::Slate,             // kanvas/teks disesuaikan di theme.css ke #F9FBFB & #0B2824
-                'success' => Color::hex('#15803D'), // Hijau lampu lalu lintas
-                'warning' => Color::hex('#D97706'), // Amber — terpisah dari Emas brand
-                'danger' => Color::hex('#DC2626'),  // Merah kritis
-                'info' => Color::hex('#0284C7'),    // Biru informasi
-                'gold' => Color::hex('#D4AF37'),    // Emas: khusus AI/MCP & prestasi; teks di atasnya #0B2824
+                'primary' => Palet::zamrud(),       // Zamrud #0B5D4B dipatok di shade 600 (lihat Palet)
+                'gray' => Palet::netral(),          // abu kehijauan: kanvas #F3F5F4, garis #E2E8E5, teks redup #5A6863, Obsidian #161A19
+                'success' => Color::hex('#15803D'), // Hijau lampu lalu lintas (putih 5,0:1)
+                'warning' => Color::hex('#B45309'), // Amber (putih 5,0:1) — terpisah dari Kuningan brand
+                'danger' => Color::hex('#B91C1C'),  // Merah kritis (putih 6,5:1)
+                'info' => Color::hex('#1D4ED8'),    // Biru informasi (putih 6,7:1)
+                'gold' => Color::hex('#C9A227'),    // Kuningan: khusus AI/MCP & prestasi; teks di atasnya #0E1A16
             ])
             ->font('Plus Jakarta Sans Variable', provider: LocalFontProvider::class)
             ->monoFont('JetBrains Mono Variable', provider: LocalFontProvider::class)
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->darkMode(false)
+            // Rel ikon putih melayang ≥ 1024 px (D-113): sidebar selalu ringkas; 5,5rem = rel ±64 px + margin.
             ->sidebarCollapsibleOnDesktop()
-            ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
+            ->collapsedSidebarWidth('5.5rem')
+            ->globalSearchKeyBindings(['mod+k']) // ⌘K di Mac, Ctrl+K di Windows/Android (sufiks ikut platform)
             ->globalSearchFieldKeyBindingSuffix()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -92,6 +95,9 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::BODY_START, fn (): string => view('filament.banner-jaringan')->render())
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => NavigasiBawah::render())
             ->renderHook(PanelsRenderHook::PAGE_HEADER_ACTIONS_AFTER, fn (array $scopes): string => Panduan::tombol($scopes))
+            // Shell Light Fintech (D-113): tab pil grup di tengah topbar & pil "Panduan & Contoh" di sebelah pencarian.
+            ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn (): string => TabGrup::render())
+            ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_AFTER, fn (): string => view('filament.shell.panduan-pil')->render())
             ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn (): string => view('filament.login-hiasan')->render())
             ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn (): string => Blade::render('@vite("resources/js/filament/admin.js")'))
             ->middleware([

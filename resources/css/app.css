@@ -1,4 +1,4 @@
-/* CSS portal (santri/wali/ustadz) & halaman publik — SPEC §15A.7. */
+/* CSS portal (santri/wali/ustadz) & halaman publik — SPEC v1.3 §15A.7 (Light Fintech Zamrud, Obsidian & Kuningan, D-110). */
 @import 'tailwindcss';
 @import './tokens.css';
 @import '@fontsource-variable/plus-jakarta-sans/wght.css';
@@ -17,22 +17,33 @@
     --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
     --font-arab: Amiri, 'Noto Naskh Arabic', serif;
 
-    --color-canvas: #F9FBFB;
+    --color-canvas: #F3F5F4;
     --color-surface: #FFFFFF;
-    --color-garis: #D9EAE7;
-    --color-ink: #0B2824;
-    --color-ink-muted: #476561;
-    --color-primary: #006D63;
-    --color-primary-hover: #00574F;
-    --color-primary-bright: #14A094;
-    --color-primary-soft: #E5F6F4;
-    --color-gold: #D4AF37;
-    --color-gold-warm: #F4C447;
-    --color-gold-soft: #FDF8E6;
+    --color-garis: #E2E8E5;
+    --color-ink: #161A19;
+    --color-obsidian: #161A19;
+    --color-ink-muted: #5A6863;
+    --color-primary: #0B5D4B;
+    --color-primary-hover: #084839;
+    --color-primary-bright: #1F8F75;
+    --color-primary-soft: #E3F1EC;
+    --color-cerah: #22C55E;
+    --color-gold: #C9A227;
+    --color-gold-warm: #E3C36A;
+    --color-gold-soft: #FAF4DF;
     --color-ok: #15803D;
-    --color-warn: #D97706;
-    --color-danger: #DC2626;
-    --color-info: #0284C7;
+    --color-warn: #B45309;
+    --color-danger: #B91C1C;
+    --color-info: #1D4ED8;
+
+    /* Zona Showcase gelap (D-111) */
+    --color-sc-bg: #07120F;
+    --color-sc-surface: #0D1D19;
+    --color-sc-raised: #132A24;
+    --color-sc-border: #1F3A33;
+    --color-sc-ink: #E8F1EE;
+    --color-sc-muted: #9DB3AB;
+    --color-sc-primary: #3CC6A0;
 }
 
 body {
@@ -46,4 +57,64 @@ body {
 
 .nq-tekan:active {
     transform: scale(0.97);
+}
+
+/* ==========================================================================
+ * Halaman publik — bilah atas, hero Showcase gelap, kaki (UI v2 §15A.8, D-111)
+ * ========================================================================== */
+.nq-pub-kepala {
+    position: sticky; top: 0; z-index: 20;
+    background: rgb(7 18 15 / 0.92);
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 -1px 0 var(--nq-sc-border);
+    color: var(--nq-sc-ink);
+}
+.nq-pub-merek { display: inline-flex; align-items: center; gap: 0.625rem; font-weight: 800; letter-spacing: -0.01em; color: var(--nq-sc-ink); }
+.nq-pub-merek svg { width: 1.5rem; height: 1.5rem; color: var(--nuqth-gold-warm); flex: none; }
+.nq-pub-tautan { min-height: 2.75rem; align-items: center; padding: 0 0.875rem; border-radius: var(--nuqth-radius-control); font-weight: 600; color: var(--nq-sc-muted); }
+.nq-pub-tautan:hover { color: var(--nq-sc-ink); background: var(--nq-sc-glass-hover); }
+.nq-pub-tombol {
+    display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.125rem;
+    border-radius: var(--nq-radius-pil); font-weight: 700;
+    background: var(--nq-sc-primary); color: var(--nq-sc-bg); /* 8,6:1 */
+    box-shadow: var(--nq-tekan-sorot);
+}
+.nq-pub-tombol:hover { background: #5AD3B1; }
+.nq-pub-tombol-besar { min-height: 3rem; padding: 0 1.5rem; font-size: 1.0625rem; }
+.nq-pub-tombol-garis {
+    display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.5rem;
+    border-radius: var(--nq-radius-pil); font-weight: 700; font-size: 1.0625rem;
+    color: var(--nq-sc-ink); box-shadow: inset 0 0 0 1px var(--nq-sc-border);
+}
+.nq-pub-tombol-garis:hover { background: var(--nq-sc-glass-hover); box-shadow: inset 0 0 0 1px var(--nq-sc-primary); }
+.nq-pub-tombol:focus-visible, .nq-pub-tombol-garis:focus-visible, .nq-pub-tautan:focus-visible, .nq-pub-merek:focus-visible {
+    outline: 2px solid var(--nuqth-gold-warm); outline-offset: 3px;
+}
+
+.nq-pub-hero {
+    position: relative; isolation: isolate; overflow: hidden;
+    color: var(--nq-sc-ink);
+    background:
+        radial-gradient(50rem 26rem at 90% -10%, rgb(60 198 160 / 0.16), transparent 70%),
+        radial-gradient(36rem 22rem at -10% 110%, rgb(201 162 39 / 0.12), transparent 70%),
+        var(--nq-sc-bg);
+}
+.nq-pub-latar { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0; transition: opacity 700ms var(--nq-ease); pointer-events: none; }
+.nq-pub-latar.nq-siap { opacity: 1; }
+.nq-pub-label { font-size: var(--nq-teks-xs); font-weight: 700; text-transform: uppercase; letter-spacing: var(--nq-lacak-label); color: var(--nuqth-gold-warm); }
+.nq-pub-judul { margin-top: 0.75rem; max-width: 20ch; font-size: clamp(2.25rem, 1.5rem + 3.5vw, 4rem); font-weight: 800; line-height: 1.05; letter-spacing: var(--nq-lacak-display); text-wrap: balance; }
+.nq-pub-tagline { margin-top: 1rem; max-width: 40rem; font-size: 1.125rem; line-height: 1.6; color: var(--nq-sc-muted); }
+
+.nq-pub-kartu { position: relative; padding: 1.25rem 1.25rem 1.375rem; border-radius: var(--nuqth-radius-card); background: var(--nuqth-surface); box-shadow: var(--nq-elev-1); }
+.nq-pub-kartu-titik { display: block; width: 0.625rem; height: 0.625rem; margin-bottom: 0.75rem; background: var(--nuqth-gold); transform: rotate(45deg); }
+
+.nq-pub-kaki { background: var(--nq-sc-bg); color: var(--nq-sc-ink); font-size: 0.875rem; box-shadow: inset 0 1px 0 var(--nq-sc-border); }
+.nq-pub-kaki-redup { color: var(--nq-sc-muted); }
+
+/* Stagger masuk Showcase (sama dengan panel admin) */
+[data-nq-showcase] [data-nq-muncul] { animation: nq-masuk 480ms var(--nq-ease) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+
+@media (prefers-reduced-motion: reduce) {
+    [data-nq-showcase] [data-nq-muncul] { animation: none; }
+    .nq-pub-kepala { backdrop-filter: none; }
 }

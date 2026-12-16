@@ -1,7 +1,7 @@
 # SPEC — NUQTH APP: Sistem Informasi Manajemen Pondok Pesantren + MCP untuk AI Agent
 
 > **Dokumen acuan pembangunan untuk Claude Code.**
-> Versi 1.2 · 14 Desember 2026 (Pembaruan: penambahan Bagian 15A.8 Strategi Animasi Mikro, Interaktivitas & Hierarki Visual, serta sinkronisasi Fase 0 & CLAUDE.md) · Penyusun: Mira Projek
+> Versi 1.3 · 16 Desember 2026 (Pembaruan: Perombakan UI v2 — palet Light Fintech Zamrud, Obsidian & Kuningan, shell desktop Light Fintech Bento (tab pil grup + rel ikon + flyout), beranda HP header gelap melengkung + kapsul navigasi bawah, animasi Motion + Canvas 2D di Bagian 15A; versi 1.2: Bagian 15A.8) · Penyusun: Mira Projek
 > Nama produk final: **NUQTH APP** · Domain: **nuqth.id** (slug teknis: `nuqth`).
 
 ## 0. Cara memakai dokumen ini (WAJIB dibaca Claude Code lebih dulu)
@@ -905,191 +905,197 @@ mcp_servers:
 
 ## 15A. Sistem Desain & Panduan UI
 
-> Tujuan: menjaga konsistensi visual antara **Panel Admin (Filament)**, **Portal Santri/Wali/Ustadz (Livewire + Tailwind)**, **Halaman Publik**, dan **Dokumen Cetak (PDF Rapor/Kwitansi/Surat)**, sekaligus memenuhi standar keterbacaan WCAG AA untuk aplikasi operasional padat data.
+> Tujuan: menjaga konsistensi visual antara **Panel Admin (Filament)**, **Portal Santri/Wali/Ustadz (Livewire + Tailwind)**, **Halaman Publik**, **Kiosk**, dan **Dokumen Cetak (PDF Rapor/Kwitansi/Surat)**, sekaligus memenuhi standar keterbacaan WCAG AA untuk aplikasi operasional padat data.
+>
+> **v1.3 (Perombakan UI v2, 16 Desember 2026):** palet resmi diganti dari Toska–Emas menjadi **Light Fintech Zamrud, Obsidian & Kuningan** (D-110). Desktop memakai **shell Light Fintech Bento**: topbar putih berkaca dengan tab pil grup, rel ikon putih melayang + flyout, kartu bento putih (D-113). HP memakai **Curved Dark Emerald Header + Akses Cepat 4×2 + kapsul navigasi bawah gelap**, fondasi Portal Fase 10. Token **zona gelap** `--nq-sc-*` dibatasi untuk header HP, kapsul nav bawah, login, kiosk, dan beranda publik (D-111). Animasi Showcase memakai **Motion vanilla + Canvas 2D** (D-112), ditambah aturan kontras status & zamrud cerah (D-114). Palet berlaku untuk Fase 10–13. Nama variabel `--nuqth-*`/`--status-*` sengaja **tidak diubah** agar seluruh CSS modul mewarisi nilai baru.
 
 ### 15A.1 Identitas visual & variasi logo
 
-| Aset | Lokasi penempatan | Aturan tampilan | 
-| ----- | ----- | ----- | 
-| **Logo Horizontal** (`nuqth-logo-horizontal.svg`) | Header halaman publik, halaman login, kop surat/rapor (opsional bersama logo pondok) | Tinggi 32–40 px di navbar; ruang kosong (*clear space*) minimal selebar ikon Q di sekelilingnya. | 
-| **Logo Ikon / Mark Q** (`nuqth-icon.svg` / `png`) | Sidebar Filament (mode ciut), header portal HP, favicon, ikon PWA (`192x192` & `512x512` maskable) | Latar bulat atau *squircle* Toska–Emas; tetap jelas pada ukuran 24 px. | 
-| **Identitas Pondok vs Aplikasi** | Sidebar admin & header portal | Logo + nama pondok (dari `settings`) tampil utama di atas; identitas **NUQTH APP** tampil ringkas di footer/tentang aplikasi agar terasa sebagai sistem milik pondok. | 
+| Aset | Lokasi penempatan | Aturan tampilan |
+| ----- | ----- | ----- |
+| **Logo Horizontal** (`nuqth-logo-horizontal.svg`) | Header halaman publik, halaman login, kop surat/rapor (opsional bersama logo pondok), kiri topbar admin | Tinggi 32–40 px di navbar. Ruang kosong (*clear space*) minimal selebar ikon Q di sekelilingnya. |
+| **Logo Ikon / Mark Q** (`nuqth-icon.svg` / `png`) | Header portal HP, favicon, ikon PWA (`192x192` & `512x512` maskable) | Latar bulat atau *squircle* Zamrud (`#0B5D4B`) dengan garis Kuningan tipis. Tetap jelas pada ukuran 24 px. |
+| **Motif bintang-8 & sirkuit** | Login, header beranda HP, cincin skor, Kiosk, Beranda Publik | Garis Kuningan (`#C9A227` di terang / `#E3C36A` di gelap) atau Zamrud tipis. Dekoratif (`aria-hidden`). |
+| **Identitas Pondok vs Aplikasi** | Topbar admin & header portal | Logo + nama pondok (dari `settings`) tampil utama. Identitas **NUQTH APP** tampil ringkas di footer/tentang aplikasi, agar terasa sebagai sistem milik pondok. |
 
 ### 15A.2 Sistem warna & adaptasi proporsi 60-30-10 untuk UI
 
-Proporsi brand marketing (60% Toska, 30% Off-White, 10% Emas) **dibalik pada area kanvas aplikasi** agar staf, ustadz, dan wali santri tidak cepat lelah saat membaca tabel panjang, grid nilai, teks Arab, dan jurnal ISAK 35:
+Area kerja tetap **terang** agar staf, ustadz, dan wali santri tidak cepat lelah saat membaca tabel panjang, grid nilai, teks Arab, dan jurnal ISAK 35:
 
-* **60% Kanvas & Permukaan Terang** — ruang baca utama, kartu, tabel, formulir.
+* **60% Kanvas & Kartu Putih** — kanvas `#F3F5F4` dengan kartu bento putih radius 22 px, tabel, formulir.
+* **30% Struktur Obsidian & Zamrud** — tab pil aktif & ikon rel aktif (Obsidian `#161A19`), tombol CTA (Zamrud `#0B5D4B`), satu KPI unggulan bergradien zamrud, batang grafik.
+* **10% Aksen Kuningan & Zamrud Cerah** — elemen AI/MCP & Mutu, pil peran, bintang-8 (Kuningan); batang grafik "hijau" dan kapsul sorotan (zamrud cerah `#22C55E`, **bertinta gelap**).
 
-* **30% Struktur Brand (Toska)** — sidebar, header utama, tombol aksi utama (CTA), tab aktif, fokus input.
+#### Palet token resmi — Area kerja (terang)
 
-* **10% Aksen Brand (Emas) & Penanda Khusus** — elemen AI/MCP, lencana tahfidz, indikator prioritas non-error, aksen logo.
+| Kelompok | Token CSS | HEX | Penggunaan utama |
+| ----- | ----- | ----- | ----- |
+| **Kanvas (60%)** | `--nuqth-canvas` | `#F3F5F4` | Latar halaman utama |
+|  | `--nuqth-surface` / `--nuqth-surface-2` | `#FFFFFF` / `#F6F8F7` | Kartu, modal, tabel, input / sub-kartu, kepala tabel, hover |
+|  | `--nuqth-border` / `--nuqth-border-strong` | `#E2E8E5` / `#CBD5D0` | Garis rambut 1 px (dekoratif) / garis tegas & pil putih |
+|  | `--nuqth-ink` = `--nq-obsidian` | `#161A19` | Teks utama & judul (17,6:1 di putih · 16,1:1 di kanvas). Latar pil tab aktif, ikon rel aktif, batang grafik gelap (teks putih 17,6:1) |
+|  | `--nuqth-ink-muted` | `#5A6863` | Label sekunder, metadata (5,8:1 di putih · 5,3:1 di kanvas) |
+| **Zamrud (30%)** | `--nuqth-primary` | `#0B5D4B` | Tombol CTA, tautan, fokus input (putih di atasnya 7,8:1) |
+|  | `--nuqth-primary-hover` | `#084839` | Hover tombol utama (10,5:1) |
+|  | `--nuqth-primary-bright` | `#1F8F75` | **Hanya non-teks**: cincin fokus, ikon, garis (4,0:1) |
+|  | `--nuqth-primary-soft` | `#E3F1EC` | Item flyout aktif, baris terpilih, badge ringan (primary di atasnya 6,7:1) |
+|  | `--nq-sorot` (+ `--nq-sorot-kaca`) | gradien `#0B5D4B → #0E6B50 → #138A4C`, cahaya radial `#22C55E` di sudut kanan-bawah | **Tepat satu** kartu KPI unggulan per halaman. Teks putih di area ≤ `#0E6B50` (≥ 6,5:1). Teks kecil & pil di atas alas kaca `rgba(7,18,15,.28)` (≥ 6,8:1 di titik gradien mana pun) |
+|  | `--nq-zamrud-cerah` / `--on-cerah` | `#22C55E` / `#0E1A16` | Batang grafik hijau, cincin skor, kapsul sorotan. **Tinta wajib `#0E1A16` (7,8:1); teks putih DILARANG (2,3:1)** |
+| **Kuningan (10%)** | `--nuqth-gold` | `#C9A227` | Identitas AI/MCP & Mutu, pil peran, bintang-8, prestasi |
+|  | `--nuqth-gold-warm` | `#E3C36A` | Sorotan & ikon di latar gelap (11,1:1 di `#07120F`; 8,6:1 di header HP) |
+|  | `--nuqth-gold-soft` / `--nuqth-gold-ink` | `#FAF4DF` / `#7A5F0E` | Latar pil Panduan, kartu AI & blok contoh / teks kuningan di latar lembut (5,5:1) |
+| **Semantik (Lampu Lalu Lintas)** | `--status-ok` / `-bg` / `-ink` | `#15803D` / `#DCFCE7` / `#166534` | ✓ Hijau: Beres, Hadir, Lunas, Rapor Baik (≥ 80) |
+|  | `--status-warn` / `-bg` / `-ink` | `#B45309` / `#FEF3C7` / `#92400E` | ▲ Amber: Perlu Perhatian, Menunggu, Rapor 60–79 (teks putih 5,0:1) |
+|  | `--status-danger` / `-bg` / `-ink` | `#B91C1C` / `#FEE2E2` / `#991B1B` | ✕ Merah: Penting/Kritis, Alpa, Tunggakan, Error Jurnal |
+|  | `--status-info` / `-bg` / `-ink` | `#1D4ED8` / `#DBEAFE` / `#1E40AF` | ⓘ Biru: Informasi sistem, Draf |
 
-#### Palet token resmi
+#### Palet token resmi — Zona gelap (D-111)
 
-| Kelompok | Token CSS | HEX | Penggunaan utama | 
-| ----- | ----- | ----- | ----- | 
-| **Kanvas (60%)** | `--nuqth-canvas` | `#F9FBFB` | Latar halaman utama (*Pure Off-White*) | 
-|  | `--nuqth-surface` | `#FFFFFF` | Latar kartu, modal, tabel, input | 
-|  | `--nuqth-border` | `#D9EAE7` | Garis pembatas 1 px (*Soft Muted Teal*) | 
-|  | `--nuqth-ink` | `#0B2824` | Teks utama & judul (*Deep Slate Teal*) | 
-|  | `--nuqth-ink-muted` | `#476561` | Label sekunder, teks bantu, metadata | 
-| **Brand Toska (30%)** | `--nuqth-primary` | `#006D63` | Sidebar aktif/header, tombol CTA utama (*Deep Toska*) | 
-|  | `--nuqth-primary-hover` | `#00574F` | Kondisi hover tombol utama | 
-|  | `--nuqth-primary-bright` | `#14A094` | Aksen interaktif, garis fokus, indikator aktif (*Bright Turquoise*) | 
-|  | `--nuqth-primary-soft` | `#E5F6F4` | Latar baris terpilih, badge ringan, tint kartu (*Light Ice Toska*) | 
-| **Aksen Emas (10%)** | `--nuqth-gold` | `#D4AF37` | Identitas NUQTH AI / MCP, bintang 8, lencana prestasi (*Royal Gold*) | 
-|  | `--nuqth-gold-warm` | `#F4C447` | Sorotan halus & ikon aktif di latar gelap (*Warm Gold*) | 
-|  | `--nuqth-gold-soft` | `#FDF8E6` | Latar kartu/badge fitur AI & antrean agent | 
-| **Semantik (Lampu Lalu Lintas)** | `--status-ok` / `bg` | `#15803D` / `#DCFCE7` | Hijau: Beres, Hadir, Lunas, Rapor Baik (≥ 80), Jurnal Seimbang | 
-|  | `--status-warn` / `bg` | `#D97706` / `#FEF3C7` | Kuning/Amber: Perlu Perhatian, Menunggu Verifikasi, Rapor 60–79 | 
-|  | `--status-danger` / `bg` | `#DC2626` / `#FEE2E2` | Merah: Penting/Kritis, Alpa, Tunggakan Lewat Jatuh Tempo, Error Jurnal | 
-|  | `--status-info` / `bg` | `#0284C7` / `#E0F2FE` | Biru netral: Informasi sistem, status Draf | 
+Dipakai **hanya** untuk header beranda HP (`--nq-header-hp`), kapsul navigasi bawah, login/2FA, Kiosk/Layar Bel/Buku Tamu, dan hero Beranda Publik. **Ini bukan dark mode** (lihat 15A.3 butir 6). Desktop admin tidak memakai latar gelap, kecuali kartu sorotan mini di HP.
+
+| Token | HEX | Penggunaan | Kontras |
+| ----- | ----- | ----- | ----- |
+| `--nq-sc-bg` | `#07120F` | Latar login, kiosk, hero publik, topbar beranda HP | — |
+| `--nq-sc-surface` / `--nq-sc-raised` | `#0D1D19` / `#132A24` | Kapsul nav bawah, kartu sorotan HP / hover | — |
+| `--nq-header-hp` | gradien `#07120F → #0A2E25 → #0B5D4B` (160°) | Header beranda HP melengkung (radius bawah 28 px) | teks putih ≥ 7,8:1 |
+| `--nq-header-hp-redup` | `#CFE0DA` | Teks redup di header HP (`--nq-sc-muted` hanya 3,5:1 di `#0B5D4B`) | 5,7:1 |
+| `--nq-sc-border` | `#1F3A33` | Garis tepi & pemisah | non-teks |
+| `--nq-sc-ink` / `--nq-sc-muted` | `#E8F1EE` / `#9DB3AB` | Teks utama / label & ikon diam di `#07120F`–`#0D1D19` | 16,6:1 / 7,9:1 |
+| `--nq-sc-primary` | `#3CC6A0` | Ikon & label nav bawah aktif, tombol kapsul "Perbarui Skor" (tinta `#0E1A16`, 8,3:1) | 8,1:1 |
+| `--nq-sc-glass` / `-glass-hover` | `rgb(60 198 160 / .14)` / `.08` | Pil aktif kapsul nav bawah / hover | teks di atasnya ≥ 12:1 |
+| `--nq-sc-ok/warn/danger/info` | `#4ADE80` `#FBBF24` `#F87171` `#60A5FA` | Status di latar gelap (pil bertinta `#07120F`) | 6,3–11,4:1 |
 
 #### Kode warna tingkat risiko AI Agent (MCP)
 
-| Tingkat | Warna badge | Keterangan UI | 
-| ----- | ----- | ----- | 
-| **R0 (Baca)** | Latar `#E5F6F4`, teks `#006D63` | Informatif, log saja | 
-| **R1 (Tulis ringan / bisa undo)** | Latar `#E0F2FE`, teks `#0284C7` | Dilengkapi tombol "Urungkan (Undo)" selama 24 jam | 
-| **R2 (Perlu persetujuan manusia)** | Latar `#FDF8E6`, border `#D4AF37`, teks `#0B2824` | Tampil menonjol di Antrean Persetujuan Agent dengan tombol Setujui (`#006D63`) dan Tolak (`#DC2626` outline) | 
-| **R3 (Terlarang)** | Latar `#FEE2E2`, teks `#DC2626` | Hanya muncul di dokumentasi/log penolakan | 
+| Tingkat | Warna badge | Keterangan UI |
+| ----- | ----- | ----- |
+| **R0 (Baca)** | Latar `#E3F1EC`, teks `#0B5D4B` | Informatif, log saja |
+| **R1 (Tulis ringan / bisa undo)** | Latar `#DBEAFE`, teks `#1E40AF` | Dilengkapi tombol "Urungkan (Undo)" selama 24 jam |
+| **R2 (Perlu persetujuan manusia)** | Latar `#FAF4DF`, border `#C9A227`, teks `#161A19` | Tampil menonjol di Antrean Persetujuan Agent dengan tombol Setujui (`#0B5D4B`) dan Tolak (`#B91C1C` outline) |
+| **R3 (Terlarang)** | Latar `#FEE2E2`, teks `#991B1B` | Hanya muncul di dokumentasi/log penolakan |
 
 ### 15A.3 Aturan kontras, aksesibilitas & mode gelap
 
-1. **Larangan teks putih di atas Emas:** Rasio kontras `#FFFFFF` di atas `#D4AF37` hanya ~2,1:1 (gagal WCAG AA). Semua teks atau ikon di atas latar Emas (`#D4AF37` / `#F4C447`) **wajib** memakai `#0B2824` (*Deep Slate Teal*, kontras ~7,3:1).
-
-2. **Tombol CTA utama:** Gunakan latar `#006D63` dengan teks `#FFFFFF` (kontras ~6,2:1).
-
-3. **Ramah buta warna:** Status merah/kuning/hijau pada dasbor lampu lalu lintas dan Papan Kendali **tidak boleh** hanya mengandalkan titik warna; wajib didampingi teks singkat atau ikon berbeda (centang, segitiga peringatan, tanda seru).
-
-4. **Target sentuh & ruang baca:** Elemen klik/sentuh di HP minimal `44 × 44 px` dengan jarak antar tombol ≥ 8 px.
-
-5. **Kebijakan Dark Mode (v1):** **Dinonaktifkan secara bawaan** (`->darkMode(false)` di Filament dan tanpa toggle gelap di portal) agar identitas visual Toska–Off-White–Emas konsisten dan biaya pemeliharaan kontras rendah di versi 1. Dukungan dark mode dapat dijadwalkan di versi 2 dengan palet khusus.
+1. **Larangan teks putih di atas Kuningan:** `#FFFFFF` di atas `#C9A227` hanya 2,4:1 (gagal WCAG AA). Teks/ikon di atas Kuningan (`#C9A227` / `#E3C36A`) **wajib** memakai `#0E1A16` (7,4:1), yaitu token `--on-gold`.
+2. **Larangan teks putih di atas zamrud cerah:** `#FFFFFF` di atas `#22C55E` hanya 2,3:1. Wajib `#0E1A16` (`--on-cerah`, 7,8:1). Hal yang sama berlaku untuk `#3CC6A0` (8,3:1 dengan tinta gelap).
+3. **Kartu `--nq-sorot`:** teks putih hanya di area gradien ≤ `#0E6B50` (≥ 6,5:1). Label, keterangan, tautan, dan pil tren memakai alas kaca `--nq-sorot-kaca` (`rgba(7,18,15,.28)`). Warna `#16A34A`/`#22C55E` hanya untuk cahaya sudut tanpa teks.
+4. **Amber bertinta putih:** `--status-warn: #B45309` + teks putih = 5,0:1 (token `--on-warn: #FFFFFF`). Tinta gelap di atas Amber gagal (3,5:1). Pil status terang memakai `-bg` + `-ink` (≥ 4,5:1).
+5. **Ramah buta warna:** Status merah/kuning/hijau **tidak boleh** hanya mengandalkan warna. Wajib ada simbol (✓ ▲ ✕ ⓘ) atau ikon + teks singkat, termasuk pada badge rel/flyout, batang grafik (label nilai + simbol berwarna tinta status), cincin skor, progres ramping, dan panel hasil kiosk.
+6. **Kebijakan Dark Mode (v1):** **Tetap dinonaktifkan** (`->darkMode(false)`, tanpa toggle). Zona gelap adalah **zona desain tetap**, bukan preferensi pengguna.
+7. **Target sentuh & ruang baca:** Elemen klik/sentuh di HP minimal `44 × 44 px` dengan jarak antar tombol ≥ 8 px (ubin Akses Cepat 54 px, item kapsul nav bawah ≥ 44 px).
+8. **Fokus keyboard:** cincin 2 px `--nuqth-primary-bright` + offset di area terang; 2 px `#3CC6A0` di zona gelap; putih di kartu `--nq-sorot`.
 
 ### 15A.4 Tipografi & dukungan teks Arab (RTL)
 
-| Jenis teks | Font utama | Aturan teknis | 
-| ----- | ----- | ----- | 
-| **UI & Teks Latin** | `Plus Jakarta Sans` (fallback `Inter`, `system-ui`) | Ukuran dasar 14 px (admin padat data) / 15–16 px (portal HP & publik). | 
-| **Angka, Uang & Nilai** | Sama dengan UI + `font-variant-numeric: tabular-nums` | Wajib di semua tabel keuangan (ISAK 35), nominal rupiah rata kanan, nilai rapor, dan progres juz agar digit sejajar vertikal. | 
-| **Teks Arab (Tahfidz, Kitab, Soal, Rapor Diniyah)** | `Amiri` atau `Noto Naskh Arabic` | Wajib bungkus dengan `dir="rtl" lang="ar"`, ukuran minimal `1.25rem` (20 px), `line-height: 2.0` agar harakat tidak terpotong. | 
-| **Kode, NIS, Nomor Jurnal, Token MCP** | `JetBrains Mono` (fallback `ui-monospace`) | Membedakan `0`/`O` dan `1`/`l` saat verifikasi kode unik transfer atau nomor pendaftaran SPMB. | 
+| Jenis teks | Font utama | Aturan teknis |
+| ----- | ----- | ----- |
+| **UI & Teks Latin** | `Plus Jakarta Sans` (fallback `Inter`, `system-ui`) | Ukuran dasar 14 px (admin padat data) / 15–16 px (portal HP & publik). Skala token `--nq-teks-xs … --nq-teks-display`. Judul display & sapaan bobot 800 dengan *tracking* `-0.03em`. Label kapital kecil `letter-spacing: 0.08em` (`.nq-label-kapital`). |
+| **Angka, Uang & Nilai** | Sama dengan UI + `font-variant-numeric: tabular-nums` | Wajib di semua tabel keuangan (ISAK 35), nominal rupiah rata kanan, nilai rapor, skor, KPI & progres juz. |
+| **Teks Arab (Tahfidz, Kitab, Soal, Rapor Diniyah)** | `Amiri` atau `Noto Naskh Arabic` | Wajib dibungkus `dir="rtl" lang="ar"`, ukuran minimal `1.25rem` (20 px), `line-height: 2.0`. |
+| **Kode, NIS, Nomor Jurnal, Token MCP** | `JetBrains Mono` (fallback `ui-monospace`) | Membedakan `0`/`O` dan `1`/`l`. Juga untuk chip pintasan `CTRL K`. |
 
 ### 15A.5 Arsitektur navigasi & tata letak
 
-#### A. Panel Admin & Staf (Filament — Desktop-first responsif)
+#### A. Panel Admin & Staf (Filament) — Desktop ≥ 1024 px: *Light Fintech Bento* (D-113)
 
-* **Pengelompokan 17 modul ke maksimal 6 grup navigasi** (semua dapat di-*collapse*, hanya grup aktif yang terbuka):
-
+* **Pengelompokan 17 modul ke maksimal 6 grup navigasi** (enum `GrupNavigasi`, tiap grup ber-ikon):
   1. **Ringkasan & Pesan** (tanpa grup, selalu di atas)
-
   2. **Akademik & Pengajaran** (Data Master, SPMB, Perencanaan, Pembelajaran & Kehadiran, LMS & Ujian, Penilaian & Rapor)
-
   3. **Pembinaan Santri** (Kesiswaan, BK, Tahfidz/BTQ, Asrama, UKS)
-
   4. **Keuangan & Koperasi** (Papan Kendali, Tagihan, Pembukuan, Anggaran/BOS, Koperasi, Laporan ISAK 35)
-
   5. **SDM, Sarpras & Layanan** (Kepegawaian, Kinerja Ustadz, Mutu, Komunikasi & Surat, Sarpras & Bel, Alumni)
-
   6. **AI Agent & Sistem** (AI Agent & MCP, Website Publik/CMS, Sistem & Pengaturan)
+* **Topbar putih berkaca** (putih 82% + *backdrop-blur*, garis rambut bawah): logo di kiri; **tab pil grup** di tengah (Ringkasan + grup yang punya ≥ 1 menu yang boleh diakses; klik membuka menu pertama grup itu; aktif = pil Obsidian bertinta putih; tampil ≥ 1280 px, label penuh ≥ 1536 px). Di kanan: **pencarian kapsul** dengan chip `CTRL K` (`mod+k` → ⌘K di Mac), lonceng notifikasi database berbadge, **pil "Panduan & Contoh"** (hanya bila halaman punya konten panduan; ikon saja di 1024–1439 px), dan avatar/menu profil.
+* **Rel ikon putih melayang** (±64 px, margin 12 px, radius `--nq-radius-rel` 28 px): satu tombol ikon 44 × 44 per grup. Klik membuka **flyout** berisi seluruh menu grup beserta ikon, badge lampu lalu lintas, dan status aktif (`aria-current`). Flyout punya tinggi maksimal + gulir, dan tampil 2 kolom bila > 16 item. Ikon aktif = lingkaran Obsidian berikon putih. Titik Kuningan menandai grup AI Agent. Sidebar Filament **selalu ringkas** di desktop. Lebar & penyembunyian label dikunci di CSS (anti-kedip, tanpa menunggu Alpine/localStorage), lalu `Alpine.store('sidebar').close()` sebagai pelengkap. Tidak ada rute yang hilang: flyout adalah dropdown bawaan Filament untuk grup ber-ikon.
+* **Lencana Lampu Lalu Lintas:** pil pastel `-bg`/`-ink` dengan angka `tabular-nums`. Hanya tampil bila ada pekerjaan tertunda; jangan tampilkan badge `0`.
+* **Kartu bento putih** radius 22 px (`--nuqth-radius-card`), elevasi lembut berlapis (`--nq-elev-0..3`), tanpa *drop shadow* tebal. Tabel Filament dibungkus kartu putih membulat, dengan pencarian/filter/aksi kepala berbentuk kapsul, kepala tabel kapital kecil redup, dan baris lapang (padding 14–16 px). Tombol & tab halaman berbentuk pil (aktif = Obsidian).
+* **Ringkasan (≥ 1280 px, grid 12 kolom):** sapaan langsung di kanvas terang ("Ahlan wa Sahlan, {nama}" + pil peran bertepi Kuningan + pondok · tanggal · tahun ajaran), lalu Akses cepat (7) + Skor Kesehatan putih bercincin dengan pil **Perbarui skor** & **Lihat Rapor Pondok** (5), "Yang Perlu Anda Kerjakan" (7) + angka utama (5, kartu pertama = KPI unggulan `--nq-sorot`), delapan bidang mutu penuh, grafik kehadiran kapsul + garis rata-rata putus-putus (7) + antrean/survei (5), lalu kartu per peran. Di bawah 1280 px menjadi satu kolom.
 
-* **Global Search (`Ctrl+K` / `Cmd+K`)** wajib aktif di topbar untuk lompat cepat ke santri, tagihan, surat, atau menu.
+#### B. HP < 768 px (uji 375 px) — *Curved Dark Emerald Header* (fondasi Portal Fase 10)
 
-* **Lencana Lampu Lalu Lintas di Sidebar:** Hanya tampilkan badge angka pada item yang memiliki pekerjaan tertunda (merah untuk kritis, kuning untuk perlu perhatian); jangan tampilkan badge `0`.
-
-* **Elevasi Datar (*Flat Elevation*):** Gunakan border `1px solid #D9EAE7` dan radius sudut `rounded-xl` (12 px untuk kartu) / `rounded-lg` (8 px untuk tombol & input). Hindari *drop shadow* tebal.
-
-#### B. Portal Santri, Wali & Ustadz (Livewire + Tailwind — Mobile-first PWA)
-
-* **Bottom Navigation Bar** tetap di bawah (maksimal **5 item**, tinggi 64 px + *safe-area-inset-bottom*):
-
-  * **Ustadz:** Ringkasan · Absensi · Jurnal/Nilai · Tahfidz · Lainnya
-
-  * **Wali Santri:** Beranda · Kehadiran · Hafalan & Nilai · Tagihan · Pesan
-
-  * **Santri:** Beranda · Jadwal/Tugas · Hafalan · AI Tutor (ikon Emas di tengah) · Profil
-
-* **Alur Cepat Ustadz (< 30 detik):** Halaman absensi kelas memakai satu tombol "Tandai Semua Hadir" di atas, lalu tap satu kali pada santri yang Sakit/Izin/Alpa.
-
-* **Kartu Ringkasan Anak (Wali):** Jika wali memiliki lebih dari satu anak di pondok, tampilkan pemilih anak (*switcher*) permanen di bagian atas layar.
+* **Beranda:** header gelap melengkung `--nq-header-hp` (radius bawah 28 px) yang menyatu dengan topbar. Isinya avatar, sapaan, pil peran bertepi Kuningan, metrik utama besar `tabular-nums` (Skor Kesehatan bagi pemegang `mutu.view`, atau jumlah pekerjaan menunggu), serta kapsul **Perbarui skor** (`#3CC6A0`, tinta `#0E1A16`) dan **Lihat rapor** (kaca bergaris). Di bawahnya **Akses Cepat 4×2** (ubin putih membulat 54 px berbasis izin: Presensi, Nilai, Tahfidz, Keuangan, Kesiswaan, Sarpras, AI Agent [Fase 12], Rapor Mutu), **kartu sorotan gelap mini** (Rapor Mutu · 8 bidang + kapsul zamrud cerah), lalu "Yang Perlu Anda Kerjakan".
+* **Sub-halaman (pola Keuangan/Akademik; contoh Papan Kendali Keuangan):** header terang generik, `<x-nq.ringkas-angka>` (kartu angka utama + slot), `<x-nq.progres>` (batang ramping + status teks), daftar item dalam kartu putih, dan `<x-nq.pintasan-baris>` (≤ 5 ikon pintasan horizontal).
+* **Kapsul navigasi bawah gelap melayang** (< 1024 px, semua pengguna): `--nq-sc-surface`, radius penuh, maksimal **5 item**, 12 px di atas `env(safe-area-inset-bottom)`. Item aktif = pil kaca zamrud (`#3CC6A0`). Disembunyikan di layar fokus (Absen Kelas, kamera wajah, Daftar Wajah) dan saat laci/modal terbuka.
+  * **Ustadz (boleh Absen Saya):** Ringkasan · Absensi · Jurnal · Tahfidz/Wajah · Lainnya
+  * **Pengguna lain (cadangan):** Ringkasan · Cari (fokus pencarian global) · pintasan peran pertama · Notifikasi (modal notifikasi database) · Menu
+  * **Portal Fase 10 — Wali Santri:** Beranda · Kehadiran · Hafalan & Nilai · Tagihan · Pesan
+  * **Portal Fase 10 — Santri:** Beranda · Jadwal/Tugas · Hafalan · AI Tutor (ikon Kuningan di tengah) · Profil
+* **Alur Cepat Ustadz (< 30 detik):** halaman absensi kelas memakai satu tombol "Tandai Semua Hadir" di atas, lalu tap satu kali pada santri yang Sakit/Izin/Alpa.
+* **Kartu Ringkasan Anak (Wali):** jika wali memiliki lebih dari satu anak di pondok, tampilkan pemilih anak (*switcher*) permanen di bagian atas layar.
 
 ### 15A.6 Pola komponen wajib & UI States
 
-1. **Tombol "Panduan & Contoh":** Ikon tanda tanya kecil di pojok kanan header setiap halaman → membuka panel samping (*slide-over*) berisi langkah singkat dan contoh isian, tanpa meninggalkan form yang sedang dikerjakan.
-
-2. **Kartu Antrean Persetujuan AI Agent (R2):** Selalu memuat 5 elemen berurutan: (a) identitas agent & waktu, (b) ringkasan bahasa manusia, (c) dampak angka (jumlah orang / total rupiah), (d) alasan agent, (e) tabel pratinjau + tombol Setujui / Tolak.
-
-3. **Empty State (Data Kosong):** Tidak boleh hanya tulisan "No records found". Tampilkan ilustrasi/ikon tipis warna `#006D63`, penjelasan 1 kalimat, dan 1 tombol aksi primer (mis. "Impor Data Santri" atau "Buat Tagihan Pertama").
-
-4. **Loading State:** Gunakan *skeleton loader* (`#E5F6F4` berdenyut halus) untuk kartu dasbor dan tabel; hindari *spinner* layar penuh yang memblokir navigasi.
-
-5. **Status Jaringan PWA:** Banner tipis di bagian atas saat perangkat *offline* ("Mode luring — perubahan akan dikirim saat tersambung") beserta indikator sinkronisasi untuk halaman absensi/setoran.
-
-6. **Konfirmasi Aksi Berisiko:** Aksi *void* jurnal, penerbitan tagihan massal, dan *broadcast* WA wajib memunculkan modal ringkasan dampak sebelum eksekusi.
+1. **"Panduan & Contoh":** di desktop berupa pil Kuningan lembut di topbar, di HP berupa tombol "?" di header halaman. Keduanya membuka *slide-over* 28rem yang sama (event `nq-buka-panduan`), dengan kepala terang, teks 15 px/1,65, langkah bernomor Obsidian, dan blok contoh berbatas Kuningan. Hanya muncul bila konten panduan ada.
+2. **Kartu Antrean Persetujuan AI Agent (R2):** selalu memuat 5 elemen berurutan: (a) identitas agent & waktu, (b) ringkasan bahasa manusia, (c) dampak angka (jumlah orang / total rupiah), (d) alasan agent, (e) tabel pratinjau + tombol Setujui / Tolak.
+3. **Empty State (Data Kosong):** tidak boleh hanya tulisan "No records found". Tampilkan ikon tipis dalam lingkaran `--nuqth-primary-soft` berwarna `--nuqth-primary`, penjelasan 1 kalimat, dan 1 tombol aksi primer (mis. "Impor Data Santri").
+4. **Loading State:** *skeleton* berkilau `--nuqth-surface-2 → #FFFFFF`. Hindari *spinner* layar penuh.
+5. **Status Jaringan PWA:** banner tipis di bagian atas saat perangkat *offline* ("Mode luring — perubahan akan dikirim saat tersambung") beserta indikator sinkronisasi untuk halaman absensi/setoran.
+6. **Konfirmasi Aksi Berisiko:** *void* jurnal, penerbitan tagihan massal, dan *broadcast* WA wajib memunculkan modal ringkasan dampak sebelum eksekusi.
+7. **Tombol kapsul *tactile*:** radius pil, sorot dalam 1 px, tekan `scale(.97)` < 100 ms, tanpa perubahan ukuran tata letak. Aksi utama = Zamrud (atau Obsidian di kartu skor), aksi sekunder = putih bergaris rambut.
 
 ### 15A.7 Implementasi bersama (`tokens.css` & Tema Filament)
 
-Simpan satu berkas token di `resources/css/tokens.css`, lalu impor ke tema kustom Filament (`resources/css/filament/admin/theme.css`) dan CSS utama portal (`resources/css/app.css`).
+Satu berkas token `resources/css/tokens.css` diimpor oleh tema Filament (`resources/css/filament/admin/theme.css`, yang juga mengimpor `showcase.css` untuk dasbor bento + header HP dan `subhalaman.css` untuk pola sub-halaman), CSS portal/publik (`resources/css/app.css`, `@theme` Tailwind disinkronkan), dan `resources/css/kiosk.css` (memetakan ulang token terang ke token gelap di tingkat `body`).
 
 ```css
-/* resources/css/tokens.css */
+/* resources/css/tokens.css (ringkas) */
 :root {
-  --nuqth-canvas: #F9FBFB;
-  --nuqth-surface: #FFFFFF;
-  --nuqth-border: #D9EAE7;
-  --nuqth-ink: #0B2824;
-  --nuqth-ink-muted: #476561;
+  --nuqth-canvas: #F3F5F4;  --nuqth-surface: #FFFFFF;  --nuqth-surface-2: #F6F8F7;
+  --nuqth-border: #E2E8E5;  --nuqth-ink: #161A19;      --nuqth-ink-muted: #5A6863;
+  --nq-obsidian: #161A19;
 
-  --nuqth-primary: #006D63;
-  --nuqth-primary-hover: #00574F;
-  --nuqth-primary-bright: #14A094;
-  --nuqth-primary-soft: #E5F6F4;
+  --nuqth-primary: #0B5D4B; --nuqth-primary-hover: #084839;
+  --nuqth-primary-bright: #1F8F75; --nuqth-primary-soft: #E3F1EC;
+  --nq-zamrud-cerah: #22C55E; --on-cerah: #0E1A16;   /* teks putih dilarang */
+  --nq-sorot-kaca: rgb(7 18 15 / 0.28);
 
-  --nuqth-gold: #D4AF37;
-  --nuqth-gold-warm: #F4C447;
-  --nuqth-gold-soft: #FDF8E6;
+  --nuqth-gold: #C9A227;    --nuqth-gold-warm: #E3C36A; --nuqth-gold-soft: #FAF4DF;
 
-  --status-ok: #15803D;
-  --status-warn: #D97706;
-  --status-danger: #DC2626;
-  --status-info: #0284C7;
+  --nq-sc-bg: #07120F; --nq-sc-surface: #0D1D19; --nq-sc-primary: #3CC6A0;
+
+  --status-ok: #15803D; --status-warn: #B45309; --status-danger: #B91C1C; --status-info: #1D4ED8;
+  --on-gold: #0E1A16; --on-warn: #FFFFFF;
+  --nuqth-radius-card: 1.375rem; --nq-radius-rel: 1.75rem;
 }
 ```
 
-Konfigurasi warna pada `AdminPanelProvider.php` (Filament):
+Konfigurasi `AdminPanelProvider.php` (skala warna di `App\Filament\Support\Palet`):
 
 ```php
-use Filament\Support\Colors\Color;
-
 ->colors([
-    'primary' => Color::hex('#006D63'), // Deep Toska (CTA & aksen utama)
-    'gray'    => Color::Slate,          // Disesuaikan via theme.css ke #0B2824 & #F9FBFB
-    'success' => Color::hex('#15803D'), // Hijau lampu lalu lintas
-    'warning' => Color::hex('#D97706'), // Amber lampu lalu lintas (terpisah dari Emas)
-    'danger'  => Color::hex('#DC2626'), // Merah kritis
-    'info'    => Color::hex('#0284C7'), // Biru informasi
+    'primary' => Palet::zamrud(),        // 600 = #0B5D4B, 500 = #0F7058 (putih 6,0:1)
+    'gray'    => Palet::netral(),        // abu kehijauan: 50 = #F6F8F7 … 600 = #5A6863 … 950 = #161A19
+    'success' => Color::hex('#15803D'),
+    'warning' => Color::hex('#B45309'),  // Amber bertinta putih (terpisah dari Kuningan)
+    'danger'  => Color::hex('#B91C1C'),
+    'info'    => Color::hex('#1D4ED8'),
+    'gold'    => Color::hex('#C9A227'),
 ])
-->font('Plus Jakarta Sans')
+->navigationGroups(GrupNavigasi::untukPanel())   // grup ber-ikon → rel + flyout
 ->darkMode(false)
-->brandName(fn () => setting('pondok.nama', 'NUQTH APP'))
 ->sidebarCollapsibleOnDesktop()
+->collapsedSidebarWidth('5.5rem')
+->globalSearchKeyBindings(['mod+k'])
+->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn () => TabGrup::render())
+->renderHook(PanelsRenderHook::GLOBAL_SEARCH_AFTER, fn () => view('filament.shell.panduan-pil')->render())
 ```
+
+Meta `theme-color`: `#07120F` (kiosk, layar bel, buku tamu, publik) · `#0B5D4B` (portal, CBT).
 
 ### 15A.8 Strategi Animasi Mikro, Interaktivitas & Hierarki Visual
 
-Untuk menjadikan NUQTH APP memukau secara visual melampaui tampilan template admin standar tanpa mengorbankan kecepatan (`< 1,5 detik` p95) maupun kompatibilitas **Laravel + Filament + Livewire 3 + Alpine.js**, terapkan **Strategi Animasi Dua Zona (*Zoned Motion Strategy*)**:
+Untuk menjadikan NUQTH APP memukau secara visual tanpa mengorbankan kecepatan (`< 1,5 detik` p95) maupun kompatibilitas **Laravel + Filament 5 + Livewire 4 + Alpine.js**, terapkan **Strategi Animasi Dua Zona (*Zoned Motion Strategy*)**:
 
-| Zona | Contoh Halaman / Komponen | Pendekatan Visual & Kebebasan Alat |
+| Zona | Contoh Halaman / Komponen | Pendekatan Visual & Alat |
 | ----- | ----- | ----- |
-| **Zona 1: Showcase & *First Impression*** | Halaman Login, Beranda Publik, Hero **Rapor Pondok**, Panel **AI Agent & MCP**, Mode **Kiosk** Gerbang | Bebas memilih **GSAP**, **Motion (Vanilla JS / Motion One)**, animasi **SVG** (motif sirkuit AI & bintang-8), atau **Three.js / Canvas 2D ringan** (*lazy-loaded* dengan fallback statis). Terapkan *staggered entrance*, animasi *count-up* skor kesehatan/angka pondok, serta efek kilau Emas halus pada kartu AI. |
-| **Zona 2: Operasional Padat Data & PWA** | Tabel Santri, Input Grid Nilai, Jurnal ISAK 35, Absensi HP Ustadz, Kasir Koperasi | Fokus pada **animasi mikro ultra-responsif (150–250 ms)** berbasis CSS, Tailwind, Alpine.js Transitions, AutoAnimate, atau CSS View Transitions. Contoh: *tactile press* pada tombol, transisi tab mulus, *hover lift* tipis, perubahan status lampu lalu lintas yang cair, *skeleton shimmer* `#E5F6F4`, dan *slide-over* panel Panduan. |
+| **Zona 1: Showcase & *First Impression*** | Login/2FA, Beranda Publik, Kiosk/Layar Bel, header beranda HP, kartu Skor Kesehatan & **Rapor Pondok** (cincin, kartu bidang, tren), Panel **AI Agent & MCP** | **Canvas 2D buatan sendiri** (`resources/js/showcase/latar.js`: titik melayang, garis sirkuit bersiku, bintang-8 Kuningan; DPR ≤ 2, berhenti saat tab/kanvas tak terlihat, satu bingkai statis bila *reduced motion*). Modul ini di-*import* dinamis hanya bila ada `canvas[data-nq-latar]` dan dibungkus `wire:ignore`; di Ringkasan kanvas hanya tampil di header HP. **Motion vanilla** (`motion/mini` + `inView`, `resources/js/showcase/muncul.js`) untuk `[data-nq-tampak]` (kartu muncul bertahap), `[data-nq-cincin]` (busur cincin skor dari 0 ke nilai), dan `[data-nq-grafik]` (batang kapsul tumbuh `scaleY`). Stagger CSS `[data-nq-showcase] [data-nq-muncul]` (480 ms, `--i × 60 ms`) untuk elemen di atas lipatan. *Count-up* angka tetap Alpine `nqHitung`. |
+| **Zona 2: Operasional Padat Data & PWA** | Tabel Santri, Input Grid Nilai, Jurnal ISAK 35, Absensi HP Ustadz, Kasir Koperasi, rel/flyout, tab pil, kapsul nav bawah | **Animasi mikro 150–250 ms** (`--nq-dur-1..3`) berbasis CSS + Alpine `x-transition` (termasuk transisi dropdown flyout bawaan Filament): *tactile press*, *hover lift* tipis, pudar halaman, *skeleton shimmer*, *slide-over* Panduan. Tanpa JS animasi tambahan. |
 
 **Aturan teknis wajib:**
-1. **Kompatibilitas Stack:** Hindari memasang framework UI terpisah seperti React/Framer Motion hanya demi animasi; pilih library *native* JS/CSS/Alpine yang menyatu dengan siklus Livewire DOM morphing (`wire:ignore`, `livewire:navigated`, Alpine `x-init`/`x-transition`).
-2. **Hierarki Visual Tegas:** Bedakan kontras ukuran dan bobot antara angka utama (*KPI/Skor*), judul bagian, label metadata (`#476561`), dan tombol aksi primer (`#006D63`), dengan ruang napas (*whitespace*) yang lega.
-3. **Aksesibilitas & Performa:** Wajib mematuhi media query `prefers-reduced-motion: reduce` (matikan animasi non-esensial bila pengguna mengaktifkannya), muat aset berat (Three.js/Canvas) secara *dynamic import*, dan pastikan alur absensi HP tetap `< 30 detik`.
-4. **Dokumentasi Pilihan:** Setiap library animasi yang dipilih Claude Code dicatat di `package.json` dan alasannya ditulis ringkas di `docs/DECISIONS.md`.
+1. **Kompatibilitas Stack:** dilarang React/Framer Motion. Animasi wajib tahan *morphing* Livewire. Nilai akhir (angka, busur cincin, tinggi batang) **selalu dirender server**. JS hanya menganimasikan `transform`/`opacity`/`stroke-dashoffset` sekali per elemen, dilacak dengan `WeakSet` (bukan atribut, karena *morph* menghapus atribut non-server), dan dipasang ulang pada `livewire:navigated` serta hook `morphed`.
+2. **Hierarki Visual Tegas:** bedakan ukuran & bobot angka utama (*KPI/Skor*, display 800), judul bagian, label metadata (`#5A6863`, atau `#CFE0DA` di header HP), dan aksi primer (Zamrud/Obsidian), dengan ruang napas yang lega.
+3. **Aksesibilitas & Performa:** `prefers-reduced-motion: reduce` mematikan semua animasi non-esensial (CSS global + cek di tiap modul JS; blur topbar juga dimatikan). Modul Showcase dimuat dinamis (latar ±3 kB, muncul ±2 kB) hanya di halaman yang membutuhkannya.
+4. **Dokumentasi Pilihan:** setiap library animasi dicatat di `package.json` dan alasannya di `docs/DECISIONS.md` (D-112).
 
 ## 16. Struktur folder yang disarankan
 
@@ -1121,7 +1127,7 @@ tests/Unit  tests/Feature  tests/Mcp  tests/AgentEvals
 
 | Fase | Isi | Kriteria selesai | 
 | ----- | ----- | ----- | 
-| **0. Fondasi** | Repo, CLAUDE.md, Laravel, Filament, Tailwind, Pest, Pint, Larastan, CI (GitHub Actions), Docker/Sail opsional, struktur folder, `ActionRunner`, `Actor`, `Risk`, audit log, feature flags, settings, istilah dapat diatur, layout admin + portal + publik kosong, konfigurasi `resources/css/tokens.css`, tema Filament (Toska `#006D63`, `darkMode(false)`, font `Plus Jakarta Sans` + `Amiri`), sistem animasi mikro dua zona (Bagian 15A.8), komponen Empty State & tombol Panduan & Contoh. | Login admin jalan; satu Action contoh tercatat di audit; tema Toska–Off-White–Emas & animasi mikro aktif di admin & portal; CI hijau. | 
+| **0. Fondasi** | Repo, CLAUDE.md, Laravel, Filament, Tailwind, Pest, Pint, Larastan, CI (GitHub Actions), Docker/Sail opsional, struktur folder, `ActionRunner`, `Actor`, `Risk`, audit log, feature flags, settings, istilah dapat diatur, layout admin + portal + publik kosong, konfigurasi `resources/css/tokens.css`, tema Filament (Toska `#006D63` → sejak SPEC v1.3 palet Light Fintech Zamrud `#0B5D4B`, Obsidian `#161A19` & Kuningan, §15A; `darkMode(false)`, font `Plus Jakarta Sans` + `Amiri`), sistem animasi mikro dua zona (Bagian 15A.8), komponen Empty State & tombol Panduan & Contoh. | Login admin jalan; satu Action contoh tercatat di audit; tema (kini Kanvas–Obsidian–Zamrud–Kuningan) & animasi mikro aktif di admin & portal; CI hijau. | 
 | **1. Organisasi & akun** | Yayasan, unit, tahun ajaran, kalender, users, peran & izin (spatie), 2FA TOTP, pengaturan pondok, banner identitas belum lengkap. | Super Admin bisa membuat unit & akun tiap peran; tes izin per peran. | 
 | **2. Master data & impor** | Santri, wali, pegawai, kelas, mapel, jam pelajaran, jadwal (deteksi bentrok), Pusat Impor (dry-run), kartu santri PDF, mutasi, kenaikan kelas, buku induk. | Impor 500 santri dummy < 30 detik; kartu santri tercetak. | 
 | **3. Kehadiran** | Absensi harian & sesi, izin keluar, jurnal mengajar, kelas kosong & piket, keamanan kelas, absensi pegawai, QR/RFID, geofence & absensi wajah, fake GPS, kiosk. | Ustadz mengabsen dari HP < 30 detik per kelas; rekap benar. | 
@@ -1184,8 +1190,8 @@ Spesifikasi lengkap: docs/SPEC.md (WAJIB dirujuk). Progres: PROGRESS.md. Keputus
 - Jangan hapus permanen data santri/nilai/keuangan. Soft delete.
 - Jangan pernah mengembalikan password/OTP/token/NIK lengkap di API atau MCP.
 - Tool MCP baru: turunkan dari AgentTool, isi scope + risk, tulis test di tests/Mcp (skop, risiko, dry_run, idempotency).
-- Desain & warna WAJIB merujuk Bagian 15A docs/SPEC.md dan `resources/css/tokens.css` (Toska `#006D63`, Kanvas `#F9FBFB`, Teks `#0B2824`, Emas `#D4AF37` hanya untuk aksen/AI). Jangan pakai warna bawaan Filament/Tailwind tanpa token.
-- Larangan kontras: JANGAN pernah memasang teks putih di atas latar Emas (`#D4AF37`/`#F4C447`); selalu gunakan `#0B2824`. Status lampu lalu lintas (hijau/amber/merah) wajib disertai ikon atau teks.
+- Desain & warna WAJIB merujuk Bagian 15A docs/SPEC.md (v1.3) dan `resources/css/tokens.css` (palet Light Fintech Zamrud, Obsidian & Kuningan, D-110: Kanvas `#F3F5F4`, kartu putih, Teks/Obsidian `#161A19`, Zamrud `#0B5D4B`, Kuningan `#C9A227` hanya untuk aksen/AI/Mutu; zona gelap `--nq-sc-*` mis. `#07120F` hanya untuk header beranda HP, kapsul navigasi bawah, login, kiosk, hero publik). Jangan pakai warna bawaan Filament/Tailwind tanpa token.
+- Larangan kontras: JANGAN pernah memasang teks putih di atas latar Kuningan (`#C9A227`/`#E3C36A`) atau zamrud cerah (`#22C55E`/`#3CC6A0`); selalu gunakan `#0E1A16` (`--on-gold`/`--on-cerah`). Amber `#B45309` memakai teks putih (`--on-warn`). Teks kecil di kartu `--nq-sorot` wajib di atas alas kaca `--nq-sorot-kaca`. Status lampu lalu lintas (hijau/amber/merah) wajib disertai ikon atau teks.
 - Angka keuangan & nilai wajib memakai `tabular-nums` (rupiah rata kanan); teks Arab wajib `dir="rtl" lang="ar"` dengan font `Amiri` / `Noto Naskh Arabic`. Dark mode dinonaktifkan di v1.
 - Gunakan sistem animasi mikro & hierarki visual yang sudah dipasang di repo (ikuti pola Zona Showcase vs Zona Operasional di Bagian 15A.8; jaga durasi mikro 150–250 ms, kompatibel dengan Livewire morphing, dan hormati `prefers-reduced-motion`).
 - JANGAN menambah library frontend berat baru (terutama React/Framer Motion) tanpa persetujuan di `docs/DECISIONS.md`; maksimalkan stack animasi yang sudah terdaftar di `package.json`.

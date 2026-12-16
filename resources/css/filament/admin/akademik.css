@@ -55,7 +55,7 @@
 
 /* Baris aktif & hover: #E5F6F4 — murni CSS, aman terhadap morphing Livewire. */
 .nq-akd-tabel tbody tr { transition: background-color var(--nq-dur-1) var(--nq-ease); }
-.nq-akd-tabel tbody tr:hover td, .nq-akd-tabel tbody tr:hover th { background-color: #F2FBFA; }
+.nq-akd-tabel tbody tr:hover td, .nq-akd-tabel tbody tr:hover th { background-color: #F2F8F5; }
 .nq-akd-tabel tbody tr:focus-within td, .nq-akd-tabel tbody tr:focus-within th { background-color: var(--nuqth-primary-soft); }
 
 .nq-akd-sel { padding: 0 !important; width: 5.5rem; min-width: 5.5rem; position: relative; }
@@ -109,7 +109,7 @@
 .nq-akd-tabel-biasa { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 .nq-akd-tabel-biasa th, .nq-akd-tabel-biasa td { padding: 0.5rem 0.625rem; border-bottom: 1px solid var(--nuqth-border); text-align: left; }
 .nq-akd-tabel-biasa thead th { background: var(--nuqth-canvas); color: var(--nuqth-ink-muted); font-size: 0.75rem; font-weight: 600; }
-.nq-akd-tabel-biasa tbody tr:hover { background: #F2FBFA; }
+.nq-akd-tabel-biasa tbody tr:hover { background: #F2F8F5; }
 .nq-akd-tabel-biasa .nq-akd-num { text-align: right; }
 
 .nq-akd-input-kecil {

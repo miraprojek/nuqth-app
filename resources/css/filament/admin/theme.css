@@ -1,6 +1,8 @@
 /*
- * Tema Panel Admin NUQTH APP — SPEC §15A.
- * Urutan: tema vendor Filament → token → font lokal → penyesuaian.
+ * Tema Panel Admin NUQTH APP v2 — "Light Fintech Zamrud, Obsidian & Kuningan" (SPEC v1.3 §15A; D-047, D-110…D-114).
+ * Desktop ≥ 1024 px: topbar putih berkaca + tab pil grup + rel ikon putih melayang dengan flyout (D-113).
+ * HP < 1024 px: laci menu Filament + kapsul navigasi bawah gelap; header melengkung gelap hanya di beranda (showcase.css).
+ * Urutan: tema vendor Filament → token → font lokal → modul → penyesuaian shell.
  * Kelas .fi-* milik Filament 5.12; bila Filament naik versi, cek ulang di browser (D-047).
  */
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
@@ -14,6 +16,8 @@
 @import './pembinaan.css';
 @import './keuangan.css';
 @import './mutu.css';
+@import './showcase.css';
+@import './subhalaman.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../app/Providers/Filament/**/*';
@@ -21,18 +25,22 @@
 @source '../../../../resources/views/components/nq/**/*';
 @source '../../../../resources/views/panduan/**/*';
 
-/* ---------- Kanvas & tipografi (60%) ---------- */
+/* ==========================================================================
+ * Kanvas & tipografi (permukaan kerja terang)
+ * ========================================================================== */
 .fi-body {
     background-color: var(--nuqth-canvas);
     color: var(--nuqth-ink);
     font-family: var(--nuqth-font-sans);
-    font-size: 0.875rem; /* 14 px — admin padat data (§15A.4) */
+    font-size: var(--nq-teks-base); /* 14 px — admin padat data (§15A.4) */
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
 }
 
 .fi-header-heading {
     color: var(--nuqth-ink);
-    letter-spacing: -0.015em;
-    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-weight: 800;
 }
 
 .fi-header-subheading,
@@ -42,14 +50,22 @@
     color: var(--nuqth-ink-muted);
 }
 
+.fi-section-header-heading {
+    letter-spacing: -0.015em;
+    font-weight: 700;
+}
+
 /* Angka sejajar di tabel, badge, statistik (§15A.4) */
 .fi-ta,
 .fi-badge,
 .fi-wi-stats-overview-stat-value,
 .fi-in-text,
-.fi-sidebar-item-badge-ctn {
+.fi-sidebar-item-badge-ctn,
+.fi-dropdown-list-item-badge-ctn {
     font-variant-numeric: tabular-nums;
 }
+
+.fi-wi-stats-overview-stat-value { letter-spacing: -0.02em; font-weight: 800; }
 
 /* Kode, NIS, token: monospace pembeda 0/O 1/l */
 .fi-font-mono,
@@ -58,16 +74,62 @@ kbd {
     font-family: var(--nuqth-font-mono);
 }
 
-/* ---------- Elevasi datar (§15A.5 A) ---------- */
+/* ==========================================================================
+ * Kartu bento putih membulat (radius 22) + elevasi lembut
+ * ========================================================================== */
 .fi-section:not(.fi-section-not-contained),
 .fi-ta-ctn,
 .fi-wi-stats-overview-stat,
-.fi-wi-chart .fi-section,
-.fi-simple-main,
+.fi-wi-chart .fi-section {
+    background: var(--nuqth-surface);
+    box-shadow: var(--nq-elev-1) !important;
+    border-radius: var(--nuqth-radius-card);
+}
+
+.fi-section:not(.fi-section-not-contained) > .fi-section-header { padding-inline: 1.375rem; }
+
 .fi-dropdown-panel,
 .fi-modal-window {
-    box-shadow: 0 0 0 1px var(--nuqth-border) !important;
-    border-radius: var(--nuqth-radius-card);
+    box-shadow: var(--nq-elev-3) !important;
+    border-radius: 1.25rem;
+}
+
+/* ---------- Tabel Filament: kartu putih, pencarian & filter kapsul, baris lapang ---------- */
+.fi-ta-ctn { overflow: hidden; }
+
+.fi-ta-header-ctn,
+.fi-ta-header { border-color: var(--nuqth-border); }
+
+.fi-ta-header-toolbar { padding-block: 0.875rem; }
+
+.fi-ta-table > thead > tr { background: var(--nuqth-surface-2); }
+
+.fi-ta-header-cell-label {
+    font-size: var(--nq-teks-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--nuqth-ink-muted);
+}
+
+.fi-ta-table > tbody > tr > td { border-color: #EEF2F0; }
+/* Hanya kolom teks (Filament sudah memberi padding sendiri pada jenis kolom lain); jangan ditumpuk di .fi-ta-col. */
+.fi-ta-text { padding-block: 0.875rem; }
+
+.fi-ta-row { transition: background-color var(--nq-dur-1) var(--nq-ease); }
+.fi-ta-row:hover { background-color: var(--nuqth-surface-2); }
+
+.fi-ta-search-field .fi-input-wrp,
+.fi-ta .fi-input-wrp:has(> .fi-input-wrp-prefix .fi-icon) {
+    border-radius: var(--nq-radius-pil);
+    background: var(--nuqth-surface-2);
+}
+
+.fi-ta-filters-trigger-action-ctn .fi-icon-btn,
+.fi-ta-col-toggle-trigger-action-ctn .fi-icon-btn,
+.fi-ta-filters-dropdown .fi-icon-btn {
+    border-radius: var(--nq-radius-pil);
+    box-shadow: inset 0 0 0 1px var(--nuqth-border);
 }
 
 .fi-input-wrp {
@@ -79,103 +141,9 @@ kbd {
     box-shadow: 0 0 0 2px var(--nuqth-primary-bright) !important;
 }
 
-/* ---------- Topbar: permukaan putih + garis Toska–Emas tipis ---------- */
-.fi-topbar {
-    box-shadow: 0 1px 0 var(--nuqth-border) !important;
-    position: relative;
-}
-
-.fi-topbar::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 -1px 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--nuqth-primary) 0%, var(--nuqth-primary-bright) 70%, var(--nuqth-gold) 100%);
-    opacity: 0.9;
-    pointer-events: none;
-}
-
-/* ---------- Sidebar: struktur brand Deep Toska (30%) ---------- */
-.fi-sidebar {
-    background-color: var(--nuqth-primary) !important;
-    color: #FFFFFF;
-}
-
-.fi-sidebar .fi-sidebar-header {
-    background-color: var(--nuqth-primary) !important;
-    box-shadow: none !important;
-}
-
-.fi-sidebar .fi-sidebar-nav {
-    scrollbar-color: rgb(255 255 255 / 0.25) transparent;
-}
-
-.fi-sidebar .fi-sidebar-group-label {
-    color: rgb(255 255 255 / 0.86);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.fi-sidebar .fi-sidebar-group-btn .fi-icon,
-.fi-sidebar .fi-sidebar-group-collapse-btn,
-.fi-sidebar .fi-sidebar-group-dropdown-trigger-btn .fi-icon,
-.fi-sidebar .fi-sidebar-item-btn > .fi-icon {
-    color: rgb(255 255 255 / 0.78) !important;
-}
-
-.fi-sidebar .fi-sidebar-item-label {
-    color: #FFFFFF;
-}
-
-.fi-sidebar .fi-sidebar-item-btn {
-    transition: background-color var(--nq-dur-1) var(--nq-ease), transform var(--nq-dur-1) var(--nq-ease-press);
-}
-
-.fi-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover,
-.fi-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:focus-visible,
-.fi-sidebar .fi-sidebar-group-dropdown-trigger-btn:hover,
-.fi-sidebar .fi-sidebar-database-notifications-btn:hover {
-    background-color: rgb(255 255 255 / 0.1) !important;
-}
-
-.fi-sidebar .fi-sidebar-item-btn:active {
-    transform: scale(0.98);
-}
-
-/* Item aktif: latar terang lembut + indikator Emas hangat di kiri */
-.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
-    background-color: rgb(255 255 255 / 0.16) !important;
-    box-shadow: inset 3px 0 0 var(--nuqth-gold-warm);
-}
-
-.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
-.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
-    color: #FFFFFF !important;
-    font-weight: 700;
-}
-
-.fi-sidebar .fi-sidebar-item-grouped-border-part,
-.fi-sidebar .fi-sidebar-item-grouped-border-part-not-first,
-.fi-sidebar .fi-sidebar-item-grouped-border-part-not-last {
-    background-color: rgb(255 255 255 / 0.45) !important;
-}
-
-.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-grouped-border-part {
-    background-color: var(--nuqth-gold-warm) !important;
-}
-
-.fi-sidebar .fi-sidebar-footer,
-.fi-sidebar .fi-sidebar-header-controls::after {
-    border-color: rgb(255 255 255 / 0.15) !important;
-}
-
-.fi-sidebar .fi-icon-btn {
-    color: rgb(255 255 255 / 0.85);
-}
-
-/* ---------- Gerak mikro Zona Operasional (150–250 ms) ---------- */
+/* ==========================================================================
+ * Tombol kapsul tactile (Zona Operasional 150–250 ms)
+ * ========================================================================== */
 .fi-btn,
 .fi-icon-btn,
 .fi-link,
@@ -187,16 +155,39 @@ kbd {
     transition-timing-function: var(--nq-ease);
 }
 
-/* Tactile press */
+.fi-btn {
+    border-radius: var(--nq-radius-pil);
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    padding-inline: 1rem;
+}
+
+/* Tombol warna solid: sorot dalam 1px + gradien halus agar terasa "ditekan" */
+.fi-btn.fi-color:not(.fi-outlined):not(.fi-disabled) {
+    box-shadow: var(--nq-tekan-sorot), 0 1px 2px rgb(22 26 25 / 0.16);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0));
+}
+
+/* Tombol abu (sekunder): kapsul putih bergaris rambut */
+.fi-btn.fi-color-gray:not(.fi-outlined) {
+    background-color: var(--nuqth-surface);
+    box-shadow: inset 0 0 0 1px var(--nuqth-border), 0 1px 2px rgb(22 26 25 / 0.04) !important;
+    background-image: none;
+}
+
 .fi-btn:not([disabled]):active,
 .fi-icon-btn:not([disabled]):active,
 .fi-tabs-item:active {
     transform: scale(0.97);
     transition-timing-function: var(--nq-ease-press);
+    transition-duration: 90ms;
 }
 
-.fi-btn {
-    border-radius: var(--nuqth-radius-control);
+.fi-btn:focus-visible,
+.fi-icon-btn:focus-visible,
+.fi-link:focus-visible {
+    outline: none;
+    box-shadow: var(--nq-fokus) !important;
 }
 
 /* Konten halaman masuk halus (juga setelah wire:navigate).
@@ -210,19 +201,26 @@ kbd {
     transition: background-color var(--nq-dur-2) var(--nq-ease), color var(--nq-dur-2) var(--nq-ease);
 }
 
+/* Tab halaman: kapsul, aktif Obsidian */
+.fi-tabs { border-radius: var(--nq-radius-pil); }
+.fi-tabs-item { border-radius: var(--nq-radius-pil); }
+.fi-tabs-item.fi-active { background: var(--nq-obsidian); color: var(--on-obsidian); }
+.fi-tabs-item.fi-active .fi-icon,
+.fi-tabs-item.fi-active .fi-tabs-item-label { color: var(--on-obsidian); }
+
 /* ---------- Kartu antrean persetujuan (contentGrid) ---------- */
 .fi-ta-content-grid .fi-ta-record {
     background: var(--nuqth-surface);
-    box-shadow: 0 0 0 1px var(--nuqth-border) !important;
+    box-shadow: var(--nq-elev-1) !important;
     border-radius: var(--nuqth-radius-card);
 }
 
 .fi-ta-content-grid .fi-ta-record:hover {
-    box-shadow: 0 0 0 1px var(--nuqth-primary-bright) !important;
+    box-shadow: 0 0 0 1px var(--nuqth-primary-bright), 0 8px 24px -14px rgb(11 93 75 / 0.35) !important;
     transform: translateY(-1px);
 }
 
-/* ---------- Empty state tabel Filament: ikon Toska ---------- */
+/* ---------- Empty state tabel Filament: ikon Zamrud ---------- */
 .fi-ta-empty-state-icon-bg,
 .fi-empty-state-icon-bg {
     background-color: var(--nuqth-primary-soft) !important;
@@ -233,21 +231,650 @@ kbd {
     color: var(--nuqth-primary) !important;
 }
 
-/* ---------- Halaman Login & 2FA (Zona Showcase) ---------- */
+/* ==========================================================================
+ * Topbar putih berkaca: logo · tab pil grup (tengah) · cari kapsul · lonceng · Panduan · profil
+ * ========================================================================== */
+.fi-topbar {
+    background-color: rgb(255 255 255 / 0.82) !important;
+    -webkit-backdrop-filter: saturate(1.5) blur(16px);
+    backdrop-filter: saturate(1.5) blur(16px);
+    box-shadow: 0 1px 0 var(--nuqth-border) !important;
+    gap: 0.75rem;
+}
+
+.fi-topbar .fi-logo { font-weight: 800; letter-spacing: -0.02em; color: var(--nuqth-ink); }
+
+/* Topbar desktop: tombol buka/ciut sidebar tidak dipakai — rel selalu ringkas (D-113). */
+@media (min-width: 1024px) {
+    .fi-topbar-open-collapse-sidebar-btn,
+    .fi-topbar-close-collapse-sidebar-btn,
+    .fi-sidebar-open-collapse-sidebar-btn,
+    .fi-sidebar-close-collapse-sidebar-btn { display: none !important; }
+}
+
+/* ---------- Tab pil grup (hook TOPBAR_LOGO_AFTER) ---------- */
+.nq-tab-grup { display: none; }
+
+@media (min-width: 1280px) {
+    .fi-topbar-start { flex: 1 1 auto; min-width: 0; }
+
+    .nq-tab-grup {
+        display: flex;
+        align-items: center;
+        gap: 0.125rem;
+        margin-inline: auto;
+        padding: 0.25rem;
+        border-radius: var(--nq-radius-pil);
+        background: var(--nuqth-surface-2);
+        box-shadow: inset 0 0 0 1px var(--nuqth-border);
+        min-width: 0;
+    }
+
+    .nq-tab-grup a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.25rem;
+        padding: 0 0.95rem;
+        border-radius: var(--nq-radius-pil);
+        color: var(--nuqth-ink-muted);
+        font-weight: 600;
+        font-size: var(--nq-teks-sm);
+        white-space: nowrap;
+        text-decoration: none;
+        transition: background-color var(--nq-dur-2) var(--nq-ease), color var(--nq-dur-2) var(--nq-ease), transform 90ms var(--nq-ease-press);
+    }
+
+    .nq-tab-grup a:hover { color: var(--nuqth-ink); background: var(--nuqth-surface); }
+    .nq-tab-grup a:active { transform: scale(0.97); }
+    .nq-tab-grup a:focus-visible { outline: none; box-shadow: var(--nq-fokus); }
+
+    .nq-tab-grup a.nq-aktif {
+        background: var(--nq-obsidian);
+        color: var(--on-obsidian); /* 17,6:1 */
+        box-shadow: 0 4px 12px -6px rgb(22 26 25 / 0.5);
+    }
+
+    .nq-tab-grup a[data-grup='Sistem']::after {
+        content: '';
+        width: 0.375rem;
+        height: 0.375rem;
+        margin-left: 0.4rem;
+        border-radius: 999px;
+        background: var(--nuqth-gold);
+    }
+
+    /* Label penuh hanya bila lega; 1280–1439 px memakai label pendek (cek breakpoint laptop). */
+    .nq-tab-grup .nq-tab-panjang { display: none; }
+}
+
+@media (min-width: 1536px) {
+    .nq-tab-grup .nq-tab-panjang { display: inline; }
+    .nq-tab-grup .nq-tab-pendek { display: none; }
+}
+
+/* ---------- Pencarian global kapsul + chip CTRL K ---------- */
+@media (min-width: 1024px) {
+    .fi-topbar .fi-global-search-field { width: min(18rem, 24vw); }
+}
+
+@media (min-width: 1280px) and (max-width: 1439.98px) {
+    .fi-topbar .fi-global-search-field { width: 12.5rem; }
+}
+
+.fi-topbar .fi-global-search-field .fi-input-wrp {
+    background: var(--nuqth-surface-2);
+    box-shadow: inset 0 0 0 1px var(--nuqth-border) !important;
+    border-radius: var(--nq-radius-pil);
+}
+
+.fi-topbar .fi-global-search-field .fi-input-wrp:focus-within {
+    background: var(--nuqth-surface);
+    box-shadow: 0 0 0 2px var(--nuqth-primary-bright), 0 8px 24px -16px rgb(11 93 75 / 0.45) !important;
+}
+
+/* Sufiks pintasan (globalSearchFieldKeyBindingSuffix) tampil sebagai chip keycap */
+.fi-topbar .fi-global-search-field .fi-input-wrp-suffix {
+    font-family: var(--nuqth-font-mono);
+    font-size: var(--nq-teks-xs);
+    font-weight: 600;
+    color: var(--nuqth-ink-muted);
+}
+
+.fi-global-search-results-ctn {
+    border-radius: 1.25rem !important;
+    box-shadow: var(--nq-elev-3) !important;
+}
+
+/* Lonceng & tombol ikon topbar: lingkaran bergaris rambut */
+.fi-topbar .fi-topbar-database-notifications-btn,
+.fi-topbar .fi-icon-btn.fi-color-gray {
+    border-radius: var(--nq-radius-pil);
+}
+
+@media (min-width: 1024px) {
+    .fi-topbar .fi-topbar-database-notifications-btn {
+        width: 2.5rem;
+        height: 2.5rem;
+        background: var(--nuqth-surface);
+        box-shadow: inset 0 0 0 1px var(--nuqth-border);
+    }
+}
+
+.fi-topbar .fi-user-menu-trigger .fi-avatar { box-shadow: 0 0 0 2px var(--nuqth-surface), 0 0 0 3px var(--nuqth-border); }
+
+/* ---------- Pil "Panduan & Contoh" (hook GLOBAL_SEARCH_AFTER): tampil hanya bila halaman punya panduan ---------- */
+.nq-panduan-pil { display: none; }
+
+@media (min-width: 1024px) {
+    .fi-body:has([data-nq-panduan]) .nq-panduan-pil {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-height: 2.5rem;
+        padding: 0 0.95rem 0 0.75rem;
+        border: 0;
+        border-radius: var(--nq-radius-pil);
+        background: var(--nuqth-gold-soft);
+        box-shadow: inset 0 0 0 1px rgb(201 162 39 / 0.45);
+        color: var(--nuqth-gold-ink); /* 5,5:1 */
+        font-weight: 700;
+        font-size: var(--nq-teks-sm);
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color var(--nq-dur-1) var(--nq-ease), transform 90ms var(--nq-ease-press);
+    }
+
+    .nq-panduan-pil:hover { background: #F5EAC4; }
+    .nq-panduan-pil:active { transform: scale(0.96); }
+    .nq-panduan-pil:focus-visible { outline: none; box-shadow: var(--nq-fokus); }
+    .nq-panduan-pil svg { width: 1.125rem; height: 1.125rem; flex: none; }
+
+    /* Tombol "?" di kepala halaman diganti pil topbar di desktop (tetap ada di HP). */
+    .fi-header .nq-panduan-tombol { display: none; }
+}
+
+@media (min-width: 1024px) and (max-width: 1439.98px) {
+    .fi-body:has([data-nq-panduan]) .nq-panduan-pil { padding: 0; width: 2.5rem; justify-content: center; }
+    .nq-panduan-pil .nq-panduan-pil-teks { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* ==========================================================================
+ * Rel ikon putih melayang (≥ 1024 px, D-113)
+ * Grup memakai ikon → Filament merender tombol ikon + dropdown flyout per grup saat sidebar ringkas.
+ * ANTI-KEDIP: lebar & penyembunyian label dikunci di CSS — tidak menunggu Alpine/localStorage.
+ * ========================================================================== */
+@media (min-width: 1024px) {
+    .fi-body .fi-sidebar,
+    .fi-body .fi-sidebar.fi-sidebar-open {
+        position: sticky !important;
+        width: var(--sidebar-collapsed-width) !important;
+        max-width: var(--sidebar-collapsed-width) !important;
+        transform: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        --tw-ring-shadow: 0 0 #0000;
+        padding: 0.75rem 0 0.75rem 0.75rem;
+    }
+
+    .fi-sidebar .fi-sidebar-header-ctn,
+    .fi-sidebar .fi-sidebar-group-btn,
+    .fi-sidebar .fi-sidebar-item-label,
+    .fi-sidebar .fi-sidebar-group-collapse-btn,
+    .fi-sidebar .fi-sidebar-item-grouped-border,
+    .fi-sidebar .fi-sidebar-footer { display: none !important; }
+
+    /* Item grup hanya lewat flyout; grup tanpa label (Ringkasan, Pesan) tetap tampil sebagai ikon. */
+    .fi-sidebar .fi-sidebar-group:not([data-group-label='']) > .fi-sidebar-group-items { display: none !important; }
+    .fi-sidebar .fi-sidebar-group:not([data-group-label='']) > .fi-dropdown { display: block !important; }
+    /* Grup tanpa label = ikon Beranda/Pesan di rel: selalu tampil walau localStorage lama mencatatnya tercuit. */
+    .fi-sidebar .fi-sidebar-group[data-group-label=''] > .fi-sidebar-group-items { display: flex !important; }
+
+    .fi-sidebar .fi-sidebar-nav {
+        flex: none;
+        max-height: 100%;
+        padding: 0.625rem 0.5rem !important;
+        border-radius: var(--nq-radius-rel);
+        background: var(--nuqth-surface);
+        box-shadow: var(--nq-elev-2);
+        scrollbar-width: none;
+        gap: 0.5rem;
+    }
+
+    .fi-sidebar .fi-sidebar-nav::-webkit-scrollbar { display: none; }
+
+    .fi-sidebar .fi-sidebar-nav-groups {
+        margin: 0 !important;
+        max-width: none !important;
+        gap: 0.375rem;
+        align-items: center;
+    }
+
+    .fi-sidebar .fi-sidebar-group { gap: 0.375rem; align-items: center; }
+    .fi-sidebar .fi-sidebar-group-items { gap: 0.375rem; align-items: center; }
+
+    /* Pemisah tipis antara item tanpa grup dan grup */
+    .fi-sidebar .fi-sidebar-group[data-group-label='']::after {
+        content: '';
+        width: 1.5rem;
+        height: 1px;
+        margin-top: 0.25rem;
+        background: var(--nuqth-border);
+    }
+
+    .fi-sidebar .fi-sidebar-item-btn,
+    .fi-sidebar .fi-sidebar-group-dropdown-trigger-btn {
+        position: relative;
+        width: 2.75rem;
+        height: 2.75rem;
+        flex: none;
+        padding: 0 !important;
+        display: grid;
+        place-items: center;
+        border-radius: var(--nq-radius-pil);
+        background: transparent;
+        color: var(--nuqth-ink-muted);
+        transition: background-color var(--nq-dur-2) var(--nq-ease), color var(--nq-dur-2) var(--nq-ease), transform 90ms var(--nq-ease-press);
+    }
+
+    .fi-sidebar .fi-sidebar-item-btn > .fi-icon,
+    .fi-sidebar .fi-sidebar-group-dropdown-trigger-btn .fi-icon {
+        color: var(--nuqth-ink-muted);
+        width: 1.375rem;
+        height: 1.375rem;
+        transition: color var(--nq-dur-2) var(--nq-ease);
+    }
+
+    .fi-sidebar .fi-sidebar-item-btn:hover,
+    .fi-sidebar .fi-sidebar-group-dropdown-trigger-btn:hover,
+    .fi-sidebar .fi-dropdown-trigger[aria-expanded='true'] .fi-sidebar-group-dropdown-trigger-btn {
+        background: var(--nuqth-surface-2);
+    }
+
+    .fi-sidebar .fi-sidebar-item-btn:hover > .fi-icon,
+    .fi-sidebar .fi-sidebar-group-dropdown-trigger-btn:hover .fi-icon { color: var(--nuqth-ink); }
+
+    .fi-sidebar .fi-sidebar-item-btn:active,
+    .fi-sidebar .fi-sidebar-group-dropdown-trigger-btn:active { transform: scale(0.94); }
+
+    .fi-sidebar .fi-sidebar-item-btn:focus-visible,
+    .fi-sidebar .fi-sidebar-group-dropdown-trigger-btn:focus-visible {
+        outline: none;
+        box-shadow: var(--nq-fokus);
+    }
+
+    /* Aktif: lingkaran Obsidian berikon putih (17,6:1) */
+    .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+    .fi-sidebar .fi-sidebar-group.fi-active .fi-sidebar-group-dropdown-trigger-btn {
+        background: var(--nq-obsidian);
+        box-shadow: 0 6px 14px -6px rgb(22 26 25 / 0.55);
+    }
+
+    .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+    .fi-sidebar .fi-sidebar-group.fi-active .fi-sidebar-group-dropdown-trigger-btn .fi-icon { color: var(--on-obsidian) !important; }
+
+    /* Badge di pojok ikon (item tanpa grup, mis. Pesan) */
+    .fi-sidebar .fi-sidebar-item-badge-ctn {
+        position: absolute;
+        top: -0.125rem;
+        right: -0.25rem;
+    }
+
+    /* Titik Kuningan: grup AI Agent & Sistem (siap untuk menu MCP Fase 12) */
+    .fi-sidebar .fi-sidebar-group[data-group-label*='AI Agent'] .fi-sidebar-group-dropdown-trigger-btn::after {
+        content: '';
+        position: absolute;
+        top: 0.4rem;
+        right: 0.4rem;
+        width: 0.45rem;
+        height: 0.45rem;
+        border-radius: 999px;
+        background: var(--nuqth-gold);
+        box-shadow: 0 0 0 2px var(--nuqth-surface);
+    }
+
+    /* Tooltip rel memakai Obsidian */
+    .fi-sidebar ~ * .tippy-box,
+    .tippy-box[data-theme~='light'] { border-radius: 0.625rem; }
+}
+
+/* ---------- Flyout grup (dropdown Filament di rel) ---------- */
+.fi-sidebar .fi-dropdown-panel {
+    min-width: 17rem;
+    max-height: calc(100dvh - 7rem) !important;
+    overflow-y: auto;
+    padding: 0.375rem;
+    border-radius: 1.25rem;
+    background: var(--nuqth-surface);
+    box-shadow: var(--nq-elev-3) !important;
+    scrollbar-width: thin;
+}
+
+/* Grup besar (> 16 item) dua kolom agar tidak perlu menggulir panjang */
+/* Filament mengunci max-width 14rem !important di @layer components. Untuk deklarasi !important, layer yang lebih awal
+   menang (dan CSS tanpa layer kalah), jadi pelonggarnya ditaruh di @layer base. */
+@layer base {
+    .fi-sidebar .fi-dropdown-panel { max-width: min(34rem, calc(100vw - 7rem)) !important; }
+}
+.fi-sidebar .fi-dropdown-panel:has(.fi-dropdown-list-item:nth-of-type(17)) { width: 34rem; }
+.fi-sidebar .fi-dropdown-panel:has(.fi-dropdown-list-item:nth-of-type(17)) .fi-dropdown-list { columns: 2; column-gap: 0.25rem; display: block; }
+.fi-sidebar .fi-dropdown-panel:has(.fi-dropdown-list-item:nth-of-type(17)) .fi-dropdown-list-item { break-inside: avoid; }
+
+.fi-sidebar .fi-dropdown-header {
+    padding: 0.75rem 0.75rem 0.5rem;
+    font-size: var(--nq-teks-xs);
+    font-weight: 700;
+    letter-spacing: var(--nq-lacak-label);
+    text-transform: uppercase;
+    color: var(--nuqth-ink-muted);
+}
+
+.fi-sidebar .fi-dropdown-list { padding: 0.125rem 0; gap: 0.125rem; }
+.fi-sidebar .fi-dropdown-list + .fi-dropdown-list { border-top: 1px solid #EEF2F0; }
+
+.fi-sidebar .fi-dropdown-list-item {
+    min-height: 2.5rem;
+    width: 100%;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    color: var(--nuqth-ink);
+}
+
+.fi-sidebar .fi-dropdown-list-item .fi-icon { color: var(--nuqth-ink-muted); }
+.fi-sidebar .fi-dropdown-list-item:hover { background: var(--nuqth-surface-2); }
+
+.fi-sidebar .fi-dropdown-list-item[aria-current='page'] {
+    background: var(--nuqth-primary-soft);
+    color: var(--nuqth-primary); /* 6,7:1 */
+}
+
+.fi-sidebar .fi-dropdown-list-item[aria-current='page'] .fi-icon { color: var(--nuqth-primary); }
+
+.fi-sidebar .fi-dropdown-list-item[href*='/admin/mutu'] .fi-icon { color: var(--nuqth-gold-ink); }
+
+/* ---------- Badge lampu lalu lintas: pil pastel (rel, flyout, laci) ---------- */
+.fi-sidebar .fi-badge {
+    min-width: 1.25rem;
+    justify-content: center;
+    border-radius: var(--nq-radius-pil);
+    font-weight: 800;
+    font-size: 0.6875rem;
+    box-shadow: none;
+}
+
+.fi-sidebar .fi-badge.fi-color-danger { background: var(--status-danger-bg); color: var(--status-danger-ink); }
+.fi-sidebar .fi-badge.fi-color-warning { background: var(--status-warn-bg); color: var(--status-warn-ink); }
+.fi-sidebar .fi-badge.fi-color-success { background: var(--status-ok-bg); color: var(--status-ok-ink); }
+.fi-sidebar .fi-badge.fi-color-info { background: var(--status-info-bg); color: var(--status-info-ink); }
+.fi-sidebar .fi-badge.fi-color-primary { background: var(--nuqth-primary-soft); color: var(--nuqth-primary); }
+
+/* ==========================================================================
+ * Laci menu HP/tablet (< 1024 px): putih bersih, label grup kapital, item aktif pil zamrud lembut
+ * ========================================================================== */
+@media (max-width: 1023.98px) {
+    .fi-sidebar.fi-sidebar-open { border-radius: 0 1.5rem 1.5rem 0; overflow: hidden; }
+
+    .fi-sidebar .fi-sidebar-group-label {
+        font-size: var(--nq-teks-xs);
+        font-weight: 700;
+        letter-spacing: var(--nq-lacak-label);
+        text-transform: uppercase;
+        color: var(--nuqth-ink-muted);
+    }
+
+    .fi-sidebar .fi-sidebar-group-btn .fi-icon { color: var(--nuqth-ink-muted); }
+
+    .fi-sidebar .fi-sidebar-item-btn { min-height: var(--nq-touch); border-radius: 0.875rem; }
+
+    .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: var(--nuqth-primary-soft); }
+    .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label,
+    .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon { color: var(--nuqth-primary); }
+
+    .fi-sidebar .fi-sidebar-group[data-group-label*='AI Agent'] .fi-sidebar-group-label { color: var(--nuqth-gold-ink); }
+}
+
+/* ==========================================================================
+ * Kapsul navigasi bawah gelap melayang (< 1024 px, D-113) — semua pengguna, kecuali layar fokus
+ * ========================================================================== */
+.nq-navbawah { display: none; }
+
+@media (max-width: 1023.98px) {
+    .nq-navbawah {
+        position: fixed;
+        /* Dipusatkan tanpa transform: animasi nq-masuk memakai transform dan akan menimpa translateX(-50%). */
+        inset-inline: 0.75rem;
+        margin-inline: auto;
+        bottom: calc(0.75rem + env(safe-area-inset-bottom));
+        z-index: 35;
+        max-width: 30rem;
+        height: var(--nq-navbawah-tinggi);
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        align-items: center;
+        gap: 0.125rem;
+        padding: 0.375rem;
+        border-radius: var(--nq-radius-pil);
+        background: var(--nq-sc-surface);
+        box-shadow: inset 0 0 0 1px var(--nq-sc-border), 0 18px 40px -16px rgb(7 18 15 / 0.65), 0 4px 10px rgb(7 18 15 / 0.18);
+        animation: nq-masuk var(--nq-dur-3) var(--nq-ease) both;
+    }
+
+    .fi-body:has(.nq-navbawah) .fi-main-ctn { padding-bottom: calc(var(--nq-navbawah-tinggi) + 1.75rem + env(safe-area-inset-bottom)); }
+
+    /* Laci menu terbuka atau modal aktif: kapsul menyingkir agar tidak menutupi isi. */
+    .fi-body:has(.fi-sidebar.fi-sidebar-open) .nq-navbawah,
+    .fi-body:has(.fi-modal-open) .nq-navbawah { animation: none; opacity: 0; pointer-events: none; transform: translateY(1rem); }
+
+    .nq-navbawah a,
+    .nq-navbawah button {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.15rem;
+        min-width: var(--nq-touch);
+        min-height: 3.5rem;
+        border: 0;
+        border-radius: var(--nq-radius-pil);
+        background: none;
+        color: var(--nq-sc-muted); /* 7,9:1 */
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color var(--nq-dur-2) var(--nq-ease), color var(--nq-dur-2) var(--nq-ease), transform 120ms var(--nq-ease-press);
+    }
+
+    .nq-navbawah a:hover,
+    .nq-navbawah button:hover { color: var(--nq-sc-ink); }
+
+    .nq-navbawah a:active,
+    .nq-navbawah button:active { transform: scale(0.94); }
+
+    .nq-navbawah a:focus-visible,
+    .nq-navbawah button:focus-visible { outline: 2px solid var(--nq-sc-primary); outline-offset: -2px; }
+
+    .nq-navbawah svg { width: 1.375rem; height: 1.375rem; }
+
+    /* Aktif: pil kaca zamrud, ikon & teks zamrud terang (8,1:1 dengan kaca) */
+    .nq-navbawah .nq-aktif {
+        background: var(--nq-sc-glass);
+        color: var(--nq-sc-primary);
+        box-shadow: inset 0 0 0 1px rgb(60 198 160 / 0.22);
+    }
+
+    .nq-navbawah .nq-navbawah-badge {
+        position: absolute;
+        top: 0.3rem;
+        left: calc(50% + 0.35rem);
+        min-width: 1.1rem;
+        height: 1.1rem;
+        padding: 0 0.25rem;
+        border-radius: 999px;
+        background: var(--nq-sc-danger);
+        color: var(--nq-sc-bg); /* 6,9:1 */
+        font-size: 0.625rem;
+        font-weight: 800;
+        line-height: 1.1rem;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+/* ==========================================================================
+ * Panduan & Contoh (slide-over, §15A.6 butir 1) — nyaman dibaca
+ * ========================================================================== */
+.nq-panduan-tombol {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--nq-radius-pil);
+    border: 0;
+    background: var(--nuqth-surface);
+    box-shadow: inset 0 0 0 1px var(--nuqth-border);
+    color: var(--nuqth-primary);
+    cursor: pointer;
+    transition: background-color var(--nq-dur-1) var(--nq-ease), box-shadow var(--nq-dur-1) var(--nq-ease), transform 90ms var(--nq-ease-press);
+}
+
+.nq-panduan-tombol:hover { background: var(--nuqth-primary-soft); box-shadow: inset 0 0 0 1px var(--nuqth-primary-bright); }
+.nq-panduan-tombol:active { transform: scale(0.94); }
+.nq-panduan-tombol:focus-visible { outline: none; box-shadow: var(--nq-fokus); }
+.nq-panduan-tombol svg { width: 1.25rem; height: 1.25rem; }
+
+.nq-panduan-latar {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgb(22 26 25 / 0.35);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+
+.nq-panduan-panel {
+    position: fixed;
+    inset: 0.75rem 0.75rem 0.75rem auto;
+    z-index: 71;
+    width: min(28rem, calc(100vw - 1.5rem));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: var(--nuqth-surface);
+    box-shadow: var(--nq-elev-3);
+    color: var(--nuqth-ink);
+    outline: none;
+}
+
+.nq-panduan-kepala {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1.1rem 1.25rem 1rem;
+    background:
+        radial-gradient(18rem 8rem at 100% 0%, rgb(201 162 39 / 0.16), transparent 70%),
+        var(--nuqth-surface-2);
+    box-shadow: inset 0 -1px 0 var(--nuqth-border);
+}
+
+.nq-panduan-kepala .nq-redup { color: var(--nuqth-gold-ink); letter-spacing: var(--nq-lacak-label); text-transform: uppercase; font-size: var(--nq-teks-xs) !important; }
+.nq-panduan-kepala h2 { font-weight: 800; font-size: 1.125rem; letter-spacing: -0.015em; margin-top: 0.15rem; }
+
+.nq-panduan-isi {
+    overflow-y: auto;
+    padding: 1.1rem 1.4rem 2.25rem;
+    font-size: 0.9375rem; /* 15 px */
+    line-height: 1.65;
+    counter-reset: nq-langkah;
+}
+
+.nq-panduan-isi > p:first-child { color: var(--nuqth-ink-muted); }
+
+.nq-panduan-isi h3 {
+    font-weight: 700;
+    font-size: var(--nq-teks-xs);
+    letter-spacing: var(--nq-lacak-label);
+    text-transform: uppercase;
+    color: var(--nuqth-ink-muted);
+    margin: 1.4rem 0 0.6rem;
+}
+
+/* Langkah bernomor: lingkaran Obsidian + angka putih */
+.nq-panduan-isi ol { list-style: none; padding-left: 0; display: grid; gap: 0.75rem; }
+
+.nq-panduan-isi ol > li {
+    position: relative;
+    padding-left: 2.25rem;
+    counter-increment: nq-langkah;
+}
+
+.nq-panduan-isi ol > li::before {
+    content: counter(nq-langkah);
+    position: absolute;
+    left: 0;
+    top: 0.05rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: grid;
+    place-items: center;
+    border-radius: var(--nq-radius-pil);
+    background: var(--nq-obsidian);
+    color: var(--on-obsidian);
+    font-size: 0.75rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.nq-panduan-isi ul { list-style: disc; padding-left: 1.25rem; display: grid; gap: 0.4rem; }
+.nq-panduan-isi ul li::marker { color: var(--nuqth-primary-bright); }
+
+.nq-panduan-contoh {
+    margin-top: 0.6rem;
+    padding: 0.85rem 1rem;
+    border-radius: 0.875rem;
+    background: var(--nuqth-gold-soft);
+    box-shadow: inset 3px 0 0 var(--nuqth-gold);
+}
+
+.nq-panduan-contoh strong { color: var(--nuqth-gold-ink); }
+
+/* ==========================================================================
+ * Login & 2FA (Zona Showcase) — latar gelap + kanvas konstelasi (latar.js)
+ * ========================================================================== */
 .fi-simple-layout {
     position: relative;
     isolation: isolate;
     background:
-        radial-gradient(60rem 30rem at 110% -10%, rgb(20 160 148 / 0.12), transparent 60%),
-        radial-gradient(40rem 24rem at -10% 110%, rgb(212 175 55 / 0.1), transparent 60%),
-        var(--nuqth-canvas);
+        radial-gradient(60rem 34rem at 110% -10%, rgb(60 198 160 / 0.16), transparent 60%),
+        radial-gradient(44rem 26rem at -10% 110%, rgb(201 162 39 / 0.14), transparent 60%),
+        var(--nq-sc-bg);
+    color: var(--nq-sc-ink);
 }
 
 .fi-simple-main {
     position: relative;
     z-index: 1;
-    border-top: 4px solid var(--nuqth-primary);
+    color: var(--nuqth-ink);
+    border-radius: 1.75rem !important;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 32px 64px -24px rgb(0 0 0 / 0.6), 0 0 0 6px rgb(255 255 255 / 0.03) !important;
 }
+
+.fi-simple-main::before {
+    content: '';
+    position: absolute;
+    inset: 0 1.75rem auto;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: linear-gradient(90deg, var(--nuqth-primary), var(--nuqth-gold) 60%, var(--nq-zamrud-cerah));
+}
+
+.fi-simple-layout .fi-simple-header-heading { letter-spacing: -0.025em; font-weight: 800; }
 
 .nq-login-hiasan {
     position: fixed;
@@ -257,10 +884,24 @@ kbd {
     overflow: hidden;
 }
 
+.nq-login-hiasan canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 900ms var(--nq-ease);
+}
+
+.nq-login-hiasan canvas.nq-siap { opacity: 1; }
+
 .nq-login-hiasan svg {
     position: absolute;
-    color: var(--nuqth-primary);
+    color: var(--nq-sc-primary);
 }
+
+/* SVG statis = cadangan bila kanvas tidak jalan */
+.nq-login-hiasan:has(canvas.nq-siap) svg { opacity: 0 !important; transition: opacity 600ms var(--nq-ease); }
 
 .nq-login-hiasan .nq-sirkuit path {
     stroke-dasharray: 600;
@@ -272,26 +913,29 @@ kbd {
     animation: nq-denyut 3.6s ease-in-out infinite;
 }
 
-/* Kartu login masuk bertahap: kartu → logo/judul → form (staggered entrance, CSS murni) */
+/* Kartu login masuk bertahap: kartu → logo/judul → form (CSS murni, tanpa FOUC) */
 .fi-simple-main {
-    animation: nq-masuk 420ms var(--nq-ease) backwards;
+    animation: nq-masuk 520ms var(--nq-ease) backwards;
 }
 
 .fi-simple-main .fi-simple-header,
 .fi-simple-main .fi-simple-page-content > * {
-    animation: nq-masuk 420ms var(--nq-ease) backwards;
+    animation: nq-masuk 520ms var(--nq-ease) backwards;
 }
 
-.fi-simple-main .fi-simple-header { animation-delay: 90ms; }
-.fi-simple-main .fi-simple-page-content > * { animation-delay: 180ms; }
+.fi-simple-main .fi-simple-header { animation-delay: 110ms; }
+.fi-simple-main .fi-simple-page-content > * { animation-delay: 220ms; }
 
-/* Hero & pintasan Ringkasan: stagger per elemen (--i diisi di Blade).
+/* Stagger masuk elemen di atas lipatan (--i diisi di Blade): CSS murni, tanpa FOUC.
+   Elemen di bawah lipatan memakai [data-nq-tampak] → muncul.js (Motion inView).
    fill-mode backwards agar efek hover (transform) tetap berlaku setelah animasi. */
 [data-nq-showcase] [data-nq-muncul] {
-    animation: nq-masuk 380ms var(--nq-ease) backwards;
-    animation-delay: calc(var(--i, 0) * 70ms);
+    animation: nq-masuk 480ms var(--nq-ease) backwards;
+    animation-delay: calc(var(--i, 0) * 60ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
     .nq-login-hiasan .nq-sirkuit path { stroke-dashoffset: 0; }
+    .fi-topbar { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: #FFFFFF !important; }
+    .nq-navbawah { animation: none; }
 }

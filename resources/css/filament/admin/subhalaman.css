@@ -1,0 +1,98 @@
+/*
+ * Pola sub-halaman UI v2 (SPEC v1.3 §15A.5; contoh: Papan Kendali Keuangan). Fondasi modul Keuangan/Akademik & Portal Fase 10.
+ * Komponen: <x-nq.ringkas-angka>, <x-nq.progres>, <x-nq.pintasan-baris>. Kartu putih radius 22, angka tabular,
+ * status selalu bersimbol + teks; warna batang hanya pelengkap.
+ */
+.nq-sub { gap: 1.125rem; }
+.nq-sub-atas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@media (min-width: 1024px) {
+    .nq-sub-atas { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+}
+
+/* Kartu ringkasan */
+.nq-ringkas {
+    display: flex; flex-direction: column; gap: 0.25rem;
+    padding: 1.25rem 1.375rem;
+    background: var(--nuqth-surface);
+    border-radius: var(--nuqth-radius-card);
+    box-shadow: var(--nq-elev-1);
+}
+.nq-ringkas-label { font-size: var(--nq-teks-xs); font-weight: 700; letter-spacing: var(--nq-lacak-label); text-transform: uppercase; color: var(--nuqth-ink-muted); }
+.nq-ringkas-nilai { font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.035em; color: var(--nuqth-ink); font-variant-numeric: tabular-nums; }
+.nq-ringkas-ket { font-size: var(--nq-teks-sm); color: var(--nuqth-ink-muted); }
+.nq-ringkas-isi { display: flex; flex-direction: column; gap: 0.875rem; margin-top: 0.75rem; }
+.nq-ringkas-ikhtisar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1rem; margin: 0; padding-top: 0.875rem; border-top: 1px solid var(--nuqth-border); }
+.nq-ringkas-ikhtisar dt { font-size: var(--nq-teks-xs); color: var(--nuqth-ink-muted); }
+.nq-ringkas-ikhtisar dd { margin: 0; font-weight: 700; color: var(--nuqth-ink); font-variant-numeric: tabular-nums; }
+
+/* Progres ramping */
+.nq-progres { width: 100%; height: 0.375rem; border-radius: var(--nq-radius-pil); background: var(--nuqth-surface-2); box-shadow: inset 0 0 0 1px var(--nuqth-border); overflow: hidden; }
+.nq-progres > span { display: block; height: 100%; border-radius: inherit; background: var(--status-ok); transition: width var(--nq-dur-3) var(--nq-ease); }
+.nq-progres-warn > span { background: var(--status-warn); }
+.nq-progres-danger > span { background: var(--status-danger); }
+.nq-progres-netral > span { background: var(--nq-obsidian); }
+.nq-progres-tumpuk { display: flex; gap: 2px; height: 0.5rem; border-radius: var(--nq-radius-pil); overflow: hidden; background: var(--nuqth-surface-2); }
+.nq-progres-tumpuk > span { display: block; height: 100%; }
+.nq-progres-tumpuk > span[style*='width: 0%'] { display: none; }
+.nq-progres-tumpuk .nq-progres-ok { background: var(--status-ok); }
+.nq-progres-tumpuk .nq-progres-warn { background: var(--status-warn); }
+.nq-progres-tumpuk .nq-progres-danger { background: var(--status-danger); }
+
+/* Baris 5 pintasan */
+.nq-pintasan-baris {
+    padding: 1.125rem 1.25rem;
+    background: var(--nuqth-surface);
+    border-radius: var(--nuqth-radius-card);
+    box-shadow: var(--nq-elev-1);
+}
+.nq-pintasan-baris h3 { margin-bottom: 0.75rem; }
+.nq-pintasan-baris ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.25rem; }
+.nq-pintasan-baris a {
+    display: flex; flex-direction: column; align-items: center; gap: 0.375rem;
+    min-height: var(--nq-touch); padding: 0.375rem 0.125rem;
+    border-radius: 0.875rem;
+    color: var(--nuqth-ink); text-decoration: none; text-align: center;
+    font-size: 0.75rem; font-weight: 600; line-height: 1.2;
+    transition: background-color var(--nq-dur-2) var(--nq-ease), transform 90ms var(--nq-ease-press);
+}
+.nq-pintasan-baris a:hover { background: var(--nuqth-surface-2); }
+.nq-pintasan-baris a:active { transform: scale(0.96); }
+.nq-pintasan-baris a:focus-visible { outline: none; box-shadow: var(--nq-fokus); }
+.nq-pintasan-baris-ikon {
+    width: 2.75rem; height: 2.75rem; display: grid; place-items: center;
+    border-radius: 999px; background: var(--nuqth-surface-2); box-shadow: inset 0 0 0 1px var(--nuqth-border); color: var(--nuqth-primary);
+    transition: background-color var(--nq-dur-2) var(--nq-ease), color var(--nq-dur-2) var(--nq-ease);
+}
+.nq-pintasan-baris-ikon svg { width: 1.25rem; height: 1.25rem; }
+.nq-pintasan-baris a:hover .nq-pintasan-baris-ikon { background: var(--nq-obsidian); color: var(--on-obsidian); box-shadow: none; }
+
+/* Papan Kendali di dalam pola sub-halaman */
+.nq-ringkas .nq-ku-skor { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.nq-ringkas .nq-ku-skor > div { border: 0; background: var(--nuqth-surface-2); border-radius: 1rem; padding: 0.75rem; }
+.nq-ringkas .nq-ku-skor .nq-ku-skor-merah { box-shadow: inset 3px 0 0 var(--status-danger); border-left: 0; }
+.nq-ringkas .nq-ku-skor .nq-ku-skor-kuning { box-shadow: inset 3px 0 0 var(--status-warn); border-left: 0; }
+.nq-ringkas .nq-ku-skor .nq-ku-skor-hijau { box-shadow: inset 3px 0 0 var(--status-ok); border-left: 0; }
+.nq-sub .nq-ku-kategori {
+    gap: 0;
+    padding: 1rem 1.25rem 0.5rem;
+    background: var(--nuqth-surface);
+    border-radius: var(--nuqth-radius-card);
+    box-shadow: var(--nq-elev-1);
+}
+.nq-ku-kategori-kepala { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 1rem; align-items: center; padding-bottom: 0.75rem; }
+.nq-ku-kategori-kepala h3 { margin: 0; }
+.nq-ku-kategori-kepala .nq-progres { grid-column: 1 / -1; }
+.nq-ku-kategori-hitung { font-size: var(--nq-teks-sm); font-weight: 600; color: var(--nuqth-ink-muted); }
+.nq-sub .nq-ku-cek { border: 0; border-radius: 0.875rem; background: transparent; padding: 0.75rem 0.5rem; box-shadow: 0 -1px 0 var(--nuqth-border); }
+.nq-sub .nq-ku-cek:hover { background: var(--nuqth-surface-2); }
+
+@media (max-width: 640px) {
+    .nq-ringkas .nq-ku-skor { grid-template-columns: 1fr; }
+    .nq-ringkas-ikhtisar { grid-template-columns: minmax(0, 1fr); }
+    .nq-pintasan-baris { padding: 1rem 0.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nq-progres > span, .nq-pintasan-baris a, .nq-pintasan-baris-ikon { transition: none; }
+    .nq-pintasan-baris a:active { transform: none; }
+}

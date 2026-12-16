@@ -105,3 +105,8 @@ function bukuTamu() {
 jalankanJam();
 if (body.dataset.nqLayar === 'bel') layarBel();
 if (body.dataset.nqLayar === 'tamu') bukuTamu();
+
+/* Latar konstelasi Canvas 2D di layar mulai (UI v2, D-112): dimuat hanya bila ada kanvasnya. */
+if (document.querySelector('canvas[data-nq-latar]')) {
+    import('./showcase/latar.js').then(({ pasangLatar }) => pasangLatar()).catch(() => {});
+}

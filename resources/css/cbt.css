@@ -185,7 +185,7 @@
 .cbt-lapis {
     position: fixed; inset: 0; z-index: 50;
     display: grid; place-items: center; padding: 1rem;
-    background: rgb(11 40 36 / 0.45);
+    background: rgb(14 26 22 / 0.45);
 }
 
 .cbt-dialog { width: 100%; max-width: 28rem; padding: 1.5rem; animation: nq-masuk var(--nq-dur-3) var(--nq-ease); }

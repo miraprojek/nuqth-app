@@ -54,3 +54,8 @@ function tampil(jenis, judul, sub) {
 }
 
 window.NqKiosk = { tampil };
+
+/* Latar konstelasi Canvas 2D di layar mulai (UI v2, D-112): dimuat hanya bila ada kanvasnya. */
+if (document.querySelector('canvas[data-nq-latar]')) {
+    import('./showcase/latar.js').then(({ pasangLatar }) => pasangLatar()).catch(() => {});
+}

@@ -1,5 +1,6 @@
-{{-- Tombol "Panduan & Contoh" + slide-over (SPEC §15A.6 butir 1). Tidak meninggalkan form yang sedang diisi. --}}
-<div x-data="nqPanduan" x-on:keydown.escape.window="tutup()" class="nq-panduan">
+{{-- Tombol "Panduan & Contoh" + slide-over (SPEC §15A.6 butir 1). Tidak meninggalkan form yang sedang diisi.
+     UI v2: di ≥ 1024 px tombol ini disembunyikan; pil topbar mengirim event nq-buka-panduan yang membuka slide-over yang sama. --}}
+<div x-data="nqPanduan" x-on:keydown.escape.window="tutup()" x-on:nq-buka-panduan.window="buka()" class="nq-panduan" data-nq-panduan>
     <button type="button" class="nq-panduan-tombol" x-on:click="buka()" title="Panduan & Contoh" aria-label="Panduan & Contoh: {{ $judul }}" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><path d="M12 17.3h.01"/></svg>
     </button>

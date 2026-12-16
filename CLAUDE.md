@@ -13,18 +13,19 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - Jangan hapus permanen data santri/nilai/keuangan. Soft delete.
 - Jangan pernah mengembalikan password/OTP/token/NIK lengkap di API atau MCP.
 - Tool MCP baru: turunkan dari AgentTool, isi scope + risk, tulis test di tests/Mcp (skop, risiko, dry_run, idempotency).
-- Desain & warna WAJIB merujuk Bagian 15A docs/SPEC.md dan `resources/css/tokens.css` (Toska `#006D63`, Kanvas `#F9FBFB`, Teks `#0B2824`, Emas `#D4AF37` hanya untuk aksen/AI). Jangan pakai warna bawaan Filament/Tailwind tanpa token.
-- Larangan kontras: JANGAN pernah memasang teks putih di atas latar Emas (`#D4AF37`/`#F4C447`); selalu gunakan `#0B2824`. Status lampu lalu lintas (hijau/amber/merah) wajib disertai ikon atau teks.
+- Desain & warna WAJIB merujuk Bagian 15A docs/SPEC.md (v1.3) dan `resources/css/tokens.css` (palet Light Fintech Zamrud, Obsidian & Kuningan, D-110: Kanvas `#F3F5F4`, kartu putih, Teks/Obsidian `#161A19`, Zamrud `#0B5D4B`, Kuningan `#C9A227` hanya untuk aksen/AI/Mutu; zona gelap `--nq-sc-*` mis. `#07120F` hanya untuk header beranda HP, kapsul navigasi bawah, login, kiosk, hero publik). Jangan pakai warna bawaan Filament/Tailwind tanpa token.
+- Larangan kontras: JANGAN pernah memasang teks putih di atas latar Kuningan (`#C9A227`/`#E3C36A`) atau zamrud cerah (`#22C55E`/`#3CC6A0`); selalu gunakan `#0E1A16` (`--on-gold`/`--on-cerah`). Amber `#B45309` memakai teks putih (`--on-warn`). Teks kecil di kartu `--nq-sorot` wajib di atas alas kaca `--nq-sorot-kaca`. Status lampu lalu lintas (hijau/amber/merah) wajib disertai ikon atau teks.
 - Angka keuangan & nilai wajib memakai `tabular-nums` (rupiah rata kanan); teks Arab wajib `dir="rtl" lang="ar"` dengan font `Amiri` / `Noto Naskh Arabic`. Dark mode dinonaktifkan di v1.
 - Gunakan sistem animasi mikro & hierarki visual yang sudah dipasang di repo (ikuti pola Zona Showcase vs Zona Operasional di Bagian 15A.8; jaga durasi mikro 150–250 ms, kompatibel dengan Livewire morphing, dan hormati `prefers-reduced-motion`).
 - JANGAN menambah library frontend berat baru (terutama React/Framer Motion) tanpa persetujuan di `docs/DECISIONS.md`; maksimalkan stack animasi yang sudah terdaftar di `package.json`.
 
-## Sistem desain di repo (SPEC v1.2 §15A)
-- Token: `resources/css/tokens.css` (diimpor tema panel `resources/css/filament/admin/theme.css`, `resources/css/app.css`, dan `resources/css/kiosk.css`). Amber `#D97706` juga memakai tinta `#0B2824` (putih hanya 3,2:1).
-- Komponen Blade: `<x-nq.empty-state>`, `<x-nq.status>` (ikon + teks), `<x-nq.arab>`, `<x-nq.skeleton>`; kelas utilitas `.nq-angka`, `.nq-arab`, `.nq-kode`, `.nq-skeleton`.
-- Grup navigasi: enum `App\Filament\Support\GrupNavigasi` (5 grup + Ringkasan). Resource/Page baru WAJIB memakai salah satu case-nya.
+## Sistem desain di repo (SPEC v1.3 §15A)
+- Token: `resources/css/tokens.css` (diimpor tema panel `resources/css/filament/admin/theme.css` + `showcase.css` (dasbor bento & header HP) + `subhalaman.css`, `resources/css/app.css`, dan `resources/css/kiosk.css`). Skala warna Filament di `App\Filament\Support\Palet` (`zamrud()`, `netral()`). Nama token `--nuqth-*`/`--status-*` dipertahankan; jangan menulis HEX lama Toska–Emas.
+- Komponen Blade: `<x-nq.empty-state>`, `<x-nq.status>` (ikon + teks), `<x-nq.arab>`, `<x-nq.skeleton>`, pola sub-halaman `<x-nq.ringkas-angka>`, `<x-nq.progres>`, `<x-nq.pintasan-baris>`; kelas utilitas `.nq-angka`, `.nq-arab`, `.nq-kode`, `.nq-skeleton`, `.nq-ubin`.
+- Grup navigasi: enum `App\Filament\Support\GrupNavigasi` (5 grup ber-ikon + Ringkasan). Resource/Page baru WAJIB memakai salah satu case-nya.
+- Shell admin (D-113): desktop ≥ 1024 px = rel ikon + flyout (sidebar selalu ringkas, dikunci CSS), tab pil grup topbar (`App\Filament\Support\TabGrup`), pil Panduan topbar (event `nq-buka-panduan`); < 1024 px = kapsul navigasi bawah gelap untuk semua pengguna (`NavigasiBawah`, ikon di `IkonGaris`).
 - Panduan & Contoh: tambah view `resources/views/panduan/*.blade.php` lalu daftarkan di `App\Filament\Support\Panduan::PETA`; tombol "?" hanya muncul bila konten ada.
-- Animasi: Zona Operasional = CSS + Alpine `x-transition` (token `--nq-dur-1..3`); Zona Showcase = CSS + `motion/mini` (khusus Kiosk). Lihat D-047…D-053.
+- Animasi: Zona Operasional = CSS + Alpine `x-transition` (token `--nq-dur-1..3`); Zona Showcase = stagger CSS `[data-nq-muncul]` + modul `resources/js/showcase/` (`latar.js` Canvas 2D untuk `canvas[data-nq-latar]` dalam `wire:ignore`; `muncul.js` Motion mini + `inView` untuk `data-nq-tampak`/`data-nq-cincin`/`data-nq-grafik`), dimuat dinamis. Nilai akhir selalu dirender server. Lihat D-047…D-053, D-110…D-114.
 
 ## Perintah
 - Test: php artisan test --parallel
