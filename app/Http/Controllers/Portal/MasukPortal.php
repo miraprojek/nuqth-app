@@ -60,7 +60,12 @@ final class MasukPortal extends Controller
         Auth::guard('web')->login($user, $request->boolean('ingat'));
         $request->session()->regenerate();
 
-        return redirect()->intended(route('portal'));
+        // Hanya tujuan di dalam portal yang dihormati: URL /admin yang tersisa di sesi (mis. dari sesi staf
+        // sebelumnya) akan berakhir 403 bagi santri/wali.
+        $tujuan = (string) $request->session()->pull('url.intended', '');
+        $portal = route('portal');
+
+        return redirect()->to($tujuan === $portal || str_starts_with($tujuan, $portal.'/') || str_starts_with($tujuan, $portal.'?') ? $tujuan : $portal);
     }
 
     public function keluar(Request $request): RedirectResponse

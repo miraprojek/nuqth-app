@@ -47,7 +47,12 @@ it('tamu diarahkan ke halaman masuk; masuk dengan email atau nomor HP; staf dito
     $this->post(route('portal.keluar'))->assertRedirect(route('portal.masuk'));
     $this->assertGuest();
 
-    $this->post(route('portal.masuk.kirim'), ['identitas' => $k['user']->email, 'password' => 'Sandi-Rahasia-123'])->assertRedirect(route('portal'));
+    // Tujuan /admin yang tersisa di sesi diabaikan; tujuan di dalam portal dihormati.
+    $this->withSession(['url.intended' => url('/admin/keuangan/bukti-transfer')])
+        ->post(route('portal.masuk.kirim'), ['identitas' => $k['user']->email, 'password' => 'Sandi-Rahasia-123'])->assertRedirect(route('portal'));
+    auth()->logout();
+    $this->withSession(['url.intended' => route('portal.tagihan')])
+        ->post(route('portal.masuk.kirim'), ['identitas' => $k['user']->email, 'password' => 'Sandi-Rahasia-123'])->assertRedirect(route('portal.tagihan'));
     auth()->logout();
 
     $staf = pengguna('bendahara', [], ['email' => 'staf@contoh.test', 'password' => 'Sandi-Rahasia-123']);

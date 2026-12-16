@@ -6,11 +6,14 @@ use App\Enums\StatusUjian;
 use App\Models\AbsensiWajah;
 use App\Models\Akun;
 use App\Models\AuditLog;
+use App\Models\Berita;
 use App\Models\BuktiTransfer;
 use App\Models\CutiJenis;
 use App\Models\FaceEmbedding;
 use App\Models\FeatureFlag;
 use App\Models\GajiKomponen;
+use App\Models\GaleriFoto;
+use App\Models\GaleriPondok;
 use App\Models\Halaqah;
 use App\Models\Jadwal;
 use App\Models\KalenderEvent;
@@ -35,6 +38,7 @@ use App\Models\SetoranHafalan;
 use App\Models\Setting;
 use App\Models\Skl;
 use App\Models\Soal;
+use App\Models\SpmbPendaftar;
 use App\Models\SuratPanggilan;
 use App\Models\Tagihan;
 use App\Models\TahfidzCapaian;
@@ -50,6 +54,7 @@ use App\Models\Yayasan;
 use App\Support\Peran;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\ProductionSeeder;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -89,6 +94,8 @@ it('ProductionSeeder membuat peran & izin bawaan tanpa menimpa kustomisasi pondo
 });
 
 it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data master Fase 2 secara idempoten', function () {
+    Storage::fake('public'); // DemoPublikSeeder menyalin foto galeri & berkas SPMB (Fase 10)
+    Storage::fake('local');
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class);
 
@@ -106,10 +113,10 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
 
     // Fase 2: data master demo.
     expect(Kelas::query()->count())->toBe(18)
-        ->and(Santri::query()->count())->toBe(540)
-        ->and(Wali::query()->count())->toBe(700)
+        ->and(Santri::query()->count())->toBe(541) // 540 + 1 pendaftar SPMB yang sudah daftar ulang (Fase 10)
+        ->and(Wali::query()->count())->toBe(702) // + wali pendaftar SPMB + wali demo portal
         ->and(Pegawai::query()->where('jenis', 'ustadz')->count())->toBe(46) // 45 + akun musyrif@ (Fase 5)
-        ->and(KelasSantri::query()->where('status', 'aktif')->count())->toBe(540)
+        ->and(KelasSantri::query()->where('status', 'aktif')->count())->toBe(540) // santri hasil SPMB belum ditempatkan kelas
         ->and(Jadwal::query()->count())->toBeGreaterThan(0)
         ->and(Wali::query()->has('santri', '>', 1)->count())->toBeGreaterThan(0)
         ->and(Pegawai::query()->whereHas('user', fn ($query) => $query->where('email', 'wali-kelas@nuqth.test'))->sole()->kelasPerwalian()->exists())->toBeTrue();
@@ -160,6 +167,16 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
         ->and(PeriodeAkuntansi::query()->where('tahun', $lalu->year)->where('bulan', $lalu->month)->sole()->ditutup())->toBeTrue()
         ->and(Persetujuan::query()->where('status', 'menunggu')->pluck('jenis')->map(fn ($j) => $j->value)->sort()->values()->all())->toBe(['pembatalan', 'transaksi_besar'])
         ->and(jurnalSemuaSeimbang())->toBeTrue();
+
+    // Fase 10: galeri (3 hero + 8 unggulan, foto pendukung), berita, SPMB di semua status, wali demo multi-anak.
+    expect(GaleriPondok::query()->where('slot_publik', 'hero')->count())->toBe(3)
+        ->and(GaleriPondok::query()->where('slot_publik', 'unggulan')->count())->toBe(8)
+        ->and(GaleriFoto::query()->count())->toBe(33)
+        ->and(Berita::query()->count())->toBe(4)
+        ->and(SpmbPendaftar::query()->count())->toBe(14)
+        ->and(SpmbPendaftar::query()->distinct()->count('status'))->toBe(8)
+        ->and(Wali::query()->whereHas('user', fn ($q) => $q->where('email', 'wali-santri@nuqth.test'))->sole()->santri()->count())->toBe(3)
+        ->and(Santri::query()->whereHas('user', fn ($q) => $q->where('email', 'santri@nuqth.test'))->count())->toBe(1);
 });
 
 it('ProductionSeeder memasang bagan akun ISAK 35 bawaan beserta akun sistem, idempoten', function () {

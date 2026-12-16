@@ -16,6 +16,7 @@ use App\Mutu\KonteksRapor;
 use App\Mutu\RaporPondok;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 
 /*
 | Dasbor dengan data demo penuh (540 santri): tampil < 1 detik dari cache dan isinya sesuai peran (SPEC §8.1, §17).
@@ -23,9 +24,11 @@ use Illuminate\Support\Facades\Cache;
 */
 
 it('DemoSeeder Fase 9 mengisi data mutu; dasbor tampil < 1 detik dari cache dengan isi sesuai peran', function () {
+    Storage::fake('public'); // DemoPublikSeeder menyalin foto galeri & berkas SPMB (Fase 10)
+    Storage::fake('local');
     $this->seed(DatabaseSeeder::class);
 
-    expect(Santri::query()->withoutGlobalScopes()->count())->toBe(540)
+    expect(Santri::query()->withoutGlobalScopes()->count())->toBe(541) // + 1 hasil daftar ulang SPMB (DemoPublikSeeder)
         ->and(SupervisiInstrumen::query()->count())->toBe(1)
         ->and(Supervisi::query()->where('status', 'selesai')->count())->toBe(6)
         ->and(Supervisi::query()->where('status', 'terjadwal')->count())->toBe(2)

@@ -22,7 +22,7 @@ use RuntimeException;
 
 /**
  * Data dummy untuk pengembangan (SPEC §18). Fase 1: yayasan, 3 unit, tahun ajaran aktif,
- * kalender akademik, dan 1 akun contoh per peran. Fase 2: data master (DemoMasterDataSeeder); Fase 5: pembinaan (DemoPembinaanSeeder). Semua penulisan bisnis lewat ActionRunner
+ * kalender akademik, dan 1 akun contoh per peran. Fase 2: data master (DemoMasterDataSeeder); Fase 5: pembinaan (DemoPembinaanSeeder); Fase 10: galeri, berita, SPMB & akun portal (DemoPublikSeeder). Semua penulisan bisnis lewat ActionRunner
  * (aktor sistem) sehingga tercatat di audit. Idempoten.
  */
 class DemoSeeder extends Seeder
@@ -74,6 +74,7 @@ class DemoSeeder extends Seeder
         $this->call(DemoKeuanganLanjutanSeeder::class);
         $this->call(DemoLayananSeeder::class);
         $this->call(DemoMutuSeeder::class);
+        $this->call(DemoPublikSeeder::class);
     }
 
     /**
