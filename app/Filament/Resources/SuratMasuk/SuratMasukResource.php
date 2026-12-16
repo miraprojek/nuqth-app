@@ -10,6 +10,7 @@ use App\Enums\StatusLayanan;
 use App\Filament\Resources\SuratMasuk\Pages\ManageSuratMasuk;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\PenandaMenu;
 use App\Filament\Support\Pilihan;
 use App\Models\Disposisi;
 use App\Models\SuratMasuk;
@@ -31,6 +32,13 @@ use UnitEnum;
 /** Agenda surat masuk + disposisi berjenjang (SPEC §6.12). Penerima disposisi menindaklanjuti dari sini. */
 class SuratMasukResource extends Resource
 {
+    use PenandaMenu;
+
+    protected static function kunciPenanda(): array
+    {
+        return ['surat_masuk', 'disposisi'];
+    }
+
     protected static ?string $model = SuratMasuk::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInboxArrowDown;

@@ -13,6 +13,7 @@ use App\Support\Settings;
 use BackedEnum;
 use Filament\Actions\Action as FilamentAction;
 use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -240,6 +241,10 @@ class PengaturanPondok extends Page
                                     ->helperText('Pada hari terakhir libur. Lewat jam ini dihitung terlambat.'),
                                 TextInput::make('absensi.jeda_tempel_detik')->label('Jeda tempel ganda')->numeric()->minValue(5)->maxValue(3600)->required()->suffix('detik')
                                     ->helperText('Tempel kartu/wajah berulang dalam jeda ini diabaikan.'),
+                                DatePicker::make('nilai.tenggat_input')->label('Tenggat input nilai semester ini')->native(false)->displayFormat('d/m/Y')->format('Y-m-d')
+                                    ->helperText('Setelah tanggal ini, nilai mapel yang belum difinalkan ditandai merah di Ringkasan. Kosong = tanpa tenggat.'),
+                                TextInput::make('kinerja.hari_jurnal')->label('Jendela jurnal mengajar kosong')->numeric()->minValue(1)->maxValue(60)->required()->suffix('hari')
+                                    ->helperText('Sesi tanpa jurnal dalam rentang ini dihitung di Ringkasan & rapor kinerja.'),
                                 TextInput::make('absensi.retensi_foto_bukti_hari')->label('Simpan foto bukti absen lokasi')->numeric()->minValue(7)->maxValue(730)->required()->suffix('hari')
                                     ->helperText('Setelah itu berkas foto dihapus otomatis; catatan absen tetap.'),
                             ]),

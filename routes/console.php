@@ -3,6 +3,7 @@
 use App\Actions\Absensi\HapusFotoBuktiKedaluwarsa;
 use App\Actions\Akademik\Ujian\SelesaikanUjian;
 use App\Actions\Keuangan\SusutkanAsetBulanan;
+use App\Actions\Mutu\PerbaruiRaporPondok;
 use App\Actions\Sarpras\Bel\ProsesBelTerjadwal;
 use App\Actions\Sistem\KirimPengingatTagihan;
 use App\Actions\Sistem\KirimRingkasanKebiasaan;
@@ -94,3 +95,11 @@ Artisan::command('bel:proses', function () {
 })->purpose('Catat bel terjadwal yang jatuh tempo');
 
 Schedule::command('bel:proses')->everyMinute()->withoutOverlapping();
+
+// Fase 9: Rapor Pondok — hitung ulang & simpan snapshot harian (tren Evaluasi Mudir), cache untuk cakupan "semua".
+Artisan::command('mutu:rapor-pondok', function () {
+    $hasil = app(ActionRunner::class)->run(app(PerbaruiRaporPondok::class), Actor::system());
+    $this->info((string) $hasil->message);
+})->purpose('Hitung ulang Rapor Pondok & simpan snapshot harian');
+
+Schedule::command('mutu:rapor-pondok')->dailyAt('05:00');

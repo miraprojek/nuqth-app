@@ -10,6 +10,7 @@ use App\Filament\Resources\Persetujuan\Pages\ManagePersetujuan;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\AksiKeuangan;
 use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\PenandaMenu;
 use App\Models\Persetujuan;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -29,6 +30,13 @@ use UnitEnum;
  */
 class PersetujuanResource extends Resource
 {
+    use PenandaMenu;
+
+    protected static function kunciPenanda(): array
+    {
+        return ['transaksi_besar', 'pembatalan_jurnal'];
+    }
+
     protected static ?string $model = Persetujuan::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCheckBadge;
@@ -44,18 +52,6 @@ class PersetujuanResource extends Resource
     protected static ?string $slug = 'keuangan/persetujuan';
 
     protected static ?int $navigationSort = 70;
-
-    public static function getNavigationBadge(): ?string
-    {
-        $n = Persetujuan::query()->where('status', StatusPersetujuan::Menunggu->value)->count();
-
-        return $n > 0 ? (string) $n : null;
-    }
-
-    public static function getNavigationBadgeColor(): ?string
-    {
-        return 'warning';
-    }
 
     public static function table(Table $table): Table
     {

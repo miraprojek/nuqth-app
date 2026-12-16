@@ -10,6 +10,7 @@ use App\Filament\Resources\TopupRequest\Pages\ManageTopupRequest;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\AksiKeuangan;
 use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\PenandaMenu;
 use App\Filament\Support\Pilihan;
 use App\Filament\Support\PilihanKeuangan;
 use App\Models\TopupRequest;
@@ -33,6 +34,13 @@ use UnitEnum;
  */
 class TopupRequestResource extends Resource
 {
+    use PenandaMenu;
+
+    protected static function kunciPenanda(): array
+    {
+        return ['topup_koperasi'];
+    }
+
     protected static ?string $model = TopupRequest::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCreditCard;
@@ -52,13 +60,6 @@ class TopupRequestResource extends Resource
     public static function canAccess(): bool
     {
         return app(FeatureFlags::class)->enabled('koperasi') && parent::canAccess();
-    }
-
-    public static function getNavigationBadge(): ?string
-    {
-        $n = TopupRequest::query()->where('status', StatusDokumen::Menunggu->value)->count();
-
-        return $n > 0 ? (string) $n : null;
     }
 
     public static function table(Table $table): Table

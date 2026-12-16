@@ -8,6 +8,7 @@ use App\Filament\Resources\OpnameKas\Pages\ManageOpnameKas;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\AksiKeuangan;
 use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\PenandaMenu;
 use App\Filament\Support\PilihanKeuangan;
 use App\Models\Akun;
 use App\Models\OpnameKas;
@@ -33,6 +34,13 @@ use UnitEnum;
  */
 class OpnameKasResource extends Resource
 {
+    use PenandaMenu;
+
+    protected static function kunciPenanda(): array
+    {
+        return ['opname_kas'];
+    }
+
     protected static ?string $model = OpnameKas::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalculator;

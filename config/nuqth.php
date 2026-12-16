@@ -185,6 +185,10 @@ return [
         'salat.bujur' => 106.816,
         'salat.ihtiyat_menit' => 2,
         'tracer.masa_berlaku_hari' => 60,
+
+        // Dasbor & mutu (Fase 9, D-104…). Tenggat input nilai semester berjalan (Y-m-d); kosong = tanpa tenggat.
+        'nilai.tenggat_input' => '',
+        'kinerja.hari_jurnal' => 7, // jendela "jurnal mengajar kosong" (hari ke belakang)
     ],
 
     /*

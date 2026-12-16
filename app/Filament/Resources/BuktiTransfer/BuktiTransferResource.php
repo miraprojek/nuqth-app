@@ -12,6 +12,7 @@ use App\Filament\Resources\Pembayaran\PembayaranResource;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\AksiKeuangan;
 use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\PenandaMenu;
 use App\Filament\Support\Pilihan;
 use App\Filament\Support\PilihanKeuangan;
 use App\Models\BuktiTransfer;
@@ -37,6 +38,13 @@ use UnitEnum;
  */
 class BuktiTransferResource extends Resource
 {
+    use PenandaMenu;
+
+    protected static function kunciPenanda(): array
+    {
+        return ['bukti_transfer'];
+    }
+
     protected static ?string $model = BuktiTransfer::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentMagnifyingGlass;
@@ -54,18 +62,6 @@ class BuktiTransferResource extends Resource
     protected static ?string $slug = 'keuangan/bukti-transfer';
 
     protected static ?int $navigationSort = 31;
-
-    public static function getNavigationBadge(): ?string
-    {
-        $n = BuktiTransfer::query()->where('status', StatusBuktiTransfer::Menunggu->value)->count();
-
-        return $n > 0 ? (string) $n : null;
-    }
-
-    public static function getNavigationBadgeColor(): ?string
-    {
-        return 'warning';
-    }
 
     public static function table(Table $table): Table
     {

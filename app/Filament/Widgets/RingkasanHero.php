@@ -4,7 +4,9 @@ namespace App\Filament\Widgets;
 
 use App\Filament\Pages\AbsenSaya;
 use App\Filament\Pages\KelasKosongPengganti;
+use App\Filament\Pages\Keuangan\PapanKendaliKeuangan;
 use App\Filament\Pages\LaporanKehadiranPage;
+use App\Filament\Pages\Mutu\RaporPondokPage;
 use App\Filament\Resources\AbsensiWajah\AbsensiWajahResource;
 use App\Filament\Resources\IzinSantri\IzinSantriResource;
 use App\Filament\Resources\Santri\SantriResource;
@@ -12,7 +14,7 @@ use Filament\Widgets\Widget;
 
 /**
  * Hero "Ringkasan" (Zona Showcase §15A.8): salam, identitas pondok, tanggal, dan pintasan
- * ke halaman yang boleh dibuka. Tidak menghitung metrik — dasbor per peran ada di Fase 9.
+ * ke halaman yang boleh dibuka. Tidak menghitung metrik — dasbor per peran ada di halaman Ringkasan (Fase 9).
  */
 class RingkasanHero extends Widget
 {
@@ -34,6 +36,8 @@ class RingkasanHero extends Widget
             [IzinSantriResource::canViewAny(), fn (): string => IzinSantriResource::getUrl('index'), 'Izin Keluar/Masuk', 'Surat izin '.$santri, 'izin'],
             [LaporanKehadiranPage::canAccess(), fn (): string => LaporanKehadiranPage::getUrl(), 'Laporan Kehadiran', 'Per kelas & per '.$santri, 'laporan'],
             [SantriResource::canViewAny(), fn (): string => SantriResource::getUrl('index'), 'Data '.istilah('santri'), 'Biodata & kartu', 'santri'],
+            [RaporPondokPage::canAccess(), fn (): string => RaporPondokPage::getUrl(), 'Rapor Pondok', '8 indikator kesehatan', 'laporan'],
+            [PapanKendaliKeuangan::canAccess(), fn (): string => PapanKendaliKeuangan::getUrl(), 'Papan Kendali', 'Integritas pembukuan', 'laporan'],
         ];
 
         $hasil = [];

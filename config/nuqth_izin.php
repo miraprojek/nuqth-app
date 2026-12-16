@@ -422,6 +422,29 @@ return [
             'label' => 'Alumni',
             'aksi' => ['view' => 'Lihat', 'kelola' => 'Kelola alumni & info', 'tracer' => 'Kirim tracer study'],
         ],
+        // Fase 9 — Dasbor & mutu (SPEC §6.8, §6.9, §8).
+        'kinerja' => [
+            'label' => 'Kinerja Ustadz',
+            'aksi' => [
+                'view' => 'Lihat rapor kinerja & checklist semua ustadz',
+                'mandiri' => 'Lihat kinerja sendiri, isi checklist & portofolio sendiri',
+                'verifikasi' => 'Verifikasi checklist administrasi',
+                'supervisi' => 'Kelola instrumen, jadwal & hasil supervisi',
+                'pkg' => 'Penilaian kinerja (PKG/PKKS)',
+                'tugas' => 'Kelola tugas tambahan',
+            ],
+        ],
+        'mutu' => [
+            'label' => 'Mutu & Manajemen Pondok',
+            'aksi' => [
+                'view' => 'Lihat Rapor Pondok, RKT, SOP, struktur & dokumen',
+                'kelola' => 'Kelola RKT, SOP, struktur organisasi, SPMI & perbarui Rapor Pondok',
+                'dokumen' => 'Kelola dokumen resmi',
+                'akreditasi' => 'Kelola butir & bukti akreditasi',
+                'evaluasi' => 'Evaluasi Mudir',
+                'analitik' => 'Analitik akademik',
+            ],
+        ],
     ],
 
     /*
@@ -456,7 +479,8 @@ return [
                 'tagihan.view', 'pembayaran.view',
                 'cuti.view', 'cuti.ajukan', 'cuti.kelola',
                 'notifikasi.*', 'pengumuman.*', 'pesan.*', 'tiket.*', 'surat.*', 'rapat.*', 'survei.*', 'evoting.*', 'buku_tamu.*',
-                'perpustakaan.view', 'sarpras.*', 'bel.*', 'alumni.*'],
+                'perpustakaan.view', 'sarpras.*', 'bel.*', 'alumni.*',
+                'kinerja.view', 'kinerja.tugas', 'mutu.view', 'mutu.kelola', 'mutu.dokumen', 'mutu.akreditasi'],
         ],
         'mudir' => [
             'label' => 'Mudir / Pimpinan',
@@ -465,7 +489,8 @@ return [
             'istimewa' => true,
             'izin' => ['*.view', 'unit.akses_semua', 'absensi_wajah.mandiri', 'absensi_wajah.putuskan', 'bk.kirim',
                 'keuangan.laporan', 'keuangan.persetujuan', 'keuangan.tutup_buku_setujui', 'pembatalan.setujui', 'anggaran.sahkan', 'cuti.setujui',
-                'surat.disposisi', 'rapat.kelola', 'pengumuman.publish', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
+                'surat.disposisi', 'rapat.kelola', 'pengumuman.publish', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
+                'kinerja.verifikasi', 'kinerja.supervisi', 'kinerja.pkg', 'mutu.kelola', 'mutu.akreditasi', 'mutu.evaluasi', 'mutu.analitik'],
         ],
         'wakil_kurikulum' => [
             'label' => 'Wakil Bidang Kurikulum',
@@ -474,7 +499,8 @@ return [
             'izin' => ['unit.view', 'tahun_ajaran.view', 'kalender.*', 'santri.view', 'pegawai.view', 'kelas.*', 'mapel.*', 'jadwal.*', 'ruang.view', 'kenaikan_kelas.run',
                 'absensi.view', 'absensi.koreksi', 'jurnal.*', 'piket.*', 'keamanan_kelas.view', 'absensi_pegawai.view', 'absensi_wajah.mandiri',
                 'komponen_nilai.*', 'nilai.*', 'bank_soal.*', 'ujian.*', 'tugas.*', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.view', 'skl.terbitkan',
-                'tahfidz.view', 'tahfidz.target', 'tahfidz.btq', 'tahfidz.cetak', 'ekskul.view', 'cuti.ajukan', 'pengumuman.view', 'pengumuman.create', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
+                'tahfidz.view', 'tahfidz.target', 'tahfidz.btq', 'tahfidz.cetak', 'ekskul.view', 'cuti.ajukan', 'pengumuman.view', 'pengumuman.create', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
+                'kinerja.view', 'kinerja.mandiri', 'kinerja.verifikasi', 'kinerja.supervisi', 'mutu.view', 'mutu.analitik'],
         ],
         'wakil_kesiswaan' => [
             'label' => 'Wakil Bidang Kesiswaan',
@@ -507,7 +533,8 @@ return [
             'izin' => ['kalender.view', 'santri.view_kelas', 'kelas.view', 'mapel.view', 'jadwal.view',
                 'absensi.view', 'absensi.catat_sesi', 'jurnal.view', 'jurnal.isi', 'piket.view', 'keamanan_kelas.lapor', 'absensi_wajah.mandiri',
                 'nilai.input', 'nilai.finalkan', 'nilai.remedial', 'bank_soal.*', 'ujian.view', 'ujian.kelola', 'ujian.awasi', 'ujian.koreksi', 'tugas.*',
-                'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'bk.catat', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
+                'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'bk.catat', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
+                'kinerja.mandiri'],
         ],
         'wali_kelas' => [
             'label' => 'Wali Kelas',
@@ -519,7 +546,8 @@ return [
                 'nilai.input', 'nilai.finalkan', 'nilai.remedial', 'bank_soal.*', 'ujian.view', 'ujian.kelola', 'ujian.awasi', 'ujian.koreksi', 'tugas.*',
                 'rapor.view', 'rapor.wali_kelas', 'rapor.cetak',
                 'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'tahfidz.cetak', 'bk.view', 'bk.catat', 'kesiswaan.view', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi', 'cuti.ajukan',
-                'pesan.grup', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
+                'pesan.grup', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
+                'kinerja.mandiri'],
         ],
         'musyrif' => [
             'label' => 'Musyrif / Pembina Asrama',

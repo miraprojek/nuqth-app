@@ -3,6 +3,7 @@
 namespace App\Agent;
 
 use App\Actions\Action;
+use App\Events\ActionBerhasil;
 use App\Support\FeatureFlags;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -90,7 +91,7 @@ final class ActionRunner
      */
     private function execute(Action $action, Actor $actor, array $input): ActionResult
     {
-        return DB::transaction(function () use ($action, $actor, $input): ActionResult {
+        $result = DB::transaction(function () use ($action, $actor, $input): ActionResult {
             $result = $action->handle($actor, $input);
 
             if ($action->risk()->writes() && $result->isOk() && ! $result->changedNothing()) {
@@ -99,6 +100,13 @@ final class ActionRunner
 
             return $result;
         });
+
+        // Setelah transaksi selesai: lupakan cache turunan (penanda kerja, ringkasan dasbor — D-104).
+        if ($action->risk()->writes() && $result->isOk() && ! $result->changedNothing()) {
+            ActionBerhasil::dispatch($action->key(), $actor);
+        }
+
+        return $result;
     }
 
     /**

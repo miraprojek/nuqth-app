@@ -9,6 +9,7 @@ use App\Filament\Resources\LaporanKeamanan\Pages\CreateLaporanKeamanan;
 use App\Filament\Resources\LaporanKeamanan\Pages\ListLaporanKeamanan;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\PenandaMenu;
 use App\Filament\Support\Pilihan;
 use App\Models\Jadwal;
 use App\Models\LaporanKeamananKelas;
@@ -33,6 +34,13 @@ use UnitEnum;
 /** Laporan keamanan kelas: santri tidak di kelas saat jam pelajaran (SPEC §6.4). */
 class LaporanKeamananResource extends Resource
 {
+    use PenandaMenu;
+
+    protected static function kunciPenanda(): array
+    {
+        return ['keamanan_kelas'];
+    }
+
     protected static ?string $model = LaporanKeamananKelas::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedExclamationTriangle;

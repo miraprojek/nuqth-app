@@ -9,6 +9,7 @@ use App\Enums\TujuanAbsenWajah;
 use App\Filament\Resources\AbsensiWajah\Pages\ListAbsensiWajah;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\PenandaMenu;
 use App\Models\AbsensiWajah;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -35,6 +36,13 @@ use UnitEnum;
  */
 class AbsensiWajahResource extends Resource
 {
+    use PenandaMenu;
+
+    protected static function kunciPenanda(): array
+    {
+        return ['absen_luar_pondok'];
+    }
+
     protected static ?string $model = AbsensiWajah::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
@@ -50,18 +58,6 @@ class AbsensiWajahResource extends Resource
     protected static ?string $slug = 'absen-lokasi';
 
     protected static ?int $navigationSort = 30;
-
-    public static function getNavigationBadge(): ?string
-    {
-        $n = AbsensiWajah::query()->where('status_persetujuan', StatusPersetujuanAbsen::Menunggu->value)->count();
-
-        return $n > 0 ? (string) $n : null;
-    }
-
-    public static function getNavigationBadgeColor(): string
-    {
-        return 'warning';
-    }
 
     public static function getEloquentQuery(): Builder
     {

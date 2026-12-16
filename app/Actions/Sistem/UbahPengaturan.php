@@ -34,7 +34,7 @@ final class UbahPengaturan extends Action
         'keuangan.ambang_transaksi_besar', 'keuangan.hari_verifikasi_bukti', 'keuangan.batas_kas_tunai',
         'keuangan.gateway_kedaluwarsa_jam', 'koperasi.batas_belanja_harian', 'bos.batas_honor_persen_negeri', 'bos.batas_honor_persen_swasta',
         'notifikasi.maks_percobaan', 'notifikasi.wa_contoh_per_hari', 'perpustakaan.denda_per_hari', 'perpustakaan.lama_pinjam_hari',
-        'perpustakaan.maks_pinjam', 'salat.ihtiyat_menit', 'tracer.masa_berlaku_hari',
+        'perpustakaan.maks_pinjam', 'salat.ihtiyat_menit', 'tracer.masa_berlaku_hari', 'kinerja.hari_jurnal',
     ];
 
     /** Pengaturan bernilai desimal. */
@@ -149,6 +149,8 @@ final class UbahPengaturan extends Action
             'values.salat.bujur' => ['sometimes', 'numeric', 'between:-180,180'],
             'values.salat.ihtiyat_menit' => ['sometimes', 'integer', 'between:0,10'],
             'values.tracer.masa_berlaku_hari' => ['sometimes', 'integer', 'between:7,365'],
+            'values.nilai.tenggat_input' => ['nullable', 'date_format:Y-m-d'],
+            'values.kinerja.hari_jurnal' => ['sometimes', 'integer', 'between:1,60'],
         ]);
     }
 

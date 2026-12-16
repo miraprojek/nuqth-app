@@ -6,8 +6,10 @@ use App\Actions\Komunikasi\Pesan\BuatGrupKelas;
 use App\Actions\Komunikasi\Pesan\KirimPesan;
 use App\Actions\Komunikasi\Pesan\LaporkanPesan;
 use App\Actions\Komunikasi\Pesan\MulaiPercakapan;
+use App\Checkers\PenandaKerja;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\PenandaMenu;
 use App\Filament\Support\Pilihan;
 use App\Models\Pesan as ModelPesan;
 use App\Models\PesanAnggota;
@@ -29,6 +31,13 @@ use UnitEnum;
  */
 class Pesan extends Page
 {
+    use PenandaMenu;
+
+    protected static function kunciPenanda(): array
+    {
+        return ['pesan'];
+    }
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleLeftRight;
 
     protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Sdm;
@@ -51,27 +60,6 @@ class Pesan extends Page
     public static function canAccess(): bool
     {
         return Aksi::bisa('pesan.kirim') || Aksi::bisa('pesan.grup');
-    }
-
-    public static function getNavigationBadge(): ?string
-    {
-        $n = self::belumDibaca();
-
-        return $n > 0 ? (string) $n : null;
-    }
-
-    private static function belumDibaca(): int
-    {
-        $uid = auth()->id();
-        if ($uid === null) {
-            return 0;
-        }
-
-        return PesanAnggota::query()->where('pesan_anggota.user_id', $uid)
-            ->join('pesan_thread', 'pesan_thread.id', '=', 'pesan_anggota.pesan_thread_id')
-            ->where(fn ($q) => $q->whereNull('pesan_anggota.terakhir_dibaca')->orWhereColumn('pesan_thread.terakhir_pada', '>', 'pesan_anggota.terakhir_dibaca'))
-            ->whereExists(fn ($q) => $q->from('pesan')->whereColumn('pesan.pesan_thread_id', 'pesan_anggota.pesan_thread_id'))
-            ->count();
     }
 
     public function mount(): void
@@ -101,6 +89,7 @@ class Pesan extends Page
     {
         if ($this->threadId !== null) {
             PesanAnggota::query()->where('pesan_thread_id', $this->threadId)->where('user_id', auth()->id())->update(['terakhir_dibaca' => now()]);
+            app(PenandaKerja::class)->lupakan('pesan');
         }
     }
 
