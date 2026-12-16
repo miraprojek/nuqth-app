@@ -28,6 +28,14 @@ return [
             'label' => 'Riwayat Aktivitas',
             'aksi' => ['view' => 'Lihat'],
         ],
+        'api' => [
+            'label' => 'REST API & Webhook',
+            'aksi' => [
+                'view' => 'Lihat token API & webhook',
+                'kelola' => 'Buat/cabut token API & kelola webhook',
+                'poll' => 'Ambil & laporkan notifikasi integrasi (n8n)',
+            ],
+        ],
         'unit' => [
             'label' => 'Unit Pendidikan',
             'aksi' => [

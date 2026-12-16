@@ -28,6 +28,7 @@ readonly class Actor
         public ?string $userAgent = null,
         public ?int $perangkatId = null,
         public ?int $pesertaUjianId = null,
+        public ?int $apiTokenId = null,
     ) {}
 
     /**
@@ -118,6 +119,23 @@ readonly class Actor
     public static function publik(): self
     {
         return new self(userId: null, channel: Channel::Web);
+    }
+
+    /**
+     * Actor untuk REST API v1 (D-120): pemilik token sebagai penanggung jawab, izin = izin pemilik ∩ skop token
+     * (dihitung `App\Api\Skop::izinEfektif`). Bukan agent: risiko diputuskan seperti manusia, tetapi endpoint
+     * hanya membuka Action yang sesuai skop.
+     *
+     * @param  list<string>  $permissions
+     */
+    public static function api(int $userId, int $tokenId, array $permissions, ?string $ip = null, ?string $userAgent = null): self
+    {
+        return new self(userId: $userId, channel: Channel::Api, permissions: $permissions, ip: $ip, userAgent: $userAgent, apiTokenId: $tokenId);
+    }
+
+    public function isApi(): bool
+    {
+        return $this->apiTokenId !== null;
     }
 
     public function isPesertaUjian(): bool

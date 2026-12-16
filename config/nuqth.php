@@ -231,6 +231,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | REST API v1 & webhook keluar (Fase 11, D-120…D-123)
+    |--------------------------------------------------------------------------
+    */
+    'api' => [
+        'batas_per_menit' => (int) env('NUQTH_API_BATAS_PER_MENIT', 120),
+        'token_maks_hari' => 90,
+        'per_halaman_maks' => 100,
+        'idempotensi_jam' => 24,
+        'poll_sewa_menit' => 10,
+        'poll_maks' => 100,
+        'webhook_maks_percobaan' => 6,
+        'webhook_batas_waktu_detik' => 10,
+        // Production: tujuan webhook wajib https dan bukan alamat jaringan privat (anti-SSRF).
+        'webhook_izinkan_lokal' => (bool) env('NUQTH_WEBHOOK_IZINKAN_LOKAL', false),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Data demo (hanya DemoSeeder, ditolak di production)
     |--------------------------------------------------------------------------
     */

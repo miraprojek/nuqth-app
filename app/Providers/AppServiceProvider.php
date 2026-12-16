@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Agent\Actor;
 use App\Agent\ApprovalQueue;
 use App\Agent\NullApprovalQueue;
 use App\Checkers\PenandaKerja;
 use App\Models\PerangkatAbsen;
+use App\Models\TokenApi;
 use App\Models\User;
 use App\Policies\RolePolicy;
 use App\Support\FeatureFlags;
@@ -23,6 +25,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
@@ -60,6 +63,12 @@ class AppServiceProvider extends ServiceProvider
         // Perangkat absen: 120 permintaan/menit per perangkat (kiosk memindai terus-menerus).
         RateLimiter::for('perangkat', fn (Request $request): Limit => Limit::perMinute(120)->by(
             ($p = $request->attributes->get('perangkat')) instanceof PerangkatAbsen ? 'perangkat:'.$p->id : 'ip:'.$request->ip(),
+        ));
+
+        // REST API v1 (D-120): token Sanctum berskop, 120 permintaan/menit per token.
+        Sanctum::usePersonalAccessTokenModel(TokenApi::class);
+        RateLimiter::for('api-v1', fn (Request $request): Limit => Limit::perMinute((int) config('nuqth.api.batas_per_menit', 120))->by(
+            ($a = $request->attributes->get('actor')) instanceof Actor && $a->apiTokenId !== null ? 'token:'.$a->apiTokenId : 'ip:'.$request->ip(),
         ));
 
         // Empty State seragam (SPEC §15A): ikon garis + satu kalimat bantu. Resource boleh menimpa.
