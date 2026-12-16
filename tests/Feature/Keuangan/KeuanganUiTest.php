@@ -82,7 +82,10 @@ it('papan kendali menampilkan lampu beserta teks, bukan warna saja', function ()
     masukSebagai($d['bendahara']);
 
     $this->get('/admin/keuangan/papan-kendali')->assertOk()
-        ->assertSee('Setiap jurnal seimbang')->assertSee('✓ Aman')->assertSee('! Perlu perhatian')
+        // Lampu = lencana bersimbol tunggal (ikon CSS / simbol cadangan) + teks (D-115), bukan warna saja.
+        ->assertSee('Setiap jurnal seimbang')
+        ->assertSee('nq-l-hijau', false)->assertSee('aria-hidden="true">✓</span>Aman', false)
+        ->assertSee('nq-l-kuning', false)->assertSee('aria-hidden="true">▲</span>Perlu perhatian', false)
         ->assertSee('Antrean persetujuan');
 });
 

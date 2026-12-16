@@ -14,7 +14,8 @@
                 <ol class="nq-grafik" aria-label="Sebaran nilai">
                     @foreach ($a['sebaran'] as $rentang => $n)
                         <li class="nq-grafik-hari {{ $loop->first ? 'nq-grafik-merah' : 'nq-grafik-hijau' }}">
-                            <span class="nq-grafik-nilai nq-angka">{{ number_format($n, 0, ',', '.') }}</span>
+                            {{-- Rentang terendah ditandai ✕ (batang Obsidian), lainnya ✓ (zamrud cerah) — simbol, bukan warna saja (D-114). --}}
+                            <span class="nq-grafik-nilai nq-angka">{{ $loop->first ? '✕' : '✓' }} {{ number_format($n, 0, ',', '.') }}</span>
                             <span class="nq-grafik-batang" style="height: {{ round($n / $maks * 8, 2) }}rem"></span>
                             <span class="nq-grafik-tanggal">{{ $rentang }}</span>
                         </li>

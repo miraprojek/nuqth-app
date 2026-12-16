@@ -15,10 +15,10 @@
                 @endif
             </div>
             <div style="display:flex; gap:.5rem; flex-wrap:wrap; padding:.75rem 1rem">
-                <x-nq.status jenis="netral">○ Belum masuk <span class="nq-angka">{{ $ringkas['belum'] ?? 0 }}</span></x-nq.status>
-                <x-nq.status jenis="info">▶ Mengerjakan <span class="nq-angka">{{ $ringkas['mengerjakan'] ?? 0 }}</span></x-nq.status>
-                <x-nq.status jenis="warn">⏸ Dijeda <span class="nq-angka">{{ $ringkas['dijeda'] ?? 0 }}</span></x-nq.status>
-                <x-nq.status jenis="ok">✓ Selesai <span class="nq-angka">{{ $ringkas['selesai'] ?? 0 }}</span></x-nq.status>
+                <x-nq.status jenis="netral">Belum masuk <span class="nq-angka">{{ $ringkas['belum'] ?? 0 }}</span></x-nq.status>
+                <x-nq.status jenis="info">Mengerjakan <span class="nq-angka">{{ $ringkas['mengerjakan'] ?? 0 }}</span></x-nq.status>
+                <x-nq.status jenis="warn">Dijeda <span class="nq-angka">{{ $ringkas['dijeda'] ?? 0 }}</span></x-nq.status>
+                <x-nq.status jenis="ok">Selesai <span class="nq-angka">{{ $ringkas['selesai'] ?? 0 }}</span></x-nq.status>
             </div>
         </div>
 
@@ -48,23 +48,23 @@
                                     <td>{{ $p->kelas?->nama }}</td>
                                     <td>
                                         @switch($p->status)
-                                            @case(\App\Enums\StatusPeserta::Mengerjakan) <x-nq.status jenis="info">▶ Mengerjakan</x-nq.status> @break
-                                            @case(\App\Enums\StatusPeserta::Dijeda) <x-nq.status jenis="warn">⏸ Dijeda</x-nq.status> @break
-                                            @case(\App\Enums\StatusPeserta::Selesai) <x-nq.status jenis="ok">✓ Selesai</x-nq.status> @break
-                                            @default <x-nq.status jenis="netral">○ Belum masuk</x-nq.status>
+                                            @case(\App\Enums\StatusPeserta::Mengerjakan) <x-nq.status jenis="info">Mengerjakan</x-nq.status> @break
+                                            @case(\App\Enums\StatusPeserta::Dijeda) <x-nq.status jenis="warn">Dijeda</x-nq.status> @break
+                                            @case(\App\Enums\StatusPeserta::Selesai) <x-nq.status jenis="ok">Selesai</x-nq.status> @break
+                                            @default <x-nq.status jenis="netral">Belum masuk</x-nq.status>
                                         @endswitch
                                     </td>
                                     <td class="nq-akd-num nq-angka">{{ $p->batas_pada && $p->status !== \App\Enums\StatusPeserta::Selesai ? sprintf('%02d:%02d', intdiv($sisa, 60), $sisa % 60) : '—' }}</td>
                                     <td class="nq-akd-num">
                                         @if ($p->pindah_tab > 0)
-                                            <x-nq.status jenis="warn">⚠ <span class="nq-angka">{{ $p->pindah_tab }}</span>×</x-nq.status>
+                                            <x-nq.status jenis="warn"><span class="nq-angka">{{ $p->pindah_tab }}</span>× pindah tab</x-nq.status>
                                         @else
                                             <span class="nq-angka" style="color:var(--nuqth-ink-muted)">0</span>
                                         @endif
                                     </td>
                                     <td class="nq-akd-num nq-angka">
                                         {{ $p->nilai === null ? '—' : number_format((float) $p->nilai, 2, ',', '.') }}
-                                        @if ($p->perlu_koreksi)<span title="Menunggu koreksi uraian" style="color:var(--on-warn)">✎</span>@endif
+                                        @if ($p->perlu_koreksi)<span title="Menunggu koreksi uraian" style="color:var(--status-warn-ink)">✎</span>@endif
                                     </td>
                                     @if ($bolehAwasi && $aktif)
                                         <td style="white-space:nowrap; text-align:right">
@@ -133,9 +133,9 @@
                                     <td class="nq-akd-num nq-angka">{{ $h['d'] === null ? '—' : number_format($h['d'], 2, ',', '') }}</td>
                                     <td>
                                         @if ($h['daya_beda'] === 'buruk')
-                                            <x-nq.status jenis="danger">✗ Perlu revisi</x-nq.status>
+                                            <x-nq.status jenis="danger">Perlu revisi</x-nq.status>
                                         @elseif (in_array($h['daya_beda'], ['baik', 'sangat_baik'], true))
-                                            <x-nq.status jenis="ok">✓ {{ $labelDayaBeda[$h['daya_beda']] }}</x-nq.status>
+                                            <x-nq.status jenis="ok">{{ $labelDayaBeda[$h['daya_beda']] }}</x-nq.status>
                                         @else
                                             {{ $labelDayaBeda[$h['daya_beda']] ?? '—' }}
                                         @endif

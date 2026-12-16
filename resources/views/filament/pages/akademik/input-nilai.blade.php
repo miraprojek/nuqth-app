@@ -69,7 +69,7 @@
                             </x-filament::button>
                         </div>
                     @else
-                        <x-nq.status jenis="netral">👁 Hanya lihat</x-nq.status>
+                        <x-nq.status jenis="netral">Hanya lihat</x-nq.status>
                     @endif
                 </div>
 

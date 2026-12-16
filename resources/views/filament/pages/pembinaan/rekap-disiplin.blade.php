@@ -20,7 +20,7 @@
             <div class="nq-pb-chip" role="group" aria-label="Saring lampu">
                 @foreach (['' => 'Yang punya catatan', 'ok' => R::labelLampu('ok'), 'warn' => R::labelLampu('warn'), 'danger' => R::labelLampu('danger')] as $k => $label)
                     <button type="button" wire:click="$set('lampu', '{{ $k }}')" @class(['nq-pb-chip-btn', 'nq-aktif' => $lampu === $k]) aria-pressed="{{ $lampu === $k ? 'true' : 'false' }}">
-                        {{ $label }} @if ($k !== '')<span class="nq-angka">{{ $ringkas[$k] ?? 0 }}</span>@endif
+                        @if ($k !== '')<span class="nq-pb-chip-simbol" aria-hidden="true">{{ R::simbolLampu($k) }}</span>@endif{{ $label }} @if ($k !== '')<span class="nq-angka">{{ $ringkas[$k] ?? 0 }}</span>@endif
                     </button>
                 @endforeach
                 <x-nq.status jenis="info">Surat panggilan berjalan <span class="nq-angka">{{ $suratBerjalan }}</span></x-nq.status>
@@ -31,7 +31,7 @@
             <x-filament::section heading="Tindakan disiplin menunggu penanganan" icon="heroicon-o-bell-alert">
                 @foreach ($tindakan as $t)
                     <div class="nq-pb-setoran" wire:key="td-{{ $t->id }}">
-                        <x-nq.status :jenis="$t->tindakan->butuhSurat() ? 'danger' : 'warn'">{{ $t->tindakan->butuhSurat() ? '✗' : '!' }} {{ $t->tindakan->getLabel() }}</x-nq.status>
+                        <x-nq.status :jenis="$t->tindakan->butuhSurat() ? 'danger' : 'warn'">{{ $t->tindakan->getLabel() }}</x-nq.status>
                         <div>
                             <strong>{{ $t->santri?->nama }}</strong>
                             <span class="nq-pb-sub">{{ $t->tanggal->translatedFormat('j M Y') }} · poin bersih <span class="nq-angka">{{ $t->poin_saat_itu }}</span>

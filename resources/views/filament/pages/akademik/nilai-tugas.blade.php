@@ -25,7 +25,7 @@
                                         <label style="display:inline-flex; gap:.5rem; align-items:center">
                                             <x-filament::input.checkbox wire:model="baris.{{ $id }}.kumpul" />
                                             @if ($k?->terlambat)
-                                                <x-nq.status jenis="warn">⏰ Terlambat</x-nq.status>
+                                                <x-nq.status jenis="warn">Terlambat</x-nq.status>
                                             @elseif ($k?->dikumpulkan_pada)
                                                 <span style="font-size:.75rem; color:var(--nuqth-ink-muted)">{{ $k->dikumpulkan_pada->translatedFormat('d M H.i') }}</span>
                                             @endif

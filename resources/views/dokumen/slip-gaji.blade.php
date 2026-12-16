@@ -7,10 +7,10 @@
 @php use App\Accounting\Rupiah; $label = \Illuminate\Support\Carbon::create($s->periode->tahun, $s->periode->bulan, 1)->translatedFormat('F Y'); @endphp
 <style>
     @page { margin: 8mm 11mm; }
-    body { font-size: 8.5pt; line-height: 1.3; color: #0B2824; }
-    .kepala { width: 100%; border-bottom: 2px solid #006D63; padding-bottom: 1.5mm; margin-bottom: 2mm; }
+    body { font-size: 8.5pt; line-height: 1.3; color: #161A19; }
+    .kepala { width: 100%; border-bottom: 2px solid #0B5D4B; padding-bottom: 1.5mm; margin-bottom: 2mm; }
     .kepala td { vertical-align: top; }
-    .nama-pondok { font-size: 13pt; font-weight: bold; color: #006D63; }
+    .nama-pondok { font-size: 13pt; font-weight: bold; color: #0B5D4B; }
     .judul { font-size: 13pt; font-weight: bold; letter-spacing: 1.5pt; text-align: right; }
     .nomor { font-family: "DejaVu Sans Mono", monospace; text-align: right; }
     table.data td { padding: 0.4mm 1.5mm; }
@@ -19,9 +19,9 @@
     table.grid th, table.grid td { padding: 0.7mm 1.5mm; }
     .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .kolom { width: 49%; vertical-align: top; }
-    .total td { font-weight: bold; border-top: 1px solid #0B2824; }
-    .neto { font-size: 13pt; font-weight: bold; border: 1.5px solid #006D63; padding: 1.5mm 3mm; display: inline-block; }
-    .terbilang { border: 1px dashed #64748b; padding: 1.2mm 2mm; font-style: italic; margin: 1.5mm 0; }
+    .total td { font-weight: bold; border-top: 1px solid #161A19; }
+    .neto { font-size: 13pt; font-weight: bold; border: 1.5px solid #0B5D4B; padding: 1.5mm 3mm; display: inline-block; }
+    .terbilang { border: 1px dashed #5A6863; padding: 1.2mm 2mm; font-style: italic; margin: 1.5mm 0; }
 </style>
 </head>
 <body>

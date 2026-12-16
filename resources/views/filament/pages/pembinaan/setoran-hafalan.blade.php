@@ -71,7 +71,7 @@
                             <strong>{{ $s->santri?->nama }}</strong>
                             <span class="nq-pb-sub">{{ $s->jenis->getLabel() }} · {{ $s->rentang() }} · <span class="nq-angka">{{ $s->jumlah_ayat }}</span> ayat</span>
                         </div>
-                        <x-nq.status :jenis="$s->lulus ? 'ok' : 'danger'">{{ $s->lulus ? '✓' : '✗' }} {{ $s->predikat }}</x-nq.status>
+                        <x-nq.status :jenis="$s->lulus ? 'ok' : 'danger'">{{ $s->predikat }}</x-nq.status>
                         {{ ($this->batalkanAction)(['id' => $s->id]) }}
                     </div>
                 @empty

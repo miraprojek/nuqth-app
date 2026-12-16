@@ -13,8 +13,8 @@
 .nq-kerja-daftar { display: flex; flex-direction: column; gap: 0.5rem; }
 .nq-kerja-item {
     display: grid; grid-template-columns: auto 1fr auto auto; gap: 0.75rem; align-items: center;
-    background: var(--nuqth-surface); border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-card);
-    padding: 0.625rem 0.875rem; min-height: var(--nq-touch);
+    background: var(--nuqth-surface); border: 1px solid transparent; border-radius: var(--nuqth-radius-card); box-shadow: var(--nq-elev-1);
+    padding: 0.75rem 1rem; min-height: var(--nq-touch);
     transition: border-color var(--nq-dur-1) var(--nq-ease), transform var(--nq-dur-1) var(--nq-ease);
 }
 .nq-kerja-item:hover { border-color: var(--nuqth-primary-bright); }
@@ -46,8 +46,8 @@
 .nq-bidang-grid-rinci { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
 .nq-bidang {
     height: 100%; display: flex; flex-direction: column; gap: 0.5rem;
-    background: var(--nuqth-surface); border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-card); padding: 0.875rem 1rem;
-    border-top: 4px solid var(--nuqth-border);
+    background: var(--nuqth-surface); border: 0 solid var(--nuqth-border); border-radius: var(--nuqth-radius-card); box-shadow: var(--nq-elev-1); padding: 1rem 1.125rem;
+    border-top-width: 4px;
 }
 .nq-bidang-baik { border-top-color: var(--status-ok); }
 .nq-bidang-penguatan { border-top-color: var(--status-warn); }
@@ -66,7 +66,7 @@
 .nq-kpi { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.75rem; }
 .nq-kpi-kartu {
     display: flex; flex-direction: column; gap: 0.25rem;
-    background: var(--nuqth-surface); border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-card); padding: 0.875rem 1rem;
+    background: var(--nuqth-surface); border-radius: var(--nuqth-radius-card); box-shadow: var(--nq-elev-1); padding: 1rem 1.125rem;
 }
 .nq-kpi-label { font-size: 0.8125rem; font-weight: 600; color: var(--nuqth-ink-muted); }
 .nq-kpi-angka { font-size: 1.75rem; font-weight: 800; line-height: 1.15; color: var(--nuqth-ink); font-variant-numeric: tabular-nums; }
@@ -79,10 +79,10 @@
 .nq-grafik { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(2.5rem, 1fr); gap: 0.375rem; align-items: end; overflow-x: auto; padding-bottom: 0.25rem; }
 .nq-grafik-hari { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; min-height: 10rem; justify-content: flex-end; }
 .nq-grafik-nilai { font-size: 0.6875rem; font-weight: 700; color: var(--nuqth-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.nq-grafik-batang { width: 100%; max-width: 2rem; min-height: 2px; border-radius: 0.375rem 0.375rem 0 0; background: var(--nuqth-border); transition: height var(--nq-dur-3) var(--nq-ease); }
-.nq-grafik-hijau .nq-grafik-batang { background: var(--status-ok); }
-.nq-grafik-kuning .nq-grafik-batang { background: var(--status-warn); }
-.nq-grafik-merah .nq-grafik-batang { background: var(--status-danger); }
+.nq-grafik-batang { width: 100%; max-width: 2rem; min-height: 2px; border-radius: var(--nq-radius-pil); background: var(--nuqth-border); transition: height var(--nq-dur-3) var(--nq-ease); }
+/* D-114: batang Baik = zamrud cerah, lainnya Obsidian. Warna hanya pelengkap: label nilai di atas batang memuat simbol ✓ ▲ ✕. */
+.nq-grafik-hijau .nq-grafik-batang { background: var(--nq-zamrud-cerah); }
+.nq-grafik-kuning .nq-grafik-batang, .nq-grafik-merah .nq-grafik-batang { background: var(--nq-obsidian); }
 .nq-grafik-tanggal { font-size: 0.6875rem; line-height: 1.2; color: var(--nuqth-ink-muted); text-align: center; }
 
 /* Antrean, survei, sesi, peran */
@@ -98,7 +98,7 @@
 .nq-sesi li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--nuqth-border); }
 .nq-sesi-jam { font-weight: 700; color: var(--nuqth-primary); min-width: 6.5rem; }
 .nq-peran-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.75rem; }
-.nq-peran-kartu { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-card); padding: 0.75rem 0.875rem; background: var(--nuqth-surface); }
+.nq-peran-kartu { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; border-radius: var(--nuqth-radius-card); box-shadow: var(--nq-elev-1); padding: 1rem 1.125rem; background: var(--nuqth-surface); }
 .nq-peran-kartu h4 { font-weight: 700; color: var(--nuqth-ink); }
 .nq-peran-kartu h4 small { font-weight: 500; color: var(--nuqth-ink-muted); margin-left: 0.25rem; }
 .nq-peran-kartu dl { width: 100%; display: flex; flex-direction: column; gap: 0.125rem; }

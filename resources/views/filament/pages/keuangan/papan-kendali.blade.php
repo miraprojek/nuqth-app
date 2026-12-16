@@ -15,9 +15,9 @@
         <div class="nq-sub-atas">
             <x-nq.ringkas-angka label="Pemeriksaan aman" :nilai="$hitung['hijau'].'/'.array_sum($hitung)" ket="Pemeriksaan otomatis integritas pembukuan">
                 <div class="nq-ku-skor" role="status" aria-label="Ringkasan hasil pemeriksaan">
-                    <div class="nq-ku-skor-merah"><x-nq.status jenis="danger">✕ Bermasalah</x-nq.status><strong class="nq-angka">{{ $hitung['merah'] }}</strong>pemeriksaan</div>
-                    <div class="nq-ku-skor-kuning"><x-nq.status jenis="warn">! Perlu perhatian</x-nq.status><strong class="nq-angka">{{ $hitung['kuning'] }}</strong>pemeriksaan</div>
-                    <div class="nq-ku-skor-hijau"><x-nq.status jenis="ok">✓ Aman</x-nq.status><strong class="nq-angka">{{ $hitung['hijau'] }}</strong>pemeriksaan</div>
+                    <div class="nq-ku-skor-merah"><x-nq.status jenis="danger">Bermasalah</x-nq.status><strong class="nq-angka">{{ $hitung['merah'] }}</strong>pemeriksaan</div>
+                    <div class="nq-ku-skor-kuning"><x-nq.status jenis="warn">Perlu perhatian</x-nq.status><strong class="nq-angka">{{ $hitung['kuning'] }}</strong>pemeriksaan</div>
+                    <div class="nq-ku-skor-hijau"><x-nq.status jenis="ok">Aman</x-nq.status><strong class="nq-angka">{{ $hitung['hijau'] }}</strong>pemeriksaan</div>
                 </div>
                 <div class="nq-progres-tumpuk" aria-hidden="true">
                     <span class="nq-progres-danger" style="width: {{ round($hitung['merah'] / $total * 100, 2) }}%"></span>
@@ -48,7 +48,7 @@
                 </header>
                 @foreach ($daftar as $h)
                     <div class="nq-ku-cek nq-ku-cek-{{ $h->lampu->value }}" wire:key="cek-{{ $h->kunci }}">
-                        <x-nq.status :jenis="$h->lampu->jenis()">{{ $h->lampu->simbol() }} {{ $h->lampu->getLabel() }}</x-nq.status>
+                        <x-nq.status :jenis="$h->lampu->jenis()">{{ $h->lampu->getLabel() }}</x-nq.status>
                         <div>
                             <span class="nq-ku-cek-judul">{{ $h->judul }}</span>
                             <span class="nq-ku-cek-pesan">{{ $h->pesan }}</span>

@@ -1032,6 +1032,9 @@ Dipakai **hanya** untuk header beranda HP (`--nq-header-hp`), kapsul navigasi ba
 5. **Status Jaringan PWA:** banner tipis di bagian atas saat perangkat *offline* ("Mode luring — perubahan akan dikirim saat tersambung") beserta indikator sinkronisasi untuk halaman absensi/setoran.
 6. **Konfirmasi Aksi Berisiko:** *void* jurnal, penerbitan tagihan massal, dan *broadcast* WA wajib memunculkan modal ringkasan dampak sebelum eksekusi.
 7. **Tombol kapsul *tactile*:** radius pil, sorot dalam 1 px, tekan `scale(.97)` < 100 ms, tanpa perubahan ukuran tata letak. Aksi utama = Zamrud (atau Obsidian di kartu skor), aksi sekunder = putih bergaris rambut.
+8. **Lencana status satu simbol (D-115):** `<x-nq.status>` adalah pemilik simbol. Slot hanya berisi teks (tanpa ✓/▲/✕/!/— di depan); komponen menyisipkan satu simbol teks per jenis (ok ✓, warn ▲, danger ✕, info ⓘ, netral/zamrud ○) yang di panel disembunyikan CSS demi ikon SVG `::before`, dan tampil di konteks tanpa CSS mask (PDF). Hasilnya selalu tepat satu simbol + teks pendek.
+9. **Halaman operasional bento (UI v2 Sesi B):** halaman kustom memakai lapisan `operasional.css` (`.nq-op`, `.nq-op-kartu`, `.nq-op-filter` kapsul, `.nq-op-tabel` kepala kapital kecil + garis rambut + angka tabular rata kanan, `.nq-op-tumpuk` = baris bertumpuk ≤ 640 px) tanpa `style` HEX inline, dan menyisakan ruang setinggi kapsul navigasi bawah di < 1024 px.
+10. **Portal (D-116):** header gelap melengkung `--nq-header-hp` (`.nq-portal-kepala`), konten di kanvas, kapsul `<x-nq.portal-navbawah :item>` yang hanya dirender bila diberi item (≤ 5).
 
 ### 15A.7 Implementasi bersama (`tokens.css` & Tema Filament)
 
@@ -1081,6 +1084,8 @@ Konfigurasi `AdminPanelProvider.php` (skala warna di `App\Filament\Support\Palet
 ```
 
 Meta `theme-color`: `#07120F` (kiosk, layar bel, buku tamu, publik) · `#0B5D4B` (portal, CBT).
+
+**Palet cetak PDF dompdf (D-115).** Template `resources/views/dokumen/**` memakai HEX literal (dompdf tidak menjamin `var()`), hanya dari daftar ini: tinta `#161A19` · teks kecil `#5A6863` · kop/judul/garis tebal `#0B5D4B` · garis aksen kop tipis `#C9A227` (tanpa teks putih) · garis tabel `#DDE5E1` · kepala/kelompok tabel `#F3F5F4` · sorot lembut `#E3F1EC` · juz penuh `#22C55E` bertinta `#0E1A16` + ✓ · status `#166534`/`#B91C1C`/`#1E40AF` · `#FFFFFF`. Latar putih, nominal `tabular-nums`, cap BATAL/DRAF/DICABUT `#B91C1C` transparan. Dijaga oleh `tests/Feature/Desain/SesiBTest.php`.
 
 ### 15A.8 Strategi Animasi Mikro, Interaktivitas & Hierarki Visual
 

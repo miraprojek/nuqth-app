@@ -91,7 +91,7 @@
                     @endif
 
                     @if ($peringatan)
-                        <x-nq.status jenis="danger">✕ {{ $peringatan }}</x-nq.status>
+                        <x-nq.status jenis="danger">{{ $peringatan }}</x-nq.status>
                     @endif
 
                     <div class="nq-pos-aksi">

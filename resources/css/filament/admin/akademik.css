@@ -1,6 +1,6 @@
 /*
  * Layar Akademik (Fase 4) — Zona Operasional §15A.8. Lembar nilai mirip spreadsheet:
- * angka tabular rata kanan, baris & sel aktif #E5F6F4 (--nuqth-primary-soft), ketuntasan selalu ikon + teks.
+ * angka tabular rata kanan, baris & sel aktif --nuqth-primary-soft, ketuntasan selalu ikon + teks.
  */
 .nq-akd { display: flex; flex-direction: column; gap: 1rem; }
 
@@ -10,15 +10,16 @@
 
 .nq-akd-lembar {
     background: var(--nuqth-surface);
-    border: 1px solid var(--nuqth-border);
+    border: 0;
     border-radius: var(--nuqth-radius-card);
+    box-shadow: var(--nq-elev-1); /* kartu bento (UI v2 Sesi B) */
     overflow: hidden;
     animation: nq-pudar var(--nq-dur-2) var(--nq-ease);
 }
 
 .nq-akd-bilah {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
-    padding: 0.75rem 1rem; border-bottom: 1px solid var(--nuqth-border);
+    padding: 0.875rem 1.25rem; border-bottom: 1px solid var(--nuqth-border);
 }
 
 .nq-akd-info { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: baseline; color: var(--nuqth-ink-muted); }
@@ -27,7 +28,7 @@
 .nq-akd-simpan { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; color: var(--nuqth-ink-muted); transition: color var(--nq-dur-1) var(--nq-ease); }
 .nq-akd-simpan[data-status='tersimpan'] { color: var(--status-ok); }
 .nq-akd-simpan[data-status='gagal'] { color: var(--status-danger); }
-.nq-akd-simpan[data-status='kotor'] { color: var(--on-warn); }
+.nq-akd-simpan[data-status='kotor'] { color: var(--status-warn-ink); } /* teks amber di kartu putih (--on-warn putih hanya untuk latar amber solid) */
 .nq-akd-simpan-ikon { display: inline-grid; place-items: center; width: 1rem; height: 1rem; }
 .nq-akd-simpan-ikon svg { width: 1rem; height: 1rem; }
 .nq-akd-simpan[data-status='tersimpan'] .nq-akd-simpan-ikon svg { animation: nq-pop var(--nq-dur-3) var(--nq-ease); }
@@ -53,9 +54,9 @@
 .nq-akd-kolom { display: block; max-width: 8rem; overflow: hidden; text-overflow: ellipsis; margin-left: auto; }
 .nq-akd-bobot { display: block; font-weight: 500; color: var(--nuqth-primary); }
 
-/* Baris aktif & hover: #E5F6F4 — murni CSS, aman terhadap morphing Livewire. */
+/* Baris aktif (--nuqth-primary-soft) & hover (--nuqth-surface-2) — murni CSS, aman terhadap morphing Livewire. */
 .nq-akd-tabel tbody tr { transition: background-color var(--nq-dur-1) var(--nq-ease); }
-.nq-akd-tabel tbody tr:hover td, .nq-akd-tabel tbody tr:hover th { background-color: #F2F8F5; }
+.nq-akd-tabel tbody tr:hover td, .nq-akd-tabel tbody tr:hover th { background-color: var(--nuqth-surface-2); }
 .nq-akd-tabel tbody tr:focus-within td, .nq-akd-tabel tbody tr:focus-within th { background-color: var(--nuqth-primary-soft); }
 
 .nq-akd-sel { padding: 0 !important; width: 5.5rem; min-width: 5.5rem; position: relative; }
@@ -109,7 +110,7 @@
 .nq-akd-tabel-biasa { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 .nq-akd-tabel-biasa th, .nq-akd-tabel-biasa td { padding: 0.5rem 0.625rem; border-bottom: 1px solid var(--nuqth-border); text-align: left; }
 .nq-akd-tabel-biasa thead th { background: var(--nuqth-canvas); color: var(--nuqth-ink-muted); font-size: 0.75rem; font-weight: 600; }
-.nq-akd-tabel-biasa tbody tr:hover { background: #F2F8F5; }
+.nq-akd-tabel-biasa tbody tr:hover { background: var(--nuqth-surface-2); }
 .nq-akd-tabel-biasa .nq-akd-num { text-align: right; }
 
 .nq-akd-input-kecil {

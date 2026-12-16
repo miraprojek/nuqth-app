@@ -7,7 +7,7 @@
 <style>
     .qr { float: right; width: 22mm; height: 22mm; margin-left: 3mm; }
     .isi p { margin: 0 0 2.5mm; text-align: justify; }
-    .kotak { border: 1px solid #D9EAE7; background: #F9FBFB; padding: 2.5mm 3mm; margin: 3mm 0; }
+    .kotak { border: 1px solid #DDE5E1; background: #F3F5F4; padding: 2.5mm 3mm; margin: 3mm 0; }
 </style>
 </head>
 <body>

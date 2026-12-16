@@ -204,9 +204,9 @@
                             @foreach ($data['ustadz']['sesi'] as $s)
                                 <li>
                                     <span class="nq-angka nq-sesi-jam">{{ $s['jam'] }}</span>
-                                    <span>{{ $s['kelas'] }} · {{ $s['mapel'] }}@if ($s['pengganti']) <x-nq.status jenis="info">↺ Pengganti</x-nq.status>@endif</span>
+                                    <span>{{ $s['kelas'] }} · {{ $s['mapel'] }}@if ($s['pengganti']) <x-nq.status jenis="info">Pengganti</x-nq.status>@endif</span>
                                     @if ($s['digantikan'])
-                                        <x-nq.status jenis="netral">↷ Digantikan</x-nq.status>
+                                        <x-nq.status jenis="netral">Digantikan</x-nq.status>
                                     @else
                                         <x-nq.status :jenis="$s['absen'] ? 'ok' : 'warn'">{{ $s['absen'] ? 'Diabsen' : 'Belum absen' }}</x-nq.status>
                                         <x-nq.status :jenis="$s['jurnal'] ? 'ok' : 'warn'">{{ $s['jurnal'] ? 'Jurnal' : 'Jurnal kosong' }}</x-nq.status>

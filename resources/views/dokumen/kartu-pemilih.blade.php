@@ -6,13 +6,13 @@
 @include('dokumen._gaya')
 <style>
     @page { margin: 8mm; }
-    body { color: #0B2824; font-size: 8.5pt; }
+    body { color: #161A19; font-size: 8.5pt; }
     table.grid { width: 100%; border-collapse: separate; border-spacing: 3mm; }
-    td.kartu { width: 33%; border: 1px dashed #006D63; padding: 3mm; vertical-align: top; }
-    .judul { font-weight: bold; color: #006D63; font-size: 8pt; }
+    td.kartu { width: 33%; border: 1px dashed #0B5D4B; padding: 3mm; vertical-align: top; }
+    .judul { font-weight: bold; color: #0B5D4B; font-size: 8pt; }
     .nama { font-size: 10pt; font-weight: bold; margin-top: 1mm; }
     .kode { font-family: "DejaVu Sans Mono", monospace; font-size: 15pt; letter-spacing: 2pt; font-weight: bold; margin: 1.5mm 0; }
-    .kecil { font-size: 7pt; color: #475569; }
+    .kecil { font-size: 7pt; color: #5A6863; }
 </style>
 </head>
 <body>

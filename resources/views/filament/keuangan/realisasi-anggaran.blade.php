@@ -11,9 +11,9 @@
                     <td @class(['nq-pb-num', 'nq-angka', 'nq-ku-negatif' => $b['sisa'] < 0])>{{ $rp($b['sisa']) }}</td>
                     <td class="nq-pb-num">
                         @if ($b['persen'] > 100)
-                            <x-nq.status jenis="danger">✕ {{ $b['persen'] }}%</x-nq.status>
+                            <x-nq.status jenis="danger">{{ $b['persen'] }}%</x-nq.status>
                         @elseif ($b['persen'] >= 90)
-                            <x-nq.status jenis="warn">! {{ $b['persen'] }}%</x-nq.status>
+                            <x-nq.status jenis="warn">{{ $b['persen'] }}%</x-nq.status>
                         @else
                             <span class="nq-angka">{{ $b['persen'] }}%</span>
                         @endif

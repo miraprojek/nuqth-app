@@ -1,13 +1,16 @@
 /*
- * Layar CBT (SPEC §6.3, §15A): kanvas --nuqth-canvas, kartu putih ber-border --nuqth-border, fokus jelas,
+ * Layar CBT (SPEC §6.3, §15A v1.3 — UI v2 Sesi B): kanvas rendah silau --nuqth-canvas, kartu bento putih
+ * (radius --nuqth-radius-card + --nq-elev-1, tanpa border tebal), tombol kapsul, target sentuh ≥ 44 px, fokus jelas,
  * angka tabular, teks Arab Amiri ≥ 20 px line-height 2. Gerak mikro 150–250 ms (token --nq-dur-*).
+ * Amber lembut selalu bertinta --status-warn-ink; --on-warn (putih) hanya di atas amber solid.
  */
 .nq-cbt [x-cloak] { display: none !important; }
 
 .cbt-kartu {
     background: var(--nuqth-surface);
-    border: 1px solid var(--nuqth-border);
+    border: 0;
     border-radius: var(--nuqth-radius-card);
+    box-shadow: var(--nq-elev-1);
 }
 
 .cbt-input {
@@ -37,8 +40,9 @@
 .cbt-tombol {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
     min-height: var(--nq-touch); padding: 0 1rem;
-    border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-control);
+    border: 1px solid var(--nuqth-border); border-radius: var(--nq-radius-pil);
     background: var(--nuqth-surface); color: var(--nuqth-ink); font-weight: 600; font-size: 0.9375rem;
+    padding: 0 1.25rem;
     transition: background-color var(--nq-dur-1) var(--nq-ease), border-color var(--nq-dur-1) var(--nq-ease), transform 120ms var(--nq-ease-press);
 }
 
@@ -46,10 +50,10 @@
 .cbt-tombol:active:not(:disabled) { transform: scale(0.97); }
 .cbt-tombol:focus-visible { outline: 2px solid var(--nuqth-primary-bright); outline-offset: 2px; }
 .cbt-tombol:disabled { opacity: 0.5; cursor: not-allowed; }
-.cbt-tombol-utama { background: var(--nuqth-primary); border-color: var(--nuqth-primary); color: var(--on-primary); }
+.cbt-tombol-utama { background: var(--nuqth-primary); border-color: var(--nuqth-primary); color: var(--on-primary); box-shadow: var(--nq-tekan-sorot); }
 .cbt-tombol-utama:hover:not(:disabled) { background: var(--nuqth-primary-hover); }
-/* Amber selalu bertinta gelap (§15A, larangan kontras). */
-.cbt-tombol-ragu { background: var(--status-warn-bg); border-color: var(--status-warn); color: var(--on-warn); }
+/* Amber lembut bertinta --status-warn-ink (§15A, larangan kontras; D-114: --on-warn putih hanya untuk amber solid). */
+.cbt-tombol-ragu { background: var(--status-warn-bg); border-color: var(--status-warn); color: var(--status-warn-ink); }
 
 /* ---------- Ruang ujian ---------- */
 .cbt-ruang { min-height: 100vh; }
@@ -67,11 +71,11 @@
     display: inline-flex; align-items: center; gap: 0.375rem;
     min-height: 2.5rem; padding: 0 0.875rem; border-radius: 9999px;
     background: var(--nuqth-primary-soft); color: var(--nuqth-primary);
-    font-size: 1.125rem; font-weight: 700;
+    font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums;
     transition: background-color var(--nq-dur-2) var(--nq-ease), color var(--nq-dur-2) var(--nq-ease);
 }
 
-.cbt-waktu-awas { background: var(--status-warn-bg); color: var(--on-warn); }
+.cbt-waktu-awas { background: var(--status-warn-bg); color: var(--status-warn-ink); }
 .cbt-waktu-kritis { background: var(--status-danger-bg); color: var(--status-danger); animation: nq-denyut 1s ease-in-out infinite; }
 
 .cbt-simpan {
@@ -90,10 +94,10 @@
     position: sticky; top: 3.75rem; z-index: 15;
     display: flex; gap: 0.5rem; align-items: center;
     margin: 0.5rem auto 0; max-width: 72rem; padding: 0.625rem 1rem;
-    border-radius: var(--nuqth-radius-control); font-size: 0.875rem;
+    border-radius: 1rem; font-size: 0.875rem;
 }
 
-.cbt-pita-awas { background: var(--status-warn-bg); color: var(--on-warn); border: 1px solid var(--status-warn); }
+.cbt-pita-awas { background: var(--status-warn-bg); color: var(--status-warn-ink); border: 1px solid var(--status-warn); }
 .cbt-pita-bahaya { background: var(--status-danger-bg); color: var(--status-danger); border: 1px solid var(--status-danger); }
 
 .cbt-isi {
@@ -126,7 +130,7 @@
 .cbt-pilih {
     display: flex; align-items: center; gap: 0.75rem; width: 100%;
     min-height: 3.25rem; padding: 0.625rem 0.875rem; text-align: start;
-    border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-control);
+    border: 1px solid var(--nuqth-border); border-radius: 1rem;
     background: var(--nuqth-surface);
     transition: border-color var(--nq-dur-1) var(--nq-ease), background-color var(--nq-dur-1) var(--nq-ease), transform 120ms var(--nq-ease-press);
 }
@@ -160,19 +164,20 @@
 
 /* ---------- Navigasi nomor ---------- */
 .cbt-nav { padding: 1rem; }
-.cbt-nomor { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr)); gap: 0.375rem; margin-top: 0.75rem; }
+.cbt-nomor { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--nq-touch), 1fr)); gap: 0.375rem; margin-top: 0.75rem; }
 
 .cbt-no {
     display: inline-grid; place-items: center;
-    min-width: 2.5rem; height: 2.5rem; border-radius: var(--nuqth-radius-control);
+    min-width: var(--nq-touch); height: var(--nq-touch); border-radius: 0.875rem; font-variant-numeric: tabular-nums;
     border: 1px solid var(--nuqth-border); background: var(--nuqth-surface);
     font-weight: 600; font-size: 0.875rem;
     transition: background-color var(--nq-dur-1) var(--nq-ease), border-color var(--nq-dur-1) var(--nq-ease), transform 120ms var(--nq-ease-press);
 }
 
 .cbt-no:active { transform: scale(0.94); }
-.cbt-no-dijawab { background: var(--nuqth-primary); border-color: var(--nuqth-primary); color: var(--on-primary); }
-.cbt-no-ragu { background: var(--status-warn-bg); border-color: var(--status-warn); color: var(--on-warn); }
+/* Dijawab = Obsidian bertinta putih (lebih tenang dari zamrud penuh); legenda tetap menyertakan teks. */
+.cbt-no-dijawab { background: var(--nq-obsidian); border-color: var(--nq-obsidian); color: var(--on-obsidian); }
+.cbt-no-ragu { background: var(--status-warn-bg); border-color: var(--status-warn); color: var(--status-warn-ink); }
 .cbt-no-ragu::after { content: '?'; font-size: 0.625rem; margin-left: 1px; vertical-align: super; }
 .cbt-no-aktif { box-shadow: 0 0 0 2px var(--nuqth-surface), 0 0 0 4px var(--nuqth-primary-bright); }
 
@@ -192,7 +197,7 @@
 
 .cbt-jeda-ikon {
     display: inline-grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 9999px;
-    background: var(--status-warn-bg); color: var(--on-warn);
+    background: var(--status-warn-bg); color: var(--status-warn-ink);
 }
 
 .cbt-jeda-ikon svg { width: 1.75rem; height: 1.75rem; }

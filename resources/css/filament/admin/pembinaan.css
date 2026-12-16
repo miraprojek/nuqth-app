@@ -1,6 +1,7 @@
 /*
  * Layar Pembinaan (Fase 5) — Zona Operasional §15A.8: tahfidz 30 juz, setoran, presensi asrama,
- * rekap disiplin, jurnal 7 kebiasaan. Juz penuh & lencana prestasi = Emas dengan tinta #0E1A16 (tidak pernah putih).
+ * rekap disiplin, jurnal 7 kebiasaan. UI v2 Sesi B: kartu bento putih (elevasi lembut, radius 22), chip kapsul aktif Obsidian,
+ * juz hafal penuh = zamrud cerah bertinta --on-cerah + ✓ (D-114), lencana tasmi'/prestasi = Kuningan bertinta gelap (tidak pernah putih).
  * Gerak mikro 150–250 ms, aman terhadap morphing Livewire, hormat prefers-reduced-motion.
  */
 .nq-pb { display: flex; flex-direction: column; gap: 1rem; }
@@ -23,15 +24,16 @@
 }
 .nq-pb-chip-btn:hover { border-color: var(--nuqth-primary-bright); }
 .nq-pb-chip-btn:active { transform: scale(0.97); }
-.nq-pb-chip-btn.nq-aktif { background: var(--nuqth-primary-soft); border-color: var(--nuqth-primary); color: var(--nuqth-primary); font-weight: 700; }
+.nq-pb-chip-btn.nq-aktif { background: var(--nq-obsidian); border-color: var(--nq-obsidian); color: var(--on-obsidian); font-weight: 700; box-shadow: var(--nq-tekan-sorot); }
+.nq-pb-chip-simbol { font-size: 0.75rem; line-height: 1; }
 
 /* Kartu & tabel */
 .nq-pb-kartu, .nq-pb-rahasia, .nq-pb-tabel-wadah {
-    background: var(--nuqth-surface); border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-card);
+    background: var(--nuqth-surface); border: 0; border-radius: var(--nuqth-radius-card); box-shadow: var(--nq-elev-1);
     animation: nq-pudar var(--nq-dur-2) var(--nq-ease);
 }
-.nq-pb-kartu, .nq-pb-rahasia { padding: 1rem 1.25rem; }
-.nq-pb-rahasia { border-left: 4px solid var(--status-warn); }
+.nq-pb-kartu, .nq-pb-rahasia { padding: 1.25rem 1.375rem; }
+.nq-pb-rahasia { box-shadow: inset 4px 0 0 var(--status-warn), var(--nq-elev-1); }
 .nq-pb-teks { white-space: pre-line; line-height: 1.6; margin-bottom: 0.75rem; }
 .nq-pb-kartu-kepala { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; align-items: start; margin-bottom: 1rem; }
 .nq-pb-judul { font-size: 1.125rem; font-weight: 700; color: var(--nuqth-ink); margin-top: 0.25rem; }
@@ -40,26 +42,26 @@
 .nq-pb-dua { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); margin-top: 1rem; }
 
 .nq-pb-statistik { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
-.nq-pb-statistik > div { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem; border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-control); font-size: 0.8125rem; color: var(--nuqth-ink-muted); }
-.nq-pb-angka-besar { font-size: 1.5rem; font-weight: 800; color: var(--nuqth-primary); line-height: 1.1; }
+.nq-pb-statistik > div { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; padding: 0.875rem 1rem; background: var(--nuqth-surface-2); border-radius: 1rem; font-size: 0.8125rem; color: var(--nuqth-ink-muted); }
+.nq-pb-angka-besar { font-size: 1.625rem; font-weight: 800; color: var(--nuqth-ink); line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 
 .nq-pb-tabel-wadah { overflow: auto; }
 .nq-pb-tabel { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-.nq-pb-tabel th { text-align: left; font-size: 0.75rem; font-weight: 600; color: var(--nuqth-ink-muted); background: var(--nuqth-canvas); padding: 0.625rem 0.75rem; position: sticky; top: 0; z-index: 1; white-space: nowrap; }
-.nq-pb-tabel td { padding: 0.5rem 0.75rem; border-top: 1px solid var(--nuqth-border); vertical-align: middle; }
+.nq-pb-tabel th { text-align: left; font-size: var(--nq-teks-xs); font-weight: 700; letter-spacing: var(--nq-lacak-label); text-transform: uppercase; color: var(--nuqth-ink-muted); background: var(--nuqth-surface-2); padding: 0.75rem 1rem; position: sticky; top: 0; z-index: 1; white-space: nowrap; }
+.nq-pb-tabel td { padding: 0.75rem 1rem; border-top: 1px solid var(--nuqth-border); vertical-align: middle; }
 .nq-pb-tabel tbody tr { transition: background-color var(--nq-dur-1) var(--nq-ease); }
-.nq-pb-tabel tbody tr:hover, .nq-pb-tabel tbody tr.nq-aktif { background: #F2F8F5; }
+.nq-pb-tabel tbody tr:hover, .nq-pb-tabel tbody tr.nq-aktif { background: var(--nuqth-surface-2); }
 .nq-pb-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .nq-pb-tengah { text-align: center !important; }
 .nq-pb-nama { font-weight: 600; color: var(--nuqth-ink); text-align: left; }
 .nq-pb-nama:hover, .nq-pb-nama:focus-visible { color: var(--nuqth-primary); text-decoration: underline; }
 
 /* ---------- 30 juz ---------- */
-/* Bilah mini di daftar: 30 segmen; penuh = Emas, sebagian = Toska lembut. */
+/* Bilah mini di daftar: 30 segmen; penuh = zamrud cerah, sebagian = zamrud terang 55 %, kosong = garis rambut. Jumlah juz penuh ditulis sebagai angka di kolom sebelah (bukan warna saja). */
 .nq-juz-bilah { display: inline-grid; grid-template-columns: repeat(30, 0.4375rem); gap: 2px; vertical-align: middle; }
 .nq-juz-bilah i { display: block; height: 1rem; border-radius: 2px; background: var(--nuqth-border); }
 .nq-juz-bilah i.nq-sebagian { background: var(--nuqth-primary-bright); opacity: 0.55; }
-.nq-juz-bilah i.nq-penuh { background: var(--nuqth-gold); }
+.nq-juz-bilah i.nq-penuh { background: var(--nq-zamrud-cerah); }
 
 /* Peta besar 10 × 3: isi naik sesuai persen (--p). */
 .nq-juz-peta { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.5rem; list-style: none; padding: 0; margin: 0; }
@@ -67,15 +69,16 @@
 .nq-juz {
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.125rem;
     min-height: 3.5rem; border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-control);
-    background: linear-gradient(to top, var(--nuqth-primary-soft) var(--p, 0%), var(--nuqth-surface) var(--p, 0%));
+    background: linear-gradient(to top, var(--nuqth-primary-soft) var(--p, 0%), var(--nuqth-surface-2) var(--p, 0%));
     color: var(--nuqth-ink); overflow: hidden;
     animation: nq-masuk var(--nq-dur-3) var(--nq-ease) backwards; animation-delay: calc(var(--i, 0) * 12ms);
 }
 .nq-juz-no { font-size: 1rem; font-weight: 800; }
 .nq-juz-persen { font-size: 0.6875rem; color: var(--nuqth-ink-muted); }
-.nq-juz-penuh { background: var(--nuqth-gold); border-color: #A68519; color: var(--on-gold); }
-.nq-juz-penuh .nq-juz-persen { color: var(--on-gold); font-weight: 700; }
-.nq-juz-target { box-shadow: inset 0 0 0 2px var(--nuqth-primary); }
+.nq-juz-penuh { background: var(--nq-zamrud-cerah); border-color: var(--nq-zamrud-cerah-hover); color: var(--on-cerah); } /* teks putih dilarang (2,3:1) */
+.nq-juz-penuh .nq-juz-persen { color: var(--on-cerah); font-weight: 700; }
+.nq-juz-target { box-shadow: inset 0 0 0 2px var(--nq-obsidian); }
+.nq-juz-contoh.nq-juz-sebagian { background: var(--nuqth-primary-soft); }
 .nq-juz-contoh { display: inline-block; width: 0.875rem; height: 0.875rem; border-radius: 3px; vertical-align: middle; border: 1px solid var(--nuqth-border); }
 
 /* ---------- Setoran ---------- */
@@ -86,9 +89,9 @@
 .nq-pb-lencana-juz { padding: 0.125rem 0.5rem; border-radius: 9999px; background: var(--nuqth-gold-soft); border: 1px solid var(--nuqth-gold); color: var(--on-gold); font-weight: 700; font-size: 0.75rem; }
 
 .nq-pb-setoran-form { display: flex; flex-direction: column; gap: 0.75rem; }
-.nq-pb-baris { background: var(--nuqth-surface); border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-card); padding: 0.75rem 1rem; transition: box-shadow var(--nq-dur-1) var(--nq-ease); }
-.nq-pb-baris:focus-within { box-shadow: 0 0 0 2px var(--nuqth-primary-bright); }
-.nq-pb-baris-salah { border-color: var(--status-danger); background: #FFFBFB; animation: nq-goyang var(--nq-dur-3) var(--nq-ease); }
+.nq-pb-baris { background: var(--nuqth-surface); border: 1px solid transparent; border-radius: var(--nuqth-radius-card); box-shadow: var(--nq-elev-1); padding: 0.875rem 1.125rem; transition: box-shadow var(--nq-dur-1) var(--nq-ease); }
+.nq-pb-baris:focus-within { box-shadow: 0 0 0 2px var(--nuqth-primary-bright), var(--nq-elev-1); }
+.nq-pb-baris-salah { border-color: var(--status-danger); background: color-mix(in srgb, var(--status-danger-bg) 35%, var(--nuqth-surface)); animation: nq-goyang var(--nq-dur-3) var(--nq-ease); }
 .nq-pb-baris-nama { font-weight: 700; padding: 0 0.25rem; }
 .nq-pb-rentang { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.5rem; }
 @media (max-width: 640px) { .nq-pb-rentang { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -104,15 +107,16 @@
 
 .nq-pb-simpan {
     position: sticky; bottom: 0.5rem; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
-    padding: 0.75rem 1rem; background: var(--nuqth-surface); border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-card);
-    box-shadow: 0 6px 20px rgb(14 26 22 / 0.08);
+    padding: 0.75rem 1rem; background: var(--nuqth-surface); border: 0; border-radius: var(--nuqth-radius-card);
+    box-shadow: var(--nq-elev-3);
 }
-@media (max-width: 1023px) { .nq-pb-simpan { bottom: calc(64px + 0.5rem); } }
+/* Di atas kapsul navigasi bawah (tinggi + jarak 12 px + safe-area), agar tombol Simpan tidak tertutup. */
+@media (max-width: 1023px) { .nq-pb-simpan { bottom: calc(var(--nq-navbawah-tinggi) + 1.25rem + env(safe-area-inset-bottom)); } }
 
 /* ---------- Presensi asrama ---------- */
 .nq-pb-bilah { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
 .nq-pb-daftar { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-.nq-pb-item { background: var(--nuqth-surface); border: 1px solid var(--nuqth-border); border-left-width: 4px; border-radius: var(--nuqth-radius-card); padding: 0.625rem 0.875rem; transition: border-color var(--nq-dur-2) var(--nq-ease); }
+.nq-pb-item { background: var(--nuqth-surface); border: 0 solid var(--nuqth-border); border-left-width: 4px; border-radius: var(--nuqth-radius-card); box-shadow: var(--nq-elev-1); padding: 0.75rem 1rem; transition: border-color var(--nq-dur-2) var(--nq-ease); }
 .nq-pb-item[data-status='hadir'] { border-left-color: var(--status-ok); }
 .nq-pb-item[data-status='alpa'] { border-left-color: var(--status-danger); }
 .nq-pb-item[data-status='izin'], .nq-pb-item[data-status='pulang'] { border-left-color: var(--status-info); }

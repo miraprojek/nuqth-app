@@ -8,7 +8,7 @@
     <title>{{ $title ?? 'Ujian' }} — CBT {{ pengaturan('pondok.nama') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-{{-- Layout CBT bebas distraksi (SPEC §15A): kanvas #F9FBFB, tanpa navigasi situs. --}}
+{{-- Layout CBT bebas distraksi (SPEC §15A v1.3): kanvas --nuqth-canvas rendah silau, tanpa navigasi situs. --}}
 <body class="nq-cbt min-h-screen bg-canvas text-ink antialiased">
     {{ $slot }}
 </body>

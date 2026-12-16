@@ -42,12 +42,12 @@
                         <div style="display:flex; gap:.5rem; align-items:center">
                             @switch($cetak->status)
                                 @case(\App\Enums\StatusCetak::Selesai)
-                                    <x-nq.status jenis="ok">✓ Selesai</x-nq.status>
+                                    <x-nq.status jenis="ok">Selesai</x-nq.status>
                                     <x-filament::button tag="a" size="sm" icon="heroicon-m-arrow-down-tray" target="_blank"
                                         href="{{ route('filament.admin.akademik.rapor-cetak', ['raporCetak' => $cetak->id]) }}">Unduh PDF</x-filament::button>
                                     @break
                                 @case(\App\Enums\StatusCetak::Gagal)
-                                    <x-nq.status jenis="danger" title="{{ $cetak->galat }}">✗ Gagal — coba cetak ulang</x-nq.status>
+                                    <x-nq.status jenis="danger" title="{{ $cetak->galat }}">Gagal — coba cetak ulang</x-nq.status>
                                     @break
                                 @default
                                     <x-nq.status jenis="info"><span class="nq-akd-titik" aria-hidden="true"></span> {{ $cetak->status->getLabel() }}…</x-nq.status>
@@ -58,7 +58,7 @@
             @endif
 
             @if (! $rekap['semua_final'])
-                <div class="nq-akd-lembar" style="padding:.75rem 1rem; background:var(--status-warn-bg); border-color:var(--status-warn); color:var(--on-warn)">
+                <div class="nq-akd-lembar" style="padding:.75rem 1rem; background:var(--status-warn-bg); border-color:var(--status-warn); color:var(--status-warn-ink)">
                     ⚠ Sebagian nilai mapel belum final. Rapor masih berupa draf (bertanda DRAF saat dicetak) dan belum bisa difinalkan.
                     <ul style="margin-top:.25rem; padding-left:1.25rem; list-style:disc">
                         @foreach ($rekap['mapel'] as $m)
@@ -106,18 +106,18 @@
                                             @if ($s['rata'] === null)
                                                 <x-nq.status jenis="netral">Belum dinilai</x-nq.status>
                                             @elseif ($s['tuntas_semua'])
-                                                <x-nq.status jenis="ok">✓ Tuntas semua</x-nq.status>
+                                                <x-nq.status jenis="ok">Tuntas semua</x-nq.status>
                                             @else
-                                                <x-nq.status jenis="danger">✗ Ada belum tuntas</x-nq.status>
+                                                <x-nq.status jenis="danger">Ada belum tuntas</x-nq.status>
                                             @endif
                                         </td>
                                         <td class="nq-akd-num nq-angka">{{ $s['kehadiran']['sakit'] }}/{{ $s['kehadiran']['izin'] }}/{{ $s['kehadiran']['alpa'] }}</td>
                                         <td>{{ $r?->predikat_sikap?->getLabel() ?? '—' }}</td>
                                         <td>
                                             @switch($st)
-                                                @case(\App\Enums\StatusRapor::Terbit) <x-nq.status jenis="ok">✓ Terbit</x-nq.status> @break
-                                                @case(\App\Enums\StatusRapor::Final) <x-nq.status jenis="toska">🔒 Final</x-nq.status> @break
-                                                @default <x-nq.status jenis="netral">✎ Draf</x-nq.status>
+                                                @case(\App\Enums\StatusRapor::Terbit) <x-nq.status jenis="ok">Terbit</x-nq.status> @break
+                                                @case(\App\Enums\StatusRapor::Final) <x-nq.status jenis="toska">Final</x-nq.status> @break
+                                                @default <x-nq.status jenis="netral">Draf</x-nq.status>
                                             @endswitch
                                         </td>
                                         <td style="white-space:nowrap; text-align:right">

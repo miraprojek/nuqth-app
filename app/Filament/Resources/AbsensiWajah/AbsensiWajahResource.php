@@ -115,7 +115,7 @@ class AbsensiWajahResource extends Resource
 
     public static function table(Table $table): Table
     {
-        // Tampilan kartu (SPEC §15A.6): border #D9EAE7, badge Amber "Menunggu", fake GPS sebagai teks + ikon.
+        // Tampilan kartu (SPEC §15A.6): border --nuqth-border, badge Amber "Menunggu", fake GPS sebagai teks + ikon.
         return $table
             ->defaultSort('waktu', 'desc')
             ->contentGrid(['md' => 2, 'xl' => 3])

@@ -107,12 +107,23 @@ class RekapDisiplin extends Page
         ];
     }
 
+    /** Label lampu TANPA simbol: simbol dipasang oleh <x-nq.status> (tepat satu simbol, D-115) atau simbolLampu(). */
     public static function labelLampu(string $lampu): string
     {
         return match ($lampu) {
-            'danger' => '✗ Perlu panggilan',
-            'warn' => '! Perlu pembinaan',
-            default => '✓ Aman',
+            'danger' => 'Perlu panggilan',
+            'warn' => 'Perlu pembinaan',
+            default => 'Aman',
+        };
+    }
+
+    /** Simbol tunggal untuk chip saringan (bukan lencana). */
+    public static function simbolLampu(string $lampu): string
+    {
+        return match ($lampu) {
+            'danger' => '✕',
+            'warn' => '▲',
+            default => '✓',
         };
     }
 }

@@ -21,7 +21,7 @@ use UnitEnum;
 
 /**
  * Progres tahfidz 30 juz (SPEC §6.7, kriteria selesai Fase 5): daftar santri dengan bilah 30 juz & status
- * terhadap target, serta peta 30 juz per santri (juz penuh = Emas, tinta #0B2824). Hanya membaca.
+ * terhadap target, serta peta 30 juz per santri (juz penuh = zamrud cerah bertinta gelap + ✓, D-114). Hanya membaca.
  */
 class ProgresTahfidz extends Page
 {
@@ -114,13 +114,25 @@ class ProgresTahfidz extends Page
         return HitungTahfidz::persenJuz($juz, $hafal);
     }
 
+    /** Label status TANPA simbol: simbol dipasang oleh <x-nq.status> (tepat satu simbol, D-115) atau simbolStatus(). */
     public static function labelStatus(string $status): string
     {
         return match ($status) {
-            'ok' => '✓ Sesuai target',
-            'warn' => '! Sedikit tertinggal',
-            'danger' => '✗ Tertinggal',
-            default => '— Belum ada target',
+            'ok' => 'Sesuai target',
+            'warn' => 'Sedikit tertinggal',
+            'danger' => 'Tertinggal',
+            default => 'Belum ada target',
+        };
+    }
+
+    /** Simbol tunggal untuk chip saringan (bukan lencana). */
+    public static function simbolStatus(string $status): string
+    {
+        return match ($status) {
+            'ok' => '✓',
+            'warn' => '▲',
+            'danger' => '✕',
+            default => '○',
         };
     }
 }

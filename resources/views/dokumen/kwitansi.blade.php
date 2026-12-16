@@ -12,15 +12,15 @@
     table.data td.l { width: 38mm; }
     table.grid th, table.grid td { padding: 0.8mm 1.5mm; }
     table.grid th.n, table.grid td.n { text-align: right; }
-    .kepala { width: 100%; border-bottom: 2px solid #065f46; padding-bottom: 1.5mm; margin-bottom: 2mm; }
+    .kepala { width: 100%; border-bottom: 2px solid #0B5D4B; padding-bottom: 1.5mm; margin-bottom: 2mm; }
     .kepala td { vertical-align: top; }
-    .nama-pondok { font-size: 13pt; font-weight: bold; color: #065f46; }
+    .nama-pondok { font-size: 13pt; font-weight: bold; color: #0B5D4B; }
     .judul { font-size: 14pt; font-weight: bold; letter-spacing: 2pt; text-align: right; }
     .nomor { font-family: "DejaVu Sans Mono", monospace; text-align: right; }
-    .terbilang { border: 1px dashed #64748b; padding: 1.2mm 2mm; font-style: italic; margin: 1.5mm 0; }
-    .nominal { font-size: 14pt; font-weight: bold; border: 1.5px solid #0f172a; padding: 1.5mm 3mm; display: inline-block; }
+    .terbilang { border: 1px dashed #5A6863; padding: 1.2mm 2mm; font-style: italic; margin: 1.5mm 0; }
+    .nominal { font-size: 14pt; font-weight: bold; border: 1.5px solid #161A19; padding: 1.5mm 3mm; display: inline-block; }
     .n { text-align: right; white-space: nowrap; }
-    .batal { position: absolute; top: 45mm; left: 40mm; font-size: 48pt; color: #dc2626; opacity: .25; transform: rotate(-20deg); font-weight: bold; }
+    .batal { position: absolute; top: 45mm; left: 40mm; font-size: 48pt; color: #B91C1C; opacity: .25; transform: rotate(-20deg); font-weight: bold; }
 </style>
 </head>
 <body>
