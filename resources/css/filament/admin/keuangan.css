@@ -75,9 +75,9 @@
 .nq-lap-sub { font-size: 0.8125rem; color: var(--nuqth-ink-muted); text-align: center; margin-bottom: 1rem; }
 .nq-lap-tabel { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 .nq-lap-tabel th { text-align: left; font-size: 0.75rem; font-weight: 600; color: var(--nuqth-ink-muted); background: var(--nuqth-canvas); padding: 0.5rem 0.75rem; }
-.nq-lap-tabel td { padding: 0.375rem 0.75rem; border-top: 1px solid #EEF4F3; }
+.nq-lap-tabel td { padding: 0.375rem 0.75rem; border-top: 1px solid var(--nuqth-surface-2); }
 .nq-lap-tabel .nq-lap-n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.nq-lap-tabel .nq-lap-kelompok td { font-weight: 700; color: var(--nuqth-ink); background: #F7FBFA; }
+.nq-lap-tabel .nq-lap-kelompok td { font-weight: 700; color: var(--nuqth-ink); background: #F4F8F6; }
 .nq-lap-tabel .nq-lap-total td { font-weight: 700; border-top: 2px solid var(--nuqth-ink); }
 .nq-lap-tabel .nq-lap-indent { padding-left: 1.75rem; }
 .nq-lap-tabel .nq-lap-kode { font-family: var(--nuqth-font-mono, monospace); color: var(--nuqth-ink-muted); font-size: 0.8125rem; }

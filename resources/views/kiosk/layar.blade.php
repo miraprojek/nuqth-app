@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#006D63">
+    <meta name="theme-color" content="#07120F">
     <title>{{ $perangkat->nama }} · Kiosk</title>
     @vite(['resources/css/kiosk.css', 'resources/js/kiosk.js'])
 </head>
@@ -17,7 +17,7 @@
                 <path d="M40 85 H150 L170 65 H280" />
             </g>
             <circle cx="330" cy="20" r="4" fill="currentColor" />
-            <circle cx="280" cy="65" r="3.5" fill="#14A094" />
+            <circle cx="280" cy="65" r="3.5" style="fill: var(--nq-sc-primary)" />
         </svg>
         <div class="nq-k-identitas">
             <div class="nq-k-pondok">{{ $namaPondok }}</div>
@@ -58,12 +58,13 @@
 </div>
 
 <div class="nq-k-mulai" id="mulai">
+    <canvas class="nq-k-latar" data-nq-latar data-nq-kepadatan="1" aria-hidden="true"></canvas>
     <div class="nq-k-mulai-kotak">
         <svg class="nq-k-bintang" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
             <g transform="translate(60 60)">
                 <rect class="nq-k-garis" x="-34" y="-34" width="68" height="68" pathLength="1" />
                 <rect class="nq-k-garis" x="-34" y="-34" width="68" height="68" transform="rotate(45)" pathLength="1" />
-                <circle r="14" stroke="#D4AF37" />
+                <circle class="nq-k-aksen" r="14" />
             </g>
         </svg>
         <h1>{{ $namaPondok }}</h1>

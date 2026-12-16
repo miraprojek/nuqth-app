@@ -1,6 +1,6 @@
 /*
  * Layar Pembinaan (Fase 5) — Zona Operasional §15A.8: tahfidz 30 juz, setoran, presensi asrama,
- * rekap disiplin, jurnal 7 kebiasaan. Juz penuh & lencana prestasi = Emas dengan tinta #0B2824 (tidak pernah putih).
+ * rekap disiplin, jurnal 7 kebiasaan. Juz penuh & lencana prestasi = Emas dengan tinta #0E1A16 (tidak pernah putih).
  * Gerak mikro 150–250 ms, aman terhadap morphing Livewire, hormat prefers-reduced-motion.
  */
 .nq-pb { display: flex; flex-direction: column; gap: 1rem; }
@@ -48,7 +48,7 @@
 .nq-pb-tabel th { text-align: left; font-size: 0.75rem; font-weight: 600; color: var(--nuqth-ink-muted); background: var(--nuqth-canvas); padding: 0.625rem 0.75rem; position: sticky; top: 0; z-index: 1; white-space: nowrap; }
 .nq-pb-tabel td { padding: 0.5rem 0.75rem; border-top: 1px solid var(--nuqth-border); vertical-align: middle; }
 .nq-pb-tabel tbody tr { transition: background-color var(--nq-dur-1) var(--nq-ease); }
-.nq-pb-tabel tbody tr:hover, .nq-pb-tabel tbody tr.nq-aktif { background: #F2FBFA; }
+.nq-pb-tabel tbody tr:hover, .nq-pb-tabel tbody tr.nq-aktif { background: #F2F8F5; }
 .nq-pb-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .nq-pb-tengah { text-align: center !important; }
 .nq-pb-nama { font-weight: 600; color: var(--nuqth-ink); text-align: left; }
@@ -73,7 +73,7 @@
 }
 .nq-juz-no { font-size: 1rem; font-weight: 800; }
 .nq-juz-persen { font-size: 0.6875rem; color: var(--nuqth-ink-muted); }
-.nq-juz-penuh { background: var(--nuqth-gold); border-color: #B8962E; color: var(--on-gold); }
+.nq-juz-penuh { background: var(--nuqth-gold); border-color: #A68519; color: var(--on-gold); }
 .nq-juz-penuh .nq-juz-persen { color: var(--on-gold); font-weight: 700; }
 .nq-juz-target { box-shadow: inset 0 0 0 2px var(--nuqth-primary); }
 .nq-juz-contoh { display: inline-block; width: 0.875rem; height: 0.875rem; border-radius: 3px; vertical-align: middle; border: 1px solid var(--nuqth-border); }
@@ -105,7 +105,7 @@
 .nq-pb-simpan {
     position: sticky; bottom: 0.5rem; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
     padding: 0.75rem 1rem; background: var(--nuqth-surface); border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-card);
-    box-shadow: 0 6px 20px rgb(11 40 36 / 0.08);
+    box-shadow: 0 6px 20px rgb(14 26 22 / 0.08);
 }
 @media (max-width: 1023px) { .nq-pb-simpan { bottom: calc(64px + 0.5rem); } }
 

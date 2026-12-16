@@ -1,14 +1,87 @@
 <x-filament-panels::page>
-    <div class="nq nq-dasbor">
+    {{-- Ringkasan UI v2 (SPEC v1.3 §15A.5, D-113).
+         Desktop ≥ 768 px: sapaan langsung di kanvas terang + bento putih asimetris (satu KPI unggulan bergradien zamrud).
+         HP < 768 px: [data-nq-beranda] menjadi header gelap melengkung (sapaan, pil peran, skor besar, kapsul aksi),
+         lalu Akses Cepat 4×2, kartu sorotan Rapor Mutu, dan "Yang Perlu Anda Kerjakan". Semua dari markup yang sama. --}}
+    <div class="nq nq-dasbor nq-bento" data-nq-showcase>
+        <section class="nq-sapa" data-nq-beranda aria-labelledby="nq-sapa-nama" data-nq-muncul style="--i:0">
+            <div class="nq-sapa-latar" wire:ignore aria-hidden="true"><canvas data-nq-latar data-nq-kepadatan="0.45"></canvas></div>
+
+            <div class="nq-sapa-identitas">
+                <img class="nq-sapa-avatar" src="{{ $sapaan['avatar'] }}" alt="" width="44" height="44" loading="lazy">
+                <div class="nq-sapa-teks">
+                    <p class="nq-sapa-salam">Ahlan wa Sahlan,</p>
+                    <h2 class="nq-sapa-nama" id="nq-sapa-nama">{{ $sapaan['nama'] }}</h2>
+                </div>
+                @if ($sapaan['peran'])
+                    <span class="nq-sapa-peran">{{ $sapaan['peran'] }}</span>
+                @endif
+            </div>
+
+            <p class="nq-sapa-meta">
+                <span>{{ $sapaan['pondok'] }}</span>
+                <span class="nq-angka">{{ $sapaan['tanggal'] }}</span>
+                @if ($sapaan['tahunAjaran'])
+                    <span class="nq-angka">TA {{ $sapaan['tahunAjaran'] }}</span>
+                @endif
+            </p>
+
+            {{-- Metrik utama header HP (disembunyikan ≥ 768 px; di desktop angka ini ada di kartu bento). --}}
+            <div class="nq-sapa-skor">
+                @if ($rapor)
+                    <span class="nq-sapa-skor-label">Skor kesehatan pondok</span>
+                    <div class="nq-sapa-skor-baris">
+                        <strong class="nq-sapa-skor-angka nq-angka">{{ $rapor->skor ?? '—' }}</strong><span class="nq-sapa-skor-dari nq-angka">/100</span>
+                        @if ($rapor->kategori())
+                            <x-nq.status :jenis="$rapor->kategori()->jenis()">{{ $rapor->kategori()->getLabel() }}</x-nq.status>
+                        @endif
+                    </div>
+                    <div class="nq-sapa-aksi">
+                        @if ($this->perbaruiSkorAction->isVisible())
+                            {{ $this->perbaruiSkorAction }}
+                        @endif
+                        @if ($urlRapor)
+                            <a href="{{ $urlRapor }}" wire:navigate class="nq-pil-kaca">Lihat rapor</a>
+                        @endif
+                    </div>
+                @else
+                    <span class="nq-sapa-skor-label">Pekerjaan menunggu</span>
+                    <div class="nq-sapa-skor-baris">
+                        <strong class="nq-sapa-skor-angka nq-angka">{{ count($adaKerja) }}</strong>
+                        <x-nq.status :jenis="$lampuKerja->jenis()">{{ $adaKerja === [] ? 'Semua beres' : 'antrean' }}</x-nq.status>
+                    </div>
+                @endif
+            </div>
+        </section>
+
         @livewire(\App\Filament\Widgets\RingkasanHero::class)
 
+        {{-- Kartu sorotan gelap mini (HP saja): pintu masuk Rapor Mutu 8 bidang. --}}
+        @if ($rapor && $urlRapor)
+            <a href="{{ $urlRapor }}" wire:navigate class="nq-sorotan" data-nq-muncul style="--i:3">
+                <span class="nq-sorotan-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><g transform="translate(12 12)"><rect x="-6" y="-6" width="12" height="12"/><rect x="-6" y="-6" width="12" height="12" transform="rotate(45)"/></g></svg></span>
+                <span class="nq-sorotan-teks">
+                    <strong>Rapor Mutu · 8 bidang</strong>
+                    <small class="nq-angka">{{ $rapor->bidangCukup }}/8 bidang cukup data</small>
+                </span>
+                <span class="nq-sorotan-pil">Buka</span>
+            </a>
+        @endif
+
+        {{-- Skor Kesehatan Pondok (mutu.view): kartu putih dengan cincin + pil Perbarui & Lihat rapor. --}}
+        @if ($rapor)
+            <section class="nq-bento-skor nq-ubin" data-nq-muncul style="--i:1">
+                @include('filament.mutu.skor-kesehatan', ['rapor' => $rapor, 'urlRapor' => $urlRapor, 'urlKesiapan' => $urlKesiapan, 'perbarui' => $this->perbaruiSkorAction])
+            </section>
+        @endif
+
         @if ($identitasKurang !== [])
-            @include('filament.banner-identitas', ['kurang' => $identitasKurang, 'url' => \App\Filament\Pages\PengaturanPondok::canAccess() ? \App\Filament\Pages\PengaturanPondok::getUrl() : null])
+            <div class="nq-bento-penuh">@include('filament.banner-identitas', ['kurang' => $identitasKurang, 'url' => \App\Filament\Pages\PengaturanPondok::canAccess() ? \App\Filament\Pages\PengaturanPondok::getUrl() : null])</div>
         @endif
 
         {{-- Yang Perlu Anda Kerjakan (§8.3): lampu bersimbol + teks, jumlah tabular, tautan langsung. --}}
         @if ($kerja !== [])
-            <section class="nq-kerja" aria-labelledby="judul-kerja" data-testid="kerja">
+            <section class="nq-kerja nq-ubin" aria-labelledby="judul-kerja" data-testid="kerja">
                 <header class="nq-bagian-kepala">
                     <h2 id="judul-kerja">Yang Perlu Anda Kerjakan</h2>
                     <x-nq.status :jenis="$lampuKerja->jenis()">{{ $adaKerja === [] ? 'Semua beres' : count($adaKerja).' antrean menunggu' }}</x-nq.status>
@@ -34,25 +107,21 @@
             </section>
         @endif
 
-        {{-- Skor Kesehatan Pondok + 8 bidang (mutu.view). --}}
+        {{-- 8 bidang Rapor Pondok: muncul bertahap saat terlihat (Motion inView). --}}
         @if ($rapor)
-            <div class="nq-seksi" data-nq-showcase>
-                <div data-nq-muncul style="--i:0">
-                    <x-filament::section compact>
-                        @include('filament.mutu.skor-kesehatan', ['rapor' => $rapor, 'urlRapor' => $urlRapor, 'urlKesiapan' => $urlKesiapan])
-                    </x-filament::section>
-                </div>
-                <div class="nq-bidang-grid">
+            <section class="nq-seksi nq-bento-penuh nq-bento-bidang" aria-labelledby="judul-bidang">
+                <header class="nq-bagian-kepala"><h2 id="judul-bidang">Delapan bidang mutu</h2></header>
+                <div class="nq-bidang-grid" data-nq-tampak>
                     @foreach ($rapor->indikator as $i)
-                        <div data-nq-muncul style="--i:{{ $loop->index + 1 }}">@include('filament.mutu.kartu-bidang', ['i' => $i])</div>
+                        <div>@include('filament.mutu.kartu-bidang', ['i' => $i])</div>
                     @endforeach
                 </div>
-            </div>
+            </section>
         @endif
 
-        {{-- Kartu angka utama. --}}
+        {{-- Kartu angka utama: kartu pertama = satu-satunya KPI unggulan (--nq-sorot); sisanya putih. --}}
         @if ($data['kartu'] !== [])
-            <section class="nq-kpi" aria-label="Angka utama" data-testid="kartu-angka">
+            <section class="nq-kpi nq-bento-kpi" aria-label="Angka utama" data-testid="kartu-angka">
                 @foreach ($data['kartu'] as $k)
                     <div class="nq-kpi-kartu" wire:key="kpi-{{ $k['kunci'] }}">
                         <span class="nq-kpi-label">{{ $k['label'] }}</span>
@@ -76,11 +145,12 @@
             </section>
         @endif
 
-        {{-- Grafik kehadiran 14 hari: tiap batang berlabel persen + simbol (tidak hanya warna). --}}
+        {{-- Grafik kehadiran 14 hari: batang kapsul (hijau = zamrud cerah, lainnya Obsidian), label persen + simbol,
+             garis rata-rata putus-putus (--rata). Informasi tidak bergantung warna. --}}
         @if ($data['grafik'] !== null)
-            <x-filament::section heading="Kehadiran 14 hari terakhir" :description="$data['grafik']['cukup'] ? 'Hijau ≥ 90%, kuning 80–89%, merah < 80%. Rata-rata '.number_format((float) $data['grafik']['rata'], 1, ',', '.').'%.' : null">
+            <x-filament::section class="nq-bento-grafik" heading="Kehadiran 14 hari terakhir" :description="$data['grafik']['cukup'] ? 'Hijau ≥ 90%, kuning 80–89%, merah < 80%. Rata-rata '.number_format((float) $data['grafik']['rata'], 1, ',', '.').'%.' : null">
                 @if ($data['grafik']['cukup'])
-                    <ol class="nq-grafik" aria-label="Persentase kehadiran per hari" data-testid="grafik-kehadiran">
+                    <ol class="nq-grafik" aria-label="Persentase kehadiran per hari" data-testid="grafik-kehadiran" data-nq-grafik style="--rata: {{ round(((float) $data['grafik']['rata']) * 0.08, 2) }}rem">
                         @foreach ($data['grafik']['hari'] as $h)
                             @php $l = $h['lampu'] ? \App\Enums\Lampu::from($h['lampu']) : null; @endphp
                             <li class="nq-grafik-hari {{ $l ? 'nq-grafik-'.$l->value : 'nq-grafik-kosong' }}" title="{{ $h['label'] }}: {{ $h['persen'] === null ? 'tidak ada data' : number_format($h['persen'], 1, ',', '.').'%' }}">
@@ -96,7 +166,7 @@
             </x-filament::section>
         @endif
 
-        <div class="nq-dasbor-dua">
+        <div class="nq-dasbor-dua nq-bento-samping">
             @if ($data['antrean'] !== [])
                 <x-filament::section heading="Antrean kerja" description="Pengajuan terbaru yang menunggu tindakan Anda.">
                     <ul class="nq-antrean" data-testid="antrean">
@@ -125,7 +195,7 @@
 
         {{-- Ustadz: sesi hari ini. --}}
         @if ($data['ustadz'] !== null)
-            <x-filament::section :heading="'Mengajar hari ini'" :description="$data['ustadz']['nilai_draf'] > 0 ? $data['ustadz']['nilai_draf'].' mapel semester ini belum final nilainya.' : 'Semua nilai mapel Anda sudah final.'">
+            <x-filament::section class="nq-bento-penuh" :heading="'Mengajar hari ini'" :description="$data['ustadz']['nilai_draf'] > 0 ? $data['ustadz']['nilai_draf'].' mapel semester ini belum final nilainya.' : 'Semua nilai mapel Anda sudah final.'">
                 <div data-testid="dasbor-ustadz">
                     @if ($data['ustadz']['sesi'] === [])
                         <x-nq.empty-state judul="Tidak ada sesi mengajar hari ini" ikon="centang">Jadwal dan tugas pengganti Anda tampil di sini.</x-nq.empty-state>
@@ -151,7 +221,7 @@
 
         {{-- Wali kelas. --}}
         @if ($data['wali_kelas'] !== [])
-            <x-filament::section heading="Kelas perwalian">
+            <x-filament::section class="nq-bento-penuh" heading="Kelas perwalian">
                 <div class="nq-peran-grid" data-testid="dasbor-wali-kelas">
                     @foreach ($data['wali_kelas'] as $k)
                         <div class="nq-peran-kartu">
@@ -170,7 +240,7 @@
 
         {{-- Musyrif. --}}
         @if ($data['musyrif'] !== [])
-            <x-filament::section heading="Kamar binaan">
+            <x-filament::section class="nq-bento-penuh" heading="Kamar binaan">
                 <div class="nq-peran-grid" data-testid="dasbor-musyrif">
                     @foreach ($data['musyrif'] as $k)
                         <div class="nq-peran-kartu">
@@ -187,7 +257,7 @@
 
         {{-- Bendahara. --}}
         @if ($data['bendahara'] !== null)
-            <x-filament::section heading="Keuangan hari ini">
+            <x-filament::section class="nq-bento-penuh" heading="Keuangan hari ini">
                 <div class="nq-kpi" data-testid="dasbor-bendahara">
                     <div class="nq-kpi-kartu"><span class="nq-kpi-label">Penerimaan hari ini</span><strong class="nq-kpi-angka nq-angka nq-ku-uang">{{ $data['bendahara']['hari_ini'] }}</strong></div>
                     <div class="nq-kpi-kartu"><span class="nq-kpi-label">Penerimaan bulan ini</span><strong class="nq-kpi-angka nq-angka nq-ku-uang">{{ $data['bendahara']['bulan_ini'] }}</strong></div>

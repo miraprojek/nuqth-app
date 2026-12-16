@@ -1,13 +1,25 @@
 /*
- * Kiosk Gerbang — Zona Showcase (SPEC §15A.8).
- * Terang (#F9FBFB), header Deep Toska, area kamera berbingkai, umpan balik scan besar
- * yang terbaca dari jarak 1–2 meter. Gerak showcase ada di resources/js/kiosk.js (Motion);
+ * Kiosk Gerbang — Zona Showcase gelap (SPEC v1.3 §15A.8; D-111).
+ * Latar Zamrud Malam (#07120F), kartu #0D1D19, teks #E8F1EE; panel hasil scan tetap warna status
+ * solid + ikon + teks, terbaca dari jarak 1–2 meter. Gerak showcase ada di resources/js/kiosk.js (Motion);
  * file ini hanya tata letak, warna, dan animasi CSS ringan.
  */
 @import './tokens.css';
 @import '@fontsource-variable/plus-jakarta-sans/wght.css';
 
 * { box-sizing: border-box; }
+
+/* Token terang dipetakan ke token Showcase di tingkat body (bukan :root) supaya
+   --on-gold & --on-warn yang dihitung di :root tetap bertinta gelap/putih sesuai aturan kontras. */
+body {
+    --nuqth-canvas: var(--nq-sc-bg);
+    --nuqth-surface: var(--nq-sc-surface);
+    --nuqth-surface-2: var(--nq-sc-raised);
+    --nuqth-border: var(--nq-sc-border);
+    --nuqth-ink: var(--nq-sc-ink);
+    --nuqth-ink-muted: var(--nq-sc-muted);
+    --nuqth-primary-soft: rgb(60 198 160 / 0.16);
+}
 
 html, body {
     margin: 0;
@@ -36,11 +48,13 @@ body.nq-k { overflow: hidden; }
     gap: 1rem;
     padding: 1rem clamp(1rem, 3vw, 2rem);
     padding-top: max(1rem, env(safe-area-inset-top));
-    background: var(--nuqth-primary);
-    color: var(--on-primary);
+    background:
+        radial-gradient(30rem 8rem at 85% 0%, rgb(201 162 39 / 0.14), transparent 70%),
+        var(--nq-sc-surface);
+    color: var(--nq-sc-ink);
 }
 
-/* Garis tipis emas di dasar header */
+/* Garis tipis kuningan di dasar header */
 .nq-k-kepala::after {
     content: '';
     position: absolute;
@@ -107,7 +121,8 @@ body.nq-k { overflow: hidden; }
     overflow: hidden;
     border-radius: var(--nuqth-radius-card);
     border: 1px solid var(--nuqth-border);
-    background: #0B2824;
+    background: #030807;
+    box-shadow: var(--nq-elev-2);
 }
 
 .nq-k-bingkai video {
@@ -124,10 +139,10 @@ body.nq-k { overflow: hidden; }
     border: 4px dashed rgb(255 255 255 / 0.7);
     border-radius: 50%;
     pointer-events: none;
-    box-shadow: 0 0 0 200vmax rgb(11 40 36 / 0.28);
+    box-shadow: 0 0 0 200vmax rgb(14 26 22 / 0.28);
 }
 
-.nq-k-bingkai[data-keadaan='siap'] .nq-k-oval { border-color: var(--nuqth-primary-bright); border-style: solid; }
+.nq-k-bingkai[data-keadaan='siap'] .nq-k-oval { border-color: var(--nq-sc-primary); border-style: solid; }
 
 /* ---------- Panel petunjuk & kesiapan ---------- */
 .nq-k-panel {
@@ -170,11 +185,13 @@ body.nq-k { overflow: hidden; }
 
 .nq-k-siap li[data-keadaan='siap'] { background: var(--status-ok-bg); border-color: transparent; }
 .nq-k-siap li[data-keadaan='siap'] .nq-k-titik { background: var(--status-ok); }
-.nq-k-siap li[data-keadaan='siap'] .nq-k-ket { color: #166534; }
+.nq-k-siap li[data-keadaan='siap'] { color: var(--status-ok-ink); }
+.nq-k-siap li[data-keadaan='siap'] .nq-k-ket { color: var(--status-ok-ink); }
 .nq-k-siap li[data-keadaan='memuat'] .nq-k-titik { background: var(--status-warn); animation: nq-denyut 1.2s ease-in-out infinite; }
 .nq-k-siap li[data-keadaan='gagal'] { background: var(--status-danger-bg); border-color: transparent; }
 .nq-k-siap li[data-keadaan='gagal'] .nq-k-titik { background: var(--status-danger); }
-.nq-k-siap li[data-keadaan='gagal'] .nq-k-ket { color: #991B1B; }
+.nq-k-siap li[data-keadaan='gagal'] { color: var(--status-danger-ink); }
+.nq-k-siap li[data-keadaan='gagal'] .nq-k-ket { color: var(--status-danger-ink); }
 
 .nq-k-status { margin: 0; color: var(--nuqth-ink-muted); font-size: 0.95rem; }
 
@@ -244,11 +261,16 @@ body.nq-k { overflow: hidden; }
     display: grid;
     place-items: center;
     padding: 1.5rem;
+    overflow: hidden;
+    isolation: isolate;
     background:
-        radial-gradient(60rem 30rem at 85% -10%, var(--nuqth-primary-soft), transparent 70%),
-        radial-gradient(40rem 24rem at -10% 110%, var(--nuqth-gold-soft), transparent 70%),
-        var(--nuqth-canvas);
+        radial-gradient(60rem 30rem at 85% -10%, rgb(60 198 160 / 0.14), transparent 70%),
+        radial-gradient(40rem 24rem at -10% 110%, rgb(201 162 39 / 0.12), transparent 70%),
+        var(--nq-sc-bg);
 }
+
+.nq-k-mulai .nq-k-latar { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0; transition: opacity 700ms var(--nq-ease); pointer-events: none; }
+.nq-k-mulai .nq-k-latar.nq-siap { opacity: 1; }
 
 .nq-k-mulai-kotak { display: grid; justify-items: center; gap: 1.25rem; text-align: center; max-width: 30rem; }
 .nq-k-mulai-kotak > * { animation: nq-masuk 420ms var(--nq-ease) backwards; }
@@ -256,7 +278,8 @@ body.nq-k { overflow: hidden; }
 .nq-k-mulai-kotak > :nth-child(3) { animation-delay: 160ms; }
 .nq-k-mulai-kotak > :nth-child(4) { animation-delay: 240ms; }
 
-.nq-k-bintang { width: 6rem; height: 6rem; color: var(--nuqth-primary); }
+.nq-k-bintang { width: 6rem; height: 6rem; color: var(--nq-sc-primary); }
+.nq-k-bintang .nq-k-aksen { stroke: var(--nuqth-gold-warm); }
 .nq-k-bintang .nq-k-garis { stroke-dasharray: 1; stroke-dashoffset: 1; animation: nq-garis 1.4s var(--nq-ease) 200ms forwards; }
 
 .nq-k-mulai h1 { margin: 0; font-size: 1.75rem; font-weight: 800; }
@@ -267,8 +290,9 @@ body.nq-k { overflow: hidden; }
     padding: 0 2.25rem;
     border: 0;
     border-radius: 999px;
-    background: var(--nuqth-primary);
-    color: var(--on-primary);
+    background: var(--nq-sc-primary);
+    color: var(--nq-sc-bg); /* 8,6:1 */
+    box-shadow: var(--nq-tekan-sorot), 0 8px 24px -8px rgb(60 198 160 / 0.45);
     font: inherit;
     font-size: 1.25rem;
     font-weight: 800;
@@ -276,9 +300,9 @@ body.nq-k { overflow: hidden; }
     transition: background-color var(--nq-dur-1) var(--nq-ease), transform var(--nq-dur-1) var(--nq-ease-press);
 }
 
-.nq-k-tombol:hover { background: var(--nuqth-primary-hover); }
+.nq-k-tombol:hover { background: #5AD3B1; }
 .nq-k-tombol:active { transform: scale(0.97); }
-.nq-k-tombol:focus-visible { outline: 3px solid var(--nuqth-primary-bright); outline-offset: 3px; }
+.nq-k-tombol:focus-visible { outline: 3px solid var(--nuqth-gold-warm); outline-offset: 3px; }
 
 /* Masuk bertahap saat layar dibuka */
 [data-nq-muncul] { animation: nq-masuk 420ms var(--nq-ease) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
@@ -299,14 +323,14 @@ body.nq-k { overflow: hidden; }
     text-align: center;
     border-radius: var(--nuqth-radius-card);
     border: 1px solid var(--nuqth-border);
-    border-top: 4px solid var(--nuqth-primary);
+    border-top: 4px solid var(--nq-sc-primary);
     background: var(--nuqth-surface);
     animation: nq-masuk 380ms var(--nq-ease) backwards;
 }
 
 .nq-k-pesan-kotak h1 { margin: 0 0 0.75rem; font-size: 1.5rem; font-weight: 800; }
 .nq-k-pesan-kotak p { margin: 0 0 1rem; color: var(--nuqth-ink-muted); line-height: 1.6; }
-.nq-k-pesan-kotak a { color: var(--nuqth-primary); font-weight: 700; }
+.nq-k-pesan-kotak a { color: var(--nq-sc-primary); font-weight: 700; }
 
 /* ==========================================================================
  * Layar Bel (Fase 8) — dibaca dari jarak 3–5 meter: jam raksasa, salat, riwayat.
@@ -337,7 +361,7 @@ body.nq-k { overflow: hidden; }
     line-height: 1;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.03em;
-    color: var(--nuqth-primary);
+    color: var(--nq-sc-ink);
 }
 .nq-bel-berikut { font-size: clamp(1.1rem, 2.2vw, 1.6rem); color: var(--nuqth-ink-muted); font-weight: 600; }
 .nq-bel-dering {
@@ -363,7 +387,7 @@ body.nq-k { overflow: hidden; }
     background: var(--nuqth-surface);
     border: 1px solid var(--nuqth-border);
 }
-.nq-bel-panel h2 { margin: 0 0 .75rem; font-size: 1.15rem; color: var(--nuqth-primary); }
+.nq-bel-panel h2 { margin: 0 0 .75rem; font-size: 1.15rem; color: var(--nq-sc-primary); }
 .nq-bel-salat, .nq-bel-riwayat { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
 .nq-bel-salat li, .nq-bel-riwayat li {
     display: flex;
@@ -384,8 +408,9 @@ body.nq-k { overflow: hidden; }
     display: flex;
     align-items: center;
     overflow: hidden;
-    background: var(--nuqth-ink);
-    color: #fff;
+    background: var(--nq-sc-raised);
+    color: var(--nq-sc-ink);
+    box-shadow: inset 0 1px 0 var(--nq-sc-border);
     font-size: clamp(1rem, 2vw, 1.4rem);
     padding-bottom: env(safe-area-inset-bottom);
 }
@@ -422,7 +447,7 @@ body.nq-k { overflow: hidden; }
  * Kiosk Buku Tamu (Fase 8)
  * ========================================================================== */
 .nq-tamu { overflow: auto; padding: clamp(1rem, 3vw, 2.5rem); max-width: 56rem; width: 100%; margin: 0 auto; }
-.nq-tamu h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); color: var(--nuqth-primary); }
+.nq-tamu h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); color: var(--nq-sc-ink); }
 .nq-tamu-sub { margin: .35rem 0 1.5rem; color: var(--nuqth-ink-muted); font-size: 1.05rem; }
 .nq-tamu-form { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; }
 .nq-tamu-form label { display: grid; gap: .4rem; font-weight: 700; font-size: 1rem; }
@@ -438,11 +463,11 @@ body.nq-k { overflow: hidden; }
     font-size: 1.1rem;
     transition: border-color var(--nq-dur-1) var(--nq-ease);
 }
-.nq-tamu-form input:focus { outline: none; border-color: var(--nuqth-primary); box-shadow: 0 0 0 3px var(--nuqth-primary-soft); }
+.nq-tamu-form input:focus { outline: none; border-color: var(--nq-sc-primary); box-shadow: 0 0 0 3px var(--nuqth-primary-soft); }
 .nq-tamu-lebar { grid-column: 1 / -1; }
 .nq-tamu-pesan { min-height: 1.5rem; margin-top: 1rem; font-size: 1.15rem; font-weight: 700; }
-.nq-tamu-pesan[data-keadaan='ok'] { color: var(--status-ok); }
-.nq-tamu-pesan[data-keadaan='gagal'] { color: var(--status-danger); }
+.nq-tamu-pesan[data-keadaan='ok'] { color: var(--nq-sc-ok); }
+.nq-tamu-pesan[data-keadaan='gagal'] { color: var(--nq-sc-danger); }
 @media (max-width: 640px) { .nq-tamu-form { grid-template-columns: 1fr; } }
 
 @media (prefers-reduced-motion: reduce) {

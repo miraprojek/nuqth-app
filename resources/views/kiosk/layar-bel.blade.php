@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#006D63">
+    <meta name="theme-color" content="#07120F">
     <title>{{ $perangkat->nama }} · Layar Bel</title>
     @vite(['resources/css/kiosk.css', 'resources/js/layanan-kiosk.js'])
 </head>
@@ -51,6 +51,7 @@
 </div>
 
 <div class="nq-k-mulai" id="mulai">
+    <canvas class="nq-k-latar" data-nq-latar data-nq-kepadatan="1" aria-hidden="true"></canvas>
     <div class="nq-k-mulai-kotak">
         <h1>Layar bel siap</h1>
         <p>Ketuk sekali agar peramban mengizinkan suara bel diputar. Biarkan layar ini menyala.</p>

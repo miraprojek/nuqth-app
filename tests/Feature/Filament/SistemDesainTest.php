@@ -3,24 +3,27 @@
 use App\Filament\Pages\AbsenKelas;
 use App\Filament\Resources\Santri\Pages\ListSantri;
 use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\TabGrup;
 use App\Http\Middleware\AutentikasiPerangkat;
 use Filament\Facades\Filament;
+use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Support\Colors\Color;
 use Livewire\Livewire;
 
-// Sinkronisasi Sistem Desain (SPEC v1.2 §15A, §15A.8, Lampiran A). Hanya tampilan, tanpa perilaku bisnis.
+// Sinkronisasi Sistem Desain (SPEC v1.3 §15A, §15A.8, Lampiran A; Light Fintech D-110…D-114). Hanya tampilan, tanpa perilaku bisnis.
 
-it('panel memakai token Deep Toska, tema Vite, dan dark mode mati', function () {
+it('panel memakai token Zamrud, rel ikon ringkas, tema Vite, dan dark mode mati', function () {
     $panel = Filament::getPanel('admin');
 
-    expect($panel->getColors()['primary'][600])->toBe(Color::convertToOklch('#006D63'))
+    expect($panel->getColors()['primary'][600])->toBe(Color::convertToOklch('#0B5D4B'))
         ->and($panel->hasDarkMode())->toBeFalse()
         ->and($panel->getViteTheme())->toBe('resources/css/filament/admin/theme.css')
-        ->and($panel->isSidebarCollapsibleOnDesktop())->toBeTrue();
+        ->and($panel->isSidebarCollapsibleOnDesktop())->toBeTrue()
+        ->and($panel->getCollapsedSidebarWidth())->toBe('5.5rem');
 });
 
-it('setiap menu berada di salah satu grup navigasi resmi', function () {
+it('setiap menu berada di salah satu grup navigasi resmi, dan setiap grup punya ikon rel', function () {
     $this->actingAs(admin());
     $panel = Filament::getPanel('admin');
     Filament::setCurrentPanel($panel);
@@ -32,14 +35,39 @@ it('setiap menu berada di salah satu grup navigasi resmi', function () {
         ->all();
 
     expect($tanpaGrup)->toBe([])
-        ->and(collect(GrupNavigasi::untukPanel())->keys()->all())->toBe(['Akademik', 'Pembinaan', 'Keuangan', 'Sdm', 'Sistem']);
+        ->and(collect(GrupNavigasi::untukPanel())->keys()->all())->toBe(['Akademik', 'Pembinaan', 'Keuangan', 'Sdm', 'Sistem'])
+        ->and(collect(GrupNavigasi::untukPanel())->every(fn (NavigationGroup $g): bool => $g->getIcon() !== null))->toBeTrue();
 });
 
 it('label grup Pembinaan mengikuti istilah dari pengaturan', function () {
-    expect(GrupNavigasi::Pembinaan->label())->toBe('Pembinaan '.istilah('santri'));
+    expect(GrupNavigasi::Pembinaan->label())->toBe('Pembinaan '.istilah('santri'))
+        ->and(GrupNavigasi::dariLabel(GrupNavigasi::Pembinaan->label()))->toBe(GrupNavigasi::Pembinaan);
 });
 
-it('menampilkan tombol Panduan & Contoh di Absen Kelas, dan tidak di halaman tanpa konten panduan', function () {
+it('menampilkan tab pil grup di topbar untuk admin (Ringkasan + grup Keuangan)', function () {
+    hariUji();
+    masukSebagai(admin());
+
+    $this->get('/admin')->assertOk()
+        ->assertSee('nq-tab-grup', false)
+        ->assertSee('data-grup="Keuangan"', false)
+        ->assertSee('data-grup="Ringkasan"', false);
+});
+
+it('tidak menampilkan tab grup yang tidak punya menu boleh diakses (ustadz tanpa Keuangan)', function () {
+    hariUji();
+    $k = kelasAbsen(2);
+    masukSebagai($k['ustadz']->user);
+
+    $this->get('/admin')->assertOk()
+        ->assertSee('data-grup="Ringkasan"', false)
+        ->assertSee('data-grup="Akademik"', false)
+        ->assertDontSee('data-grup="Keuangan"', false);
+
+    expect(collect(TabGrup::daftar())->pluck('grup')->first())->toBe('Ringkasan');
+});
+
+it('menampilkan tombol Panduan & Contoh di Absen Kelas (terhubung ke pil topbar), dan tidak di halaman tanpa konten panduan', function () {
     hariUji();
     $k = kelasAbsen(2);
     masukSebagai($k['ustadz']->user);
@@ -47,9 +75,11 @@ it('menampilkan tombol Panduan & Contoh di Absen Kelas, dan tidak di halaman tan
     $this->get(AbsenKelas::getUrl(['jadwal' => $k['jadwal']->id]))
         ->assertOk()
         ->assertSee('nq-panduan-tombol', false)
+        ->assertSee('data-nq-panduan', false)
+        ->assertSee('nq-panduan-pil', false)
         ->assertSee('Tandai Semua Hadir');
 
-    $this->get('/admin/rekap-bolos')->assertOk()->assertDontSee('nq-panduan-tombol', false);
+    $this->get('/admin/rekap-bolos')->assertOk()->assertDontSee('nq-panduan-tombol', false)->assertDontSee('data-nq-panduan', false);
 });
 
 it('menampilkan navigasi bawah untuk ustadz, tetapi tidak di layar fokus Absen Kelas', function () {
@@ -57,14 +87,31 @@ it('menampilkan navigasi bawah untuk ustadz, tetapi tidak di layar fokus Absen K
     $k = kelasAbsen(2);
     masukSebagai($k['ustadz']->user);
 
-    $this->get('/admin/absen')->assertOk()->assertSee('nq-navbawah', false)->assertSee('Ringkasan');
+    $this->get('/admin/absen')->assertOk()->assertSee('nq-navbawah', false)->assertSee('Ringkasan')->assertSee('Absensi');
     $this->get(AbsenKelas::getUrl(['jadwal' => $k['jadwal']->id]))->assertOk()->assertDontSee('nq-navbawah', false);
 });
 
-it('tidak menampilkan navigasi bawah untuk admin yang tidak membuka Absen Saya', function () {
+it('admin yang tidak membuka Absen Saya mendapat navigasi bawah cadangan (Ringkasan, Cari, Notifikasi, Menu)', function () {
     $this->actingAs(pengguna('mudir', [unit()], ['app_authentication_secret' => 'JBSWY3DPEHPK3PXP']));
 
-    $this->get('/admin')->assertOk()->assertDontSee('nq-navbawah', false);
+    $this->get('/admin')->assertOk()
+        ->assertSee('nq-navbawah', false)
+        ->assertSee('data-nq-navbawah="cari"', false)
+        ->assertSee('data-nq-navbawah="notifikasi"', false)
+        ->assertSee('data-nq-navbawah="menu"', false)
+        ->assertDontSee('Absensi</span>', false);
+});
+
+it('beranda Ringkasan memuat sapaan & penanda header HP tanpa menghilangkan aksi Muat ulang', function () {
+    hariUji();
+    masukSebagai(admin());
+
+    $this->get('/admin')->assertOk()
+        ->assertSee('Ahlan wa Sahlan')
+        ->assertSee('data-nq-beranda', false)
+        ->assertSee('Muat ulang')
+        ->assertSee('Perbarui skor')
+        ->assertSee('nq-akses', false);
 });
 
 it('menampilkan empty state dengan aksi Impor Data Santri saat data santri kosong', function () {
@@ -75,7 +122,7 @@ it('menampilkan empty state dengan aksi Impor Data Santri saat data santri koson
         ->assertSee('Impor Data Santri');
 });
 
-it('layar kiosk memakai tampilan terang dengan panel umpan balik scan dan penanda kesiapan', function () {
+it('layar kiosk memakai tampilan Showcase gelap dengan latar kanvas, panel umpan balik scan, dan penanda kesiapan', function () {
     ['token' => $token] = perangkatUji('kiosk', 'harian');
 
     $this->withCookie(AutentikasiPerangkat::COOKIE, $token)->get('/kiosk')
@@ -84,18 +131,23 @@ it('layar kiosk memakai tampilan terang dengan panel umpan balik scan dan penand
         ->assertSee('nq-k-hasil', false)
         ->assertSee('Kartu RFID')
         ->assertSee('Kamera')
-        ->assertSee('#006D63', false);
+        ->assertSee('<meta name="theme-color" content="#07120F">', false)
+        ->assertSee('data-nq-latar', false)
+        ->assertDontSee('#D4AF37', false);
 });
 
-it('tokens.css memuat semua token wajib §15A.7', function () {
+it('tokens.css memuat semua token wajib §15A.7 (palet Light Fintech v1.3)', function () {
     $css = (string) file_get_contents(resource_path('css/tokens.css'));
 
     foreach ([
-        '--nuqth-primary: #006D63', '--nuqth-primary-hover: #00574F', '--nuqth-primary-bright: #14A094', '--nuqth-primary-soft: #E5F6F4',
-        '--nuqth-canvas: #F9FBFB', '--nuqth-surface: #FFFFFF', '--nuqth-border: #D9EAE7', '--nuqth-ink: #0B2824', '--nuqth-ink-muted: #476561',
-        '--nuqth-gold: #D4AF37', '--nuqth-gold-warm: #F4C447', '--nuqth-gold-soft: #FDF8E6',
-        '--status-ok: #15803D', '--status-warn: #D97706', '--status-danger: #DC2626', '--status-info: #0284C7',
-        '--on-gold: var(--nuqth-ink)', 'prefers-reduced-motion', 'tabular-nums',
+        '--nuqth-primary: #0B5D4B', '--nuqth-primary-hover: #084839', '--nuqth-primary-bright: #1F8F75', '--nuqth-primary-soft: #E3F1EC',
+        '--nuqth-canvas: #F3F5F4', '--nuqth-surface: #FFFFFF', '--nuqth-surface-2: #F6F8F7', '--nuqth-border: #E2E8E5',
+        '--nuqth-ink: #161A19', '--nuqth-ink-muted: #5A6863', '--nq-obsidian: #161A19',
+        '--nq-zamrud-cerah: #22C55E', '--on-cerah: #0E1A16', '--nq-sorot-kaca:',
+        '--nuqth-gold: #C9A227', '--nuqth-gold-warm: #E3C36A', '--nuqth-gold-soft: #FAF4DF',
+        '--status-ok: #15803D', '--status-warn: #B45309', '--status-danger: #B91C1C', '--status-info: #1D4ED8',
+        '--nq-sc-bg: #07120F', '--nq-sc-primary: #3CC6A0',
+        '--on-gold: #0E1A16', '--on-warn: #FFFFFF', 'prefers-reduced-motion', 'tabular-nums',
     ] as $token) {
         expect($css)->toContain($token);
     }
