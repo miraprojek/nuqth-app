@@ -90,9 +90,9 @@ final class PortalPublik extends Controller
     }
 
     /**
-     * Pilihan bilah SPMB. Gelombang & jalur diisi modul SPMB bila tabelnya ada.
+     * Pilihan bilah SPMB: unit, gelombang yang sedang dibuka, tipe asrama.
      *
-     * @return array{unit: array<string, string>, gelombang: array<string, string>, tipe: array<string, string>}
+     * @return array{unit: array<string, string>, gelombang: array<int, string>, tipe: array<string, string>}
      */
     private function pilihanSpmb(): array
     {

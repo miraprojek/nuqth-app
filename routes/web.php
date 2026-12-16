@@ -7,6 +7,7 @@ use App\Http\Controllers\Perangkat\ApiPerangkat;
 use App\Http\Controllers\Perangkat\LayarKiosk;
 use App\Http\Controllers\Perangkat\LayarLayanan;
 use App\Http\Controllers\Publik\PortalPublik;
+use App\Http\Controllers\Publik\SpmbPublik;
 use App\Http\Controllers\VerifikasiSkl;
 use App\Http\Controllers\WebhookPembayaran;
 use App\Livewire\Cbt\Kerjakan as CbtKerjakan;
@@ -23,6 +24,19 @@ Route::get('/berita/{slug}', [PortalPublik::class, 'bacaBerita'])->where('slug',
 Route::get('/privasi', [PortalPublik::class, 'privasi'])->name('publik.privasi');
 Route::get('/hapus-data', [PortalPublik::class, 'hapusData'])->name('publik.hapus-data');
 Route::post('/hapus-data', [PortalPublik::class, 'hapusDataKirim'])->middleware('throttle:5,10')->name('publik.hapus-data.kirim');
+
+// SPMB online publik (SPEC §6.2, Fase 10).
+Route::get('/daftar', [SpmbPublik::class, 'formulir'])->name('spmb.daftar');
+Route::post('/daftar', [SpmbPublik::class, 'kirim'])->middleware('throttle:6,10')->name('spmb.kirim');
+Route::get('/daftar/bukti/{nomor}', [SpmbPublik::class, 'bukti'])->middleware('signed')->name('spmb.bukti');
+Route::get('/daftar/bukti/{nomor}/pdf', [SpmbPublik::class, 'buktiPdf'])->middleware('signed')->name('spmb.bukti.pdf');
+Route::get('/daftar/status', [SpmbPublik::class, 'status'])->name('spmb.status');
+Route::post('/daftar/status', [SpmbPublik::class, 'cekStatus'])->middleware('throttle:10,1')->name('spmb.status.cek');
+Route::post('/daftar/status/berkas', [SpmbPublik::class, 'unggahPerbaikan'])->middleware('throttle:10,10')->name('spmb.status.berkas');
+Route::post('/daftar/status/keluar', [SpmbPublik::class, 'keluarStatus'])->name('spmb.status.keluar');
+Route::get('/sandi/atur/{token}', [SpmbPublik::class, 'sandi'])->name('sandi.atur');
+Route::post('/sandi/atur/{token}', [SpmbPublik::class, 'aturSandi'])->middleware('throttle:6,10')->name('sandi.atur.kirim');
+Route::get('/spmb/berkas/{dokumen}', [SpmbPublik::class, 'berkas'])->middleware('signed')->name('spmb.berkas');
 
 // Portal santri & wali (SPEC §2 prinsip 5) — autentikasi & isi di Fase 10.
 Route::view('/portal', 'portal.index')->name('portal');

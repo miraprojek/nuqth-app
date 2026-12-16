@@ -3,7 +3,7 @@
 namespace App\Support\Notifikasi;
 
 /**
- * 18 jenis notifikasi bawaan (SPEC §10.3, D-096). Diisi ke tabel `notifikasi_jenis` oleh NotifikasiBawaanSeeder
+ * 19 jenis notifikasi bawaan (SPEC §10.3, D-096; + akun_portal Fase 10 D-118). Diisi ke tabel `notifikasi_jenis` oleh NotifikasiBawaanSeeder
  * (ProductionSeeder); admin dapat mengubah aktif/kanal/templat tanpa mengubah kode. Penanda {x} diisi data peristiwa,
  * {pondok} selalu tersedia. `contoh` dipakai Mode Uji / tombol "Kirim contoh".
  */
@@ -43,6 +43,12 @@ final class JenisBawaan
             'kanal' => ['wa', 'email'], 'prioritas' => 'normal', 'aktif' => true, 'bundel_menit' => null,
             'templat' => 'Selamat! {nama_santri} dinyatakan DITERIMA di {pondok} jalur {jalur}. Informasi daftar ulang: {tautan}',
             'contoh' => ['nama_santri' => 'Aisyah Zahra', 'jalur' => 'Reguler', 'tautan' => 'https://contoh.sch.id/spmb'],
+        ],
+        'akun_portal' => [
+            'nama' => 'Akun portal santri/wali', 'deskripsi' => 'Tautan atur sandi sekali pakai setelah daftar ulang SPMB (Fase 10).', 'penerima' => 'Wali santri',
+            'kanal' => ['wa', 'email'], 'prioritas' => 'tinggi', 'aktif' => true, 'bundel_menit' => null,
+            'templat' => "Assalamu'alaikum {nama}. Akun Portal {pondok} untuk {nama_santri} sudah dibuat. Atur sandi Anda (berlaku {kedaluwarsa}, sekali pakai): {tautan}",
+            'contoh' => ['nama' => 'Bapak Hasan', 'nama_santri' => 'Aisyah Zahra', 'kedaluwarsa' => '23/12/2026', 'tautan' => 'https://contoh.sch.id/sandi/atur/…'],
         ],
         'jadwal_harian' => [
             'nama' => 'Jadwal harian', 'deskripsi' => 'Ringkasan jadwal pagi hari (volume besar; bawaan nonaktif).', 'penerima' => 'Santri/wali',

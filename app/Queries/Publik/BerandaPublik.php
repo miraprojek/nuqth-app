@@ -6,6 +6,7 @@ use App\Enums\KategoriGaleri;
 use App\Enums\SlotPublik;
 use App\Models\Berita;
 use App\Models\GaleriPondok;
+use App\Models\SpmbGelombang;
 use App\Support\Publik\AsetPublik;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -94,13 +95,14 @@ final class BerandaPublik
     }
 
     /**
-     * Gelombang SPMB yang sedang dibuka (id => nama) untuk bilah beranda. Diisi modul SPMB.
+     * Gelombang SPMB yang sedang dibuka (id => nama) untuk bilah beranda.
      *
-     * @return array<string, string>
+     * @return array<int, string>
      */
     public static function gelombangTerbuka(): array
     {
-        return [];
+        return SpmbGelombang::query()->terbuka()->orderBy('tutup')->get(['id', 'nama'])
+            ->mapWithKeys(fn (SpmbGelombang $g): array => [$g->id => $g->nama])->all();
     }
 
     public static function versi(): int

@@ -11,6 +11,7 @@ import { pasangTerbang } from './terbang.js';
 import { pasangMunculKartu } from './muncul-kartu.js';
 import { pasangKursor } from './kursor.js';
 import { pasangSimpan } from './simpan.js';
+import { pasangLangkah } from './langkah.js';
 
 export function pasangPublik() {
     const html = document.documentElement;
@@ -21,6 +22,7 @@ export function pasangPublik() {
     pasangBilah();
     pasangSimpan();
     pasangMunculKartu(reduksi);
+    document.querySelectorAll('[data-nq-langkah-form]').forEach((f) => pasangLangkah(f));
 
     const hero = document.querySelector('[data-nq-hero]');
     if (hero) {

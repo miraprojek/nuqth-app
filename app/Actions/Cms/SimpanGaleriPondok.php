@@ -60,7 +60,7 @@ final class SimpanGaleriPondok extends Action
             'keunggulan.*.ikon' => ['nullable', Rule::in(array_keys(IkonGaris::PETA))],
             'keunggulan.*.judul' => ['required', 'string', 'max:60'],
             'keunggulan.*.teks' => ['nullable', 'string', 'max:160'],
-            'spmb_jalur_id' => ['nullable', 'integer'],
+            'spmb_jalur_id' => ['nullable', 'integer', Rule::exists('spmb_jalur', 'id')->whereNull('deleted_at')],
             'foto_asli' => [$ubah ? 'nullable' : 'required', 'string', 'max:255', $this->aturanFoto('galeri/asli')],
             'alt_teks' => ['nullable', 'string', 'max:200'],
             'is_tayang' => ['nullable', 'boolean'],

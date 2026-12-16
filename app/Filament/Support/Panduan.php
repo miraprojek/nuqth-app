@@ -39,6 +39,9 @@ use App\Filament\Resources\PerangkatAbsen\PerangkatAbsenResource;
 use App\Filament\Resources\PerpustakaanPinjam\PerpustakaanPinjamResource;
 use App\Filament\Resources\Soal\SoalResource;
 use App\Filament\Resources\Sop\SopResource;
+use App\Filament\Resources\SpmbGelombang\SpmbGelombangResource;
+use App\Filament\Resources\SpmbJalur\SpmbJalurResource;
+use App\Filament\Resources\SpmbPendaftar\SpmbPendaftarResource;
 use App\Filament\Resources\Supervisi\SupervisiResource;
 use App\Filament\Resources\SuratKeluar\SuratKeluarResource;
 use App\Filament\Resources\Tagihan\TagihanResource;
@@ -70,6 +73,9 @@ final class Panduan
         UjianResource::class => ['judul' => 'Ujian & CBT', 'view' => 'panduan.ujian'],
         RaporKelas::class => ['judul' => 'Rapor & legger', 'view' => 'panduan.rapor-kelas'],
         GaleriPondokResource::class => ['judul' => 'Galeri Pondok (foto publik)', 'view' => 'panduan.galeri-pondok'],
+        SpmbPendaftarResource::class => ['judul' => 'SPMB online', 'view' => 'panduan.spmb'],
+        SpmbGelombangResource::class => ['judul' => 'SPMB online', 'view' => 'panduan.spmb'],
+        SpmbJalurResource::class => ['judul' => 'SPMB online', 'view' => 'panduan.spmb'],
         SetoranHafalan::class => ['judul' => 'Setoran hafalan', 'view' => 'panduan.setoran-hafalan'],
         PresensiAsrama::class => ['judul' => 'Presensi asrama', 'view' => 'panduan.presensi-asrama'],
         PelanggaranResource::class => ['judul' => 'Pelanggaran & poin', 'view' => 'panduan.pelanggaran'],

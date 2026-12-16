@@ -82,6 +82,12 @@ class GaleriPondok extends Model
         return $this->hasMany(GaleriFoto::class)->orderBy('urutan')->orderBy('id');
     }
 
+    /** @return BelongsTo<SpmbJalur, $this> */
+    public function jalur(): BelongsTo
+    {
+        return $this->belongsTo(SpmbJalur::class, 'spmb_jalur_id');
+    }
+
     /** @return BelongsTo<Unit, $this> */
     public function unit(): BelongsTo
     {

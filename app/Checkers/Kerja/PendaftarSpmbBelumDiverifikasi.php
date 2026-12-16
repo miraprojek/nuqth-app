@@ -4,11 +4,13 @@ namespace App\Checkers\Kerja;
 
 use App\Agent\Actor;
 use App\Enums\Lampu;
+use App\Filament\Resources\SpmbPendaftar\SpmbPendaftarResource;
+use App\Support\AksesUnit;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Pendaftar SPMB yang belum diverifikasi. Modul SPMB dibangun di fase berikutnya: checker ini tersembunyi
- * sampai tabel `spmb_pendaftar` ada, lalu otomatis aktif tanpa perubahan kode dasbor.
+ * Pendaftar SPMB berstatus baru (menunggu verifikasi berkas), dalam cakupan unit pengguna. Tersembunyi bila
+ * tabel `spmb_pendaftar` belum ada / modul SPMB nonaktif.
  */
 final class PendaftarSpmbBelumDiverifikasi extends CheckerDasar
 {
@@ -52,13 +54,16 @@ final class PendaftarSpmbBelumDiverifikasi extends CheckerDasar
         return ['spmb.'];
     }
 
-    public function url(): ?string
+    public function url(): string
     {
-        return null;
+        return SpmbPendaftarResource::getUrl();
     }
 
     public function count(Actor $actor): int
     {
-        return DB::table('spmb_pendaftar')->where('status', 'baru')->count();
+        $unit = AksesUnit::ids($actor);
+
+        return DB::table('spmb_pendaftar')->whereNull('deleted_at')->where('status', 'baru')
+            ->when($unit !== null, fn ($q) => $q->whereIn('unit_id', $unit))->count();
     }
 }

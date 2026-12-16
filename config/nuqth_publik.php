@@ -54,6 +54,9 @@ return [
         ],
     ],
 
+    /* Domain email akun portal buatan sistem bila santri/wali tidak punya email (login juga bisa dengan HP/NIS). */
+    'domain_akun' => env('NUQTH_DOMAIN_AKUN', 'akun.nuqth.local'),
+
     /* CAPTCHA formulir publik: soal (lokal, bawaan) atau turnstile (isi TURNSTILE_SITE_KEY & TURNSTILE_SECRET_KEY). */
     'captcha' => [
         'driver' => env('NUQTH_CAPTCHA', 'soal'),
