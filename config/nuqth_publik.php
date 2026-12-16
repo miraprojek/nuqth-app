@@ -54,6 +54,13 @@ return [
         ],
     ],
 
+    /* CAPTCHA formulir publik: soal (lokal, bawaan) atau turnstile (isi TURNSTILE_SITE_KEY & TURNSTILE_SECRET_KEY). */
+    'captcha' => [
+        'driver' => env('NUQTH_CAPTCHA', 'soal'),
+        'turnstile_site' => env('TURNSTILE_SITE_KEY'),
+        'turnstile_secret' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
     /* Lapisan awan (putih di atas hitam pekat, untuk mix-blend-mode: screen). */
     'awan' => ['awan-bawah-1.webp', 'awan-bawah-2.webp', 'awan-atas.webp'],
 

@@ -1,0 +1,128 @@
+/* Dasar Portal Publik: kanvas Kabut Zamrud 3 titik tanpa garis sambung, tipografi, tombol pil, fokus. */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: auto;
+    background: var(--nq-kabut-3);
+}
+
+body.nq-pb {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: clip;
+    font-family: var(--nuqth-font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--nuqth-ink);
+    background: linear-gradient(180deg, var(--nq-kabut-1) 0%, var(--nq-kabut-2) 38%, var(--nq-kabut-3) 100%);
+    -webkit-font-smoothing: antialiased;
+}
+
+.nq-pb img { max-width: 100%; display: block; }
+:where(.nq-pb) a { color: inherit; }
+.nq-pb :focus-visible { outline: none; box-shadow: var(--nq-fokus); border-radius: 10px; }
+
+.nq-wadah { width: min(1240px, 100% - 48px); margin-inline: auto; }
+
+.nq-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.nq-judul-editorial {
+    font-family: var(--nq-font-editorial);
+    font-weight: 400;
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--nuqth-ink);
+}
+
+.nq-label-atas {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--nq-teks-xs);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--nuqth-primary);
+}
+
+.nq-label-atas::before {
+    content: '';
+    width: 22px;
+    height: 1px;
+    background: currentColor;
+}
+
+/* Tombol pil (target sentuh ≥ 44 px). */
+.nq-pil {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: var(--nq-touch);
+    padding: 0 1.25rem;
+    border-radius: var(--nq-radius-pil);
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform var(--nq-dur-2) var(--nq-ease), background-color var(--nq-dur-2) var(--nq-ease), box-shadow var(--nq-dur-2) var(--nq-ease), color var(--nq-dur-2) var(--nq-ease);
+}
+
+.nq-pil:active { transform: scale(0.97); }
+.nq-pil svg { width: 18px; height: 18px; flex: none; }
+
+.nq-pil--emas { background: var(--nuqth-gold); color: var(--on-gold); box-shadow: var(--nq-tekan-sorot); }
+.nq-pil--emas:hover { background: var(--nuqth-gold-warm); }
+.nq-pil--obsidian { background: var(--nq-obsidian); color: var(--on-obsidian); }
+.nq-pil--obsidian:hover { background: var(--nuqth-primary-hover); }
+.nq-pil--zamrud { background: var(--nuqth-primary); color: var(--on-primary); }
+.nq-pil--zamrud:hover { background: var(--nuqth-primary-hover); }
+.nq-pil--garis { background: var(--nuqth-surface); color: var(--nuqth-ink); border-color: var(--nuqth-border-strong); }
+.nq-pil--garis:hover { border-color: var(--nuqth-ink); }
+.nq-pil--kaca { background: rgb(255 255 255 / 0.14); color: #FFFFFF; border-color: rgb(255 255 255 / 0.28); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.nq-pil--kaca:hover { background: rgb(255 255 255 / 0.24); }
+.nq-pil--kecil { min-height: 36px; padding: 0 0.95rem; font-size: 0.8125rem; }
+
+.nq-angka-besar {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: var(--nq-lacak-display);
+}
+
+/* Kaki halaman publik. */
+.nq-pb-kaki {
+    margin-top: 96px;
+    background: var(--nq-sc-bg);
+    color: var(--nq-sc-muted);
+    font-size: var(--nq-teks-sm);
+}
+
+.nq-pb-kaki-grid {
+    display: grid;
+    grid-template-columns: 1.4fr repeat(3, 1fr);
+    gap: 32px;
+    padding-block: 56px 40px;
+}
+
+.nq-pb-kaki h2 { color: var(--nq-sc-ink); font-size: 0.9375rem; margin: 0 0 0.75rem; }
+.nq-pb-kaki ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.nq-pb-kaki a { text-decoration: none; color: var(--nq-sc-muted); }
+.nq-pb-kaki a:hover { color: var(--nq-sc-ink); }
+.nq-pb-kaki-bawah { border-top: 1px solid var(--nq-sc-border); padding-block: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+@media (max-width: 1000px) {
+    .nq-pb-kaki-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 640px) {
+    .nq-wadah { width: calc(100% - 32px); }
+    .nq-pb-kaki-grid { grid-template-columns: 1fr; gap: 24px; }
+}

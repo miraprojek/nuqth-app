@@ -1,0 +1,81 @@
+<?php
+
+/*
+| Fase 10 M2 — penjaga desain Portal Publik sinematik (SPEC §15A v1.3, D-117): token Kabut Zamrud, gerak dihormati
+| (prefers-reduced-motion), kursor kustom hanya untuk pointer halus, tanpa library berat, tanpa URL gambar eksternal,
+| tanpa teks putih di atas Kuningan.
+*/
+
+function bacaPublik(string $path): string
+{
+    return (string) file_get_contents(base_path($path));
+}
+
+/** @return list<string> */
+function berkasPublik(): array
+{
+    return [
+        ...glob(base_path('resources/css/publik/*.css')) ?: [],
+        ...glob(base_path('resources/js/publik/*.js')) ?: [],
+        ...glob(base_path('resources/views/publik/*.blade.php')) ?: [],
+        ...glob(base_path('resources/views/publik/partials/*.blade.php')) ?: [],
+        base_path('resources/views/layouts/publik.blade.php'),
+        base_path('resources/css/publik.css'),
+        base_path('resources/js/publik.js'),
+    ];
+}
+
+it('token kanvas Kabut Zamrud & gerak sinematik ada di tokens.css', function () {
+    $token = bacaPublik('resources/css/tokens.css');
+
+    foreach (['--nq-kabut-1: #E6EFEA', '--nq-kabut-2: #F2F6F4', '--nq-kabut-3: #F8FAF9', '--nq-font-editorial', '--nq-dur-sapu: 1.25s', '--nq-dur-terbang: 900ms', '--nq-ease-inout-kubik', '--nq-navbar-tinggi: 74px'] as $t) {
+        expect($token)->toContain($t);
+    }
+});
+
+it('entri publik terdaftar di Vite dan memuat lembar gerak-reduksi', function () {
+    $vite = bacaPublik('vite.config.js');
+    $css = bacaPublik('resources/css/publik.css');
+
+    expect($vite)->toContain("'resources/css/publik.css'")->toContain("'resources/js/publik.js'")
+        ->and($css)->toContain('tokens.css')->toContain('gerak-reduksi.css')->toContain('gilda-display')
+        ->and(bacaPublik('resources/css/publik/gerak-reduksi.css'))->toContain('prefers-reduced-motion: reduce')
+        ->and(bacaPublik('resources/css/publik/kursor.css'))->toContain('(hover: hover) and (pointer: fine)')
+        ->and(bacaPublik('resources/js/publik/index.js'))->toContain('prefers-reduced-motion');
+});
+
+it('foto terbang menutup lewat popstate dan selalu melepas kunci gulir', function () {
+    $js = bacaPublik('resources/js/publik/terbang.js');
+
+    expect($js)->toContain("addEventListener('popstate'")
+        ->toContain('pushState')
+        ->toContain("classList.remove('nq-kunci')")
+        ->toContain('finally')
+        ->toContain('900');
+});
+
+it('tanpa React/Framer Motion dan tanpa URL gambar eksternal', function () {
+    $paket = (array) json_decode(bacaPublik('package.json'), true);
+    $dep = array_keys([...(array) ($paket['dependencies'] ?? []), ...(array) ($paket['devDependencies'] ?? [])]);
+
+    expect($dep)->not->toContain('react')->not->toContain('framer-motion');
+
+    foreach (berkasPublik() as $berkas) {
+        $isi = (string) file_get_contents($berkas);
+        expect($isi)->not->toContain('higgs.ai', $berkas)
+            ->and(preg_match('#(src|url)\(?=?["\']?https?://#i', $isi))->toBe(0, "URL eksternal di {$berkas}");
+    }
+    expect(bacaPublik('config/nuqth_publik.php'))->not->toMatch('#https?://#');
+});
+
+it('teks di atas Kuningan memakai tinta gelap, bukan putih', function () {
+    foreach (glob(base_path('resources/css/publik/*.css')) ?: [] as $berkas) {
+        // Setiap blok yang berlatar Kuningan tidak boleh berwarna teks putih.
+        preg_match_all('/\{([^}]*)\}/', (string) file_get_contents($berkas), $blok);
+        foreach ($blok[1] as $isi) {
+            if (preg_match('/background(-color)?:\s*var\(--nuqth-gold(-warm)?\)|background(-color)?:\s*#(C9A227|E3C36A)/i', $isi)) {
+                expect($isi)->not->toMatch('/(^|;|\s)color:\s*(#fff\b|#ffffff|white)/i', $berkas);
+            }
+        }
+    }
+});

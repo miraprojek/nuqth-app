@@ -93,6 +93,16 @@ final class BerandaPublik
         Cache::forever('publik:versi', self::versi() + 1);
     }
 
+    /**
+     * Gelombang SPMB yang sedang dibuka (id => nama) untuk bilah beranda. Diisi modul SPMB.
+     *
+     * @return array<string, string>
+     */
+    public static function gelombangTerbuka(): array
+    {
+        return [];
+    }
+
     public static function versi(): int
     {
         return (int) Cache::get('publik:versi', 1);

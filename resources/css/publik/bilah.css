@@ -1,0 +1,190 @@
+/*
+ * Bilah SPMB melayang (putih, 4 kolom): Program/Jenjang · Gelombang · Tujuan · Tipe Asrama + tombol Obsidian 40 px.
+ * Tanpa JS memakai <select> asli; dengan JS (bilah.js) <select> diganti popover yang dapat diakses.
+ */
+.nq-bilah {
+    position: absolute;
+    left: 50%;
+    bottom: calc(17vh + 28px);
+    z-index: 9;
+    width: min(1080px, calc(100% - 48px));
+    transform: translate3d(-50%, calc(var(--gy, 0) * -0.12px), 0);
+}
+
+.nq-bilah-form {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 8px 8px 10px;
+    border-radius: 26px;
+    background: var(--nuqth-surface);
+    color: var(--nuqth-ink);
+    box-shadow: var(--nq-elev-3);
+}
+
+.nq-bilah-kolom {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 60px;
+    padding: 8px 16px;
+    border-radius: 18px;
+    transition: background-color var(--nq-dur-2) var(--nq-ease), box-shadow var(--nq-dur-2) var(--nq-ease), transform var(--nq-dur-2) var(--nq-ease);
+}
+
+.nq-bilah-kolom + .nq-bilah-kolom::before {
+    content: '';
+    position: absolute;
+    left: -2px;
+    top: 16px;
+    bottom: 16px;
+    width: 1px;
+    background: var(--nuqth-border);
+}
+
+.nq-bilah-kolom:hover { background: var(--nuqth-surface-2); }
+.nq-bilah-kolom.is-buka { background: var(--nuqth-surface); box-shadow: var(--nq-elev-2); transform: translate3d(0, -3px, 0); }
+.nq-bilah-kolom.is-buka::before,
+.nq-bilah-kolom.is-buka + .nq-bilah-kolom::before { opacity: 0; }
+
+.nq-bilah-label {
+    font-size: var(--nq-teks-xs);
+    font-weight: 700;
+    letter-spacing: var(--nq-lacak-label);
+    text-transform: uppercase;
+    color: var(--nuqth-ink-muted);
+}
+
+/* <select> asli: tampil sebagai nilai polos. */
+.nq-bilah-pilih {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    margin: 2px 0 0;
+    padding: 0 22px 0 0;
+    border: 0;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161A19' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right center / 16px;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--nuqth-ink);
+    cursor: pointer;
+    text-overflow: ellipsis;
+}
+
+.nq-bilah-pilih:focus-visible { box-shadow: none; outline: none; }
+.nq-bilah-kolom:focus-within { box-shadow: var(--nq-fokus); }
+
+/* Mode JS: tombol pemicu + popover. */
+.nq-bilah-pemicu {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    margin-top: 2px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--nuqth-ink);
+    text-align: left;
+    cursor: pointer;
+}
+
+.nq-bilah-pemicu span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nq-bilah-pemicu svg { width: 16px; height: 16px; flex: none; transition: transform var(--nq-dur-2) var(--nq-ease); }
+.nq-bilah-kolom.is-buka .nq-bilah-pemicu svg { transform: rotate(180deg); }
+.nq-bilah-pemicu:focus-visible { box-shadow: none; }
+
+.nq-bilah-pop {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 12px);
+    z-index: 2;
+    min-width: 100%;
+    max-height: 300px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    border-radius: 18px;
+    background: var(--nuqth-surface);
+    box-shadow: var(--nq-elev-3);
+    transform-origin: 50% 100%;
+    animation: nq-pop-buka var(--nq-dur-3) var(--nq-ease);
+}
+
+.nq-bilah-pop[hidden] { display: none; }
+
+@keyframes nq-pop-buka {
+    from { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+.nq-bilah-pop li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: var(--nq-touch);
+    padding: 0 12px;
+    border-radius: 12px;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nq-bilah-pop li[aria-selected='true'] { font-weight: 700; color: var(--nuqth-primary); }
+.nq-bilah-pop li[aria-selected='true']::after { content: '✓'; }
+.nq-bilah-pop li.is-sorot { background: var(--nuqth-surface-2); }
+
+.nq-bilah-aksi {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 52px;
+    padding: 0 8px 0 20px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--nq-obsidian);
+    color: var(--on-obsidian);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--nq-dur-2) var(--nq-ease);
+}
+
+.nq-bilah-aksi-ikon {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.12);
+    transition: transform var(--nq-dur-3) var(--nq-ease);
+}
+
+.nq-bilah-aksi-ikon svg { width: 18px; height: 18px; }
+.nq-bilah-aksi:hover { background: var(--nuqth-primary-hover); }
+.nq-bilah-aksi:hover .nq-bilah-aksi-ikon { transform: rotate(-45deg); }
+
+@media (max-width: 1000px) {
+    .nq-bilah { bottom: calc(17vh + 20px); }
+    .nq-bilah-form { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 8px; }
+    .nq-bilah-kolom:nth-child(3)::before { display: none; }
+    .nq-bilah-aksi { grid-column: 1 / -1; justify-content: space-between; }
+    .nq-bilah-pop { bottom: auto; top: calc(100% + 8px); transform-origin: 50% 0; }
+    .nq-bilah-kolom:nth-child(-n+2) .nq-bilah-pop { top: auto; bottom: calc(100% + 8px); }
+}
+
+@media (max-width: 640px) {
+    .nq-bilah { bottom: calc(8vh + 16px); width: calc(100% - 24px); }
+    .nq-bilah-kolom { min-height: 54px; padding: 6px 12px; }
+}

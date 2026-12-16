@@ -1,0 +1,16 @@
+{
+    "name": "NUQTH — Portal Pondok",
+    "short_name": "NUQTH",
+    "description": "Portal publik, SPMB online, dan portal santri & wali.",
+    "lang": "id",
+    "start_url": "/portal?sumber=pwa",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#07120F",
+    "theme_color": "#07120F",
+    "icons": [
+        { "src": "/images/publik/ikon/ikon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "/images/publik/ikon/ikon-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "/images/publik/ikon/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

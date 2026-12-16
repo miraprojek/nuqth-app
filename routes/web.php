@@ -6,6 +6,7 @@ use App\Http\Controllers\LayananPublik;
 use App\Http\Controllers\Perangkat\ApiPerangkat;
 use App\Http\Controllers\Perangkat\LayarKiosk;
 use App\Http\Controllers\Perangkat\LayarLayanan;
+use App\Http\Controllers\Publik\PortalPublik;
 use App\Http\Controllers\VerifikasiSkl;
 use App\Http\Controllers\WebhookPembayaran;
 use App\Livewire\Cbt\Kerjakan as CbtKerjakan;
@@ -13,8 +14,15 @@ use App\Livewire\Cbt\Masuk as CbtMasuk;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
-// Halaman publik (SPEC §11) — diisi lengkap di Fase 10.
-Route::view('/', 'public.beranda')->name('beranda');
+// Portal Publik sinematik (SPEC §11, Fase 10, D-117).
+Route::get('/', [PortalPublik::class, 'beranda'])->name('beranda');
+Route::get('/program/{slug}', [PortalPublik::class, 'program'])->where('slug', '[a-z0-9-]+')->name('publik.program');
+Route::get('/galeri', [PortalPublik::class, 'galeri'])->name('publik.galeri');
+Route::get('/berita', [PortalPublik::class, 'berita'])->name('publik.berita');
+Route::get('/berita/{slug}', [PortalPublik::class, 'bacaBerita'])->where('slug', '[a-z0-9-]+')->name('publik.berita.baca');
+Route::get('/privasi', [PortalPublik::class, 'privasi'])->name('publik.privasi');
+Route::get('/hapus-data', [PortalPublik::class, 'hapusData'])->name('publik.hapus-data');
+Route::post('/hapus-data', [PortalPublik::class, 'hapusDataKirim'])->middleware('throttle:5,10')->name('publik.hapus-data.kirim');
 
 // Portal santri & wali (SPEC §2 prinsip 5) — autentikasi & isi di Fase 10.
 Route::view('/portal', 'portal.index')->name('portal');
