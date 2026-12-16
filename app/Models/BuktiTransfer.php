@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $unit_id
  * @property int $santri_id
+ * @property string $tujuan tagihan|tabungan
  * @property Carbon $tanggal_transfer
  * @property int $jumlah_transfer
  * @property string|null $bank_pengirim
@@ -24,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property string $sumber petugas|wali
  * @property StatusBuktiTransfer $status
  * @property int|null $pembayaran_id
+ * @property int|null $tabungan_mutasi_id
  * @property int|null $diverifikasi_oleh
  * @property Carbon|null $diverifikasi_pada
  * @property string|null $alasan_tolak
@@ -37,7 +39,7 @@ class BuktiTransfer extends Model
 
     protected $table = 'bukti_transfer';
 
-    protected $fillable = ['unit_id', 'santri_id', 'tanggal_transfer', 'jumlah_transfer', 'bank_pengirim', 'nama_pengirim', 'berkas_path', 'catatan', 'sumber', 'status', 'pembayaran_id', 'diverifikasi_oleh', 'diverifikasi_pada', 'alasan_tolak'];
+    protected $fillable = ['unit_id', 'santri_id', 'tujuan', 'tabungan_mutasi_id', 'tanggal_transfer', 'jumlah_transfer', 'bank_pengirim', 'nama_pengirim', 'berkas_path', 'catatan', 'sumber', 'status', 'pembayaran_id', 'diverifikasi_oleh', 'diverifikasi_pada', 'alasan_tolak'];
 
     protected function casts(): array
     {

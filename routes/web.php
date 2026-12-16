@@ -6,10 +6,14 @@ use App\Http\Controllers\LayananPublik;
 use App\Http\Controllers\Perangkat\ApiPerangkat;
 use App\Http\Controllers\Perangkat\LayarKiosk;
 use App\Http\Controllers\Perangkat\LayarLayanan;
+use App\Http\Controllers\Portal\AksiPortal;
+use App\Http\Controllers\Portal\HalamanPortal;
+use App\Http\Controllers\Portal\MasukPortal;
 use App\Http\Controllers\Publik\PortalPublik;
 use App\Http\Controllers\Publik\SpmbPublik;
 use App\Http\Controllers\VerifikasiSkl;
 use App\Http\Controllers\WebhookPembayaran;
+use App\Http\Middleware\AksesPortal;
 use App\Livewire\Cbt\Kerjakan as CbtKerjakan;
 use App\Livewire\Cbt\Masuk as CbtMasuk;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -38,8 +42,27 @@ Route::get('/sandi/atur/{token}', [SpmbPublik::class, 'sandi'])->name('sandi.atu
 Route::post('/sandi/atur/{token}', [SpmbPublik::class, 'aturSandi'])->middleware('throttle:6,10')->name('sandi.atur.kirim');
 Route::get('/spmb/berkas/{dokumen}', [SpmbPublik::class, 'berkas'])->middleware('signed')->name('spmb.berkas');
 
-// Portal santri & wali (SPEC §2 prinsip 5) — autentikasi & isi di Fase 10.
-Route::view('/portal', 'portal.index')->name('portal');
+// Portal santri & wali (SPEC §2 prinsip 5, Fase 10, D-118): login email/HP + sandi, isolasi lewat KonteksPortal.
+Route::get('/portal/masuk', [MasukPortal::class, 'formulir'])->name('portal.masuk');
+Route::post('/portal/masuk', [MasukPortal::class, 'masuk'])->middleware('throttle:10,1')->name('portal.masuk.kirim');
+Route::post('/portal/keluar', [MasukPortal::class, 'keluar'])->name('portal.keluar');
+Route::get('/portal/luring', [HalamanPortal::class, 'luring'])->name('portal.luring');
+Route::middleware(AksesPortal::class)->prefix('portal')->group(function (): void {
+    Route::get('/', [HalamanPortal::class, 'beranda'])->name('portal');
+    Route::get('/kehadiran', [HalamanPortal::class, 'kehadiran'])->name('portal.kehadiran');
+    Route::post('/izin', [AksiPortal::class, 'izin'])->middleware('throttle:10,1')->name('portal.izin');
+    Route::get('/hafalan', [HalamanPortal::class, 'hafalan'])->name('portal.hafalan');
+    Route::get('/nilai', [HalamanPortal::class, 'nilai'])->name('portal.nilai');
+    Route::get('/rapor/{rapor}', [HalamanPortal::class, 'rapor'])->whereNumber('rapor')->name('portal.rapor');
+    Route::get('/tagihan', [HalamanPortal::class, 'tagihan'])->name('portal.tagihan');
+    Route::post('/transfer', [AksiPortal::class, 'transfer'])->middleware('throttle:6,10')->name('portal.transfer');
+    Route::get('/pesan', [HalamanPortal::class, 'pesan'])->name('portal.pesan');
+    Route::post('/tiket', [AksiPortal::class, 'tiket'])->middleware('throttle:6,10')->name('portal.tiket');
+    Route::get('/jadwal', [HalamanPortal::class, 'jadwal'])->name('portal.jadwal');
+    Route::get('/tutor', [HalamanPortal::class, 'tutor'])->name('portal.tutor');
+    Route::get('/profil', [HalamanPortal::class, 'profil'])->name('portal.profil');
+    Route::post('/profil', [AksiPortal::class, 'profil'])->middleware('throttle:6,10')->name('portal.profil.simpan');
+});
 
 // Kembali dari "masuk sebagai" (SPEC §6.1, hanya Super Admin, tercatat di audit).
 Route::post('/admin/masuk-sebagai/kembali', KembaliDariMasukSebagai::class)
