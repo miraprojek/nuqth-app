@@ -16,6 +16,7 @@ use App\Checkers\PenandaKerja;
 use App\Enums\KategoriTagihan;
 use App\Enums\StatusPendaftar;
 use App\Enums\StatusSantri;
+use App\Filament\Resources\SpmbPendaftar\Pages\ManageSpmbPendaftar;
 use App\Models\KamarPenghuni;
 use App\Models\NotifikasiOutbox;
 use App\Models\Santri;
@@ -280,4 +281,13 @@ it('bilah beranda memuat gelombang terbuka dan tujuan cek status diarahkan', fun
     $this->get('/')->assertOk()->assertSee('Gelombang 1');
     $this->get('/daftar?tujuan=status')->assertRedirect(route('spmb.status'));
     $this->get('/daftar?gelombang='.$g->id.'&tipe_asrama=non_mukim')->assertOk()->assertSee('value="non_mukim" required checked', false);
+});
+
+it('tab status di daftar pendaftar memfilter tanpa error (regresi closure kueri tab)', function () {
+    masukSebagai(admin());
+
+    foreach (['verifikasi', 'perbaikan', 'seleksi', 'diterima', 'hasil', 'santri'] as $tab) {
+        Livewire\Livewire::test(ManageSpmbPendaftar::class)
+            ->set('activeTab', $tab)->assertOk();
+    }
 });

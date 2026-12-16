@@ -17,7 +17,7 @@ class ManageSpmbPendaftar extends ManageRecords
     {
         $hitung = fn (array $status): int => SpmbPendaftarResource::getEloquentQuery()->whereIn('status', $status)->count();
         $tab = fn (string $label, array $status): Tab => Tab::make($label)->badge($hitung($status) ?: null)
-            ->modifyQueryUsing(fn (Builder $q) => $q->whereIn('status', $status));
+            ->modifyQueryUsing(fn (Builder $query) => $query->whereIn('status', $status));
 
         return [
             'semua' => Tab::make('Semua'),
