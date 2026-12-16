@@ -10,11 +10,15 @@ use App\Actions\Sistem\KirimRingkasanKebiasaan;
 use App\Actions\Sistem\TayangkanPengumumanTerjadwal;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
+use App\Jobs\KirimWebhook;
+use App\Models\TokenApi;
+use App\Models\WebhookKiriman;
 use App\Support\Notifikasi\PengirimOutbox;
 use App\Support\Notifikasi\WebPush;
 use App\Support\Publik\Demo\PembuatAsetDemo;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -114,3 +118,24 @@ Artisan::command('publik:aset-demo {--paksa : Buat ulang semua berkas walau suda
     }
     $this->info(count($hasil['foto']).' foto & '.count($hasil['awan']).' lapis awan siap di public/images/publik/.');
 })->purpose('Siapkan aset demo/cadangan Portal Publik (tanpa URL eksternal)');
+
+Artisan::command('webhook:proses', function () {
+    $ids = WebhookKiriman::query()->where('status', WebhookKiriman::MENUNGGU)
+        ->where('jadwal_kirim', '<=', now())->orderBy('id')->limit(200)->pluck('id');
+    foreach ($ids as $id) {
+        KirimWebhook::dispatch((int) $id);
+    }
+    $this->info($ids->count().' kiriman webhook diproses.');
+})->purpose('Kirim/coba ulang webhook keluar yang jatuh waktu (D-123)');
+
+Schedule::command('webhook:proses')->everyMinute()->withoutOverlapping();
+
+Artisan::command('api:bersihkan', function () {
+    $idem = DB::table('api_idempotensi')->where('kedaluwarsa_pada', '<', now())->delete();
+    $kiriman = WebhookKiriman::query()->where('status', '!=', WebhookKiriman::MENUNGGU)
+        ->where('created_at', '<', now()->subDays(30))->delete();
+    $token = TokenApi::query()->where('expires_at', '<', now()->subDays(30))->delete();
+    $this->info("Idempotensi {$idem}, kiriman webhook {$kiriman}, token kedaluwarsa > 30 hari {$token} dibersihkan.");
+})->purpose('Hapus kunci idempotensi kedaluwarsa, riwayat webhook > 30 hari, token kedaluwarsa > 30 hari');
+
+Schedule::command('api:bersihkan')->dailyAt('03:15');

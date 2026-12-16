@@ -47,8 +47,10 @@ use App\Filament\Resources\SuratKeluar\SuratKeluarResource;
 use App\Filament\Resources\Tagihan\TagihanResource;
 use App\Filament\Resources\Tiket\TiketResource;
 use App\Filament\Resources\TitipanMutasi\TitipanMutasiResource;
+use App\Filament\Resources\TokenApi\TokenApiResource;
 use App\Filament\Resources\Ujian\UjianResource;
 use App\Filament\Resources\UksKunjungan\UksKunjunganResource;
+use App\Filament\Resources\WebhookLangganan\WebhookLanggananResource;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -109,6 +111,9 @@ final class Panduan
         SupervisiResource::class => ['judul' => 'Supervisi akademik', 'view' => 'panduan.kinerja-supervisi'],
         SopResource::class => ['judul' => 'SOP berversi', 'view' => 'panduan.mutu-sop'],
         DokumenResmiResource::class => ['judul' => 'Dokumen resmi & pencarian', 'view' => 'panduan.mutu-dokumen'],
+        // Fase 11 — REST API & webhook
+        TokenApiResource::class => ['judul' => 'Token API', 'view' => 'panduan.sistem-token-api'],
+        WebhookLanggananResource::class => ['judul' => 'Webhook keluar', 'view' => 'panduan.sistem-webhook'],
     ];
 
     /**
