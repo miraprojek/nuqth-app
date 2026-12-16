@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DokumentasiApiController;
 use App\Http\Controllers\HalamanAman;
 use App\Http\Controllers\KembaliDariMasukSebagai;
 use App\Http\Controllers\LayananPublik;
@@ -113,3 +114,7 @@ Route::post('/webhook/pembayaran/{gateway}', WebhookPembayaran::class)
     ->middleware('throttle:240,1')
     ->where('gateway', 'midtrans|xendit')
     ->name('webhook.pembayaran');
+
+// Dokumentasi REST API v1 (SPEC §12, D-124) — hanya admin berizin `api.view`.
+Route::get('/docs/api', [DokumentasiApiController::class, 'index'])->name('docs.api');
+Route::get('/docs/api/openapi.json', [DokumentasiApiController::class, 'json'])->name('docs.api.json');
