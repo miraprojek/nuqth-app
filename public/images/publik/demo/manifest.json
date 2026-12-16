@@ -1,0 +1,100 @@
+{
+    "dibuat": "2026-12-16T18:23:59+07:00",
+    "foto": [
+        {
+            "nama": "hero-1",
+            "jenis": "hero",
+            "kategori": "tahfidz",
+            "asal": "ilustrasi"
+        },
+        {
+            "nama": "hero-2",
+            "jenis": "hero",
+            "kategori": "asrama",
+            "asal": "ilustrasi"
+        },
+        {
+            "nama": "hero-3",
+            "jenis": "hero",
+            "kategori": "akademik",
+            "asal": "ilustrasi"
+        },
+        {
+            "nama": "kartu-1",
+            "jenis": "kartu",
+            "kategori": "tahfidz",
+            "asal": "ilustrasi"
+        },
+        {
+            "nama": "kartu-2",
+            "jenis": "kartu",
+            "kategori": "akademik",
+            "asal": "ilustrasi"
+        },
+        {
+            "nama": "kartu-3",
+            "jenis": "kartu",
+            "kategori": "asrama",
+            "asal": "ilustrasi"
+        },
+        {
+            "nama": "kartu-4",
+            "jenis": "kartu",
+            "kategori": "asrama",
+            "asal": "ilustrasi"
+        },
+        {
+            "nama": "kartu-5",
+            "jenis": "kartu",
+            "kategori": "fasilitas",
+            "asal": "ilustrasi"
+        },
+        {
+            "nama": "kartu-6",
+            "jenis": "kartu",
+            "kategori": "fasilitas",
+            "asal": "ilustrasi"
+        },
+        {
+            "nama": "kartu-7",
+            "jenis": "kartu",
+            "kategori": "fasilitas",
+            "asal": "ilustrasi"
+        },
+        {
+            "nama": "kartu-8",
+            "jenis": "kartu",
+            "kategori": "kegiatan",
+            "asal": "ilustrasi"
+        },
+        {
+            "nama": "pendukung-1",
+            "jenis": "pendukung",
+            "kategori": "asrama",
+            "asal": "ilustrasi"
+        },
+        {
+            "nama": "pendukung-2",
+            "jenis": "pendukung",
+            "kategori": "tahfidz",
+            "asal": "ilustrasi"
+        },
+        {
+            "nama": "pendukung-3",
+            "jenis": "pendukung",
+            "kategori": "akademik",
+            "asal": "ilustrasi"
+        },
+        {
+            "nama": "pendukung-4",
+            "jenis": "pendukung",
+            "kategori": "kegiatan",
+            "asal": "ilustrasi"
+        }
+    ],
+    "awan": [
+        "awan-bawah-1.webp",
+        "awan-bawah-2.webp",
+        "awan-atas.webp"
+    ]
+}

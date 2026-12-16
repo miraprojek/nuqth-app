@@ -445,6 +445,36 @@ return [
                 'analitik' => 'Analitik akademik',
             ],
         ],
+        // Fase 10 — Portal, publik, SPMB & CMS (SPEC §6.2, §6.16, §11).
+        'cms' => [
+            'label' => 'Website Publik (Galeri, Berita)',
+            'aksi' => [
+                'view' => 'Lihat galeri, berita & permintaan hapus data',
+                'kelola' => 'Kelola galeri pondok & berita (draf)',
+                'terbit' => 'Terbitkan/tarik berita',
+                'privasi' => 'Tangani permintaan hapus data',
+            ],
+        ],
+        'spmb' => [
+            'label' => 'SPMB / Penerimaan Santri Baru',
+            'aksi' => [
+                'view' => 'Lihat gelombang & pendaftar',
+                'kelola' => 'Kelola gelombang, jalur & komponen tes',
+                'verifikasi' => 'Verifikasi berkas & pendaftar',
+                'seleksi' => 'Input nilai tes & hitung peringkat',
+                'tetapkan' => 'Tetapkan kelulusan',
+                'daftar_ulang' => 'Proses daftar ulang menjadi santri aktif',
+            ],
+        ],
+        'portal' => [
+            'label' => 'Portal Santri & Wali',
+            'aksi' => [
+                'akses' => 'Masuk portal santri/wali',
+                'izin_ajukan' => 'Ajukan izin pulang anak (wali)',
+                'transfer' => 'Konfirmasi transfer tagihan/tabungan/saldo (wali)',
+                'profil' => 'Perbarui profil kontak sendiri',
+            ],
+        ],
     ],
 
     /*
@@ -480,7 +510,8 @@ return [
                 'cuti.view', 'cuti.ajukan', 'cuti.kelola',
                 'notifikasi.*', 'pengumuman.*', 'pesan.*', 'tiket.*', 'surat.*', 'rapat.*', 'survei.*', 'evoting.*', 'buku_tamu.*',
                 'perpustakaan.view', 'sarpras.*', 'bel.*', 'alumni.*',
-                'kinerja.view', 'kinerja.tugas', 'mutu.view', 'mutu.kelola', 'mutu.dokumen', 'mutu.akreditasi'],
+                'kinerja.view', 'kinerja.tugas', 'mutu.view', 'mutu.kelola', 'mutu.dokumen', 'mutu.akreditasi',
+                'cms.*', 'spmb.*'],
         ],
         'mudir' => [
             'label' => 'Mudir / Pimpinan',
@@ -490,7 +521,8 @@ return [
             'izin' => ['*.view', 'unit.akses_semua', 'absensi_wajah.mandiri', 'absensi_wajah.putuskan', 'bk.kirim',
                 'keuangan.laporan', 'keuangan.persetujuan', 'keuangan.tutup_buku_setujui', 'pembatalan.setujui', 'anggaran.sahkan', 'cuti.setujui',
                 'surat.disposisi', 'rapat.kelola', 'pengumuman.publish', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
-                'kinerja.verifikasi', 'kinerja.supervisi', 'kinerja.pkg', 'mutu.kelola', 'mutu.akreditasi', 'mutu.evaluasi', 'mutu.analitik'],
+                'kinerja.verifikasi', 'kinerja.supervisi', 'kinerja.pkg', 'mutu.kelola', 'mutu.akreditasi', 'mutu.evaluasi', 'mutu.analitik',
+                'cms.terbit', 'spmb.tetapkan'],
         ],
         'wakil_kurikulum' => [
             'label' => 'Wakil Bidang Kurikulum',
@@ -523,7 +555,7 @@ return [
             'panel' => true,
             'istimewa' => true,
             'izin' => ['unit.view', 'kalender.view', 'santri.view', 'wali.view', 'absensi_wajah.mandiri', 'cuti.ajukan',
-                'pengumuman.*', 'pesan.*', 'survei.*', 'buku_tamu.*', 'alumni.*', 'surat.view', 'surat.masuk', 'surat.keluar', 'tiket.*', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
+                'pengumuman.*', 'pesan.*', 'survei.*', 'buku_tamu.*', 'alumni.*', 'surat.view', 'surat.masuk', 'surat.keluar', 'tiket.*', 'cms.*', 'spmb.view', 'spmb.verifikasi', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'ustadz' => [
             'label' => 'Ustadz',
@@ -603,14 +635,14 @@ return [
             'istilah' => 'santri',
             'panel' => false,
             'istimewa' => false,
-            'izin' => ['pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih', 'perpustakaan.view'],
+            'izin' => ['pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih', 'perpustakaan.view', 'portal.akses', 'portal.profil'],
         ],
         'wali_santri' => [
             'label' => 'Wali Santri',
             'istilah' => 'wali',
             'panel' => false,
             'istimewa' => false,
-            'izin' => ['koperasi.topup_ajukan', 'pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih'],
+            'izin' => ['koperasi.topup_ajukan', 'pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih', 'portal.akses', 'portal.izin_ajukan', 'portal.transfer', 'portal.profil'],
         ],
         'alumni' => [
             'label' => 'Alumni',

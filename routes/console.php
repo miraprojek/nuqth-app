@@ -12,6 +12,7 @@ use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Support\Notifikasi\PengirimOutbox;
 use App\Support\Notifikasi\WebPush;
+use App\Support\Publik\Demo\PembuatAsetDemo;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -103,3 +104,13 @@ Artisan::command('mutu:rapor-pondok', function () {
 })->purpose('Hitung ulang Rapor Pondok & simpan snapshot harian');
 
 Schedule::command('mutu:rapor-pondok')->dailyAt('05:00');
+
+// Fase 10: aset lokal Portal Publik (foto pemilik di resources/aset-publik/sumber/ atau ilustrasi GD sementara, awan, ikon PWA).
+Artisan::command('publik:aset-demo {--paksa : Buat ulang semua berkas walau sudah ada}', function () {
+    $pembuat = PembuatAsetDemo::bawaan();
+    $hasil = $pembuat->jalankan((bool) $this->option('paksa'));
+    foreach ($pembuat->log as $baris) {
+        $this->line('  '.$baris);
+    }
+    $this->info(count($hasil['foto']).' foto & '.count($hasil['awan']).' lapis awan siap di public/images/publik/.');
+})->purpose('Siapkan aset demo/cadangan Portal Publik (tanpa URL eksternal)');

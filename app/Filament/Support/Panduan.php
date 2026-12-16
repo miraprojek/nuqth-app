@@ -25,6 +25,7 @@ use App\Filament\Resources\BuktiTransfer\BuktiTransferResource;
 use App\Filament\Resources\DokumenResmi\DokumenResmiResource;
 use App\Filament\Resources\Evoting\EvotingResource;
 use App\Filament\Resources\GajiPeriode\GajiPeriodeResource;
+use App\Filament\Resources\GaleriPondok\GaleriPondokResource;
 use App\Filament\Resources\IzinSantri\IzinSantriResource;
 use App\Filament\Resources\JurnalMengajar\JurnalMengajarResource;
 use App\Filament\Resources\KartuRfid\KartuRfidResource;
@@ -68,6 +69,7 @@ final class Panduan
         SoalResource::class => ['judul' => 'Bank soal', 'view' => 'panduan.bank-soal'],
         UjianResource::class => ['judul' => 'Ujian & CBT', 'view' => 'panduan.ujian'],
         RaporKelas::class => ['judul' => 'Rapor & legger', 'view' => 'panduan.rapor-kelas'],
+        GaleriPondokResource::class => ['judul' => 'Galeri Pondok (foto publik)', 'view' => 'panduan.galeri-pondok'],
         SetoranHafalan::class => ['judul' => 'Setoran hafalan', 'view' => 'panduan.setoran-hafalan'],
         PresensiAsrama::class => ['judul' => 'Presensi asrama', 'view' => 'panduan.presensi-asrama'],
         PelanggaranResource::class => ['judul' => 'Pelanggaran & poin', 'view' => 'panduan.pelanggaran'],
