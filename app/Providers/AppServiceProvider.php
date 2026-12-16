@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Agent\ApprovalQueue;
 use App\Agent\NullApprovalQueue;
+use App\Checkers\PenandaKerja;
 use App\Models\PerangkatAbsen;
 use App\Models\User;
 use App\Policies\RolePolicy;
@@ -16,6 +17,7 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -32,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(Settings::class);
         $this->app->singleton(FeatureFlags::class);
+        // Memo hasil penanda kerja hanya sepanjang satu permintaan (badge sidebar dibaca berkali-kali).
+        $this->app->scoped(PenandaKerja::class);
 
         // Fase 12 mengganti ini dengan antrean persetujuan agent yang nyata.
         $this->app->bind(ApprovalQueue::class, NullApprovalQueue::class);
@@ -69,5 +73,9 @@ class AppServiceProvider extends ServiceProvider
                 $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
             }
         });
+
+        // Pemberitahuan ditandai dibaca/dihapus dari lonceng panel (bukan lewat Action) → lupakan penanda kerjanya.
+        DatabaseNotification::updated(fn () => app(PenandaKerja::class)->lupakan('pemberitahuan'));
+        DatabaseNotification::deleted(fn () => app(PenandaKerja::class)->lupakan('pemberitahuan'));
     }
 }

@@ -11,6 +11,7 @@ use App\Filament\Resources\PerpustakaanPinjam\Pages\ManagePerpustakaanPinjam;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\AksiKeuangan;
 use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\PenandaMenu;
 use App\Filament\Support\Pilihan;
 use App\Filament\Support\PilihanKeuangan;
 use App\Models\PerpustakaanPinjam;
@@ -36,6 +37,13 @@ use UnitEnum;
  */
 class PerpustakaanPinjamResource extends Resource
 {
+    use PenandaMenu;
+
+    protected static function kunciPenanda(): array
+    {
+        return ['buku_terlambat'];
+    }
+
     protected static ?string $model = PerpustakaanPinjam::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;

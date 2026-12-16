@@ -9,17 +9,20 @@ use App\Filament\Pages\Keuangan\KasirKoperasi;
 use App\Filament\Pages\Keuangan\LaporanKeuangan;
 use App\Filament\Pages\Keuangan\PapanKendaliKeuangan;
 use App\Filament\Pages\Keuangan\TutupBuku;
+use App\Filament\Pages\Mutu\RaporPondokPage;
 use App\Filament\Pages\Pembinaan\PresensiAsrama;
 use App\Filament\Pages\Pembinaan\SetoranHafalan;
 use App\Filament\Pages\Pesan as HalamanPesan;
 use App\Filament\Pages\PusatImpor;
 use App\Filament\Pages\RaporKelas;
+use App\Filament\Pages\Ringkasan;
 use App\Filament\Resources\AbsensiWajah\AbsensiWajahResource;
 use App\Filament\Resources\Alumni\AlumniResource;
 use App\Filament\Resources\Anggaran\AnggaranResource;
 use App\Filament\Resources\AsetTetap\AsetTetapResource;
 use App\Filament\Resources\BelProfil\BelProfilResource;
 use App\Filament\Resources\BuktiTransfer\BuktiTransferResource;
+use App\Filament\Resources\DokumenResmi\DokumenResmiResource;
 use App\Filament\Resources\Evoting\EvotingResource;
 use App\Filament\Resources\GajiPeriode\GajiPeriodeResource;
 use App\Filament\Resources\IzinSantri\IzinSantriResource;
@@ -34,6 +37,8 @@ use App\Filament\Resources\Pengumuman\PengumumanResource;
 use App\Filament\Resources\PerangkatAbsen\PerangkatAbsenResource;
 use App\Filament\Resources\PerpustakaanPinjam\PerpustakaanPinjamResource;
 use App\Filament\Resources\Soal\SoalResource;
+use App\Filament\Resources\Sop\SopResource;
+use App\Filament\Resources\Supervisi\SupervisiResource;
 use App\Filament\Resources\SuratKeluar\SuratKeluarResource;
 use App\Filament\Resources\Tagihan\TagihanResource;
 use App\Filament\Resources\Tiket\TiketResource;
@@ -90,6 +95,12 @@ final class Panduan
         EvotingResource::class => ['judul' => 'E-voting rahasia', 'view' => 'panduan.layanan-evoting'],
         NotifikasiJenisResource::class => ['judul' => 'Pengaturan notifikasi', 'view' => 'panduan.sistem-notifikasi'],
         AlumniResource::class => ['judul' => 'Alumni & tracer study', 'view' => 'panduan.layanan-alumni'],
+        // Fase 9 — Dasbor & Mutu
+        Ringkasan::class => ['judul' => 'Ringkasan & lampu kerja', 'view' => 'panduan.dasbor-ringkasan'],
+        RaporPondokPage::class => ['judul' => 'Rapor Pondok', 'view' => 'panduan.mutu-rapor-pondok'],
+        SupervisiResource::class => ['judul' => 'Supervisi akademik', 'view' => 'panduan.kinerja-supervisi'],
+        SopResource::class => ['judul' => 'SOP berversi', 'view' => 'panduan.mutu-sop'],
+        DokumenResmiResource::class => ['judul' => 'Dokumen resmi & pencarian', 'view' => 'panduan.mutu-dokumen'],
     ];
 
     /**

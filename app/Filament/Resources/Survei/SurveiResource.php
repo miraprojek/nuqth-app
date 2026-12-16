@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Survei;
 use App\Actions\Komunikasi\Survei\IsiSurvei;
 use App\Actions\Komunikasi\Survei\SimpanSurvei;
 use App\Actions\Komunikasi\Survei\UbahStatusSurvei;
+use App\Enums\KategoriSurveiMutu;
 use App\Enums\StatusLayanan;
 use App\Filament\Resources\Survei\Pages\ManageSurvei;
 use App\Filament\Support\Aksi;
@@ -74,6 +75,8 @@ class SurveiResource extends Resource
             CheckboxList::make('target_peran')->label('Responden (peran)')->options(fn (): array => Pilihan::peran())->columns(3)->required()->columnSpanFull(),
             Toggle::make('anonim')->label('Anonim (nama responden tidak disimpan)')->default(true),
             Select::make('unit_id')->label('Unit')->options(fn (): array => Pilihan::unit())->placeholder('Yayasan'),
+            Select::make('kategori_mutu')->label('Sumber Rapor Pondok')->options(KategoriSurveiMutu::class)->placeholder('Bukan survei mutu')
+                ->helperText('Pertanyaan skala 1–5 pada survei bertanda ini dihitung sebagai indikator Rapor Pondok.'),
             DatePicker::make('mulai')->label('Mulai')->native(false)->displayFormat('d/m/Y'),
             DatePicker::make('selesai')->label('Selesai')->native(false)->displayFormat('d/m/Y'),
             Repeater::make('pertanyaan')->label('Pertanyaan')->required()->minItems(1)->maxItems(50)->columnSpanFull()->reorderable()
@@ -119,6 +122,7 @@ class SurveiResource extends Resource
                 TextColumn::make('judul')->label('Survei')->searchable()->wrap()
                     ->description(fn (Survei $r): string => collect((array) ($r->target['peran'] ?? []))->map(fn (string $p): string => Pilihan::peran()[$p] ?? $p)->implode(', ')),
                 IconColumn::make('anonim')->label('Anonim')->boolean(),
+                TextColumn::make('kategori_mutu')->label('Bidang mutu')->badge()->color('gray')->placeholder('—')->toggleable(),
                 TextColumn::make('selesai')->label('Sampai')->date('d/m/Y')->placeholder('—'),
                 TextColumn::make('respon_count')->label('Respon')->extraAttributes(['class' => 'nq-angka'])->alignEnd(),
                 TextColumn::make('status')->label('Status')->badge(),

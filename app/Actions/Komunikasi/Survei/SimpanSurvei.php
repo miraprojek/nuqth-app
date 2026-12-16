@@ -7,6 +7,7 @@ use App\Actions\Concerns\CakupanUnit;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
+use App\Enums\KategoriSurveiMutu;
 use App\Enums\StatusLayanan;
 use App\Models\Survei;
 use App\Models\SurveiPertanyaan;
@@ -14,7 +15,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Pembuat survei: judul, target peran, anonim, rentang tanggal, dan daftar pertanyaan (pilihan tunggal, ganda,
- * skala 1–5, teks). Hanya draf yang dapat diubah. R1.
+ * skala 1–5, teks). Survei bertanda `kategori_mutu` menjadi sumber indikator Rapor Pondok (§8.2). Hanya draf yang dapat diubah. R1.
  */
 final class SimpanSurvei extends Action
 {
@@ -49,6 +50,7 @@ final class SimpanSurvei extends Action
             'target_peran' => ['required', 'array', 'min:1'],
             'target_peran.*' => ['string', Rule::in(array_keys((array) config('nuqth_izin.peran')))],
             'anonim' => ['required', 'boolean'],
+            'kategori_mutu' => ['nullable', Rule::enum(KategoriSurveiMutu::class)],
             'mulai' => ['nullable', 'date_format:Y-m-d'],
             'selesai' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:mulai'],
             'unit_id' => ['nullable', 'integer', 'exists:units,id'],
@@ -70,7 +72,7 @@ final class SimpanSurvei extends Action
         }
 
         $data = ['judul' => $input['judul'], 'deskripsi' => $input['deskripsi'] ?? null, 'target' => ['peran' => array_values($input['target_peran'])],
-            'anonim' => (bool) $input['anonim'], 'mulai' => $input['mulai'] ?? null, 'selesai' => $input['selesai'] ?? null, 'unit_id' => $input['unit_id'] ?? null];
+            'anonim' => (bool) $input['anonim'], 'kategori_mutu' => $input['kategori_mutu'] ?? null, 'mulai' => $input['mulai'] ?? null, 'selesai' => $input['selesai'] ?? null, 'unit_id' => $input['unit_id'] ?? null];
 
         if (isset($input['survei_id'])) {
             $s = Survei::query()->lockForUpdate()->findOrFail((int) $input['survei_id']);

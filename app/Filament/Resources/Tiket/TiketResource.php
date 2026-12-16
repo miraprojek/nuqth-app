@@ -10,6 +10,7 @@ use App\Enums\StatusLayanan;
 use App\Filament\Resources\Tiket\Pages\ManageTiket;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\PenandaMenu;
 use App\Filament\Support\Pilihan;
 use App\Models\Tiket;
 use BackedEnum;
@@ -35,6 +36,13 @@ use UnitEnum;
  */
 class TiketResource extends Resource
 {
+    use PenandaMenu;
+
+    protected static function kunciPenanda(): array
+    {
+        return ['tiket'];
+    }
+
     protected static ?string $model = Tiket::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLifebuoy;

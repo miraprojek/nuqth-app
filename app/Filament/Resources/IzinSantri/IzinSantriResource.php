@@ -11,6 +11,7 @@ use App\Filament\Resources\IzinSantri\Pages\CreateIzinSantri;
 use App\Filament\Resources\IzinSantri\Pages\ListIzinSantri;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\PenandaMenu;
 use App\Filament\Support\Pilihan;
 use App\Models\IzinSantri;
 use App\Models\Santri;
@@ -34,6 +35,13 @@ use UnitEnum;
 /** Surat izin keluar/pulang/sakit santri dan pencatatan keluar–kembali (SPEC §6.4). */
 class IzinSantriResource extends Resource
 {
+    use PenandaMenu;
+
+    protected static function kunciPenanda(): array
+    {
+        return ['izin_santri', 'izin_terlambat'];
+    }
+
     protected static ?string $model = IzinSantri::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowRightStartOnRectangle;
@@ -49,13 +57,6 @@ class IzinSantriResource extends Resource
     protected static ?string $slug = 'izin-santri';
 
     protected static ?int $navigationSort = 10;
-
-    public static function getNavigationBadge(): ?string
-    {
-        $n = IzinSantri::query()->where('status', StatusIzinSantri::Diajukan->value)->count();
-
-        return $n > 0 ? (string) $n : null;
-    }
 
     public static function form(Schema $schema): Schema
     {

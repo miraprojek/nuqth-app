@@ -1,0 +1,114 @@
+/*
+ * Dasbor Ringkasan, Rapor Pondok & Mutu (Fase 9 — SPEC §8, §15A).
+ * Zona Showcase ringan pada kartu skor (hierarki angka tegas + count-up Alpine `nqHitung`), Zona Operasional di sisanya.
+ * Semua angka tabular-nums; setiap status berwarna selalu disertai simbol + teks. Hormat prefers-reduced-motion.
+ */
+.nq-dasbor { display: flex; flex-direction: column; gap: 1.25rem; }
+.nq-seksi { display: flex; flex-direction: column; gap: 0.75rem; }
+.nq-bagian-kepala { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.nq-bagian-kepala h2 { font-size: 1rem; font-weight: 700; color: var(--nuqth-ink); }
+
+/* Yang Perlu Anda Kerjakan */
+.nq-kerja { display: flex; flex-direction: column; gap: 0.625rem; }
+.nq-kerja-daftar { display: flex; flex-direction: column; gap: 0.5rem; }
+.nq-kerja-item {
+    display: grid; grid-template-columns: auto 1fr auto auto; gap: 0.75rem; align-items: center;
+    background: var(--nuqth-surface); border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-card);
+    padding: 0.625rem 0.875rem; min-height: var(--nq-touch);
+    transition: border-color var(--nq-dur-1) var(--nq-ease), transform var(--nq-dur-1) var(--nq-ease);
+}
+.nq-kerja-item:hover { border-color: var(--nuqth-primary-bright); }
+.nq-kerja-merah { border-left: 4px solid var(--status-danger); }
+.nq-kerja-kuning { border-left: 4px solid var(--status-warn); }
+.nq-kerja-ai { border-left-color: var(--nuqth-gold); background: linear-gradient(90deg, var(--nuqth-gold-soft), var(--nuqth-surface) 40%); }
+.nq-kerja-judul { font-weight: 600; color: var(--nuqth-ink); }
+.nq-kerja-jumlah { font-size: 1.25rem; font-weight: 800; color: var(--nuqth-ink); font-variant-numeric: tabular-nums; text-align: right; min-width: 2.5rem; }
+@media (max-width: 640px) { .nq-kerja-item { grid-template-columns: 1fr auto; } }
+
+/* Skor Kesehatan Pondok — Zona Showcase */
+.nq-skor { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+.nq-skor-kiri { display: flex; flex-direction: column; gap: 0.25rem; }
+.nq-skor-label { font-size: 0.8125rem; font-weight: 600; color: var(--nuqth-ink-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.nq-skor-angka { font-size: 3rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; color: var(--nuqth-primary); font-variant-numeric: tabular-nums; display: inline-block; }
+.nq-skor-besar .nq-skor-angka { font-size: 4.5rem; }
+.nq-skor-dari { font-size: 1rem; font-weight: 600; color: var(--nuqth-ink-muted); margin-left: 0.25rem; }
+.nq-skor-baris { display: flex; align-items: baseline; }
+.nq-skor-angka-kosong { color: var(--nuqth-ink-muted); }
+.nq-skor-perbaikan .nq-skor-angka { color: var(--status-danger); }
+.nq-skor-penguatan .nq-skor-angka { color: var(--nuqth-ink); }
+.nq-skor-catatan { font-size: 0.875rem; color: var(--nuqth-ink-muted); max-width: 32rem; }
+.nq-skor-kanan { display: flex; flex-direction: column; align-items: flex-end; gap: 0.375rem; }
+.nq-skor-meta { font-size: 0.75rem; color: var(--nuqth-ink-muted); font-variant-numeric: tabular-nums; }
+.nq-skor-tautan { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+/* Kartu bidang */
+.nq-bidang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.75rem; }
+.nq-bidang-grid-rinci { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+.nq-bidang {
+    height: 100%; display: flex; flex-direction: column; gap: 0.5rem;
+    background: var(--nuqth-surface); border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-card); padding: 0.875rem 1rem;
+    border-top: 4px solid var(--nuqth-border);
+}
+.nq-bidang-baik { border-top-color: var(--status-ok); }
+.nq-bidang-penguatan { border-top-color: var(--status-warn); }
+.nq-bidang-perbaikan { border-top-color: var(--status-danger); }
+.nq-bidang header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+.nq-bidang h4 { font-size: 0.875rem; font-weight: 700; color: var(--nuqth-ink); }
+.nq-bidang-angka { font-size: 2rem; font-weight: 800; line-height: 1; color: var(--nuqth-ink); font-variant-numeric: tabular-nums; }
+.nq-bidang-angka small { font-size: 0.8125rem; font-weight: 600; color: var(--nuqth-ink-muted); margin-left: 0.125rem; }
+.nq-bidang-kosong { color: var(--nuqth-ink-muted); }
+.nq-bidang-ket { font-size: 0.8125rem; color: var(--nuqth-ink-muted); line-height: 1.45; }
+.nq-bidang-rinci { display: flex; flex-direction: column; gap: 0.375rem; margin-top: auto; padding-top: 0.5rem; border-top: 1px dashed var(--nuqth-border); }
+.nq-bidang-rinci dt { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--nuqth-ink-muted); }
+.nq-bidang-rinci dd { font-size: 0.8125rem; color: var(--nuqth-ink); margin: 0; }
+
+/* Kartu angka utama */
+.nq-kpi { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.75rem; }
+.nq-kpi-kartu {
+    display: flex; flex-direction: column; gap: 0.25rem;
+    background: var(--nuqth-surface); border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-card); padding: 0.875rem 1rem;
+}
+.nq-kpi-label { font-size: 0.8125rem; font-weight: 600; color: var(--nuqth-ink-muted); }
+.nq-kpi-angka { font-size: 1.75rem; font-weight: 800; line-height: 1.15; color: var(--nuqth-ink); font-variant-numeric: tabular-nums; }
+.nq-kpi-ket { font-size: 0.75rem; color: var(--nuqth-ink-muted); }
+.nq-kpi-unit { display: flex; flex-direction: column; gap: 0.25rem; }
+.nq-kpi-unit li { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.875rem; }
+.nq-kpi-unit strong { font-variant-numeric: tabular-nums; }
+
+/* Grafik batang (kehadiran 14 hari, tren skor) — tiap batang berlabel nilai + simbol */
+.nq-grafik { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(2.5rem, 1fr); gap: 0.375rem; align-items: end; overflow-x: auto; padding-bottom: 0.25rem; }
+.nq-grafik-hari { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; min-height: 10rem; justify-content: flex-end; }
+.nq-grafik-nilai { font-size: 0.6875rem; font-weight: 700; color: var(--nuqth-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nq-grafik-batang { width: 100%; max-width: 2rem; min-height: 2px; border-radius: 0.375rem 0.375rem 0 0; background: var(--nuqth-border); transition: height var(--nq-dur-3) var(--nq-ease); }
+.nq-grafik-hijau .nq-grafik-batang { background: var(--status-ok); }
+.nq-grafik-kuning .nq-grafik-batang { background: var(--status-warn); }
+.nq-grafik-merah .nq-grafik-batang { background: var(--status-danger); }
+.nq-grafik-tanggal { font-size: 0.6875rem; line-height: 1.2; color: var(--nuqth-ink-muted); text-align: center; }
+
+/* Antrean, survei, sesi, peran */
+.nq-dasbor-dua { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1.25rem; }
+.nq-dasbor-dua:empty { display: none; }
+.nq-antrean { display: flex; flex-direction: column; }
+.nq-antrean li + li { border-top: 1px solid var(--nuqth-border); }
+.nq-antrean a, .nq-antrean li > div { display: flex; flex-direction: column; padding: 0.5rem 0.25rem; border-radius: var(--nuqth-radius-control); transition: background-color var(--nq-dur-1) var(--nq-ease); }
+.nq-antrean a:hover { background: var(--nuqth-primary-soft); }
+.nq-antrean-judul { font-weight: 600; color: var(--nuqth-ink); }
+.nq-antrean small { font-size: 0.75rem; color: var(--nuqth-ink-muted); }
+.nq-sesi { display: flex; flex-direction: column; gap: 0.5rem; }
+.nq-sesi li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--nuqth-border); }
+.nq-sesi-jam { font-weight: 700; color: var(--nuqth-primary); min-width: 6.5rem; }
+.nq-peran-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.75rem; }
+.nq-peran-kartu { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-card); padding: 0.75rem 0.875rem; background: var(--nuqth-surface); }
+.nq-peran-kartu h4 { font-weight: 700; color: var(--nuqth-ink); }
+.nq-peran-kartu h4 small { font-weight: 500; color: var(--nuqth-ink-muted); margin-left: 0.25rem; }
+.nq-peran-kartu dl { width: 100%; display: flex; flex-direction: column; gap: 0.125rem; }
+.nq-peran-kartu dl div { display: flex; justify-content: space-between; font-size: 0.8125rem; }
+.nq-peran-kartu dt { color: var(--nuqth-ink-muted); }
+.nq-peran-kartu dd { font-weight: 700; margin: 0; font-variant-numeric: tabular-nums; }
+
+/* Lencana ringkas di tabel mutu/kinerja */
+.nq-mutu-skor { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+    .nq-kerja-item, .nq-grafik-batang, .nq-antrean a { transition: none; }
+}

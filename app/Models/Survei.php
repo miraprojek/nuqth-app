@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\KategoriSurveiMutu;
 use App\Enums\StatusLayanan;
 use App\Models\Concerns\HasPembuat;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $deskripsi
  * @property array<string, mixed> $target
  * @property bool $anonim
+ * @property KategoriSurveiMutu|null $kategori_mutu
  * @property Carbon|null $mulai
  * @property Carbon|null $selesai
  * @property StatusLayanan $status
@@ -32,12 +34,12 @@ class Survei extends Model
 
     protected $table = 'survei';
 
-    protected $fillable = ['unit_id', 'judul', 'deskripsi', 'target', 'anonim', 'mulai', 'selesai', 'status'];
+    protected $fillable = ['unit_id', 'judul', 'deskripsi', 'target', 'anonim', 'kategori_mutu', 'mulai', 'selesai', 'status'];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['target' => 'array', 'anonim' => 'boolean', 'mulai' => 'date', 'selesai' => 'date', 'status' => StatusLayanan::class];
+        return ['target' => 'array', 'anonim' => 'boolean', 'kategori_mutu' => KategoriSurveiMutu::class, 'mulai' => 'date', 'selesai' => 'date', 'status' => StatusLayanan::class];
     }
 
     /** @return HasMany<SurveiPertanyaan, $this> */

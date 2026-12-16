@@ -43,6 +43,30 @@ function daftarkan(Alpine) {
         },
     }));
 
+    // Count-up angka skor (Zona Showcase §15A.8, D-108): teks server sudah berisi angka akhir (aman tanpa JS & saat
+    // morphing Livewire); animasi hanya sekali saat elemen dibuat, dilewati bila prefers-reduced-motion.
+    Alpine.data('nqHitung', (target) => ({
+        init() {
+            const akhir = Number(target);
+            if (!Number.isFinite(akhir) || akhir <= 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                return;
+            }
+            const el = this.$el;
+            const durasi = 700;
+            const mulai = performance.now();
+            const langkah = (t) => {
+                const p = Math.min(1, (t - mulai) / durasi);
+                const e = 1 - Math.pow(1 - p, 3);
+                el.textContent = Math.round(akhir * e).toLocaleString('id-ID');
+                if (p < 1) {
+                    requestAnimationFrame(langkah);
+                }
+            };
+            el.textContent = '0';
+            requestAnimationFrame(langkah);
+        },
+    }));
+
     // Status jaringan bersama untuk tombol yang harus menunggu sinyal (mis. Simpan absen).
     Alpine.store('nqJaringan', {
         luring: !navigator.onLine,

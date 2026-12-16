@@ -13,6 +13,7 @@
 @import './akademik.css';
 @import './pembinaan.css';
 @import './keuangan.css';
+@import './mutu.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../app/Providers/Filament/**/*';

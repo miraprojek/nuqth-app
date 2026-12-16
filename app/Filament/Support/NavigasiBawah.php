@@ -7,9 +7,9 @@ use App\Filament\Pages\AbsenSaya;
 use App\Filament\Pages\AbsenWajahSaya;
 use App\Filament\Pages\DaftarWajah;
 use App\Filament\Pages\Pembinaan\SetoranHafalan;
+use App\Filament\Pages\Ringkasan;
 use App\Filament\Resources\JurnalMengajar\JurnalMengajarResource;
 use App\Models\User;
-use Filament\Pages\Dashboard;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -25,9 +25,9 @@ final class NavigasiBawah
     {
         $item = [[
             'label' => 'Ringkasan',
-            'url' => Dashboard::getUrl(),
+            'url' => Ringkasan::getUrl(),
             'ikon' => 'beranda',
-            'aktif' => request()->routeIs(Dashboard::getRouteName()),
+            'aktif' => request()->routeIs(Ringkasan::getRouteName()),
         ], [
             'label' => 'Absensi',
             'url' => AbsenSaya::getUrl(),

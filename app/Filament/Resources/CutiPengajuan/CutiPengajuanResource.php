@@ -9,6 +9,7 @@ use App\Enums\StatusDokumen;
 use App\Filament\Resources\CutiPengajuan\Pages\ManageCutiPengajuan;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\PenandaMenu;
 use App\Filament\Support\Pilihan;
 use App\Models\CutiJenis;
 use App\Models\CutiPengajuan;
@@ -33,6 +34,13 @@ use UnitEnum;
  */
 class CutiPengajuanResource extends Resource
 {
+    use PenandaMenu;
+
+    protected static function kunciPenanda(): array
+    {
+        return ['cuti'];
+    }
+
     protected static ?string $model = CutiPengajuan::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSun;

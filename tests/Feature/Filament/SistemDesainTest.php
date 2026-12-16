@@ -26,7 +26,7 @@ it('setiap menu berada di salah satu grup navigasi resmi', function () {
     Filament::setCurrentPanel($panel);
 
     $tanpaGrup = collect([...$panel->getPages(), ...$panel->getResources()])
-        ->reject(fn (string $kelas): bool => $kelas === Dashboard::class || ! $kelas::shouldRegisterNavigation())
+        ->reject(fn (string $kelas): bool => is_a($kelas, Dashboard::class, true) || ! $kelas::shouldRegisterNavigation())
         ->reject(fn (string $kelas): bool => $kelas::getNavigationGroup() instanceof GrupNavigasi)
         ->values()
         ->all();

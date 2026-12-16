@@ -11,6 +11,7 @@ use App\Filament\Resources\LaporanKerusakan\Pages\ManageLaporanKerusakan;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\AksiKeuangan;
 use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\PenandaMenu;
 use App\Filament\Support\Pilihan;
 use App\Filament\Support\PilihanKeuangan;
 use App\Models\LaporanKerusakan;
@@ -36,6 +37,13 @@ use UnitEnum;
  */
 class LaporanKerusakanResource extends Resource
 {
+    use PenandaMenu;
+
+    protected static function kunciPenanda(): array
+    {
+        return ['laporan_kerusakan'];
+    }
+
     protected static ?string $model = LaporanKerusakan::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedWrenchScrewdriver;
