@@ -19,6 +19,7 @@ use App\Mutu\RaporPondok;
 use App\Queries\Dasbor\RingkasanDasbor;
 use App\Queries\IdentitasPondok;
 use App\Support\Peran;
+use App\Support\Tur\RegistriTur;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Pages\Dashboard;
@@ -92,6 +93,7 @@ class Ringkasan extends Dashboard
             'urlKesiapan' => $rapor instanceof HasilRapor ? KesiapanData::getUrl() : null,
             'sapaan' => $this->sapaan($user),
             'agent' => $this->agentMenunggu($actor),
+            'tawaranTur' => RegistriTur::perluDitawarkan($user, 'admin'),
             // Pemegang pengaturan.update sudah melihat banner di semua halaman (render hook); pemegang view-saja melihatnya di sini.
             'identitasKurang' => $user->can('pengaturan.view') && ! $user->can('pengaturan.update') ? app(IdentitasPondok::class)->belumLengkap() : [],
         ];

@@ -4,7 +4,10 @@
 
 @section('isi')
     @php($r = $ringkas)
-    <section class="nq-portal-kartu nq-p-lebar" aria-labelledby="judul-ringkas">
+    @if ($tawaranTur ?? null)
+        <div class="nq-p-lebar"><x-nq.tawaran-tur :skenario="$tawaranTur" :judul="\App\Support\Tur\RegistriTur::semua()[$tawaranTur]['ringkas']" /></div>
+    @endif
+    <section class="nq-portal-kartu nq-p-lebar" aria-labelledby="judul-ringkas" data-nq-tur="portal-ringkas">
         <h1 id="judul-ringkas" class="nq-p-judul">Ringkasan {{ mb_strtolower(istilah('santri')) }}</h1>
         <dl class="nq-p-ringkas">
             <div>

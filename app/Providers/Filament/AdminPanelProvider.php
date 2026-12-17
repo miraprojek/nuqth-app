@@ -10,6 +10,7 @@ use App\Filament\Support\NavigasiBawah;
 use App\Filament\Support\Palet;
 use App\Filament\Support\Panduan;
 use App\Filament\Support\TabGrup;
+use App\Http\Controllers\Ai\PemanduDanTur;
 use App\Http\Controllers\CetakDokumen;
 use App\Http\Controllers\FotoBuktiAbsen;
 use App\Http\Controllers\NotifikasiPeramban;
@@ -94,6 +95,8 @@ class AdminPanelProvider extends PanelProvider
             // Komponen UI wajib (SPEC §15A.6) & gerak dua zona (§15A.8).
             ->renderHook(PanelsRenderHook::BODY_START, fn (): string => view('filament.banner-jaringan')->render())
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => NavigasiBawah::render())
+            // Slide-over Panduan · Pemandu AI · Tur + data skenario tur (Fase 12, D-129/D-130).
+            ->renderHook(PanelsRenderHook::BODY_END, fn (array $scopes): string => Panduan::lembar($scopes))
             ->renderHook(PanelsRenderHook::PAGE_HEADER_ACTIONS_AFTER, fn (array $scopes): string => Panduan::tombol($scopes))
             // Shell Light Fintech (D-113): tab pil grup di tengah topbar & pil "Panduan & Contoh" di sebelah pencarian.
             ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn (): string => TabGrup::render())
@@ -113,6 +116,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             // Dokumen PDF (kartu santri, buku induk, surat mutasi) — di dalam panel agar 2FA & cakupan berlaku.
             ->authenticatedRoutes(function (): void {
+                // Pemandu AI panel (Fase 12, D-130): JSON, R0, konteks halaman terenkripsi.
+                Route::post('pemandu', [PemanduDanTur::class, 'pemanduAdmin'])->middleware('throttle:12,1')->name('pemandu');
                 Route::get('cetak/kartu-santri', [CetakDokumen::class, 'kartu'])->name('cetak.kartu-santri');
                 Route::get('cetak/buku-induk/{santri}', [CetakDokumen::class, 'bukuInduk'])->name('cetak.buku-induk');
                 Route::get('cetak/surat-mutasi/{mutasi}', [CetakDokumen::class, 'suratMutasi'])->name('cetak.surat-mutasi');

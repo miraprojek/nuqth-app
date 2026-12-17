@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Ai\PemanduDanTur;
 use App\Http\Controllers\DokumentasiApiController;
 use App\Http\Controllers\HalamanAman;
 use App\Http\Controllers\KembaliDariMasukSebagai;
@@ -63,6 +64,14 @@ Route::middleware(AksesPortal::class)->prefix('portal')->group(function (): void
     Route::get('/tutor', [HalamanPortal::class, 'tutor'])->name('portal.tutor');
     Route::get('/profil', [HalamanPortal::class, 'profil'])->name('portal.profil');
     Route::post('/profil', [AksiPortal::class, 'profil'])->middleware('throttle:6,10')->name('portal.profil.simpan');
+    // Fase 12: Pemandu AI portal (D-130).
+    Route::post('/pemandu', [PemanduDanTur::class, 'pemanduPortal'])->middleware('throttle:12,1')->name('portal.pemandu');
+});
+
+// Tur Panduan Interaktif (Fase 12, D-129): progres per pengguna (R1, diri sendiri) — panel & portal.
+Route::middleware('auth')->group(function (): void {
+    Route::post('/tur/progres', [PemanduDanTur::class, 'progres'])->middleware('throttle:30,1')->name('tur.progres');
+    Route::post('/tur/nanti', [PemanduDanTur::class, 'nanti'])->middleware('throttle:30,1')->name('tur.nanti');
 });
 
 // Kembali dari "masuk sebagai" (SPEC §6.1, hanya Super Admin, tercatat di audit).

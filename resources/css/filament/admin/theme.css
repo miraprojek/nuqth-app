@@ -20,6 +20,7 @@
 @import './subhalaman.css';
 @import './operasional.css';
 @import './agent.css';
+@import '../../tur.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../app/Providers/Filament/**/*';

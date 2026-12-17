@@ -16,7 +16,7 @@
      ≥ 1024 px: konten melebar menjadi bento terang 2 kolom; kapsul tetap di bawah tengah. --}}
 <body class="nq-portal text-ink antialiased" data-nq-portal>
     <a href="#isi" class="nq-p-lewati">Lewati ke konten</a>
-    <header class="nq-portal-kepala">
+    <header class="nq-portal-kepala" data-nq-tur="portal-kepala">
         <div class="nq-portal-kepala-isi">
             <span class="nq-portal-merek">{{ pengaturan('pondok.nama') }}</span>
             @hasSection('kepala-aksi')
@@ -40,5 +40,6 @@
         @yield('content')
     </main>
     @yield('navbawah')
+    @yield('lembar')
 </body>
 </html>

@@ -267,7 +267,8 @@ it('memasang Panduan & Contoh di layar utama Fase 8', function () {
         expect(view("panduan.{$v}")->render())->toContain('nq-panduan-contoh');
     }
 
-    $this->get('/admin/layanan/surat-keluar')->assertOk()->assertSee('nq-panduan-tombol', false);
-    $this->get('/admin/sarpras/bel')->assertOk()->assertSee('nq-panduan-tombol', false);
-    $this->get('/admin/sarpras/suara-bel')->assertOk()->assertDontSee('nq-panduan-tombol', false);
+    $this->get('/admin/layanan/surat-keluar')->assertOk()->assertSee('nq-panduan-tab-panduan', false);
+    $this->get('/admin/sarpras/bel')->assertOk()->assertSee('nq-panduan-tab-panduan', false);
+    // D-130: slide-over (Pemandu AI · Tur) ada di semua halaman; tab Panduan hanya bila kontennya ada.
+    $this->get('/admin/sarpras/suara-bel')->assertOk()->assertSee('nq-panduan-tombol', false)->assertDontSee('nq-panduan-tab-panduan', false);
 });

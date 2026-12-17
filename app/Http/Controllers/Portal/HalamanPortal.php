@@ -12,6 +12,7 @@ use App\Queries\Portal\DataPortal;
 use App\Support\Dokumen\DokumenAkademik;
 use App\Support\Portal\KonteksPortal;
 use App\Support\Portal\MenuPortal;
+use App\Support\Tur\RegistriTur;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -34,6 +35,7 @@ final class HalamanPortal extends Controller
             'ringkas' => $s === null ? null : $this->data->ringkasan($s),
             'pengumuman' => $this->data->pengumuman($k->user, $s, 3),
             'akses' => MenuPortal::aksesCepat($k),
+            'tawaranTur' => RegistriTur::perluDitawarkan($k->user, 'portal'),
         ]);
     }
 
