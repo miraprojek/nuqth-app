@@ -189,6 +189,17 @@ return [
         // Dasbor & mutu (Fase 9, D-104…). Tenggat input nilai semester berjalan (Y-m-d); kosong = tanpa tenggat.
         'nilai.tenggat_input' => '',
         'kinerja.hari_jurnal' => 7, // jendela "jurnal mengajar kosong" (hari ke belakang)
+
+        // AI & agent (Fase 12, D-125…D-131). Kunci API TIDAK di sini (hanya .env → config/services.php).
+        'ai.urutan_penyedia' => '', // mis. "groq,openai,gemini,anthropic" (utama + maks. 3 cadangan); kosong = AI_URUTAN di .env
+        'ai.tutor_aktif' => true,
+        'ai.pemandu_aktif' => true,
+        'ai.kuota_tutor_harian' => 20, // pertanyaan per santri per hari; 0 = tanpa batas
+        'ai.kuota_pemandu_harian' => 30, // pertanyaan per pengguna per hari
+        'ai.kuota_bantuan_harian' => 0, // jawaban AI Pusat Bantuan (per pelapor)
+        'ai.anggaran_bulanan' => 500000, // rupiah estimasi biaya penyedia per bulan; 0 = tanpa batas
+        'ai.batas_per_menit' => 10, // pertanyaan per pengguna per menit
+        'agent.dihentikan' => false, // kill switch: semua token agent ditolak
     ],
 
     /*

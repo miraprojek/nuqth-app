@@ -10,26 +10,39 @@ final class Gemini implements PenyediaAi
 {
     public function __construct(private readonly string $kunci, private readonly string $model = 'gemini-2.0-flash', private readonly string $url = 'https://generativelanguage.googleapis.com/v1beta') {}
 
+    public function kode(): string
+    {
+        return 'gemini';
+    }
+
     public function nama(): string
     {
         return 'gemini:'.$this->model;
     }
 
-    public function jawab(string $sistem, string $pertanyaan): ?string
+    public function kirim(string $sistem, array $pesan, int $maksToken, string $fitur = 'umum'): HasilPenyedia
     {
+        $isi = array_map(fn (array $p): array => ['role' => $p['peran'] === 'asisten' ? 'model' : 'user', 'parts' => [['text' => $p['isi']]]], $pesan);
+
         try {
             $res = Http::timeout(30)->acceptJson()->withHeaders(['x-goog-api-key' => $this->kunci])
                 ->post(rtrim($this->url, '/')."/models/{$this->model}:generateContent", [
                     'systemInstruction' => ['parts' => [['text' => $sistem]]],
-                    'contents' => [['role' => 'user', 'parts' => [['text' => $pertanyaan]]]],
-                    'generationConfig' => ['temperature' => 0.2, 'maxOutputTokens' => 600],
+                    'contents' => $isi,
+                    'generationConfig' => ['temperature' => 0.2, 'maxOutputTokens' => $maksToken],
                 ]);
         } catch (ConnectionException) {
-            return null;
+            return HasilPenyedia::gagal(HasilPenyedia::JARINGAN);
         }
 
-        $teks = $res->successful() ? $res->json('candidates.0.content.parts.0.text') : null;
+        if (! $res->successful()) {
+            return HasilPenyedia::dariRespons($res);
+        }
 
-        return is_string($teks) && trim($teks) !== '' ? $teks : null;
+        $teks = $res->json('candidates.0.content.parts.0.text');
+
+        return is_string($teks) && trim($teks) !== ''
+            ? new HasilPenyedia($teks, (int) $res->json('usageMetadata.promptTokenCount', 0), (int) $res->json('usageMetadata.candidatesTokenCount', 0))
+            : HasilPenyedia::gagal(HasilPenyedia::SERVER);
     }
 }

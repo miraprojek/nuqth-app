@@ -16,7 +16,7 @@
 | UI v2 Sesi B (modul operasional, PDF, CBT/Portal) | SELESAI | 2026-12-16 | Lencana status satu simbol (D-115), halaman Jadwal/Kenaikan/Pusat Impor bento tanpa style inline (`operasional.css`), Kasir POS/Input Nilai/Absensi/Presensi/Tahfidz ke kartu bento & kontrol kapsul, grafik juz & mutu ikut D-114, palet cetak PDF (D-115), CBT kartu & tombol kapsul, kerangka Portal + kapsul (D-116). 670 test hijau, Pint & Larastan lolos. Branch `ui/agency-redesign-v2-sesi-b` (dari `main` `7d3dbbf`), belum di-push. |
 | 10 Portal, publik & PWA | SELESAI | 2026-12-17 | 703 test hijau (5.462 asersi), Pint & Larastan lolos, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Galeri Pondok & CMS (varian WebP GD, cache berversi), Portal Publik sinematik, SPMB end-to-end (CAPTCHA, berkas privat, kuota, daftar ulang → santri), Portal Santri & Wali (login email/HP, isolasi KonteksPortal, izin pulang, konfirmasi transfer tagihan/tabungan/saldo) + PWA cangkang. Branch `fase-10-portal-spmb`, 5 commit, belum di-push. D-117…D-119. |
 | 11 REST API & webhook | SELESAI | 2026-12-17 | 731 test (suite penuh: 729 lulus, 2 gagal lalu diperbaiki & lulus saat dijalankan ulang), Pint & Larastan lolos. `/api/v1` 46 endpoint dari satu Katalog (Sanctum PAT, izin = pemilik ∩ skop, RFC 9457, cursor, `Idempotency-Key`, `dry_run`), polling notifikasi n8n, 6 webhook HMAC dengan coba ulang & penjaga SSRF, OpenAPI 3.1 di `/docs/api` (khusus admin) + tes kontrak. Branch `fase-11-rest-api`, belum di-push. |
-| 12 MCP & AI Agent | BELUM | | |
+| 12 MCP & AI Agent | SEDANG DIKERJAKAN | 2026-12-17 | Branch `fase-12-ai-mcp` dari `main` `0c792c1` (merge PR #8). |
 | 13 Pengerasan & rilis | BELUM | | |
 
 ## Log sesi

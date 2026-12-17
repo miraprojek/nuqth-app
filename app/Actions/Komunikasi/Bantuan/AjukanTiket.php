@@ -69,7 +69,7 @@ final class AjukanTiket extends Action
             'prioritas' => $input['prioritas'] ?? 'sedang', 'status' => StatusLayanan::Baru,
         ]);
 
-        $jawaban = $this->ai->jawabBantuan($t->judul."\n".$t->isi, [$pelapor->name]);
+        $jawaban = $this->ai->jawabBantuan($t->judul."\n".$t->isi, [$pelapor->name], $pelapor->id);
         $t->forceFill(['ai_jawaban' => $jawaban->teks, 'ai_yakin' => $jawaban->yakin, 'ai_penyedia' => $jawaban->penyedia,
             'kb_artikel_id' => $jawaban->artikelId, 'status' => StatusLayanan::Dijawab])->save();
         TiketBalasan::query()->create(['tiket_id' => $t->id, 'user_id' => null, 'dari_ai' => true, 'isi' => $jawaban->teks]);

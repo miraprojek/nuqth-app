@@ -23,6 +23,7 @@ use App\Enums\Semester;
 use App\Enums\StatusKelasSantri;
 use App\Enums\StatusKepegawaian;
 use App\Enums\StatusSantri;
+use App\Integrations\Ai\PenyediaPalsu;
 use App\Models\Akun;
 use App\Models\Jadwal;
 use App\Models\JamPelajaran;
@@ -45,6 +46,7 @@ use Database\Seeders\PeranSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
@@ -59,7 +61,13 @@ pest()->extend(TestCase::class)->in('Unit');
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->in('Feature', 'Mcp');
+    ->in('Feature', 'Mcp', 'AgentEvals');
+
+/* Fase 12: suite AI & MCP 100% luring — setiap HTTP keluar yang tidak dipalsukan langsung gagal. */
+pest()->beforeEach(function () {
+    Http::preventStrayRequests();
+    PenyediaPalsu::reset();
+})->in('Mcp', 'Feature/Ai', 'AgentEvals');
 
 /*
 |--------------------------------------------------------------------------
@@ -509,4 +517,11 @@ function tokenUji(User $pemilik, ?array $skop = null, array $attr = []): string
     }
 
     return $baru->plainTextToken;
+}
+
+/** Nyalakan driver AI `fake` sebagai satu-satunya penyedia (Fase 12, luring). */
+function aiPalsu(): void
+{
+    config(['nuqth_ai.urutan_bawaan' => ['fake']]);
+    PenyediaPalsu::reset();
 }
