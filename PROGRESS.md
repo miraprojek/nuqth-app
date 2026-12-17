@@ -21,6 +21,14 @@
 
 ## Log sesi
 
+### 2026-12-17 — Pembaruan keamanan dependensi Composer
+**Selesai** (branch `chore/composer-security-audit` dari `main` `1021056` = merge PR #7 Fase 11, belum di-push). `composer audit` **sebelum: 34 advisori di 9 paket** (33 yang tercatat di Fase 11 + 1 advisori `symfony/http-kernel` baru, dilaporkan 2026-12-16) → **sesudah: 0 advisori**.
+- Semua advisori berasal dari dependensi **transitif**; ditutup dengan pembaruan terarah `composer update <paket> --with-all-dependencies` (hanya patch, `composer.json` tidak berubah, tanpa `audit.ignore`): `symfony/error-handler`, `html-sanitizer`, `http-foundation`, `http-kernel`, `mailer`, `mime`, `routing` v8.2.1 → v8.2.2; `guzzlehttp/guzzle` 8.7.0 → 8.8.1 (+ `guzzlehttp/psr7` 3.6.1 → 3.6.2); `nette/php-generator` v4.2.4 → v4.2.5. Hanya `composer.lock` yang berubah (10 paket).
+- `laravel/framework` 13.46.0, `filament/filament` 5.12.6, `livewire/livewire` 4.4.12 **tidak berubah**. `filament:upgrade` (jalan otomatis lewat `post-autoload-dump`) hanya menerbitkan ulang aset `public/` yang tidak dilacak git.
+- **Verifikasi**: `php artisan test --parallel` → **731 lulus** (5.926 asersi, ±34 menit di MySQL), `npm run build` lolos, Pint `--test` & Larastan lolos. Uji asap `php artisan serve`: `/` (200), `/admin` → `/admin/login` (200), `/portal/masuk` (200), `/docs/api` → login (sesuai desain, khusus `api.view`); konsol & log server bersih, tanpa deprecation. Tidak ada penyesuaian kode/konfigurasi, jadi tidak ada keputusan baru di DECISIONS.md.
+
+**Tertunda / catatan**: `composer outdated --direct` masih menunjukkan pembaruan yang tidak terkait advisori dan sengaja tidak ikut di sini: laravel/framework 13.48, laravel/pint 1.33, spatie/laravel-permission 8.6.5 (minor/patch), openspout 5.x (major).
+
 ### 2026-12-17 — Fase 11 REST API & webhook
 **Selesai** (branch `fase-11-rest-api` dari `fase-10-portal-spmb`, commit per milestone, belum di-push). **Test**: 731 (suite penuh 729 lulus; 2 kegagalan — `ArchTest` audit lewat `AuditLogger` dan ID santri di tes asap — diperbaiki lalu `tests/Unit/ArchTest` + `tests/Feature/Api` dijalankan ulang hijau). Baru: `Api/FondasiApiTest`, `Api/AsapEndpointTest`, `Api/TokenApiTest`, `Api/PollingNotifikasiTest`, `Api/WebhookTest`, `Api/KontrakOpenApiTest`, regresi tab SPMB di `Spmb/AlurSpmbTest`.
 - **Fondasi & token** (D-120, D-121): `laravel/sanctum` (Bearer saja, awalan `nqt_`), skop §13.4 → izin di `config/nuqth_skop.php`, `Actor::api()` dengan izin pemilik ∩ skop dan `api_token_id` di audit, middleware `api.token`/`skop`/`idempoten`, Problem Details RFC 9457 + jangkar dokumentasi, batas laju per token, cursor pagination (`per_page` 1–100 divalidasi), idempotensi 24 jam per token, `?dry_run=1`. Modul izin baru `api` (view/kelola/poll). Token dikelola di *Sistem › Token API* (buat — tampil sekali, perpanjang, cabut, cabut semua; R3, tidak untuk AI agent).
