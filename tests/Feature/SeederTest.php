@@ -3,7 +3,14 @@
 use App\Accounting\CoaBawaan;
 use App\Enums\StatusRapor;
 use App\Enums\StatusUjian;
+use App\Integrations\Ai\PenyediaPalsu;
 use App\Models\AbsensiWajah;
+use App\Models\AgentAksi;
+use App\Models\AgentLogSesi;
+use App\Models\AgentToken;
+use App\Models\AiPemakaian;
+use App\Models\AiTutorPesan;
+use App\Models\AiTutorSesi;
 use App\Models\Akun;
 use App\Models\AuditLog;
 use App\Models\Berita;
@@ -45,6 +52,7 @@ use App\Models\TahfidzCapaian;
 use App\Models\TahunAjaran;
 use App\Models\TempelRfid;
 use App\Models\Tugas;
+use App\Models\TurProgres;
 use App\Models\Ujian;
 use App\Models\UksKunjungan;
 use App\Models\Unit;
@@ -177,6 +185,18 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
         ->and(SpmbPendaftar::query()->distinct()->count('status'))->toBe(8)
         ->and(Wali::query()->whereHas('user', fn ($q) => $q->where('email', 'wali-santri@nuqth.test'))->sole()->santri()->count())->toBe(3)
         ->and(Santri::query()->whereHas('user', fn ($q) => $q->where('email', 'santri@nuqth.test'))->count())->toBe(1);
+
+    // Fase 12: token agent contoh, antrean R2 lewat pipeline nyata, log & pemakaian AI, riwayat AI Tutor, status tur.
+    expect(AgentToken::query()->where('nama', 'Asisten Tata Usaha')->count())->toBe(1)
+        ->and(AgentAksi::query()->where('status', AgentAksi::MENUNGGU)->count())->toBeGreaterThanOrEqual(1)
+        ->and(AgentAksi::query()->where('status', AgentAksi::DIEKSEKUSI)->count())->toBe(1)
+        ->and(AgentAksi::query()->where('status', AgentAksi::DITOLAK)->count())->toBe(1)
+        ->and(AgentLogSesi::query()->count())->toBe(30)
+        ->and(AiPemakaian::query()->where('created_at', '>=', now()->subDays(14))->count())->toBeGreaterThan(100)
+        ->and(AiTutorSesi::query()->count())->toBe(3)
+        ->and(AiTutorSesi::query()->where('ditandai', true)->count())->toBe(1)
+        ->and(AiTutorPesan::query()->where('isi', 'like', '%'.PenyediaPalsu::AYAT_CONTOH.'%')->exists())->toBeTrue()
+        ->and(TurProgres::query()->count())->toBe(1);
 });
 
 it('ProductionSeeder memasang bagan akun ISAK 35 bawaan beserta akun sistem, idempoten', function () {

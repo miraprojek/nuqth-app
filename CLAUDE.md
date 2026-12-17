@@ -27,6 +27,13 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - Panduan & Contoh: tambah view `resources/views/panduan/*.blade.php` lalu daftarkan di `App\Filament\Support\Panduan::PETA`; tombol "?" hanya muncul bila konten ada.
 - Animasi: Zona Operasional = CSS + Alpine `x-transition` (token `--nq-dur-1..3`); Zona Showcase = stagger CSS `[data-nq-muncul]` + modul `resources/js/showcase/` (`latar.js` Canvas 2D untuk `canvas[data-nq-latar]` dalam `wire:ignore`; `muncul.js` Motion mini + `inView` untuk `data-nq-tampak`/`data-nq-cincin`/`data-nq-grafik`), dimuat dinamis. Nilai akhir selalu dirender server. Lihat D-047…D-053, D-110…D-114.
 
+## AI Agent, Tur & Pemandu (Fase 12, D-125…D-131)
+- Tool MCP: `app/Mcp/Tools/<Domain>/*` turunan `AgentTool` (`$scope`, `$risk`), daftar di `PondokServer::TOOLS`; baca → `app/Queries/**`, tulis → `$this->jalankan(Action)` (ActionRunner). Teks pengguna → `untrusted_text`. R2 → `AntreanAgent`; R3 tidak pernah jadi tool. Skenario evaluasi: `tests/AgentEvals/*.md`.
+- AI apa pun lewat `AiGateway::obrolan(PermintaanAi)` (kuota, anggaran rupiah, FilterPii, sirkuit, `ai_pemakaian`); tes memakai `aiPalsu()` (driver `fake`, HTTP keluar diblokir).
+- Tur Interaktif: tandai elemen dengan `data-nq-tur="<kunci>"`, lalu tambahkan langkah di `App\Support\Tur\RegistriTur` (skenario per peran; target desktop/HP/`pilih`). Mesin: `resources/js/tur/mesin.js` (satu overlay, aman `livewire:navigated`). Progres: Action `CatatProgresTur`.
+- Pemandu AI: konteks dari `App\Support\Pemandu\PetaFitur` (hanya halaman yang `canAccess()`); tombol hanya dari kunci `[AKSI:buka|tur:<kunci>]` yang ada di peta pengguna. Slide-over Panduan (tab Panduan · Tanya Pemandu AI · Tur) dirender di semua halaman panel.
+- AI Tutor: `TanyaTutor` (santri pemilik akun saja), teks Arab jawaban lewat `TeksArab::segmen()` + `portal.tutor-teks`; pengawasan riwayat via `AksesTutor` + `BukaRiwayatTutor` (diaudit).
+
 ## Perintah
 - Test: php artisan test --parallel
 - Gaya: ./vendor/bin/pint && ./vendor/bin/phpstan analyse
