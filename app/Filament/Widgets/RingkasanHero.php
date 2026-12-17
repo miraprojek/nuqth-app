@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Filament\Pages\AbsenSaya;
+use App\Filament\Pages\Agent\AntreanPersetujuanAgent;
 use App\Filament\Pages\InputNilai;
 use App\Filament\Pages\KelasKosongPengganti;
 use App\Filament\Pages\Keuangan\PapanKendaliKeuangan;
@@ -60,6 +61,7 @@ class RingkasanHero extends Widget
             [! TagihanResource::canViewAny() && PapanKendaliKeuangan::canAccess(), fn (): string => PapanKendaliKeuangan::getUrl(), 'Keuangan', 'Papan Kendali', 'keuangan', false],
             [SantriResource::canViewAny(), fn (): string => SantriResource::getUrl('index'), 'Kesiswaan', 'Data '.$santri, 'santri', false],
             [LaporanKerusakanResource::canViewAny(), fn (): string => LaporanKerusakanResource::getUrl('index'), 'Sarpras', 'Laporan kerusakan', 'sarpras', false],
+            [AntreanPersetujuanAgent::canAccess(), fn (): string => AntreanPersetujuanAgent::getUrl(), 'AI Agent', 'Persetujuan & token', 'ai', true],
             [RaporPondokPage::canAccess(), fn (): string => RaporPondokPage::getUrl(), 'Rapor Mutu', '8 bidang kesehatan', 'mutu', true],
             // Cadangan bila ubin utama < 8.
             [IzinSantriResource::canViewAny(), fn (): string => IzinSantriResource::getUrl('index'), 'Izin', 'Keluar/masuk '.$santri, 'izin', false],

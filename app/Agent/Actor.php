@@ -29,6 +29,8 @@ readonly class Actor
         public ?int $perangkatId = null,
         public ?int $pesertaUjianId = null,
         public ?int $apiTokenId = null,
+        public ?int $agentAksiId = null,
+        public ?int $disetujuiOleh = null,
     ) {}
 
     /**
@@ -131,6 +133,16 @@ readonly class Actor
     public static function api(int $userId, int $tokenId, array $permissions, ?string $ip = null, ?string $userAgent = null): self
     {
         return new self(userId: $userId, channel: Channel::Api, permissions: $permissions, ip: $ip, userAgent: $userAgent, apiTokenId: $tokenId);
+    }
+
+    /**
+     * Salinan Actor agent untuk mengeksekusi aksi R2 yang sudah disetujui manusia (D-127).
+     * Hanya dibuat oleh `PutuskanAksiAgent`; RiskPolicy lalu mengizinkan eksekusi (kecuali R3).
+     */
+    public function untukAksiDisetujui(int $aksiId, int $penyetujuId): self
+    {
+        return new self($this->userId, $this->channel, $this->agentTokenId, $this->permissions, $this->maxDirectRisk, $this->ip,
+            $this->userAgent, $this->perangkatId, $this->pesertaUjianId, $this->apiTokenId, $aksiId, $penyetujuId);
     }
 
     public function isApi(): bool

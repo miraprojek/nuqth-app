@@ -31,6 +31,8 @@ final class AuditLogger
                 'perangkat_id' => $actor->perangkatId,
                 'peserta_ujian_id' => $actor->pesertaUjianId,
                 'api_token_id' => $actor->apiTokenId,
+                'agent_aksi_id' => $actor->agentAksiId,
+                'disetujui_oleh' => $actor->disetujuiOleh,
                 'input' => Masker::payload($input),
                 'warnings' => $result->warnings ?: null,
             ]),
@@ -57,5 +59,38 @@ final class AuditLogger
             'ip' => $actor->ip,
             'user_agent' => $actor->userAgent === null ? null : mb_substr($actor->userAgent, 0, 255),
         ]);
+    }
+
+    /** Baca satu baris audit sebagai salinan baca-saja (agent_undo). */
+    public function jejak(?int $id): ?JejakAudit
+    {
+        $a = $id === null ? null : AuditLog::query()->find($id);
+
+        return $a === null ? null : new JejakAudit(
+            id: $a->id,
+            action: (string) $a->action,
+            agentTokenId: $a->agent_token_id === null ? null : (int) $a->agent_token_id,
+            subjectId: $a->subject_id === null ? null : (int) $a->subject_id,
+            before: (array) ($a->before ?? []),
+            after: (array) ($a->after ?? []),
+            createdAt: $a->created_at,
+        );
+    }
+
+    /** Sudahkah baris audit ini diurungkan oleh aksi `$aksiUrung`? */
+    public function sudahDiurungkan(string $aksiUrung, int $auditId): bool
+    {
+        return AuditLog::query()->where('action', $aksiUrung)->where('meta->input->audit_log_id', $auditId)->exists();
+    }
+
+    /** ID baris audit terakhir milik token agent untuk aksi tertentu (dikembalikan tool MCP sebagai audit_log_id). */
+    public function terakhirOlehToken(?int $tokenId, string $aksi): ?int
+    {
+        if ($tokenId === null) {
+            return null;
+        }
+        $id = AuditLog::query()->where('agent_token_id', $tokenId)->where('action', $aksi)->max('id');
+
+        return is_numeric($id) ? (int) $id : null;
     }
 }

@@ -483,6 +483,22 @@ return [
                 'profil' => 'Perbarui profil kontak sendiri',
             ],
         ],
+        'agent' => [
+            'label' => 'AI Agent & MCP',
+            'aksi' => [
+                'view' => 'Lihat token, antrean persetujuan & log agent',
+                'kelola' => 'Buat/perpanjang/cabut token agent & hentikan semua agent',
+                'setujui' => 'Setujui/tolak aksi agent (R2)',
+            ],
+        ],
+        'ai' => [
+            'label' => 'Gerbang AI',
+            'aksi' => ['pantau' => 'Lihat pemakaian & biaya AI', 'atur' => 'Atur penyedia, kuota & anggaran AI'],
+        ],
+        'ai_tutor' => [
+            'label' => 'AI Tutor',
+            'aksi' => ['pakai' => 'Belajar dengan AI Tutor (santri)', 'lihat_riwayat' => 'Baca riwayat AI Tutor santri binaan'],
+        ],
     ],
 
     /*
@@ -519,7 +535,7 @@ return [
                 'notifikasi.*', 'pengumuman.*', 'pesan.*', 'tiket.*', 'surat.*', 'rapat.*', 'survei.*', 'evoting.*', 'buku_tamu.*',
                 'perpustakaan.view', 'sarpras.*', 'bel.*', 'alumni.*',
                 'kinerja.view', 'kinerja.tugas', 'mutu.view', 'mutu.kelola', 'mutu.dokumen', 'mutu.akreditasi',
-                'cms.*', 'spmb.*'],
+                'cms.*', 'spmb.*', 'agent.view', 'agent.setujui', 'ai.pantau', 'ai_tutor.lihat_riwayat'],
         ],
         'mudir' => [
             'label' => 'Mudir / Pimpinan',
@@ -530,7 +546,7 @@ return [
                 'keuangan.laporan', 'keuangan.persetujuan', 'keuangan.tutup_buku_setujui', 'pembatalan.setujui', 'anggaran.sahkan', 'cuti.setujui',
                 'surat.disposisi', 'rapat.kelola', 'pengumuman.publish', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
                 'kinerja.verifikasi', 'kinerja.supervisi', 'kinerja.pkg', 'mutu.kelola', 'mutu.akreditasi', 'mutu.evaluasi', 'mutu.analitik',
-                'cms.terbit', 'spmb.tetapkan'],
+                'cms.terbit', 'spmb.tetapkan', 'agent.setujui', 'ai.pantau', 'ai_tutor.lihat_riwayat'],
         ],
         'wakil_kurikulum' => [
             'label' => 'Wakil Bidang Kurikulum',
@@ -587,7 +603,7 @@ return [
                 'rapor.view', 'rapor.wali_kelas', 'rapor.cetak',
                 'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'tahfidz.cetak', 'bk.view', 'bk.catat', 'kesiswaan.view', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi', 'cuti.ajukan',
                 'pesan.grup', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
-                'kinerja.mandiri'],
+                'kinerja.mandiri', 'ai_tutor.lihat_riwayat'],
         ],
         'musyrif' => [
             'label' => 'Musyrif / Pembina Asrama',
@@ -596,7 +612,7 @@ return [
             'izin' => ['kalender.view', 'santri.view', 'wali.view',
                 'absensi.view', 'izin_santri.view', 'izin_santri.create', 'izin_santri.gerbang',
                 'absensi_wajah.mandiri', 'rfid.view', 'kedatangan.*', 'persetujuan_data.*',
-                'tahfidz.view', 'asrama.view', 'asrama.presensi', 'asrama.kejadian', 'bk.catat', 'kesiswaan.kebiasaan', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
+                'tahfidz.view', 'asrama.view', 'asrama.presensi', 'asrama.kejadian', 'bk.catat', 'kesiswaan.kebiasaan', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view', 'ai_tutor.lihat_riwayat'],
         ],
         'konselor' => [
             'label' => 'Konselor / BK',
@@ -618,7 +634,7 @@ return [
             'izin' => ['unit.view', 'unit.akses_semua', 'tahun_ajaran.view', 'kalender.view', 'santri.view', 'wali.view', 'pegawai.view', 'pegawai.lihat_rekening', 'absensi_wajah.mandiri',
                 'keuangan.view', 'keuangan.laporan', 'keuangan.akun', 'keuangan.jurnal', 'keuangan.tutup_buku', 'tagihan.*', 'pembayaran.*', 'kas.*', 'pembatalan.ajukan',
                 'gaji.*', 'cuti.view', 'cuti.ajukan', 'utang.*', 'aset.*', 'anggaran.view', 'anggaran.kelola', 'bos.*', 'pajak.*', 'tabungan.*', 'donasi.*',
-                'koperasi.view', 'koperasi.kelola', 'koperasi.topup_verifikasi', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
+                'koperasi.view', 'koperasi.kelola', 'koperasi.topup_verifikasi', 'agent.setujui', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'kasir_koperasi' => [
             'label' => 'Kasir Koperasi',
@@ -643,7 +659,7 @@ return [
             'istilah' => 'santri',
             'panel' => false,
             'istimewa' => false,
-            'izin' => ['pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih', 'perpustakaan.view', 'portal.akses', 'portal.profil'],
+            'izin' => ['pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih', 'perpustakaan.view', 'portal.akses', 'portal.profil', 'ai_tutor.pakai'],
         ],
         'wali_santri' => [
             'label' => 'Wali Santri',

@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Agent\Actor;
 use App\Agent\ActorContext;
+use App\Models\AgentToken;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -21,6 +22,23 @@ final class AksesUnit
      * @return list<int>|null
      */
     public static function ids(Actor $actor): ?array
+    {
+        $dasar = self::idsDasar($actor);
+
+        // Token agent boleh dibatasi ke sebagian unit penanggung jawabnya (D-125).
+        $batasToken = $actor->agentTokenId === null ? null : AgentToken::unitBatas($actor->agentTokenId);
+
+        if ($batasToken === null) {
+            return $dasar;
+        }
+
+        return $dasar === null ? $batasToken : array_values(array_intersect($dasar, $batasToken));
+    }
+
+    /**
+     * @return list<int>|null
+     */
+    private static function idsDasar(Actor $actor): ?array
     {
         if ($actor->isSystem() || $actor->can(self::IZIN_SEMUA)) {
             return null;

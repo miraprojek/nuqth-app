@@ -54,6 +54,15 @@ return [
     'cms:draft' => ['label' => 'Draf berita', 'grup' => 'Website', 'izin' => ['cms.kelola'], 'sensitif' => false],
     'sistem:read' => ['label' => 'Status sistem', 'grup' => 'Sistem', 'izin' => ['modul.view'], 'sensitif' => false],
 
+    // Fase 12 (D-126): skop pengajuan R2 untuk AI agent. Selalu masuk Antrean Persetujuan Agent; manusia yang mengeksekusi.
+    'santri:status' => ['label' => 'Ajukan ubah status santri (R2)', 'grup' => 'Santri', 'izin' => ['santri.view', 'santri.update'], 'sensitif' => false],
+    'spmb:decide' => ['label' => 'Ajukan keputusan SPMB (R2)', 'grup' => 'SPMB', 'izin' => ['spmb.view', 'spmb.verifikasi', 'spmb.tetapkan'], 'sensitif' => false],
+    'izin_santri:decide' => ['label' => 'Ajukan keputusan izin santri (R2)', 'grup' => 'Pembinaan', 'izin' => ['izin_santri.view', 'izin_santri.putuskan'], 'sensitif' => false],
+    'tagihan:issue' => ['label' => 'Ajukan terbit tagihan massal (R2)', 'grup' => 'Keuangan', 'izin' => ['tagihan.view', 'tagihan.kelola'], 'sensitif' => false],
+    'pembayaran:verify' => ['label' => 'Ajukan verifikasi bukti transfer (R2)', 'grup' => 'Keuangan', 'izin' => ['pembayaran.view', 'pembayaran.verifikasi'], 'sensitif' => false],
+    'pengumuman:publish' => ['label' => 'Ajukan terbit pengumuman (R2)', 'grup' => 'Komunikasi', 'izin' => ['pengumuman.view', 'pengumuman.publish'], 'sensitif' => false],
+    'agent:self' => ['label' => 'Pantau & batalkan aksi agent sendiri', 'grup' => 'Sistem', 'izin' => [], 'sensitif' => false],
+
     // Integrasi (bukan bagian §13.4; hanya REST API): polling notifikasi n8n.
     'notifikasi:poll' => ['label' => 'Ambil & laporkan notifikasi (n8n)', 'grup' => 'Integrasi', 'izin' => ['api.poll'], 'sensitif' => false],
 ];

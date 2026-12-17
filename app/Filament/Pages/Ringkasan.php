@@ -6,9 +6,11 @@ use App\Actions\Mutu\PerbaruiRaporPondok;
 use App\Agent\Actor;
 use App\Checkers\HasilKerja;
 use App\Checkers\PenandaKerja;
+use App\Filament\Pages\Agent\AntreanPersetujuanAgent;
 use App\Filament\Pages\Mutu\KesiapanData;
 use App\Filament\Pages\Mutu\RaporPondokPage;
 use App\Filament\Support\Aksi;
+use App\Models\AgentAksi;
 use App\Models\TahunAjaran;
 use App\Models\User;
 use App\Mutu\HasilRapor;
@@ -17,6 +19,7 @@ use App\Mutu\RaporPondok;
 use App\Queries\Dasbor\RingkasanDasbor;
 use App\Queries\IdentitasPondok;
 use App\Support\Peran;
+use App\Support\Tur\RegistriTur;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Pages\Dashboard;
@@ -89,8 +92,30 @@ class Ringkasan extends Dashboard
             'urlRapor' => $rapor instanceof HasilRapor ? RaporPondokPage::getUrl() : null,
             'urlKesiapan' => $rapor instanceof HasilRapor ? KesiapanData::getUrl() : null,
             'sapaan' => $this->sapaan($user),
+            'agent' => $this->agentMenunggu($actor),
+            'tawaranTur' => RegistriTur::perluDitawarkan($user, 'admin'),
             // Pemegang pengaturan.update sudah melihat banner di semua halaman (render hook); pemegang view-saja melihatnya di sini.
             'identitasKurang' => $user->can('pengaturan.view') && ! $user->can('pengaturan.update') ? app(IdentitasPondok::class)->belumLengkap() : [],
+        ];
+    }
+
+    /**
+     * Kartu "Persetujuan AI Agent" (Fase 12): hanya untuk pemegang agent.setujui; jumlah + 3 pengajuan teratas.
+     *
+     * @return array{jumlah: int, teratas: list<AgentAksi>, url: string}|null
+     */
+    private function agentMenunggu(Actor $actor): ?array
+    {
+        if (! $actor->can('agent.setujui') || ! AntreanPersetujuanAgent::canAccess()) {
+            return null;
+        }
+
+        $kueri = AgentAksi::query()->with('token')->dapatDiputuskan($actor);
+
+        return [
+            'jumlah' => (clone $kueri)->count(),
+            'teratas' => $kueri->orderBy('kedaluwarsa_pada')->limit(3)->get()->all(),
+            'url' => AntreanPersetujuanAgent::getUrl(),
         ];
     }
 

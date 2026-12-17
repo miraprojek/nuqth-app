@@ -94,7 +94,7 @@ it('santri melihat navigasi santri dengan AI Tutor di tengah bertinta Kuningan',
     $html = $this->actingAs($akun)->get('/portal')->assertOk()->assertSee('AI Tutor')->assertDontSee('nq-p-anak', false)->getContent();
     preg_match_all('/<a href="[^"]*"[^>]*>\s*<svg/', (string) strstr((string) $html, 'nq-portal-nav'), $m);
     expect($html)->toContain('nq-sorot');
-    $this->get('/portal/tutor')->assertOk()->assertSee('Segera hadir');
+    $this->get('/portal/tutor')->assertOk()->assertSee('data-nq-tutor-form', false)->assertDontSee('Segera hadir'); // Fase 12 M5
     $this->get('/portal/jadwal')->assertOk();
     $this->get('/portal/hafalan')->assertOk()->assertSee('dir="rtl"', false)->assertSee('lang="ar"', false);
 });

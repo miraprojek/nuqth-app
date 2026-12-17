@@ -32,6 +32,14 @@
         </section>
     @endcan
 
+    @if ($kunciTur = \App\Support\Tur\RegistriTur::utama($konteks->user, 'portal'))
+        <section class="nq-portal-kartu" aria-labelledby="judul-bantuan-profil">
+            <h2 id="judul-bantuan-profil" class="nq-p-judul">Bantuan</h2>
+            <p class="nq-p-redup">Ulangi pengenalan portal, atau tanya Pemandu dari tombol Bantuan di atas.</p>
+            <button type="button" class="nq-tur-mulai" data-nq-tur-mulai="{{ $kunciTur }}">Mulai Tur Interaktif</button>
+        </section>
+    @endif
+
     <section class="nq-portal-kartu">
         <form method="POST" action="{{ route('portal.keluar') }}">
             @csrf

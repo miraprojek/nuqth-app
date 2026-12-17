@@ -5,6 +5,8 @@
  */
 
 import { nqGridNilai } from './nilai';
+import { mesinTur } from '../tur/mesin.js';
+import { pasangPemandu } from '../pemandu.js';
 
 function daftarkan(Alpine) {
     // Lembar input nilai (Fase 4).
@@ -26,13 +28,28 @@ function daftarkan(Alpine) {
     }));
 
     // Slide-over "Panduan & Contoh" (§15A.6 butir 1).
-    Alpine.data('nqPanduan', () => ({
+    // Fase 12 (D-130): bertab Panduan · Tanya Pemandu AI · Tur; dirender di semua halaman.
+    Alpine.data('nqPanduan', (tabAwal = 'panduan') => ({
         terbuka: false,
         kembaliKe: null,
-        buka() {
+        tab: tabAwal,
+        buka(tab = null) {
             this.kembaliKe = document.activeElement;
+            if (tab) {
+                this.tab = tab;
+            }
             this.terbuka = true;
             this.$nextTick(() => this.$refs.panel?.focus());
+        },
+        pilih(tab) {
+            this.tab = tab;
+            if (tab === 'pemandu') {
+                this.$nextTick(() => this.$root.querySelector('[data-nq-pemandu-masukan]')?.focus());
+            }
+        },
+        mulaiTur(kunci) {
+            this.terbuka = false;
+            mesinTur().mulai(kunci, { pemicu: this.kembaliKe });
         },
         tutup() {
             if (!this.terbuka) {
@@ -74,6 +91,10 @@ function daftarkan(Alpine) {
     window.addEventListener('online', () => { Alpine.store('nqJaringan').luring = false; });
     window.addEventListener('offline', () => { Alpine.store('nqJaringan').luring = true; });
 }
+
+// Mesin tur (D-129): singleton, menyambung skenario setelah livewire:navigated. Pemandu AI (D-130): delegasi event.
+mesinTur();
+pasangPemandu();
 
 if (window.Alpine) {
     daftarkan(window.Alpine);
@@ -156,6 +177,11 @@ function selaraskanTabGrup() {
         a.classList.toggle('nq-aktif', cocok);
         if (cocok) {
             a.setAttribute('aria-current', 'page');
+            // Strip tab bisa digulir di laptop sempit (6 grup): pastikan pil aktif terlihat tanpa menggeser halaman.
+            const strip = a.parentElement;
+            if (strip && strip.scrollWidth > strip.clientWidth) {
+                strip.scrollLeft = Math.max(0, a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2);
+            }
         } else {
             a.removeAttribute('aria-current');
         }

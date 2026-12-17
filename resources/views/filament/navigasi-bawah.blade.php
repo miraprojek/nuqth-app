@@ -12,7 +12,7 @@
         'menu' => 'Menu lainnya',
     ];
 @endphp
-<nav class="nq-navbawah" aria-label="Navigasi utama HP">
+<nav class="nq-navbawah" aria-label="Navigasi utama HP" data-nq-tur="shell-navbawah">
     @foreach ($item as $i)
         @if ($i['jenis'] === 'tautan')
             <a href="{{ $i['url'] }}" wire:navigate @class(['nq-aktif' => $i['aktif']]) @if ($i['aktif']) aria-current="page" @endif>

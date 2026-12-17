@@ -11,6 +11,9 @@
         <testsuite name="Mcp">
             <directory>tests/Mcp</directory>
         </testsuite>
+        <testsuite name="AgentEvals">
+            <directory>tests/AgentEvals</directory>
+        </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>

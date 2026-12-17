@@ -3,60 +3,110 @@
 namespace App\Integrations\Ai;
 
 use App\Models\KbArtikel;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
- * Gerbang AI Pusat Bantuan (D-099). Alur: cari artikel KB paling cocok (skor tumpang-tindih kata) → bila penyedia
- * LLM diatur & sirkuit tertutup: kirim pertanyaan yang SUDAH disaring PII + kutipan KB → jawaban model; gagal 3×
- * berturut-turut membuka sirkuit 5 menit dan jatuh ke jawaban KB. Penanda yakin/tidak yakin: model wajib membuka
- * jawaban dengan [YAKIN]/[TIDAK_YAKIN]; jawaban KB yakin bila skor ≥ `bantuan.ambang_yakin`.
+ * Gerbang AI provider-agnostic (SPEC §6.5, §10.4, D-099, D-128).
+ *
+ * `obrolan()`: fitur aktif → kuota harian/anggaran/batas laju → slot serentak → PII disaring (`FilterPii`) → rantai penyedia
+ * 1 utama + ≤ 3 cadangan dengan pemutus sirkuit per penyedia → alias dipulihkan → pemakaian dicatat (`ai_pemakaian`).
+ * Bila tidak ada penyedia/semua gagal, status `luring` dan pemanggil memakai cadangan lokal (KB, pencocokan panduan).
+ *
+ * `jawabBantuan()` (Pusat Bantuan, Fase 8) tetap: artikel KB paling cocok + LLM opsional dengan penanda [YAKIN]/[TIDAK_YAKIN].
  */
 class AiGateway
 {
-    private const SIRKUIT = 'ai-gateway:gagal';
-
     private const KATA_UMUM = ['yang', 'dan', 'di', 'ke', 'dari', 'untuk', 'apa', 'bagaimana', 'cara', 'saya', 'ini', 'itu', 'dengan', 'atau',
         'ada', 'bisa', 'tidak', 'apakah', 'kapan', 'mohon', 'tolong', 'pak', 'bu', 'ustadz', 'anak', 'kami', 'kenapa', 'mengapa', 'sudah', 'belum', 'akan'];
 
-    public function penyedia(): ?PenyediaAi
-    {
-        $kunci = (string) config('services.ai.api_key');
-        $model = (string) config('services.ai.model');
-        $url = (string) config('services.ai.base_url');
+    /** Pengaturan aktif/nonaktif per fitur. */
+    private const SAKLAR = ['tutor' => 'ai.tutor_aktif', 'pemandu' => 'ai.pemandu_aktif'];
 
-        if ($kunci === '') {
-            return null;
+    public function __construct(
+        private readonly KuotaAi $kuota,
+        private readonly PemutusSirkuit $sirkuit,
+        private readonly PencatatPemakaian $pencatat,
+    ) {}
+
+    public function fiturAktif(string $fitur): bool
+    {
+        return ! isset(self::SAKLAR[$fitur]) || (bool) pengaturan(self::SAKLAR[$fitur], true);
+    }
+
+    public function obrolan(PermintaanAi $p): JawabanAi
+    {
+        if (! $this->fiturAktif($p->fitur)) {
+            return JawabanAi::tertahan('nonaktif', 'Fitur AI ini sedang dinonaktifkan oleh admin pondok.');
         }
 
-        return match (config('services.ai.driver')) {
-            'openai' => new OpenAiKompatibel($kunci, $model ?: 'gpt-4o-mini', $url ?: 'https://api.openai.com/v1'),
-            'anthropic' => new Anthropic($kunci, $model ?: 'claude-haiku-5-5', $url ?: 'https://api.anthropic.com'),
-            'gemini' => new Gemini($kunci, $model ?: 'gemini-2.0-flash', $url ?: 'https://generativelanguage.googleapis.com/v1beta'),
-            default => null,
-        };
+        $tahan = $this->kuota->periksa($p);
+
+        if ($tahan !== null) {
+            $this->pencatat->catat($p, $tahan);
+
+            return JawabanAi::tertahan($tahan, $tahan === 'kuota'
+                ? 'Kuota AI hari ini sudah habis. Silakan coba lagi besok.'
+                : 'Terlalu banyak pertanyaan dalam satu menit. Tunggu sebentar lalu coba lagi.');
+        }
+
+        $rantai = array_values(array_filter(PabrikPenyedia::rantai(), fn (PenyediaAi $py): bool => ! $this->sirkuit->terbuka($py->kode())));
+
+        if ($rantai === [] || ! $this->kuota->ambilSlot()) {
+            $this->pencatat->catat($p, 'cadangan_lokal');
+
+            return JawabanAi::tertahan('luring', '');
+        }
+
+        try {
+            return $this->kirimBerantai($p, $rantai);
+        } finally {
+            $this->kuota->lepasSlot();
+        }
+    }
+
+    /** @param  list<PenyediaAi>  $rantai */
+    private function kirimBerantai(PermintaanAi $p, array $rantai): JawabanAi
+    {
+        $filter = new FilterPii;
+        $sistem = $filter->samarkan($p->sistem, $p->namaDisamarkan);
+        $pesan = array_map(fn (array $m): array => ['peran' => $m['peran'], 'isi' => $filter->samarkan($m['isi'], $p->namaDisamarkan)], $p->pesan);
+        $maks = $p->maksToken ?? (int) config('nuqth_ai.maks_token_keluar', 700);
+
+        foreach ($rantai as $penyedia) {
+            $mulai = hrtime(true);
+            $hasil = $penyedia->kirim($sistem, $pesan, $maks, $p->fitur);
+            $durasi = (int) ((hrtime(true) - $mulai) / 1_000_000);
+
+            if ($hasil->berhasil()) {
+                $this->sirkuit->berhasil($penyedia->kode());
+                $masuk = $hasil->tokenMasuk ?: HasilPenyedia::kiraToken($sistem.json_encode($pesan));
+                $keluar = $hasil->tokenKeluar ?: HasilPenyedia::kiraToken((string) $hasil->teks);
+                $this->pencatat->catat($p, 'ok', $penyedia->nama(), $masuk, $keluar, $durasi);
+
+                return new JawabanAi($filter->pulihkan(trim((string) $hasil->teks)), true, $penyedia->nama(), tokenMasuk: $masuk, tokenKeluar: $keluar);
+            }
+
+            $this->sirkuit->gagal($penyedia->kode(), $hasil->galat);
+            $this->pencatat->catat($p, 'gagal', $penyedia->nama(), durasiMs: $durasi);
+        }
+
+        $this->pencatat->catat($p, 'cadangan_lokal');
+
+        return JawabanAi::tertahan('luring', '');
     }
 
     /** @param  list<string>  $namaDiketahui */
-    public function jawabBantuan(string $pertanyaan, array $namaDiketahui = []): JawabanAi
+    public function jawabBantuan(string $pertanyaan, array $namaDiketahui = [], ?int $userId = null): JawabanAi
     {
         [$artikel, $skor] = $this->cariArtikel($pertanyaan);
-        $penyedia = $this->penyedia();
 
-        if ($penyedia !== null && (int) Cache::get(self::SIRKUIT, 0) < 3) {
-            $filter = new FilterPii;
-            $aman = $filter->samarkan($pertanyaan, $namaDiketahui);
-            $teks = $penyedia->jawab($this->sistem($artikel), $aman);
+        $jawaban = $this->obrolan(new PermintaanAi('bantuan', $this->sistem($artikel), [['peran' => 'pengguna', 'isi' => $pertanyaan]], $userId, namaDisamarkan: $namaDiketahui, maksToken: 600));
 
-            if ($teks !== null) {
-                Cache::forget(self::SIRKUIT);
-                $yakin = str_starts_with(ltrim($teks), '[YAKIN]');
-                $bersih = trim((string) preg_replace('/^\s*\[(YAKIN|TIDAK_YAKIN)\]\s*/u', '', $teks));
+        if ($jawaban->ok()) {
+            $yakin = str_starts_with(ltrim($jawaban->teks), '[YAKIN]');
+            $bersih = trim((string) preg_replace('/^\s*\[(YAKIN|TIDAK_YAKIN)\]\s*/u', '', $jawaban->teks));
 
-                return new JawabanAi($filter->pulihkan($bersih), $yakin, $penyedia->nama(), $artikel?->id, $skor);
-            }
-
-            Cache::put(self::SIRKUIT, (int) Cache::get(self::SIRKUIT, 0) + 1, now()->addMinutes(5));
+            return new JawabanAi($bersih, $yakin, $jawaban->penyedia, $artikel?->id, $skor, tokenMasuk: $jawaban->tokenMasuk, tokenKeluar: $jawaban->tokenKeluar);
         }
 
         if ($artikel === null) {
@@ -81,11 +131,7 @@ class AiGateway
         $skorTerbaik = 0.0;
 
         KbArtikel::query()->where('terbit', true)->get(['id', 'judul', 'kategori', 'isi', 'kata_kunci'])->each(function (KbArtikel $a) use ($kata, &$terbaik, &$skorTerbaik): void {
-            $judul = self::kata($a->judul.' '.$a->kata_kunci);
-            $isi = self::kata($a->isi);
-            $cocokJudul = count(array_intersect($kata, $judul));
-            $cocokIsi = count(array_intersect($kata, $isi));
-            $skor = (2 * $cocokJudul + $cocokIsi) / (3 * count($kata));
+            $skor = self::skorKecocokan($kata, $a->judul.' '.$a->kata_kunci, $a->isi);
 
             if ($skor > $skorTerbaik) {
                 [$terbaik, $skorTerbaik] = [$a, $skor];
@@ -95,8 +141,25 @@ class AiGateway
         return [$terbaik, round($skorTerbaik, 3)];
     }
 
+    /**
+     * Skor tumpang-tindih kata 0..1: kata di judul berbobot 2, di isi berbobot 1 (dipakai KB, Pemandu, dan registri tur).
+     *
+     * @param  list<string>  $kata  hasil `kata()` atas pertanyaan
+     */
+    public static function skorKecocokan(array $kata, string $judul, string $isi = ''): float
+    {
+        if ($kata === []) {
+            return 0.0;
+        }
+
+        $cocokJudul = count(array_intersect($kata, self::kata($judul)));
+        $cocokIsi = count(array_intersect($kata, self::kata($isi)));
+
+        return (2 * $cocokJudul + $cocokIsi) / (3 * count($kata));
+    }
+
     /** @return list<string> */
-    private static function kata(string $teks): array
+    public static function kata(string $teks): array
     {
         $kata = preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($teks), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 

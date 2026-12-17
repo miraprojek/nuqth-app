@@ -1,12 +1,13 @@
 <?php
 
+use App\Http\Middleware\OtentikasiAgent;
+use App\Mcp\Servers\PondokServer;
+use Laravel\Mcp\Facades\Mcp;
+
 /*
-|--------------------------------------------------------------------------
-| Rute AI / MCP
-|--------------------------------------------------------------------------
-|
-| Server MCP (`Mcp::web('/mcp', PondokServer::class)` dan `Mcp::local(...)`)
-| didaftarkan di sini pada Fase 12 setelah paket laravel/mcp dipasang.
-| Lihat docs/SPEC.md §13 dan docs/AGENT.md.
-|
+| Server MCP untuk AI agent (Fase 12, SPEC §13.2). Otentikasi Bearer token agent; batas laju kasar per IP
+| (batas per token ada di AgentTool). Stdio: `php artisan mcp:start nuqth` dengan env NUQTH_AGENT_TOKEN.
 */
+Mcp::web('/mcp', PondokServer::class)->middleware([OtentikasiAgent::class, 'throttle:240,1']);
+
+Mcp::local('nuqth', PondokServer::class);

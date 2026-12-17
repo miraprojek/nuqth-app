@@ -4,7 +4,7 @@
          HP < 768 px: [data-nq-beranda] menjadi header gelap melengkung (sapaan, pil peran, skor besar, kapsul aksi),
          lalu Akses Cepat 4×2, kartu sorotan Rapor Mutu, dan "Yang Perlu Anda Kerjakan". Semua dari markup yang sama. --}}
     <div class="nq nq-dasbor nq-bento" data-nq-showcase>
-        <section class="nq-sapa" data-nq-beranda aria-labelledby="nq-sapa-nama" data-nq-muncul style="--i:0">
+        <section class="nq-sapa" data-nq-beranda aria-labelledby="nq-sapa-nama" data-nq-muncul style="--i:0" data-nq-tur="ringkasan-sapaan">
             <div class="nq-sapa-latar" wire:ignore aria-hidden="true"><canvas data-nq-latar data-nq-kepadatan="0.45"></canvas></div>
 
             <div class="nq-sapa-identitas">
@@ -54,6 +54,10 @@
             </div>
         </section>
 
+        @if ($tawaranTur)
+            <x-nq.tawaran-tur :skenario="$tawaranTur" :judul="\App\Support\Tur\RegistriTur::semua()[$tawaranTur]['ringkas']" />
+        @endif
+
         @livewire(\App\Filament\Widgets\RingkasanHero::class)
 
         {{-- Kartu sorotan gelap mini (HP saja): pintu masuk Rapor Mutu 8 bidang. --}}
@@ -81,7 +85,7 @@
 
         {{-- Yang Perlu Anda Kerjakan (§8.3): lampu bersimbol + teks, jumlah tabular, tautan langsung. --}}
         @if ($kerja !== [])
-            <section class="nq-kerja nq-ubin" aria-labelledby="judul-kerja" data-testid="kerja">
+            <section class="nq-kerja nq-ubin" aria-labelledby="judul-kerja" data-testid="kerja" data-nq-tur="ringkasan-kerja">
                 <header class="nq-bagian-kepala">
                     <h2 id="judul-kerja">Yang Perlu Anda Kerjakan</h2>
                     <x-nq.status :jenis="$lampuKerja->jenis()">{{ $adaKerja === [] ? 'Semua beres' : count($adaKerja).' antrean menunggu' }}</x-nq.status>
@@ -107,6 +111,34 @@
             </section>
         @endif
 
+        {{-- Fase 12: pengajuan R2 AI agent yang menunggu keputusan pengguna ini (D-127). --}}
+        @if ($agent !== null)
+            <section class="nq-kartu-agent nq-ubin" aria-labelledby="judul-agent" data-testid="kartu-agent" data-nq-tur="ringkasan-agent">
+                <header class="nq-bagian-kepala">
+                    <h2 id="judul-agent">Persetujuan AI Agent</h2>
+                    @if ($agent['jumlah'] > 0)
+                        <x-nq.risiko risiko="R2" />
+                    @else
+                        <x-nq.status jenis="ok">Tidak ada</x-nq.status>
+                    @endif
+                </header>
+                @if ($agent['jumlah'] === 0)
+                    <p class="nq-redup">Tidak ada tindakan agent yang menunggu persetujuan Anda.</p>
+                @else
+                    <p><strong class="nq-angka">{{ number_format($agent['jumlah'], 0, ',', '.') }}</strong> pengajuan menunggu keputusan Anda.</p>
+                    <ul>
+                        @foreach ($agent['teratas'] as $a)
+                            <li wire:key="agent-{{ $a->id }}">
+                                <span>{{ $a->ringkasan }}</span>
+                                <small class="nq-redup nq-angka">{{ (int) now()->diffInHours($a->kedaluwarsa_pada, true) }} jam lagi</small>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+                <div><x-filament::button tag="a" :href="$agent['url']" size="sm" icon="heroicon-m-arrow-right" icon-position="after">Tinjau antrean</x-filament::button></div>
+            </section>
+        @endif
+
         {{-- 8 bidang Rapor Pondok: muncul bertahap saat terlihat (Motion inView). --}}
         @if ($rapor)
             <section class="nq-seksi nq-bento-penuh nq-bento-bidang" aria-labelledby="judul-bidang">
@@ -121,7 +153,7 @@
 
         {{-- Kartu angka utama: kartu pertama = satu-satunya KPI unggulan (--nq-sorot); sisanya putih. --}}
         @if ($data['kartu'] !== [])
-            <section class="nq-kpi nq-bento-kpi" aria-label="Angka utama" data-testid="kartu-angka">
+            <section class="nq-kpi nq-bento-kpi" aria-label="Angka utama" data-testid="kartu-angka" data-nq-tur="ringkasan-kpi">
                 @foreach ($data['kartu'] as $k)
                     <div class="nq-kpi-kartu" wire:key="kpi-{{ $k['kunci'] }}">
                         <span class="nq-kpi-label">{{ $k['label'] }}</span>

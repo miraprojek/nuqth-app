@@ -23,6 +23,9 @@ use App\Enums\Semester;
 use App\Enums\StatusKelasSantri;
 use App\Enums\StatusKepegawaian;
 use App\Enums\StatusSantri;
+use App\Integrations\Ai\PenyediaPalsu;
+use App\Mcp\AgentKonteks;
+use App\Models\AgentToken;
 use App\Models\Akun;
 use App\Models\Jadwal;
 use App\Models\JamPelajaran;
@@ -45,6 +48,8 @@ use Database\Seeders\PeranSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Laravel\Mcp\Server\Testing\TestResponse as McpTestResponse;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
@@ -59,7 +64,14 @@ pest()->extend(TestCase::class)->in('Unit');
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->in('Feature', 'Mcp');
+    ->in('Feature', 'Mcp', 'AgentEvals');
+
+/* Fase 12: suite AI & MCP 100% luring — setiap HTTP keluar yang tidak dipalsukan langsung gagal. */
+pest()->beforeEach(function () {
+    Http::preventStrayRequests();
+    PenyediaPalsu::reset();
+    AgentKonteks::lupakan();
+})->in('Mcp', 'Feature/Ai', 'AgentEvals');
 
 /*
 |--------------------------------------------------------------------------
@@ -509,4 +521,49 @@ function tokenUji(User $pemilik, ?array $skop = null, array $attr = []): string
     }
 
     return $baru->plainTextToken;
+}
+
+/** Nyalakan driver AI `fake` sebagai satu-satunya penyedia (Fase 12, luring). */
+function aiPalsu(): void
+{
+    config(['nuqth_ai.urutan_bawaan' => ['fake']]);
+    PenyediaPalsu::reset();
+}
+
+/**
+ * Token agent MCP uji (Fase 12). Mengembalikan [model, nilai polos `nqa_…`].
+ *
+ * @param  list<string>  $skop
+ * @param  array<string, mixed>  $attr
+ * @return array{0: AgentToken, 1: string}
+ */
+function tokenAgent(User $pj, array $skop, array $attr = []): array
+{
+    $polos = AgentToken::buatNilai();
+    $token = AgentToken::query()->create([
+        'nama' => 'Agent Uji', 'token_hash' => AgentToken::hash($polos), 'awalan' => substr($polos, 0, 10), 'penanggung_jawab_id' => $pj->id,
+        'skop' => $skop, 'risiko_maks' => 'R1', 'kuota_panggilan_harian' => 500, 'kuota_tulis_harian' => 50, 'kedaluwarsa_pada' => now()->addDays(30),
+        ...$attr,
+    ]);
+
+    return [$token, $polos];
+}
+
+/** Pasang konteks token agent untuk uji `PondokServer::tool()` (middleware HTTP tidak berjalan di sana). */
+function sebagaiAgent(AgentToken $token): AgentKonteks
+{
+    $konteks = AgentKonteks::dariToken($token->fresh() ?? $token, '127.0.0.1');
+    AgentKonteks::pasang($konteks);
+
+    return $konteks;
+}
+
+/**
+ * Structured content hasil tool MCP (format §13.8).
+ *
+ * @return array<string, mixed>
+ */
+function hasilMcp(McpTestResponse $r): array
+{
+    return (fn (): array => $this->structuredContent() ?? [])->call($r);
 }

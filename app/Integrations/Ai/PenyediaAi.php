@@ -2,10 +2,17 @@
 
 namespace App\Integrations\Ai;
 
-/** Penyedia model bahasa. Mengembalikan null bila gagal (gateway beralih ke cadangan/KB). */
+/** Penyedia model bahasa (D-128). Tidak pernah melempar exception: kegagalan dikembalikan sebagai HasilPenyedia::gagal(). */
 interface PenyediaAi
 {
+    /** Kode penyedia, mis. `openai`. */
+    public function kode(): string;
+
+    /** Kode + model, mis. `openai:gpt-4o-mini`. */
     public function nama(): string;
 
-    public function jawab(string $sistem, string $pertanyaan): ?string;
+    /**
+     * @param  list<array{peran: string, isi: string}>  $pesan  riwayat (peran `pengguna`|`asisten`), pesan terakhir = pertanyaan
+     */
+    public function kirim(string $sistem, array $pesan, int $maksToken, string $fitur = 'umum'): HasilPenyedia;
 }

@@ -3,8 +3,8 @@
 namespace App\Providers;
 
 use App\Agent\Actor;
+use App\Agent\AntreanAgent;
 use App\Agent\ApprovalQueue;
-use App\Agent\NullApprovalQueue;
 use App\Checkers\PenandaKerja;
 use App\Models\PerangkatAbsen;
 use App\Models\TokenApi;
@@ -40,8 +40,8 @@ class AppServiceProvider extends ServiceProvider
         // Memo hasil penanda kerja hanya sepanjang satu permintaan (badge sidebar dibaca berkali-kali).
         $this->app->scoped(PenandaKerja::class);
 
-        // Fase 12 mengganti ini dengan antrean persetujuan agent yang nyata.
-        $this->app->bind(ApprovalQueue::class, NullApprovalQueue::class);
+        // Antrean persetujuan R2 untuk AI agent (Fase 12, D-127).
+        $this->app->bind(ApprovalQueue::class, AntreanAgent::class);
     }
 
     /**

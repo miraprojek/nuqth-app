@@ -67,7 +67,7 @@ it('tidak menampilkan tab grup yang tidak punya menu boleh diakses (ustadz tanpa
     expect(collect(TabGrup::daftar())->pluck('grup')->first())->toBe('Ringkasan');
 });
 
-it('menampilkan tombol Panduan & Contoh di Absen Kelas (terhubung ke pil topbar), dan tidak di halaman tanpa konten panduan', function () {
+it('menampilkan tombol Panduan & Contoh di Absen Kelas (terhubung ke pil topbar); halaman tanpa konten tetap punya Pemandu & Tur tanpa tab Panduan', function () {
     hariUji();
     $k = kelasAbsen(2);
     masukSebagai($k['ustadz']->user);
@@ -79,7 +79,9 @@ it('menampilkan tombol Panduan & Contoh di Absen Kelas (terhubung ke pil topbar)
         ->assertSee('nq-panduan-pil', false)
         ->assertSee('Tandai Semua Hadir');
 
-    $this->get('/admin/rekap-bolos')->assertOk()->assertDontSee('nq-panduan-tombol', false)->assertDontSee('data-nq-panduan', false);
+    // Fase 12 (D-130): slide-over selalu ada (Tanya Pemandu AI · Tur); tab Panduan hanya bila kontennya ada.
+    $this->get('/admin/rekap-bolos')->assertOk()->assertSee('data-nq-panduan', false)->assertSee('Tanya Pemandu AI')
+        ->assertDontSee('nq-panduan-tab-panduan', false);
 });
 
 it('menampilkan navigasi bawah untuk ustadz, tetapi tidak di layar fokus Absen Kelas', function () {

@@ -4,6 +4,8 @@ namespace App\Filament\Support;
 
 use App\Filament\Pages\AbsenKelas;
 use App\Filament\Pages\AbsenSaya;
+use App\Filament\Pages\Agent\AntreanPersetujuanAgent;
+use App\Filament\Pages\Agent\PemakaianAi;
 use App\Filament\Pages\InputNilai;
 use App\Filament\Pages\Keuangan\KasirKoperasi;
 use App\Filament\Pages\Keuangan\LaporanKeuangan;
@@ -47,11 +49,19 @@ use App\Filament\Resources\SuratKeluar\SuratKeluarResource;
 use App\Filament\Resources\Tagihan\TagihanResource;
 use App\Filament\Resources\Tiket\TiketResource;
 use App\Filament\Resources\TitipanMutasi\TitipanMutasiResource;
+use App\Filament\Resources\TokenAgent\TokenAgentResource;
 use App\Filament\Resources\TokenApi\TokenApiResource;
 use App\Filament\Resources\Ujian\UjianResource;
 use App\Filament\Resources\UksKunjungan\UksKunjunganResource;
 use App\Filament\Resources\WebhookLangganan\WebhookLanggananResource;
+use App\Integrations\Ai\AiGateway;
+use App\Models\TurProgres;
+use App\Models\User;
+use App\Support\Tur\RegistriTur;
+use Filament\Pages\Page;
+use Filament\Resources\Resource;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Crypt;
 
 /**
  * Tombol "Panduan & Contoh" per halaman (SPEC §15A.6 butir 1).
@@ -114,6 +124,10 @@ final class Panduan
         // Fase 11 — REST API & webhook
         TokenApiResource::class => ['judul' => 'Token API', 'view' => 'panduan.sistem-token-api'],
         WebhookLanggananResource::class => ['judul' => 'Webhook keluar', 'view' => 'panduan.sistem-webhook'],
+        // Fase 12 — AI Agent & MCP
+        TokenAgentResource::class => ['judul' => 'Token AI agent', 'view' => 'panduan.sistem-agent-token'],
+        AntreanPersetujuanAgent::class => ['judul' => 'Antrean persetujuan agent', 'view' => 'panduan.sistem-agent-antrean'],
+        PemakaianAi::class => ['judul' => 'Pemakaian & pengaturan AI', 'view' => 'panduan.sistem-ai-pemakaian'],
     ];
 
     /**
@@ -131,18 +145,75 @@ final class Panduan
         return null;
     }
 
-    /** @param  array<string>  $scopes */
+    /**
+     * Tombol "?" kepala halaman (HP). Tampil di semua halaman sejak Fase 12: slide-over selalu punya tab Pemandu AI & Tur.
+     *
+     * @param  array<string>  $scopes
+     */
     public static function tombol(array $scopes): string
     {
-        $panduan = self::untuk($scopes);
-
-        if ($panduan === null) {
+        if (! auth()->user() instanceof User) {
             return '';
         }
 
         /** @var View $view */
-        $view = view('filament.panduan.tombol', $panduan);
+        $view = view('filament.panduan.tombol', ['judul' => self::untuk($scopes)['judul'] ?? self::judulHalaman($scopes)]);
 
         return $view->render();
+    }
+
+    /**
+     * Slide-over bertab + data tur (BODY_END, D-129/D-130). Tab Panduan hanya bila halaman punya konten.
+     *
+     * @param  array<string>  $scopes
+     */
+    public static function lembar(array $scopes): string
+    {
+        $user = auth()->user();
+
+        if (! $user instanceof User) {
+            return '';
+        }
+
+        $panduan = self::untuk($scopes);
+        $halaman = self::judulHalaman($scopes);
+        $tur = RegistriTur::untuk($user, 'admin');
+
+        /** @var View $view */
+        $view = view('filament.panduan.lembar', [
+            'panduan' => $panduan,
+            'judul' => $panduan['judul'] ?? $halaman,
+            'konteks' => Crypt::encryptString($halaman),
+            'urlPemandu' => route('filament.admin.pemandu'),
+            'pemanduAktif' => app(AiGateway::class)->fiturAktif('pemandu'),
+            'saran' => self::saran($user),
+            'tur' => $tur,
+            'progres' => TurProgres::query()->where('user_id', $user->id)->whereIn('skenario', array_keys($tur))->pluck('status', 'skenario')->all(),
+        ]);
+
+        return $view->render().RegistriTur::skrip($user, 'admin');
+    }
+
+    /** @param  array<string>  $scopes */
+    private static function judulHalaman(array $scopes): string
+    {
+        foreach ($scopes as $scope) {
+            if (is_subclass_of($scope, Page::class) || is_subclass_of($scope, Resource::class)) {
+                return (string) $scope::getNavigationLabel();
+            }
+        }
+
+        return 'Halaman ini';
+    }
+
+    /** @return list<string> contoh pertanyaan sesuai izin */
+    private static function saran(User $user): array
+    {
+        return array_values(array_filter([
+            $user->can('absensi.catat_sesi') ? 'Di mana saya mengabsen kelas?' : null,
+            $user->can('tagihan.view') ? 'Bagaimana melihat tunggakan per kelas?' : null,
+            $user->can('agent.setujui') ? 'Di mana menyetujui tindakan AI agent?' : null,
+            'Bagaimana mengganti kata sandi saya?',
+        ]));
     }
 }

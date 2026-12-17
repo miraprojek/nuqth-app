@@ -2,7 +2,7 @@
      Ikon dari App\Filament\Support\IkonGaris (dipakai juga kapsul navigasi bawah). --}}
 <x-filament-widgets::widget class="nq-hero-widget">
     @if ($pintasan = $this->pintasan())
-        <nav class="nq-akses" aria-label="Akses cepat" data-nq-muncul style="--i:2">
+        <nav class="nq-akses" aria-label="Akses cepat" data-nq-muncul style="--i:2" data-nq-tur="ringkasan-akses">
             <header class="nq-akses-kepala"><h2 class="nq-label-kapital">Akses cepat</h2></header>
             <ul class="nq-akses-grid">
                 @foreach ($pintasan as $p)

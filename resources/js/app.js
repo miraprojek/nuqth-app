@@ -10,3 +10,11 @@ if (document.querySelector('canvas[data-nq-latar]')) {
 if (document.querySelector('[data-nq-portal]')) {
     import('./portal.js').then(({ pasangPortal }) => pasangPortal()).catch(() => {});
 }
+
+/* Fase 12 (D-129…D-131): Tur Interaktif + lembar Bantuan (Pemandu AI) + AI Tutor di portal — dimuat bila datanya ada. */
+if (document.getElementById('nq-tur-data')) {
+    import('./tur/mesin.js').then(({ mesinTur }) => mesinTur()).catch(() => {});
+}
+if (document.querySelector('[data-nq-bantuan]') || document.querySelector('[data-nq-tutor]')) {
+    import('./portal-ai.js').then(({ pasangPortalAi }) => pasangPortalAi()).catch(() => {});
+}
