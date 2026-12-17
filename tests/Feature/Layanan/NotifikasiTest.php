@@ -27,16 +27,16 @@ function outboxWa(): Builder
     return NotifikasiOutbox::query()->where('kanal', KanalNotifikasi::WhatsApp->value);
 }
 
-it('ProductionSeeder memasang 18 jenis notifikasi bawaan secara idempoten', function () {
-    expect(JenisBawaan::kode())->toHaveCount(18);
+it('ProductionSeeder memasang 19 jenis notifikasi bawaan secara idempoten', function () {
+    expect(JenisBawaan::kode())->toHaveCount(19);
 
     $this->seed(NotifikasiBawaanSeeder::class);
 
-    expect(NotifikasiJenis::query()->count())->toBe(18)
+    expect(NotifikasiJenis::query()->count())->toBe(19)
         ->and(NotifikasiJenis::query()->where('kode', 'uks_kunjungan')->value('templat'))->toContain('{nama_santri}');
 });
 
-it('mengirim contoh ke-18 jenis lewat Mode Uji ke nomor uji, dibatasi 3 contoh per jenis per hari', function () {
+it('mengirim contoh ke-19 jenis lewat Mode Uji ke nomor uji, dibatasi 3 contoh per jenis per hari', function () {
     hariUji('2026-12-14 09:00:00');
     jalankan(UbahPengaturan::class, $this->admin, ['values' => ['notifikasi' => ['wa_mode_uji' => true, 'wa_nomor_uji' => '6281200000001', 'wa_contoh_per_hari' => 3]]]);
 
@@ -45,9 +45,9 @@ it('mengirim contoh ke-18 jenis lewat Mode Uji ke nomor uji, dibatasi 3 contoh p
         expect($r->data['antre'])->toBeGreaterThan(0, $kode);
     }
 
-    // Semua 18 jenis terkirim ke nomor uji (bukan nomor asli), ditandai [UJI], nomor asli dimasking.
-    expect(outboxWa()->where('status', StatusOutbox::Terkirim->value)->distinct()->count('jenis'))->toBe(18)
-        ->and(outboxWa()->where('mode_uji', true)->count())->toBe(18)
+    // Semua 19 jenis terkirim ke nomor uji (bukan nomor asli), ditandai [UJI], nomor asli dimasking.
+    expect(outboxWa()->where('status', StatusOutbox::Terkirim->value)->distinct()->count('jenis'))->toBe(19)
+        ->and(outboxWa()->where('mode_uji', true)->count())->toBe(19)
         ->and(outboxWa()->where('tujuan', '!=', '6281200000001')->count())->toBe(0)
         ->and(outboxWa()->where('isi', 'not like', '[UJI]%')->count())->toBe(0)
         ->and(outboxWa()->value('tujuan_asli'))->not->toContain('6285700000099');

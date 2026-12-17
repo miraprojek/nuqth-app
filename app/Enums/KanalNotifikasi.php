@@ -15,6 +15,9 @@ enum KanalNotifikasi: string implements HasColor, HasIcon, HasLabel
     case Push = 'push';
     case Email = 'email';
 
+    /** Diambil integrasi (n8n) lewat polling REST API `/api/v1/notifikasi/ambil` (D-122), bukan dikirim server. */
+    case Api = 'api';
+
     public function getLabel(): string
     {
         return match ($this) {
@@ -22,6 +25,7 @@ enum KanalNotifikasi: string implements HasColor, HasIcon, HasLabel
             self::WhatsApp => 'WhatsApp',
             self::Push => 'Web Push',
             self::Email => 'Email',
+            self::Api => 'Integrasi API (n8n)',
         };
     }
 
@@ -32,6 +36,7 @@ enum KanalNotifikasi: string implements HasColor, HasIcon, HasLabel
             self::WhatsApp => 'success',
             self::Push => 'info',
             self::Email => 'gray',
+            self::Api => 'gray',
         };
     }
 
@@ -42,6 +47,7 @@ enum KanalNotifikasi: string implements HasColor, HasIcon, HasLabel
             self::WhatsApp => Heroicon::OutlinedChatBubbleLeftRight,
             self::Push => Heroicon::OutlinedDevicePhoneMobile,
             self::Email => Heroicon::OutlinedEnvelope,
+            self::Api => Heroicon::OutlinedArrowsRightLeft,
         };
     }
 }

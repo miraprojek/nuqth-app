@@ -1,0 +1,95 @@
+/* Seksi beranda setelah kartu: angka pondok, berita, agenda, ajakan SPMB. */
+.nq-seksi { padding-top: 96px; }
+
+.nq-angka-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    border-radius: var(--nuqth-radius-card);
+    overflow: hidden;
+    background: var(--nuqth-border);
+    box-shadow: var(--nq-elev-1);
+}
+
+.nq-angka-sel { padding: 28px 24px; background: var(--nuqth-surface); }
+.nq-angka-sel dt { font-size: var(--nq-teks-sm); color: var(--nuqth-ink-muted); }
+.nq-angka-sel dd { margin: 6px 0 0; font-size: clamp(2rem, 3.4vw, 2.75rem); line-height: 1; text-align: left; }
+
+.nq-dua-kolom { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 32px; }
+
+.nq-berita-daftar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; list-style: none; margin: 0; padding: 0; }
+.nq-dua-kolom .nq-berita-daftar { grid-template-columns: 1fr; }
+
+.nq-berita {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    gap: 16px;
+    padding: 12px;
+    border-radius: var(--nuqth-radius-card);
+    background: var(--nuqth-surface);
+    box-shadow: var(--nq-elev-1);
+    text-decoration: none;
+    transition: transform var(--nq-dur-3) var(--nq-ease), box-shadow var(--nq-dur-3) var(--nq-ease);
+}
+
+.nq-berita:hover { transform: translate3d(0, -3px, 0); box-shadow: var(--nq-elev-2); }
+.nq-berita-foto { aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: var(--warna, var(--nuqth-surface-2)); }
+.nq-berita-foto img { width: 100%; height: 100%; object-fit: cover; }
+.nq-berita time { font-size: var(--nq-teks-xs); color: var(--nuqth-ink-muted); font-variant-numeric: tabular-nums; }
+.nq-berita h3 { margin: 4px 0; font-size: 1rem; line-height: 1.35; }
+.nq-berita p { margin: 0; font-size: var(--nq-teks-sm); color: var(--nuqth-ink-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.nq-agenda { list-style: none; margin: 0; padding: 8px; border-radius: var(--nuqth-radius-card); background: var(--nuqth-surface); box-shadow: var(--nq-elev-1); }
+.nq-agenda li { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px; border-radius: 14px; }
+.nq-agenda li + li { border-top: 1px solid var(--nuqth-border); border-radius: 0; }
+.nq-agenda-tgl { display: grid; place-items: center; height: 60px; border-radius: 14px; background: var(--nuqth-primary-soft); color: var(--nuqth-primary); line-height: 1; font-variant-numeric: tabular-nums; }
+.nq-agenda-tgl b { font-size: 1.375rem; }
+.nq-agenda-tgl small { font-size: var(--nq-teks-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.nq-agenda h3 { margin: 0; font-size: 0.9375rem; }
+.nq-agenda p { margin: 2px 0 0; font-size: var(--nq-teks-sm); color: var(--nuqth-ink-muted); }
+
+.nq-kosong { padding: 32px; border-radius: var(--nuqth-radius-card); background: var(--nuqth-surface); color: var(--nuqth-ink-muted); text-align: center; box-shadow: var(--nq-elev-1); }
+
+/* Pita ajakan SPMB: zona gelap + pola bintang-8. */
+.nq-ajakan {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px;
+    padding: clamp(28px, 4vw, 56px);
+    border-radius: 32px;
+    background: var(--nq-header-hp);
+    color: var(--nq-sc-ink);
+}
+
+.nq-ajakan::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--pola);
+    background-size: 96px;
+    opacity: 0.35;
+    -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000);
+    mask-image: linear-gradient(90deg, transparent 30%, #000);
+    pointer-events: none;
+}
+
+.nq-ajakan > * { position: relative; }
+.nq-ajakan .nq-judul-editorial { color: #FFFFFF; }
+.nq-ajakan p { margin: 0.75rem 0 0; color: var(--nq-header-hp-redup); max-width: 560px; }
+.nq-ajakan-aksi { display: flex; flex-wrap: wrap; gap: 10px; }
+
+@media (max-width: 1000px) {
+    .nq-angka-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nq-dua-kolom { grid-template-columns: 1fr; }
+    .nq-berita-daftar { grid-template-columns: 1fr; }
+    .nq-ajakan { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+    .nq-seksi { padding-top: 64px; }
+    .nq-berita { grid-template-columns: 96px minmax(0, 1fr); }
+}

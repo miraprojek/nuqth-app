@@ -1,0 +1,131 @@
+/* Navbar 74 px: transparan + garis rambut di atas hero → kaca blur 14 px setelah gulir > 30% vh (.is-padat). */
+.nq-pb-nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: var(--nq-navbar-tinggi);
+    color: #FFFFFF;
+    border-bottom: 1px solid rgb(255 255 255 / 0.14);
+    transition: background-color var(--nq-dur-3) var(--nq-ease), color var(--nq-dur-3) var(--nq-ease), border-color var(--nq-dur-3) var(--nq-ease), backdrop-filter var(--nq-dur-3) var(--nq-ease);
+}
+
+/* Halaman tanpa hero gelap: langsung padat. */
+.nq-pb-nav.is-padat,
+.nq-pb--terang .nq-pb-nav {
+    color: var(--nuqth-ink);
+    background: rgb(248 250 249 / 0.78);
+    border-bottom-color: rgb(22 26 25 / 0.08);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+.nq-pb-nav-isi {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 100%;
+}
+
+.nq-pb-merek {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    min-width: 0;
+}
+
+.nq-pb-merek svg { width: 26px; height: 26px; color: var(--nuqth-gold-warm); flex: none; }
+.nq-pb-nav.is-padat .nq-pb-merek svg,
+.nq-pb--terang .nq-pb-merek svg { color: var(--nuqth-primary); }
+.nq-pb-merek span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.nq-pb-tautan {
+    display: flex;
+    gap: 4px;
+    margin: 0 auto;
+    list-style: none;
+    padding: 0;
+}
+
+/* Garis bawah menyapu dari kiri saat hover/aktif. */
+.nq-pb-tautan a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--nq-touch);
+    padding: 0 0.85rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    opacity: 0.92;
+}
+
+.nq-pb-tautan a::after {
+    content: '';
+    position: absolute;
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: 10px;
+    height: 1.5px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--nq-dur-3) var(--nq-ease);
+}
+
+.nq-pb-tautan a:hover::after,
+.nq-pb-tautan a[aria-current='page']::after { transform: scaleX(1); }
+.nq-pb-tautan a:hover { opacity: 1; }
+
+.nq-pb-aksi { display: flex; align-items: center; gap: 10px; }
+
+.nq-pb-nav:not(.is-padat) .nq-pil--garis-nav { background: rgb(255 255 255 / 0.12); color: #FFFFFF; border-color: rgb(255 255 255 / 0.3); }
+.nq-pb--terang .nq-pil--garis-nav,
+.nq-pb-nav.is-padat .nq-pil--garis-nav { background: var(--nuqth-surface); color: var(--nuqth-ink); border-color: var(--nuqth-border-strong); }
+
+.nq-pb-menu-tombol {
+    display: none;
+    width: var(--nq-touch);
+    height: var(--nq-touch);
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.nq-pb-menu-tombol svg { width: 20px; height: 20px; }
+
+/* Lembar menu HP. */
+.nq-pb-lembar {
+    position: fixed;
+    inset: var(--nq-navbar-tinggi) 12px auto;
+    z-index: 49;
+    padding: 12px;
+    border-radius: 22px;
+    background: var(--nuqth-surface);
+    color: var(--nuqth-ink);
+    box-shadow: var(--nq-elev-3);
+}
+
+.nq-pb-lembar[hidden] { display: none; }
+.nq-pb-lembar ul { list-style: none; margin: 0 0 12px; padding: 0; }
+.nq-pb-lembar a:not(.nq-pil) { display: flex; align-items: center; min-height: 48px; padding: 0 12px; border-radius: 12px; text-decoration: none; font-weight: 600; }
+.nq-pb-lembar a:not(.nq-pil):hover { background: var(--nuqth-surface-2); }
+.nq-pb-lembar .nq-pil { width: 100%; }
+.nq-pb-lembar-aksi { display: grid; gap: 8px; }
+
+@media (max-width: 1000px) {
+    .nq-pb-tautan,
+    .nq-pb-aksi .nq-pil--garis-nav { display: none; }
+    .nq-pb-aksi { margin-left: auto; }
+    .nq-pb-menu-tombol { display: inline-flex; }
+}
+
+@media (max-width: 640px) {
+    .nq-pb-aksi .nq-pil--emas { display: none; }
+}

@@ -1,0 +1,18 @@
+<p>Galeri Pondok mengatur foto yang tampil di beranda publik — tanpa mengubah kode.</p>
+<h3>Langkah</h3>
+<ol>
+    <li>Ketuk <strong>Tambah galeri</strong>, unggah satu foto utama (JPG/PNG/WebP, maks. 8 MB, sisi panjang ≥ 1600 px disarankan).</li>
+    <li>Isi <strong>judul singkat</strong> (≤ 40 karakter, tampil besar di hero) dan <strong>subjudul singkat</strong> (≤ 80 karakter).</li>
+    <li>Pilih <strong>kategori</strong> (Asrama, Tahfidz, Akademik, Fasilitas, Kegiatan) dan <strong>slot tampil</strong>:
+        <em>Hero</em> (maks. 3 slide utama), <em>Unggulan</em> (maks. 8 kartu), atau <em>Umum</em> (hanya di halaman Galeri).</li>
+    <li>Tambahkan deskripsi, hingga 6 keunggulan ber-ikon, dan foto pendukung untuk layar detail.</li>
+    <li>Seret baris tabel untuk mengubah urutan tampil.</li>
+</ol>
+<h3>Perlu diketahui</h3>
+<ul>
+    <li>Sistem otomatis membuat versi WebP (besar, detail, kartu 203:268, mini bulat) — beranda langsung memakai foto baru.</li>
+    <li>Bila slot masih kosong, beranda menampilkan contoh bawaan agar tampilan tetap utuh.</li>
+    <li>Foto yang diarsipkan bisa dipulihkan; tidak ada penghapusan permanen.</li>
+    <li>Jangan unggah foto santri yang wajahnya jelas tanpa persetujuan wali.</li>
+</ul>
+<div class="nq-panduan-contoh"><strong>Contoh:</strong> judul singkat “Tahfidz 30 Juz”, subjudul “Setoran harian, tasmi' tiap semester”, kategori Tahfidz, slot Unggulan.</div>

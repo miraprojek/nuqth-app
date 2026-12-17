@@ -30,9 +30,30 @@ final class AuditLogger
                 'title' => $action->title(),
                 'perangkat_id' => $actor->perangkatId,
                 'peserta_ujian_id' => $actor->pesertaUjianId,
+                'api_token_id' => $actor->apiTokenId,
                 'input' => Masker::payload($input),
                 'warnings' => $result->warnings ?: null,
             ]),
+            'ip' => $actor->ip,
+            'user_agent' => $actor->userAgent === null ? null : mb_substr($actor->userAgent, 0, 255),
+        ]);
+    }
+
+    /**
+     * Catat akses baca yang wajib diaudit tetapi tidak lewat Action (mis. `api.akses_sensitif`, D-120).
+     * Tidak menyimpan isi data, hanya metadata.
+     *
+     * @param  array<string, mixed>  $meta
+     */
+    public function catatAkses(string $aksi, string $judul, Actor $actor, array $meta = [], Risk $risk = Risk::R0): AuditLog
+    {
+        return AuditLog::create([
+            'user_id' => $actor->userId,
+            'channel' => $actor->channel,
+            'agent_token_id' => $actor->agentTokenId,
+            'action' => $aksi,
+            'risk' => $risk,
+            'meta' => array_filter(['title' => $judul, 'api_token_id' => $actor->apiTokenId, ...$meta], fn (mixed $v): bool => $v !== null),
             'ip' => $actor->ip,
             'user_agent' => $actor->userAgent === null ? null : mb_substr($actor->userAgent, 0, 255),
         ]);

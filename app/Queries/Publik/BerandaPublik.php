@@ -1,0 +1,219 @@
+<?php
+
+namespace App\Queries\Publik;
+
+use App\Enums\KategoriGaleri;
+use App\Enums\SlotPublik;
+use App\Models\Berita;
+use App\Models\GaleriPondok;
+use App\Models\SpmbGelombang;
+use App\Support\Publik\AsetPublik;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Data Portal Publik dari Galeri Pondok & CMS (D-117), di-cache dengan kunci berversi `publik:versi`.
+ * Versi dinaikkan listener BersihkanCachePublik setiap Action `cms.*`/`spmb.*` berhasil, sehingga foto yang
+ * diganti admin langsung tampil. Slot yang kosong diisi konten cadangan lokal (config/nuqth_publik.php).
+ * Hasil berupa array polos (aman diserialisasi), tidak memuat data pribadi.
+ */
+final class BerandaPublik
+{
+    public const TTL = 3600;
+
+    /** @return array{hero: list<array<string, mixed>>, unggulan: list<array<string, mixed>>, berita: list<array<string, mixed>>, agenda: list<array<string, mixed>>, angka: array<string, int>, cadangan: array{hero: bool, unggulan: bool}} */
+    public function data(): array
+    {
+        /** @var array{hero: list<array<string, mixed>>, unggulan: list<array<string, mixed>>, berita: list<array<string, mixed>>, agenda: list<array<string, mixed>>, angka: array<string, int>, cadangan: array{hero: bool, unggulan: bool}} */
+        return Cache::remember(self::kunci('beranda'), self::TTL, fn (): array => $this->bangun());
+    }
+
+    /**
+     * Detail satu entri (galeri tayang atau cadangan), null bila tidak ada.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function detail(string $slug): ?array
+    {
+        /** @var array<string, mixed>|null */
+        return Cache::remember(self::kunci('detail:'.$slug), self::TTL, function () use ($slug): ?array {
+            $g = GaleriPondok::query()->tayang()->with('foto')->where('slug', $slug)->first();
+
+            if ($g !== null) {
+                return [
+                    ...self::kartu($g),
+                    'deskripsi' => $g->deskripsi,
+                    'keunggulan' => array_slice($g->keunggulan ?? [], 0, 6),
+                    'spmb_jalur_id' => $g->spmb_jalur_id,
+                    'foto' => $g->foto->map(fn ($f): array => [
+                        'mini' => $f->urlFoto('mini'), 'kartu' => $f->urlFoto('kartu'), 'detail' => $f->urlFoto('detail'), 'keterangan' => $f->keterangan, 'warna' => $f->warnaLatar(),
+                    ])->values()->all(),
+                    'serupa' => $this->serupa($g->slug, $g->kategori),
+                ];
+            }
+
+            foreach ([...config('nuqth_publik.hero', []), ...config('nuqth_publik.unggulan', [])] as $c) {
+                if (($c['slug'] ?? null) === $slug) {
+                    return [
+                        ...self::kartuCadangan($c),
+                        'deskripsi' => config('nuqth_publik.detail_bawaan.deskripsi'),
+                        'keunggulan' => config('nuqth_publik.detail_bawaan.keunggulan', []),
+                        'spmb_jalur_id' => null,
+                        'foto' => array_map(fn (int $i): array => [
+                            'mini' => AsetPublik::demo("pendukung-{$i}-mini.webp"), 'kartu' => AsetPublik::demo("pendukung-{$i}-kartu.webp"),
+                            'detail' => AsetPublik::demo("pendukung-{$i}-detail.webp"), 'keterangan' => null, 'warna' => '#1F3A33',
+                        ], range(1, 4)),
+                        'serupa' => $this->serupa($slug, KategoriGaleri::tryFrom((string) $c['kategori'])),
+                    ];
+                }
+            }
+
+            return null;
+        });
+    }
+
+    /**
+     * Semua foto galeri tayang (halaman /galeri).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function semua(?KategoriGaleri $kategori = null): array
+    {
+        /** @var list<array<string, mixed>> */
+        return Cache::remember(self::kunci('galeri:'.($kategori->value ?? 'semua')), self::TTL, function () use ($kategori): array {
+            $daftar = GaleriPondok::query()->tayang()->when($kategori, fn ($q) => $q->where('kategori', $kategori->value))
+                ->orderByRaw("case slot_publik when 'hero' then 0 when 'unggulan' then 1 else 2 end")->orderBy('urutan')->orderBy('id')
+                ->get()->map(fn (GaleriPondok $g): array => self::kartu($g))->values()->all();
+
+            return $daftar !== [] || $kategori !== null ? $daftar : $this->unggulanCadangan();
+        });
+    }
+
+    public static function lupakan(): void
+    {
+        Cache::forever('publik:versi', self::versi() + 1);
+    }
+
+    /**
+     * Gelombang SPMB yang sedang dibuka (id => nama) untuk bilah beranda.
+     *
+     * @return array<int, string>
+     */
+    public static function gelombangTerbuka(): array
+    {
+        return SpmbGelombang::query()->terbuka()->orderBy('tutup')->get(['id', 'nama'])
+            ->mapWithKeys(fn (SpmbGelombang $g): array => [$g->id => $g->nama])->all();
+    }
+
+    public static function versi(): int
+    {
+        return (int) Cache::get('publik:versi', 1);
+    }
+
+    private static function kunci(string $nama): string
+    {
+        return 'publik:'.self::versi().':'.$nama;
+    }
+
+    /** @return array{hero: list<array<string, mixed>>, unggulan: list<array<string, mixed>>, berita: list<array<string, mixed>>, agenda: list<array<string, mixed>>, angka: array<string, int>, cadangan: array{hero: bool, unggulan: bool}} */
+    private function bangun(): array
+    {
+        $hero = $this->slot(SlotPublik::Hero);
+        $unggulan = $this->slot(SlotPublik::Unggulan);
+
+        return [
+            'hero' => $hero !== [] ? $hero : array_map(fn (array $c): array => self::kartuCadangan($c), config('nuqth_publik.hero', [])),
+            'unggulan' => $unggulan !== [] ? $unggulan : $this->unggulanCadangan(),
+            'berita' => Berita::query()->terbit()->latest('terbit_pada')->limit(3)->get()->map(fn (Berita $b): array => [
+                'judul' => $b->judul, 'slug' => $b->slug, 'ringkasan' => $b->ringkasan, 'tanggal' => $b->terbit_pada?->translatedFormat('j F Y'),
+                'kartu' => $b->urlFoto('kartu'), 'warna' => $b->warnaLatar(),
+            ])->values()->all(),
+            'agenda' => DB::table('kalender_events')->whereNull('deleted_at')->where('tanggal_selesai', '>=', today()->toDateString())->whereIn('jenis', ['kegiatan', 'ujian', 'libur'])
+                ->orderBy('tanggal_mulai')->limit(4)->get(['judul', 'jenis', 'tanggal_mulai', 'tanggal_selesai'])
+                ->map(fn (object $a): array => ['judul' => (string) $a->judul, 'jenis' => (string) $a->jenis, 'mulai' => (string) $a->tanggal_mulai, 'selesai' => (string) $a->tanggal_selesai])
+                ->values()->all(),
+            'angka' => [
+                'santri' => DB::table('santri')->whereNull('deleted_at')->where('status', 'aktif')->count(),
+                'ustadz' => DB::table('pegawai')->whereNull('deleted_at')->where('jenis', 'ustadz')->count(),
+                'unit' => DB::table('units')->count(),
+                'kamar' => DB::table('kamar')->whereNull('deleted_at')->count(),
+            ],
+            'cadangan' => ['hero' => $hero === [], 'unggulan' => $unggulan === []],
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function slot(SlotPublik $slot): array
+    {
+        return GaleriPondok::query()->tayang()->where('slot_publik', $slot->value)->orderBy('urutan')->orderBy('id')->limit((int) $slot->batas())
+            ->get()->map(fn (GaleriPondok $g): array => self::kartu($g))->values()->all();
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function unggulanCadangan(): array
+    {
+        return array_map(fn (array $c): array => self::kartuCadangan($c), config('nuqth_publik.unggulan', []));
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function serupa(string $kecuali, ?KategoriGaleri $kategori): array
+    {
+        $daftar = GaleriPondok::query()->tayang()->where('slug', '!=', $kecuali)->whereIn('slot_publik', [SlotPublik::Unggulan->value, SlotPublik::Umum->value])
+            ->orderByRaw('case when kategori = ? then 0 else 1 end', [$kategori->value ?? ''])->orderBy('urutan')->limit(4)
+            ->get()->map(fn (GaleriPondok $g): array => self::kartu($g))->values()->all();
+
+        if ($daftar !== []) {
+            return $daftar;
+        }
+
+        return array_slice(array_filter($this->unggulanCadangan(), fn (array $k): bool => $k['slug'] !== $kecuali), 0, 4);
+    }
+
+    /** @return array<string, mixed> */
+    private static function kartu(GaleriPondok $g): array
+    {
+        return [
+            'slug' => $g->slug,
+            'judul' => $g->judul,
+            'judul_singkat' => $g->judul_singkat,
+            'subjudul' => $g->subjudul_singkat,
+            'kategori' => $g->kategori->value,
+            'kategori_label' => $g->kategori->getLabel(),
+            'besar' => $g->urlFoto('besar'),
+            'detail' => $g->urlFoto('detail'),
+            'kartu' => $g->urlFoto('kartu'),
+            'kartu2x' => $g->urlFoto('kartu2x'),
+            'mini' => $g->urlFoto('mini'),
+            'warna' => $g->warnaLatar(),
+            'alt' => $g->alt_teks ?: $g->judul,
+            'cadangan' => false,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $c
+     * @return array<string, mixed>
+     */
+    private static function kartuCadangan(array $c): array
+    {
+        $kategori = KategoriGaleri::tryFrom((string) ($c['kategori'] ?? '')) ?? KategoriGaleri::Kegiatan;
+        $b = (string) $c['berkas'];
+
+        return [
+            'slug' => (string) $c['slug'],
+            'judul' => (string) $c['judul'],
+            'judul_singkat' => (string) $c['judul_singkat'],
+            'subjudul' => $c['subjudul_singkat'] ?? null,
+            'kategori' => $kategori->value,
+            'kategori_label' => $kategori->getLabel(),
+            'besar' => AsetPublik::demo("{$b}-besar.webp"),
+            'detail' => AsetPublik::demo("{$b}-detail.webp"),
+            'kartu' => AsetPublik::demo("{$b}-kartu.webp"),
+            'kartu2x' => AsetPublik::demo("{$b}-kartu2x.webp"),
+            'mini' => AsetPublik::demo("{$b}-mini.webp"),
+            'warna' => '#1F3A33',
+            'alt' => (string) $c['judul'],
+            'cadangan' => true,
+        ];
+    }
+}

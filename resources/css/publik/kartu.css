@@ -1,0 +1,155 @@
+/*
+ * Grid 8 kartu unggulan: ditarik naik -17vh (HP -8vh) menumpuk peralihan hero. 4×2 → 2 kolom ≤ 1000 px.
+ * Rasio 203:268, lencana kategori kaca, tombol simpan, muncul bertahap, hover terangkat + zoom.
+ */
+.nq-program {
+    position: relative;
+    z-index: 6;
+    margin-top: -17vh;
+}
+
+.nq-seksi-kepala {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.nq-seksi-kepala p { margin: 0.5rem 0 0; color: var(--nuqth-ink-muted); max-width: 560px; }
+
+.nq-kartu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.nq-kartu-grid > li { position: relative; }
+
+.nq-kartu {
+    position: relative;
+    display: block;
+    aspect-ratio: 203 / 268;
+    border-radius: var(--nuqth-radius-card);
+    overflow: hidden;
+    color: #FFFFFF;
+    text-decoration: none;
+    background: var(--warna, var(--nq-sc-surface));
+    box-shadow: var(--nq-elev-1);
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.45s var(--nq-ease), box-shadow 0.45s var(--nq-ease);
+}
+
+.nq-kartu-foto {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--nq-ease);
+}
+
+.nq-kartu::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(7 18 15 / 0.18) 0%, rgb(7 18 15 / 0) 30%, rgb(7 18 15 / 0) 48%, rgb(7 18 15 / 0.82) 100%);
+    pointer-events: none;
+}
+
+.nq-kartu:hover { transform: translate3d(0, -8px, 0); box-shadow: var(--nq-elev-3); }
+.nq-kartu:hover .nq-kartu-foto { transform: scale(1.07); }
+
+.nq-kartu-lencana {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: var(--nq-radius-pil);
+    background: rgb(7 18 15 / 0.32);
+    border: 1px solid rgb(255 255 255 / 0.24);
+    backdrop-filter: blur(12px) saturate(1.3);
+    -webkit-backdrop-filter: blur(12px) saturate(1.3);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.nq-kartu-lencana svg { width: 14px; height: 14px; }
+
+.nq-kartu-simpan {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: var(--nq-touch);
+    height: var(--nq-touch);
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+.nq-kartu-simpan span {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgb(7 18 15 / 0.32);
+    border: 1px solid rgb(255 255 255 / 0.24);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: transform var(--nq-dur-2) var(--nq-ease), background-color var(--nq-dur-2) var(--nq-ease);
+}
+
+.nq-kartu-simpan svg { width: 16px; height: 16px; }
+.nq-kartu-simpan:hover span { transform: scale(1.08); }
+.nq-kartu-simpan[aria-pressed='true'] span { background: var(--nuqth-gold); color: var(--on-gold); border-color: var(--nuqth-gold); }
+.nq-kartu-simpan[aria-pressed='true'] svg { fill: currentColor; }
+
+.nq-kartu-teks {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+    z-index: 2;
+}
+
+.nq-kartu-judul { display: block; font-size: 1.125rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.nq-kartu-sub { display: block; margin-top: 4px; font-size: 0.8125rem; color: rgb(255 255 255 / 0.82); }
+
+/* Muncul bertahap saat masuk layar (muncul-kartu.js menambah .is-tampak). */
+.nq-js [data-nq-kartu-muncul] {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition: opacity 0.6s var(--nq-ease), transform 0.8s var(--nq-ease);
+    transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+.nq-js [data-nq-kartu-muncul].is-tampak { opacity: 1; transform: none; }
+
+/* Kartu yang sedang "terbang": sembunyikan aslinya. */
+.nq-kartu.is-terbang { visibility: hidden; }
+
+@media (max-width: 1000px) {
+    .nq-kartu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+}
+
+@media (max-width: 640px) {
+    .nq-program { margin-top: -8vh; }
+    .nq-seksi-kepala { flex-direction: column; align-items: flex-start; }
+    .nq-kartu-teks { left: 12px; right: 12px; bottom: 12px; }
+    .nq-kartu-judul { font-size: 0.9375rem; }
+    .nq-kartu-sub { display: none; }
+    .nq-kartu-lencana { top: 10px; left: 10px; padding: 4px 8px; font-size: 0.6875rem; }
+}

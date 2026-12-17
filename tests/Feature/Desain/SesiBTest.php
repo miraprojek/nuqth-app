@@ -110,7 +110,8 @@ it('halaman operasional kustom memakai kelas bento tanpa HEX inline', function (
 })->with(['jadwal-kelas', 'kenaikan-kelas', 'pusat-impor-laporan']);
 
 it('portal memakai kerangka header gelap melengkung, dan kapsul portal hanya tampil bila diberi item', function () {
-    $this->get('/portal')->assertOk()
+    $this->get('/portal')->assertRedirect(route('portal.masuk'));
+    $this->get('/portal/masuk')->assertOk()
         ->assertSee('nq-portal-kepala', false)
         ->assertSee('Portal Santri')
         ->assertDontSee('nq-portal-nav', false);

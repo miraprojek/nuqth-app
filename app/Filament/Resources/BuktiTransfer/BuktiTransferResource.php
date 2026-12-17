@@ -78,6 +78,8 @@ class BuktiTransferResource extends Resource
                 TextColumn::make('santri.nama')->label(istilah('santri'))->searchable()
                     ->description(fn (BuktiTransfer $r): string => 'Kode unik '.str_pad((string) $r->santri->kode_unik_bayar, 2, '0', STR_PAD_LEFT)),
                 TextColumn::make('tanggal_transfer')->label('Tgl transfer')->date('d/m/Y'),
+                TextColumn::make('tujuan')->label('Tujuan')->badge()->color('gray')
+                    ->formatStateUsing(fn (string $state): string => $state === 'tabungan' ? 'Setoran tabungan' : 'Tagihan'),
                 AksiKeuangan::kolomRupiah('jumlah_transfer', 'Nominal')
                     ->description(fn (BuktiTransfer $r): ?string => self::kodeCocok($r) ? 'Kode unik cocok' : null),
                 TextColumn::make('nama_pengirim')->label('Pengirim')->placeholder('—')->description(fn (BuktiTransfer $r): ?string => $r->bank_pengirim),
@@ -110,13 +112,13 @@ class BuktiTransferResource extends Resource
                 Action::make('verifikasi')->label('Verifikasi')->icon(Heroicon::OutlinedCheckBadge)->color('success')
                     ->visible(fn (BuktiTransfer $r): bool => $r->status === StatusBuktiTransfer::Menunggu && Aksi::bisa('pembayaran.verifikasi'))
                     ->modalHeading('Verifikasi bukti transfer')
-                    ->modalDescription('Pastikan dana benar-benar masuk di mutasi rekening sebelum memverifikasi. Pembayaran & jurnal dibuat otomatis.')
+                    ->modalDescription(fn (BuktiTransfer $r): string => 'Pastikan dana benar-benar masuk di mutasi rekening sebelum memverifikasi. '.($r->tujuan === 'tabungan' ? 'Setoran tabungan & jurnal titipan dibuat otomatis.' : 'Pembayaran & jurnal dibuat otomatis.'))
                     ->modalContent(fn (BuktiTransfer $r): View => self::ringkasVerifikasi($r))
                     ->schema([Grid::make(2)->schema([
                         Select::make('akun_kas_id')->label('Rekening penerima')->options(fn (): array => PilihanKeuangan::kasBank('bank'))->placeholder('Bank utama'),
                         DatePicker::make('tanggal')->label('Tanggal diterima')->default(fn (BuktiTransfer $r): string => $r->tanggal_transfer->toDateString())->maxDate(now())->native(false)->displayFormat('d/m/Y'),
                     ])])
-                    ->modalSubmitActionLabel('Verifikasi & buat pembayaran')
+                    ->modalSubmitActionLabel(fn (BuktiTransfer $r): string => $r->tujuan === 'tabungan' ? 'Verifikasi & setor tabungan' : 'Verifikasi & buat pembayaran')
                     ->action(fn (BuktiTransfer $r, array $data) => Aksi::modal(app(VerifikasiBuktiTransfer::class), ['id' => $r->id, ...Aksi::polos($data)])),
                 Action::make('tolak')->label('Tolak')->icon(Heroicon::OutlinedXCircle)->color('danger')
                     ->visible(fn (BuktiTransfer $r): bool => $r->status === StatusBuktiTransfer::Menunggu && Aksi::bisa('pembayaran.verifikasi'))

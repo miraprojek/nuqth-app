@@ -1,23 +1,69 @@
 <?php
 
+use App\Http\Controllers\DokumentasiApiController;
 use App\Http\Controllers\HalamanAman;
 use App\Http\Controllers\KembaliDariMasukSebagai;
 use App\Http\Controllers\LayananPublik;
 use App\Http\Controllers\Perangkat\ApiPerangkat;
 use App\Http\Controllers\Perangkat\LayarKiosk;
 use App\Http\Controllers\Perangkat\LayarLayanan;
+use App\Http\Controllers\Portal\AksiPortal;
+use App\Http\Controllers\Portal\HalamanPortal;
+use App\Http\Controllers\Portal\MasukPortal;
+use App\Http\Controllers\Publik\PortalPublik;
+use App\Http\Controllers\Publik\SpmbPublik;
 use App\Http\Controllers\VerifikasiSkl;
 use App\Http\Controllers\WebhookPembayaran;
+use App\Http\Middleware\AksesPortal;
 use App\Livewire\Cbt\Kerjakan as CbtKerjakan;
 use App\Livewire\Cbt\Masuk as CbtMasuk;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
-// Halaman publik (SPEC §11) — diisi lengkap di Fase 10.
-Route::view('/', 'public.beranda')->name('beranda');
+// Portal Publik sinematik (SPEC §11, Fase 10, D-117).
+Route::get('/', [PortalPublik::class, 'beranda'])->name('beranda');
+Route::get('/program/{slug}', [PortalPublik::class, 'program'])->where('slug', '[a-z0-9-]+')->name('publik.program');
+Route::get('/galeri', [PortalPublik::class, 'galeri'])->name('publik.galeri');
+Route::get('/berita', [PortalPublik::class, 'berita'])->name('publik.berita');
+Route::get('/berita/{slug}', [PortalPublik::class, 'bacaBerita'])->where('slug', '[a-z0-9-]+')->name('publik.berita.baca');
+Route::get('/privasi', [PortalPublik::class, 'privasi'])->name('publik.privasi');
+Route::get('/hapus-data', [PortalPublik::class, 'hapusData'])->name('publik.hapus-data');
+Route::post('/hapus-data', [PortalPublik::class, 'hapusDataKirim'])->middleware('throttle:5,10')->name('publik.hapus-data.kirim');
 
-// Portal santri & wali (SPEC §2 prinsip 5) — autentikasi & isi di Fase 10.
-Route::view('/portal', 'portal.index')->name('portal');
+// SPMB online publik (SPEC §6.2, Fase 10).
+Route::get('/daftar', [SpmbPublik::class, 'formulir'])->name('spmb.daftar');
+Route::post('/daftar', [SpmbPublik::class, 'kirim'])->middleware('throttle:6,10')->name('spmb.kirim');
+Route::get('/daftar/bukti/{nomor}', [SpmbPublik::class, 'bukti'])->middleware('signed')->name('spmb.bukti');
+Route::get('/daftar/bukti/{nomor}/pdf', [SpmbPublik::class, 'buktiPdf'])->middleware('signed')->name('spmb.bukti.pdf');
+Route::get('/daftar/status', [SpmbPublik::class, 'status'])->name('spmb.status');
+Route::post('/daftar/status', [SpmbPublik::class, 'cekStatus'])->middleware('throttle:10,1')->name('spmb.status.cek');
+Route::post('/daftar/status/berkas', [SpmbPublik::class, 'unggahPerbaikan'])->middleware('throttle:10,10')->name('spmb.status.berkas');
+Route::post('/daftar/status/keluar', [SpmbPublik::class, 'keluarStatus'])->name('spmb.status.keluar');
+Route::get('/sandi/atur/{token}', [SpmbPublik::class, 'sandi'])->name('sandi.atur');
+Route::post('/sandi/atur/{token}', [SpmbPublik::class, 'aturSandi'])->middleware('throttle:6,10')->name('sandi.atur.kirim');
+Route::get('/spmb/berkas/{dokumen}', [SpmbPublik::class, 'berkas'])->middleware('signed')->name('spmb.berkas');
+
+// Portal santri & wali (SPEC §2 prinsip 5, Fase 10, D-118): login email/HP + sandi, isolasi lewat KonteksPortal.
+Route::get('/portal/masuk', [MasukPortal::class, 'formulir'])->name('portal.masuk');
+Route::post('/portal/masuk', [MasukPortal::class, 'masuk'])->middleware('throttle:10,1')->name('portal.masuk.kirim');
+Route::post('/portal/keluar', [MasukPortal::class, 'keluar'])->name('portal.keluar');
+Route::get('/portal/luring', [HalamanPortal::class, 'luring'])->name('portal.luring');
+Route::middleware(AksesPortal::class)->prefix('portal')->group(function (): void {
+    Route::get('/', [HalamanPortal::class, 'beranda'])->name('portal');
+    Route::get('/kehadiran', [HalamanPortal::class, 'kehadiran'])->name('portal.kehadiran');
+    Route::post('/izin', [AksiPortal::class, 'izin'])->middleware('throttle:10,1')->name('portal.izin');
+    Route::get('/hafalan', [HalamanPortal::class, 'hafalan'])->name('portal.hafalan');
+    Route::get('/nilai', [HalamanPortal::class, 'nilai'])->name('portal.nilai');
+    Route::get('/rapor/{rapor}', [HalamanPortal::class, 'rapor'])->whereNumber('rapor')->name('portal.rapor');
+    Route::get('/tagihan', [HalamanPortal::class, 'tagihan'])->name('portal.tagihan');
+    Route::post('/transfer', [AksiPortal::class, 'transfer'])->middleware('throttle:6,10')->name('portal.transfer');
+    Route::get('/pesan', [HalamanPortal::class, 'pesan'])->name('portal.pesan');
+    Route::post('/tiket', [AksiPortal::class, 'tiket'])->middleware('throttle:6,10')->name('portal.tiket');
+    Route::get('/jadwal', [HalamanPortal::class, 'jadwal'])->name('portal.jadwal');
+    Route::get('/tutor', [HalamanPortal::class, 'tutor'])->name('portal.tutor');
+    Route::get('/profil', [HalamanPortal::class, 'profil'])->name('portal.profil');
+    Route::post('/profil', [AksiPortal::class, 'profil'])->middleware('throttle:6,10')->name('portal.profil.simpan');
+});
 
 // Kembali dari "masuk sebagai" (SPEC §6.1, hanya Super Admin, tercatat di audit).
 Route::post('/admin/masuk-sebagai/kembali', KembaliDariMasukSebagai::class)
@@ -68,3 +114,7 @@ Route::post('/webhook/pembayaran/{gateway}', WebhookPembayaran::class)
     ->middleware('throttle:240,1')
     ->where('gateway', 'midtrans|xendit')
     ->name('webhook.pembayaran');
+
+// Dokumentasi REST API v1 (SPEC §12, D-124) — hanya admin berizin `api.view`.
+Route::get('/docs/api', [DokumentasiApiController::class, 'index'])->name('docs.api');
+Route::get('/docs/api/openapi.json', [DokumentasiApiController::class, 'json'])->name('docs.api.json');

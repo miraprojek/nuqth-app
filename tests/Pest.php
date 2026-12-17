@@ -11,6 +11,7 @@ use App\Agent\ActionResult;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Agent\Risk;
+use App\Api\Skop;
 use App\Enums\BahasaPengantar;
 use App\Enums\Dana;
 use App\Enums\JenisKelamin;
@@ -491,4 +492,21 @@ function jenisTagihanUji(?Unit $unit = null, string $kode = 'SPP', int $nominal 
 function jurnalSemuaSeimbang(): bool
 {
     return DB::query()->fromSub(DB::table('jurnal_baris')->groupBy('jurnal_id', 'dana')->havingRaw('SUM(debit) <> SUM(kredit)')->select('jurnal_id'), 't')->count() === 0;
+}
+
+/**
+ * Token REST API v1 untuk tes (D-120). `$skop` null = semua skop; `$attr` boleh memuat `expires_at` dan kolom token lain
+ * (mis. `ip_diizinkan`). Mengembalikan nilai Bearer (`id|nqt_…`).
+ *
+ * @param  list<string>|null  $skop
+ * @param  array<string, mixed>  $attr
+ */
+function tokenUji(User $pemilik, ?array $skop = null, array $attr = []): string
+{
+    $baru = $pemilik->createToken('uji', $skop ?? Skop::kode(), $attr['expires_at'] ?? now()->addDay());
+    if (array_diff_key($attr, ['expires_at' => true]) !== []) {
+        $baru->accessToken->forceFill(array_diff_key($attr, ['expires_at' => true]))->save();
+    }
+
+    return $baru->plainTextToken;
 }

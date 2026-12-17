@@ -16,6 +16,9 @@ export default defineConfig({
                 'resources/js/kiosk.js',
                 // Layar Bel & kiosk Buku Tamu (Fase 8)
                 'resources/js/layanan-kiosk.js',
+                // Portal Publik sinematik (Fase 10, D-117)
+                'resources/css/publik.css',
+                'resources/js/publik.js',
             ],
             refresh: true,
         }),

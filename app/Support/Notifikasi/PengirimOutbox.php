@@ -36,6 +36,7 @@ final class PengirimOutbox
 
         try {
             $antrean = NotifikasiOutbox::query()->where('status', StatusOutbox::Menunggu->value)->where('jadwal_kirim', '<=', now())
+                ->where('kanal', '!=', KanalNotifikasi::Api->value) // diambil integrasi lewat polling (D-122)
                 ->orderByRaw("CASE WHEN prioritas = 'tinggi' THEN 0 ELSE 1 END")->orderBy('id')->limit($batas)->get();
 
             foreach ($antrean as $baris) {
@@ -99,6 +100,7 @@ final class PengirimOutbox
             KanalNotifikasi::InApp => [$this->inApp($baris), null, false],
             KanalNotifikasi::Push => [$this->push->kirimKe((int) $baris->tujuan_user_id), null, false],
             KanalNotifikasi::Email => [$this->email($baris), null, false],
+            KanalNotifikasi::Api => [HasilKirim::gagal('Kanal API diambil integrasi lewat polling.', false), null, true],
         };
     }
 

@@ -4,6 +4,7 @@ namespace App\Support\Dokumen;
 
 use App\Models\Evoting;
 use App\Models\Ruang;
+use App\Models\SpmbPendaftar;
 use App\Models\SuratKeluar;
 use App\Models\Yayasan;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -49,6 +50,14 @@ final class DokumenLayanan
                 'nama' => $p->santri->nama ?? $p->user->name ?? '—', 'kelas' => $p->santri?->kelas?->nama, 'kode' => $p->kode,
             ])->values()->all(),
         ]);
+    }
+
+    /** Kartu bukti pendaftaran SPMB (nomor besar + QR ke Cek Status). */
+    public function buktiSpmb(SpmbPendaftar $p): string
+    {
+        $p->loadMissing(['gelombang.unit', 'jalur', 'dokumen']);
+
+        return $this->pdf('dokumen.bukti-spmb', ['p' => $p, 'url' => route('spmb.status'), 'qr' => $this->dokumen->qr(route('spmb.status'))]);
     }
 
     /** @param  array<string, mixed>  $data */

@@ -5,6 +5,7 @@ namespace App\Agent;
 use App\Actions\Action;
 use App\Events\ActionBerhasil;
 use App\Support\FeatureFlags;
+use App\Support\Integrasi\Webhook;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -64,7 +65,7 @@ final class ActionRunner
             ),
             Decision::RequireApproval => $dryRun
                 ? $this->dryRun($action, $actor, $validated)
-                : $this->approvals->submit($action, $actor, $validated),
+                : $this->ajukan($action, $actor, $validated),
             Decision::Execute => $dryRun
                 ? $this->dryRun($action, $actor, $validated)
                 : $this->execute($action, $actor, $validated),
@@ -103,10 +104,28 @@ final class ActionRunner
 
         // Setelah transaksi selesai: lupakan cache turunan (penanda kerja, ringkasan dasbor — D-104).
         if ($action->risk()->writes() && $result->isOk() && ! $result->changedNothing()) {
-            ActionBerhasil::dispatch($action->key(), $actor);
+            ActionBerhasil::dispatch($action->key(), $actor, $result);
         }
 
         return $result;
+    }
+
+    /**
+     * Masukkan ke antrean persetujuan; bila benar-benar tertunda, pancarkan webhook `agent_action.pending` (D-123).
+     *
+     * @param  array<string, mixed>  $input
+     */
+    private function ajukan(Action $action, Actor $actor, array $input): ActionResult
+    {
+        $hasil = $this->approvals->submit($action, $actor, $input);
+
+        if ($hasil->status === ResultStatus::PendingApproval) {
+            Webhook::pancarkan('agent_action.pending', [
+                'aksi' => $action->key(), 'judul' => $action->title(), 'risiko' => $action->risk()->name, 'kanal' => $actor->channel->value,
+            ]);
+        }
+
+        return $hasil;
     }
 
     /**

@@ -109,6 +109,7 @@ final class Notifikasi
             KanalNotifikasi::WhatsApp => Telepon::normalisasi($p->phone),
             KanalNotifikasi::Push => $p->userId !== null && PushSubscription::query()->where('user_id', $p->userId)->exists() ? (string) $p->userId : null,
             KanalNotifikasi::Email => $p->email !== null && filter_var($p->email, FILTER_VALIDATE_EMAIL) ? $p->email : null,
+            KanalNotifikasi::Api => Telepon::normalisasi($p->phone) ?? ($p->email !== null && filter_var($p->email, FILTER_VALIDATE_EMAIL) ? $p->email : null),
         };
     }
 

@@ -25,6 +25,7 @@ use App\Filament\Resources\BuktiTransfer\BuktiTransferResource;
 use App\Filament\Resources\DokumenResmi\DokumenResmiResource;
 use App\Filament\Resources\Evoting\EvotingResource;
 use App\Filament\Resources\GajiPeriode\GajiPeriodeResource;
+use App\Filament\Resources\GaleriPondok\GaleriPondokResource;
 use App\Filament\Resources\IzinSantri\IzinSantriResource;
 use App\Filament\Resources\JurnalMengajar\JurnalMengajarResource;
 use App\Filament\Resources\KartuRfid\KartuRfidResource;
@@ -38,13 +39,18 @@ use App\Filament\Resources\PerangkatAbsen\PerangkatAbsenResource;
 use App\Filament\Resources\PerpustakaanPinjam\PerpustakaanPinjamResource;
 use App\Filament\Resources\Soal\SoalResource;
 use App\Filament\Resources\Sop\SopResource;
+use App\Filament\Resources\SpmbGelombang\SpmbGelombangResource;
+use App\Filament\Resources\SpmbJalur\SpmbJalurResource;
+use App\Filament\Resources\SpmbPendaftar\SpmbPendaftarResource;
 use App\Filament\Resources\Supervisi\SupervisiResource;
 use App\Filament\Resources\SuratKeluar\SuratKeluarResource;
 use App\Filament\Resources\Tagihan\TagihanResource;
 use App\Filament\Resources\Tiket\TiketResource;
 use App\Filament\Resources\TitipanMutasi\TitipanMutasiResource;
+use App\Filament\Resources\TokenApi\TokenApiResource;
 use App\Filament\Resources\Ujian\UjianResource;
 use App\Filament\Resources\UksKunjungan\UksKunjunganResource;
+use App\Filament\Resources\WebhookLangganan\WebhookLanggananResource;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -68,6 +74,10 @@ final class Panduan
         SoalResource::class => ['judul' => 'Bank soal', 'view' => 'panduan.bank-soal'],
         UjianResource::class => ['judul' => 'Ujian & CBT', 'view' => 'panduan.ujian'],
         RaporKelas::class => ['judul' => 'Rapor & legger', 'view' => 'panduan.rapor-kelas'],
+        GaleriPondokResource::class => ['judul' => 'Galeri Pondok (foto publik)', 'view' => 'panduan.galeri-pondok'],
+        SpmbPendaftarResource::class => ['judul' => 'SPMB online', 'view' => 'panduan.spmb'],
+        SpmbGelombangResource::class => ['judul' => 'SPMB online', 'view' => 'panduan.spmb'],
+        SpmbJalurResource::class => ['judul' => 'SPMB online', 'view' => 'panduan.spmb'],
         SetoranHafalan::class => ['judul' => 'Setoran hafalan', 'view' => 'panduan.setoran-hafalan'],
         PresensiAsrama::class => ['judul' => 'Presensi asrama', 'view' => 'panduan.presensi-asrama'],
         PelanggaranResource::class => ['judul' => 'Pelanggaran & poin', 'view' => 'panduan.pelanggaran'],
@@ -101,6 +111,9 @@ final class Panduan
         SupervisiResource::class => ['judul' => 'Supervisi akademik', 'view' => 'panduan.kinerja-supervisi'],
         SopResource::class => ['judul' => 'SOP berversi', 'view' => 'panduan.mutu-sop'],
         DokumenResmiResource::class => ['judul' => 'Dokumen resmi & pencarian', 'view' => 'panduan.mutu-dokumen'],
+        // Fase 11 — REST API & webhook
+        TokenApiResource::class => ['judul' => 'Token API', 'view' => 'panduan.sistem-token-api'],
+        WebhookLanggananResource::class => ['judul' => 'Webhook keluar', 'view' => 'panduan.sistem-webhook'],
     ];
 
     /**

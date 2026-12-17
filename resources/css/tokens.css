@@ -128,6 +128,16 @@
     --nq-ease-press: cubic-bezier(0.3, 0, 0.5, 1);
     --nq-touch: 44px;                                /* target sentuh minimum */
     --nq-navbawah-tinggi: 4.25rem;                   /* kapsul nav bawah HP */
+
+    /* ---------- Portal Publik sinematik (Fase 10, D-117) ---------- */
+    --nq-kabut-1: #E6EFEA;      /* kanvas Kabut Zamrud: atas → bawah tanpa garis sambung */
+    --nq-kabut-2: #F2F6F4;
+    --nq-kabut-3: #F8FAF9;
+    --nq-font-editorial: 'Gilda Display', 'Cormorant Garamond', Georgia, serif; /* judul seksi & detail */
+    --nq-dur-sapu: 1.25s;       /* sapuan kabut kanan → kiri antar-slide hero */
+    --nq-dur-terbang: 900ms;    /* foto kartu terbang ke layar detail */
+    --nq-ease-inout-kubik: cubic-bezier(0.65, 0, 0.35, 1);
+    --nq-navbar-tinggi: 74px;
 }
 
 /* ---------- Utilitas bersama ---------- */

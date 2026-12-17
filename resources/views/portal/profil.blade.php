@@ -1,0 +1,41 @@
+@extends('layouts.portal-akun')
+
+@section('title', 'Profil')
+
+@section('isi')
+    <section class="nq-portal-kartu" aria-labelledby="judul-profil">
+        <h1 id="judul-profil" class="nq-p-judul">Profil</h1>
+        <dl class="nq-p-profil">
+            <div><dt>Nama</dt><dd>{{ $konteks->user->name }}</dd></div>
+            <div><dt>Peran</dt><dd>{{ $konteks->isWali() ? istilah('wali') : istilah('santri') }}</dd></div>
+            <div><dt>Email</dt><dd>{{ $konteks->user->email }}</dd></div>
+            <div><dt>Nomor HP</dt><dd class="nq-angka">{{ \App\Support\Masker::phone($konteks->user->phone) ?? '—' }}</dd></div>
+        </dl>
+    </section>
+
+    @can('portal.profil')
+        <section class="nq-portal-kartu" aria-labelledby="judul-ubah">
+            <h2 id="judul-ubah" class="nq-p-judul">Ubah kontak & sandi</h2>
+            <form method="POST" action="{{ route('portal.profil.simpan') }}" class="nq-p-form" autocomplete="off">
+                @csrf
+                <label>Email baru (opsional)<input type="email" name="email" value="{{ old('email') }}" maxlength="150" autocomplete="email" @error('email') aria-invalid="true" @enderror></label>
+                @error('email') <span class="nq-p-galat">{{ $message }}</span> @enderror
+                <label>Nomor HP baru (opsional)<input type="tel" name="phone" value="{{ old('phone') }}" inputmode="tel" autocomplete="tel" @error('phone') aria-invalid="true" @enderror></label>
+                @error('phone') <span class="nq-p-galat">{{ $message }}</span> @enderror
+                <label>Sandi baru (opsional)<input type="password" name="password" autocomplete="new-password" @error('password') aria-invalid="true" @enderror></label>
+                @error('password') <span class="nq-p-galat">{{ $message }}</span> @enderror
+                <label>Ulangi sandi baru<input type="password" name="password_confirmation" autocomplete="new-password"></label>
+                <label>Sandi saat ini<input type="password" name="sandi_lama" required autocomplete="current-password" @error('sandi_lama') aria-invalid="true" @enderror></label>
+                @error('sandi_lama') <span class="nq-p-galat">{{ $message }}</span> @enderror
+                <button type="submit" class="nq-p-tombol">Simpan</button>
+            </form>
+        </section>
+    @endcan
+
+    <section class="nq-portal-kartu">
+        <form method="POST" action="{{ route('portal.keluar') }}">
+            @csrf
+            <button type="submit" class="nq-p-tombol nq-p-tombol-garis">{!! \App\Filament\Support\IkonGaris::svg('keluar') !!} Keluar</button>
+        </form>
+    </section>
+@endsection

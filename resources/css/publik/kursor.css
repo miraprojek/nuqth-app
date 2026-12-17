@@ -1,0 +1,44 @@
+/*
+ * Kursor kustom hanya untuk perangkat penunjuk presisi (hover:hover & pointer:fine), tidak saat reduced-motion.
+ * Membesar di atas elemen yang dapat diklik, cincin berongga saat ditekan, kursor bawaan di atas isian.
+ * ?rec = mode rekam layar (lebih besar & kontras).
+ */
+.nq-kursor { display: none; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    html.nq-kursor-aktif,
+    html.nq-kursor-aktif * { cursor: none; }
+
+    html.nq-kursor-aktif :is(input, textarea, select, [contenteditable], .nq-bilah-pop *) { cursor: auto; }
+    html.nq-kursor-aktif :is(input[type='checkbox'], input[type='radio'], input[type='submit'], select) { cursor: pointer; }
+
+    html.nq-kursor-aktif .nq-kursor {
+        --ukuran: 12px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 100;
+        display: block;
+        width: var(--ukuran);
+        height: var(--ukuran);
+        margin: calc(var(--ukuran) / -2) 0 0 calc(var(--ukuran) / -2);
+        border-radius: 50%;
+        background: var(--nq-obsidian);
+        border: 2px solid transparent;
+        pointer-events: none;
+        mix-blend-mode: normal;
+        box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.85);
+        transition: width var(--nq-dur-3) var(--nq-ease), height var(--nq-dur-3) var(--nq-ease), margin var(--nq-dur-3) var(--nq-ease), background-color var(--nq-dur-2) var(--nq-ease), border-color var(--nq-dur-2) var(--nq-ease), opacity var(--nq-dur-2) var(--nq-ease);
+        will-change: transform;
+    }
+
+    .nq-kursor.is-klik { --ukuran: 44px; background: rgb(22 26 25 / 0.12); border-color: var(--nq-obsidian); }
+    .nq-kursor.is-tekan { --ukuran: 34px; background: transparent; border-color: var(--nq-obsidian); }
+    .nq-kursor.is-gelap { background: #FFFFFF; box-shadow: 0 0 0 1.5px rgb(7 18 15 / 0.6); }
+    .nq-kursor.is-gelap.is-klik { background: rgb(255 255 255 / 0.18); border-color: #FFFFFF; }
+    .nq-kursor.is-gelap.is-tekan { background: transparent; border-color: #FFFFFF; }
+    .nq-kursor.is-sembunyi { opacity: 0; }
+
+    .nq-kursor--rekam { --ukuran: 22px; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.95), 0 0 0 5px rgb(7 18 15 / 0.5); }
+    .nq-kursor--rekam.is-klik { --ukuran: 64px; }
+}

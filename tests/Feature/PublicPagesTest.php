@@ -12,6 +12,7 @@ it('menampilkan beranda publik dengan nama pondok dan istilah dari pengaturan', 
         ->assertSee('Portal Siswa');
 });
 
-it('menampilkan portal santri & wali', function () {
-    $this->get('/portal')->assertOk()->assertSee('Portal Santri');
+it('portal santri & wali meminta masuk lebih dulu', function () {
+    $this->get('/portal')->assertRedirect(route('portal.masuk'));
+    $this->get('/portal/masuk')->assertOk()->assertSee('Portal Santri');
 });
