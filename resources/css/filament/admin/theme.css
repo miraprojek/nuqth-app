@@ -19,6 +19,7 @@
 @import './showcase.css';
 @import './subhalaman.css';
 @import './operasional.css';
+@import './agent.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../app/Providers/Filament/**/*';

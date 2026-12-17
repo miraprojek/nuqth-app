@@ -4,6 +4,8 @@ namespace App\Filament\Support;
 
 use App\Filament\Pages\AbsenKelas;
 use App\Filament\Pages\AbsenSaya;
+use App\Filament\Pages\Agent\AntreanPersetujuanAgent;
+use App\Filament\Pages\Agent\PemakaianAi;
 use App\Filament\Pages\InputNilai;
 use App\Filament\Pages\Keuangan\KasirKoperasi;
 use App\Filament\Pages\Keuangan\LaporanKeuangan;
@@ -47,6 +49,7 @@ use App\Filament\Resources\SuratKeluar\SuratKeluarResource;
 use App\Filament\Resources\Tagihan\TagihanResource;
 use App\Filament\Resources\Tiket\TiketResource;
 use App\Filament\Resources\TitipanMutasi\TitipanMutasiResource;
+use App\Filament\Resources\TokenAgent\TokenAgentResource;
 use App\Filament\Resources\TokenApi\TokenApiResource;
 use App\Filament\Resources\Ujian\UjianResource;
 use App\Filament\Resources\UksKunjungan\UksKunjunganResource;
@@ -114,6 +117,10 @@ final class Panduan
         // Fase 11 — REST API & webhook
         TokenApiResource::class => ['judul' => 'Token API', 'view' => 'panduan.sistem-token-api'],
         WebhookLanggananResource::class => ['judul' => 'Webhook keluar', 'view' => 'panduan.sistem-webhook'],
+        // Fase 12 — AI Agent & MCP
+        TokenAgentResource::class => ['judul' => 'Token AI agent', 'view' => 'panduan.sistem-agent-token'],
+        AntreanPersetujuanAgent::class => ['judul' => 'Antrean persetujuan agent', 'view' => 'panduan.sistem-agent-antrean'],
+        PemakaianAi::class => ['judul' => 'Pemakaian & pengaturan AI', 'view' => 'panduan.sistem-ai-pemakaian'],
     ];
 
     /**

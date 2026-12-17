@@ -107,6 +107,34 @@
             </section>
         @endif
 
+        {{-- Fase 12: pengajuan R2 AI agent yang menunggu keputusan pengguna ini (D-127). --}}
+        @if ($agent !== null)
+            <section class="nq-kartu-agent nq-ubin" aria-labelledby="judul-agent" data-testid="kartu-agent" data-nq-tur="ringkasan-agent">
+                <header class="nq-bagian-kepala">
+                    <h2 id="judul-agent">Persetujuan AI Agent</h2>
+                    @if ($agent['jumlah'] > 0)
+                        <x-nq.risiko risiko="R2" />
+                    @else
+                        <x-nq.status jenis="ok">Tidak ada</x-nq.status>
+                    @endif
+                </header>
+                @if ($agent['jumlah'] === 0)
+                    <p class="nq-redup">Tidak ada tindakan agent yang menunggu persetujuan Anda.</p>
+                @else
+                    <p><strong class="nq-angka">{{ number_format($agent['jumlah'], 0, ',', '.') }}</strong> pengajuan menunggu keputusan Anda.</p>
+                    <ul>
+                        @foreach ($agent['teratas'] as $a)
+                            <li wire:key="agent-{{ $a->id }}">
+                                <span>{{ $a->ringkasan }}</span>
+                                <small class="nq-redup nq-angka">{{ (int) now()->diffInHours($a->kedaluwarsa_pada, true) }} jam lagi</small>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+                <div><x-filament::button tag="a" :href="$agent['url']" size="sm" icon="heroicon-m-arrow-right" icon-position="after">Tinjau antrean</x-filament::button></div>
+            </section>
+        @endif
+
         {{-- 8 bidang Rapor Pondok: muncul bertahap saat terlihat (Motion inView). --}}
         @if ($rapor)
             <section class="nq-seksi nq-bento-penuh nq-bento-bidang" aria-labelledby="judul-bidang">

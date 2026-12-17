@@ -1,0 +1,145 @@
+/* =====================================================================
+   AI Agent & Sistem (Fase 12, SPEC §13 + §15A, D-125…D-131)
+   Zona Operasional: kartu bento putih di kanvas terang, transisi 150–250 ms.
+   Kuningan hanya aksen AI/persetujuan; teks di atasnya selalu --on-gold / Obsidian.
+   ===================================================================== */
+
+/* ---------- Lencana risiko R0–R3 ---------- */
+.nq-risiko {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: var(--nq-radius-pil);
+    border: 1px solid transparent;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+.nq-risiko-simbol { font-size: 0.7rem; line-height: 1; }
+.nq-risiko-kode { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.nq-risiko-label { font-weight: 600; }
+.nq-risiko-r0 { background: var(--risk-r0-bg); color: var(--risk-r0-fg); }
+.nq-risiko-r1 { background: var(--risk-r1-bg); color: var(--risk-r1-fg); }
+.nq-risiko-r2 { background: var(--risk-r2-bg); color: var(--risk-r2-fg); border-color: var(--risk-r2-border); }
+.nq-risiko-r3 { background: var(--risk-r3-bg); color: var(--risk-r3-fg); }
+
+/* ---------- Antrean Persetujuan Agent ---------- */
+.nq-antrean { display: grid; gap: 1rem; }
+.nq-antrean-tab { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border-radius: var(--nq-radius-pil); background: var(--nuqth-surface-2); }
+.nq-antrean-tab button {
+    min-height: 2.25rem;
+    padding: 0.35rem 1rem;
+    border-radius: var(--nq-radius-pil);
+    font-size: var(--nq-teks-sm);
+    font-weight: 600;
+    color: var(--nuqth-ink-muted);
+    transition: background-color var(--nq-dur-2) var(--nq-ease), color var(--nq-dur-2) var(--nq-ease);
+}
+.nq-antrean-tab button[aria-selected='true'] { background: var(--nuqth-surface); color: var(--nuqth-ink); box-shadow: var(--nq-elev-1); }
+.nq-antrean-tab .nq-angka { margin-left: 0.35rem; }
+
+.nq-aksi-kartu {
+    display: grid;
+    gap: 0.875rem;
+    padding: 1.125rem 1.25rem;
+    border-radius: var(--nuqth-radius-card);
+    background: var(--nuqth-surface);
+    border: 1px solid var(--nuqth-border);
+    border-left: 4px solid var(--risk-r2-border);
+    box-shadow: var(--nq-elev-1);
+    transition: box-shadow var(--nq-dur-2) var(--nq-ease), transform var(--nq-dur-2) var(--nq-ease);
+}
+.nq-aksi-kartu:hover { box-shadow: var(--nq-elev-2); }
+.nq-aksi-kartu[data-status='ditolak'],
+.nq-aksi-kartu[data-status='gagal'] { border-left-color: var(--status-danger); }
+.nq-aksi-kartu[data-status='dieksekusi'] { border-left-color: var(--status-ok); }
+.nq-aksi-kartu[data-status='dibatalkan'],
+.nq-aksi-kartu[data-status='kedaluwarsa'] { border-left-color: var(--nuqth-border-strong, var(--nuqth-border)); }
+
+.nq-aksi-kepala { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.5rem 1rem; }
+.nq-aksi-judul { font-size: var(--nq-teks-md); font-weight: 700; color: var(--nuqth-ink); }
+.nq-aksi-meta { display: flex; flex-wrap: wrap; gap: 0.35rem 0.875rem; font-size: var(--nq-teks-sm); color: var(--nuqth-ink-muted); }
+.nq-aksi-meta strong { color: var(--nuqth-ink); font-weight: 600; }
+
+.nq-aksi-dampak { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.625rem; }
+.nq-aksi-dampak div { padding: 0.625rem 0.75rem; border-radius: 0.875rem; background: var(--nuqth-surface-2); }
+.nq-aksi-dampak dt { font-size: var(--nq-teks-xs); font-weight: 700; letter-spacing: var(--nq-lacak-label); text-transform: uppercase; color: var(--nuqth-ink-muted); }
+.nq-aksi-dampak dd { margin-top: 0.15rem; font-size: var(--nq-teks-lg); font-weight: 700; color: var(--nuqth-ink); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Alasan agent = teks tak tepercaya: dibingkai, bukan instruksi. */
+.nq-aksi-alasan {
+    padding: 0.625rem 0.875rem;
+    border-radius: 0.75rem;
+    border: 1px dashed var(--nuqth-border);
+    background: var(--nuqth-canvas, var(--nuqth-surface-2));
+    font-size: var(--nq-teks-sm);
+    color: var(--nuqth-ink);
+    overflow-wrap: anywhere;
+}
+.nq-aksi-alasan > span { display: block; margin-bottom: 0.15rem; font-size: var(--nq-teks-xs); font-weight: 700; letter-spacing: var(--nq-lacak-label); text-transform: uppercase; color: var(--nuqth-ink-muted); }
+
+.nq-aksi-pratinjau { max-height: 16rem; overflow: auto; border-radius: 0.75rem; border: 1px solid var(--nuqth-border); }
+.nq-aksi-pratinjau table { width: 100%; border-collapse: collapse; font-size: var(--nq-teks-sm); }
+.nq-aksi-pratinjau th,
+.nq-aksi-pratinjau td { padding: 0.45rem 0.75rem; border-bottom: 1px solid var(--nuqth-border); text-align: left; vertical-align: top; }
+.nq-aksi-pratinjau th { width: 34%; font-weight: 600; color: var(--nuqth-ink-muted); background: var(--nuqth-surface-2); }
+.nq-aksi-pratinjau td { color: var(--nuqth-ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+.nq-aksi-kaki { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.nq-aksi-tombol { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.nq-hitung-mundur { font-size: var(--nq-teks-sm); font-variant-numeric: tabular-nums; color: var(--nuqth-ink-muted); }
+.nq-hitung-mundur[data-dekat='1'] { color: var(--status-warn-ink); font-weight: 600; }
+
+/* ---------- KPI Pemakaian AI ---------- */
+.nq-ai-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.875rem; }
+.nq-ai-kpi > div {
+    padding: 1rem 1.125rem;
+    border-radius: var(--nuqth-radius-card);
+    background: var(--nuqth-surface);
+    border: 1px solid var(--nuqth-border);
+}
+.nq-ai-kpi dt { font-size: var(--nq-teks-xs); font-weight: 700; letter-spacing: var(--nq-lacak-label); text-transform: uppercase; color: var(--nuqth-ink-muted); }
+.nq-ai-kpi dd { margin-top: 0.35rem; font-size: var(--nq-teks-xl); font-weight: 700; color: var(--nuqth-ink); font-variant-numeric: tabular-nums; }
+.nq-ai-kpi small { display: block; margin-top: 0.15rem; font-size: var(--nq-teks-sm); color: var(--nuqth-ink-muted); }
+.nq-ai-kpi .nq-ai-kpi-aksen { border-color: var(--risk-r2-border); background: var(--risk-r2-bg); }
+.nq-ai-kpi .nq-ai-kpi-aksen dd,
+.nq-ai-kpi .nq-ai-kpi-aksen dt { color: var(--on-gold); }
+
+.nq-ai-tabel { width: 100%; border-collapse: collapse; font-size: var(--nq-teks-sm); }
+.nq-ai-tabel th,
+.nq-ai-tabel td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--nuqth-border); text-align: left; }
+.nq-ai-tabel th { font-size: var(--nq-teks-xs); font-weight: 700; letter-spacing: var(--nq-lacak-label); text-transform: uppercase; color: var(--nuqth-ink-muted); }
+.nq-ai-tabel td.nq-angka,
+.nq-ai-tabel th.nq-angka { text-align: right; }
+
+/* ---------- Kartu Persetujuan AI di Ringkasan ---------- */
+.nq-kartu-agent { display: grid; gap: 0.75rem; }
+.nq-kartu-agent ul { display: grid; gap: 0.5rem; }
+.nq-kartu-agent li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: var(--nq-teks-sm); }
+.nq-kartu-agent li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Konfigurasi klien MCP (token tampil sekali) ---------- */
+.nq-konfig-mcp pre {
+    max-height: 14rem;
+    overflow: auto;
+    padding: 0.75rem 0.875rem;
+    border-radius: 0.75rem;
+    background: var(--nuqth-surface-2);
+    font-family: var(--nuqth-font-mono);
+    font-size: 0.75rem;
+    white-space: pre;
+}
+
+@media (max-width: 767px) {
+    .nq-aksi-kartu { padding: 1rem; }
+    .nq-aksi-tombol { width: 100%; }
+    .nq-aksi-tombol > * { flex: 1 1 0; }
+    .nq-aksi-pratinjau th { width: 40%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nq-aksi-kartu,
+    .nq-antrean-tab button { transition: none; }
+}
