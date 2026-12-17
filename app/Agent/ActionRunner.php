@@ -16,6 +16,9 @@ use Throwable;
  * Pembungkus umum semua Action (SPEC §4.1). Urutan:
  * modul aktif → izin → validasi → keputusan risiko → (dry_run | antrean persetujuan | eksekusi + audit).
  *
+ * `$risikoMinimum` (D-126) menaikkan risiko efektif untuk pemanggilan tertentu, mis. tool MCP `pesan_kirim` ke > 10
+ * penerima atau ke wali menjadi R2 walau Action-nya R1. Risiko efektif = maks(risiko Action, risiko minimum).
+ *
  * Penolakan izin/validasi dilempar sebagai exception standar Laravel; penolakan
  * karena risiko atau modul mati dikembalikan sebagai ActionResult `rejected`.
  */
@@ -34,16 +37,16 @@ final class ActionRunner
      * @throws AuthorizationException
      * @throws ValidationException
      */
-    public function run(Action $action, Actor $actor, array $input = [], bool $dryRun = false): ActionResult
+    public function run(Action $action, Actor $actor, array $input = [], bool $dryRun = false, ?Risk $risikoMinimum = null): ActionResult
     {
         // Actor yang berjalan menentukan created_by/updated_by dan cakupan unit (ActorContext).
-        return ActorContext::run($actor, fn (): ActionResult => $this->runAs($action, $actor, $input, $dryRun));
+        return ActorContext::run($actor, fn (): ActionResult => $this->runAs($action, $actor, $input, $dryRun, $risikoMinimum));
     }
 
     /**
      * @param  array<string, mixed>  $input
      */
-    private function runAs(Action $action, Actor $actor, array $input, bool $dryRun): ActionResult
+    private function runAs(Action $action, Actor $actor, array $input, bool $dryRun, ?Risk $risikoMinimum): ActionResult
     {
         $feature = $action->feature();
 
@@ -59,13 +62,15 @@ final class ActionRunner
 
         $validated = $this->validate($action, $input);
 
-        return match ($this->policy->decide($action->risk(), $actor)) {
+        $risiko = $risikoMinimum !== null && $risikoMinimum->level() > $action->risk()->level() ? $risikoMinimum : $action->risk();
+
+        return match ($this->policy->decide($risiko, $actor)) {
             Decision::Reject => ActionResult::rejected(
-                "Tindakan \"{$action->title()}\" ({$action->risk()->label()}) tidak tersedia untuk AI agent.",
+                "Tindakan \"{$action->title()}\" ({$risiko->label()}) tidak tersedia untuk AI agent.",
             ),
             Decision::RequireApproval => $dryRun
                 ? $this->dryRun($action, $actor, $validated)
-                : $this->ajukan($action, $actor, $validated),
+                : $this->ajukan($action, $actor, $validated, $risiko),
             Decision::Execute => $dryRun
                 ? $this->dryRun($action, $actor, $validated)
                 : $this->execute($action, $actor, $validated),
@@ -115,13 +120,13 @@ final class ActionRunner
      *
      * @param  array<string, mixed>  $input
      */
-    private function ajukan(Action $action, Actor $actor, array $input): ActionResult
+    private function ajukan(Action $action, Actor $actor, array $input, Risk $risiko): ActionResult
     {
-        $hasil = $this->approvals->submit($action, $actor, $input);
+        $hasil = $this->approvals->submit($action, $actor, $input, $risiko);
 
         if ($hasil->status === ResultStatus::PendingApproval) {
             Webhook::pancarkan('agent_action.pending', [
-                'aksi' => $action->key(), 'judul' => $action->title(), 'risiko' => $action->risk()->name, 'kanal' => $actor->channel->value,
+                'aksi' => $action->key(), 'judul' => $action->title(), 'risiko' => $risiko->name, 'kanal' => $actor->channel->value,
             ]);
         }
 

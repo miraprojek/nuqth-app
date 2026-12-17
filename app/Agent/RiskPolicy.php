@@ -8,12 +8,17 @@ namespace App\Agent;
  * - Manusia & sistem: selalu Execute (izin dicek oleh Action::authorize).
  * - Agent: R0 jalan; R1 jalan bila token mengizinkan R1, selain itu perlu persetujuan;
  *   R2 selalu perlu persetujuan manusia; R3 selalu ditolak.
+ * - Agent yang membawa `agentAksiId` (aksi R2 yang sudah disetujui manusia, D-127): jalan, kecuali R3.
  */
 final class RiskPolicy
 {
     public function decide(Risk $risk, Actor $actor): Decision
     {
         if (! $actor->isAgent()) {
+            return Decision::Execute;
+        }
+
+        if ($actor->agentAksiId !== null && $risk !== Risk::R3) {
             return Decision::Execute;
         }
 

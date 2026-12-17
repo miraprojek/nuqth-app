@@ -79,6 +79,30 @@ class AgentToken extends Model
         return self::query()->where('token_hash', self::hash($polos))->first();
     }
 
+    /** @var array<int, list<int>|null> */
+    private static array $memoUnit = [];
+
+    /**
+     * Batas unit token (null = mengikuti penanggung jawab). Dimemo per proses; dikosongkan saat token disimpan.
+     *
+     * @return list<int>|null
+     */
+    public static function unitBatas(int $id): ?array
+    {
+        if (! array_key_exists($id, self::$memoUnit)) {
+            $ids = self::query()->whereKey($id)->value('unit_ids');
+            $ids = is_string($ids) ? json_decode($ids, true) : $ids;
+            self::$memoUnit[$id] = is_array($ids) && $ids !== [] ? array_values(array_map('intval', $ids)) : null;
+        }
+
+        return self::$memoUnit[$id];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => self::$memoUnit = []);
+    }
+
     public function dicabut(): bool
     {
         return $this->dicabut_pada !== null;

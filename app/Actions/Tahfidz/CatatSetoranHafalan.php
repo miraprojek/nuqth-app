@@ -3,9 +3,11 @@
 namespace App\Actions\Tahfidz;
 
 use App\Actions\Action;
+use App\Actions\Agent\DapatDiurungkan;
 use App\Actions\Tahfidz\Concerns\MenghitungCapaian;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
+use App\Agent\JejakAudit;
 use App\Agent\Risk;
 use App\Enums\JenisSetoran;
 use App\Enums\StatusSantri;
@@ -28,7 +30,7 @@ use Illuminate\Validation\ValidationException;
  * Input: tanggal, jenis, halaqah_id?, entri[{santri_id, surah_awal, ayat_awal, surah_akhir, ayat_akhir,
  * nilai_kelancaran, nilai_tajwid, halaman?, catatan?}] (≤ 200).
  */
-final class CatatSetoranHafalan extends Action
+final class CatatSetoranHafalan extends Action implements DapatDiurungkan
 {
     use MenghitungCapaian;
 
@@ -188,5 +190,24 @@ final class CatatSetoranHafalan extends Action
             warnings: $ulang > 0 ? ["{$ulang} setoran di bawah nilai lulus ".pengaturan('tahfidz.nilai_lulus', 70).' — perlu diulang.'] : [],
             message: "{$jumlah} setoran {$jenis->getLabel()} tercatat ({$lulus} lulus).",
         );
+    }
+
+    /** Urungkan oleh agent pembuatnya ≤ 24 jam (D-126): setoran yang dicatat di-soft-delete & capaian dihitung ulang. */
+    public function urungkan(JejakAudit $audit, Actor $actor): ActionResult
+    {
+        $ids = array_map('intval', (array) ($audit->after['setoran_ids'] ?? []));
+        $setoran = SetoranHafalan::query()->withoutGlobalScopes(['unit', 'kelas'])->whereIn('id', $ids)->get();
+
+        foreach ($setoran as $s) {
+            $s->forceFill(['alasan_batal' => 'Diurungkan AI agent pembuatnya.'])->save();
+            $s->delete();
+        }
+
+        foreach ($setoran->pluck('santri_id')->unique() as $santriId) {
+            $this->hitungUlangCapaian((int) $santriId);
+        }
+
+        return ActionResult::ok(data: ['dibatalkan' => $setoran->count()], before: ['setoran_ids' => $ids], after: ['dibatalkan' => true],
+            message: $setoran->count().' setoran diurungkan.');
     }
 }

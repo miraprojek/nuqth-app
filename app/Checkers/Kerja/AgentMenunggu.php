@@ -3,13 +3,11 @@
 namespace App\Checkers\Kerja;
 
 use App\Agent\Actor;
-use App\Agent\Channel;
 use App\Enums\Lampu;
-use App\Enums\StatusPersetujuan;
-use App\Filament\Resources\Persetujuan\PersetujuanResource;
-use App\Models\Persetujuan;
+use App\Models\AgentAksi;
 use Illuminate\Database\Eloquent\Builder;
 
+/** Aksi R2 AI agent yang menunggu keputusan manusia di Antrean Persetujuan Agent (Fase 12, D-127). */
 final class AgentMenunggu extends CheckerKueri
 {
     public function key(): string
@@ -29,27 +27,27 @@ final class AgentMenunggu extends CheckerKueri
 
     protected function izin(): array
     {
-        return ['keuangan.persetujuan', 'pembatalan.setujui', 'keuangan.tutup_buku_setujui'];
+        return ['agent.setujui'];
     }
 
     public function roles(): array
     {
-        return ['mudir'];
+        return ['mudir', 'admin_unit', 'bendahara'];
     }
 
     public function pemicu(): array
     {
-        return ['keuangan.'];
+        return ['agent.'];
     }
 
     public function url(): string
     {
-        return PersetujuanResource::getUrl();
+        return url('/admin/agent/antrean');
     }
 
-    /** @return Builder<Persetujuan> */
+    /** @return Builder<AgentAksi> */
     protected function kueri(Actor $actor): Builder
     {
-        return Persetujuan::query()->where('status', StatusPersetujuan::Menunggu->value)->where(fn (Builder $q) => $q->whereNotNull('agent_token_id')->orWhereIn('diajukan_via', [Channel::Mcp->value, Channel::Api->value]));
+        return AgentAksi::query()->dapatDiputuskan($actor);
     }
 }

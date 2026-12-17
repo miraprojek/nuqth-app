@@ -3,10 +3,12 @@
 namespace App\Actions\Komunikasi\Pengumuman;
 
 use App\Actions\Action;
+use App\Actions\Agent\DapatDiurungkan;
 use App\Actions\Concerns\CakupanUnit;
 use App\Actions\Concerns\MengubahModel;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
+use App\Agent\JejakAudit;
 use App\Agent\Risk;
 use App\Enums\KanalNotifikasi;
 use App\Enums\StatusLayanan;
@@ -18,7 +20,7 @@ use Illuminate\Validation\Rule;
  *
  * Input: pengumuman_id?, judul, isi, target{peran[], unit_ids[], kelas_ids[], wali}, kanal[], tayang_mulai?, tayang_selesai?, tampil_layar?, unit_id?
  */
-final class SimpanPengumuman extends Action
+final class SimpanPengumuman extends Action implements DapatDiurungkan
 {
     use CakupanUnit, MengubahModel;
 
@@ -96,5 +98,26 @@ final class SimpanPengumuman extends Action
 
         return ActionResult::ok(data: ['id' => $p->id], subject: $p, before: [], after: ['judul' => $p->judul, 'target' => $p->target, 'kanal' => $p->kanal],
             message: 'Draf pengumuman disimpan.');
+    }
+
+    /** Urungkan oleh agent pembuatnya ≤ 24 jam (D-126): draf baru dibatalkan; draf yang diubah dikembalikan ke isi sebelumnya. */
+    public function urungkan(JejakAudit $audit, Actor $actor): ActionResult
+    {
+        $p = Pengumuman::query()->findOrFail((int) $audit->subjectId);
+
+        if ($p->status !== StatusLayanan::Draf) {
+            return ActionResult::rejected('Pengumuman sudah diterbitkan; tidak dapat diurungkan.');
+        }
+
+        if ($audit->before === []) {
+            $p->forceFill(['status' => StatusLayanan::Dibatalkan])->save();
+
+            return ActionResult::ok(data: ['id' => $p->id, 'status' => 'dibatalkan'], subject: $p, before: ['status' => 'draf'], after: ['status' => 'dibatalkan'],
+                message: 'Draf pengumuman dibatalkan.');
+        }
+
+        [$before, $after] = $this->ubahModel($p, array_intersect_key($audit->before, array_flip(self::KOLOM)));
+
+        return ActionResult::ok(data: ['id' => $p->id], subject: $p, before: $before, after: $after, message: 'Draf pengumuman dikembalikan ke isi sebelumnya.');
     }
 }

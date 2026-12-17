@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Agent\Actor;
 use App\Agent\Risk;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -75,6 +76,31 @@ class AgentAksi extends Model
     public function scopeMenunggu(Builder $query): Builder
     {
         return $query->where('status', self::MENUNGGU)->where('kedaluwarsa_pada', '>', now());
+    }
+
+    /**
+     * Pengajuan menunggu yang boleh diputuskan Actor: pemegang agent.setujui DAN izin Action asalnya (sama dengan PutuskanAksiAgent).
+     *
+     * @param  Builder<AgentAksi>  $query
+     * @return Builder<AgentAksi>
+     */
+    public function scopeDapatDiputuskan(Builder $query, Actor $actor): Builder
+    {
+        if ($actor->isAgent() || ! $actor->can('agent.setujui')) {
+            return $query->whereRaw('0 = 1');
+        }
+
+        $kelas = self::query()->menunggu()->distinct()->pluck('action_class')
+            ->filter(function (mixed $k) use ($actor): bool {
+                if (! is_string($k) || ! class_exists($k)) {
+                    return false;
+                }
+                $izin = app($k)->permission();
+
+                return $izin === null || $actor->can($izin);
+            })->values()->all();
+
+        return $query->menunggu()->whereIn('action_class', $kelas);
     }
 
     public function masihMenunggu(): bool

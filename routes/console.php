@@ -11,6 +11,9 @@ use App\Actions\Sistem\TayangkanPengumumanTerjadwal;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Jobs\KirimWebhook;
+use App\Models\AgentAksi;
+use App\Models\AgentIdempotensi;
+use App\Models\AgentLogSesi;
 use App\Models\TokenApi;
 use App\Models\WebhookKiriman;
 use App\Support\Notifikasi\PengirimOutbox;
@@ -139,3 +142,18 @@ Artisan::command('api:bersihkan', function () {
 })->purpose('Hapus kunci idempotensi kedaluwarsa, riwayat webhook > 30 hari, token kedaluwarsa > 30 hari');
 
 Schedule::command('api:bersihkan')->dailyAt('03:15');
+
+Artisan::command('agent:kedaluwarsa', function () {
+    $n = AgentAksi::query()->where('status', AgentAksi::MENUNGGU)->where('kedaluwarsa_pada', '<', now())->update(['status' => AgentAksi::KEDALUWARSA]);
+    $this->info("{$n} pengajuan AI agent kedaluwarsa.");
+})->purpose('Tandai pengajuan R2 AI agent yang melewati 72 jam sebagai kedaluwarsa (D-127)');
+
+Schedule::command('agent:kedaluwarsa')->hourly();
+
+Artisan::command('agent:bersihkan', function () {
+    $idem = AgentIdempotensi::query()->where('kedaluwarsa_pada', '<', now())->delete();
+    $log = AgentLogSesi::query()->where('created_at', '<', now()->subYear())->delete();
+    $this->info("Idempotensi agent {$idem}, log sesi > 1 tahun {$log} dibersihkan.");
+})->purpose('Hapus kunci idempotensi agent kedaluwarsa dan log sesi agent > 1 tahun');
+
+Schedule::command('agent:bersihkan')->dailyAt('03:20');

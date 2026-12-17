@@ -199,7 +199,6 @@ return [
         'ai.kuota_bantuan_harian' => 0, // jawaban AI Pusat Bantuan (per pelapor)
         'ai.anggaran_bulanan' => 500000, // rupiah estimasi biaya penyedia per bulan; 0 = tanpa batas
         'ai.batas_per_menit' => 10, // pertanyaan per pengguna per menit
-        'agent.dihentikan' => false, // kill switch: semua token agent ditolak
     ],
 
     /*
@@ -245,6 +244,12 @@ return [
     | REST API v1 & webhook keluar (Fase 11, D-120…D-123)
     |--------------------------------------------------------------------------
     */
+    // Fase 12: AI agent MCP (D-125/D-126). Token stdio hanya dibaca di konsol (php artisan mcp:start nuqth).
+    'agent' => [
+        'batas_per_menit' => (int) env('NUQTH_AGENT_BATAS_PER_MENIT', 120),
+        'token_stdio' => env('NUQTH_AGENT_TOKEN'),
+    ],
+
     'api' => [
         'batas_per_menit' => (int) env('NUQTH_API_BATAS_PER_MENIT', 120),
         'token_maks_hari' => 90,

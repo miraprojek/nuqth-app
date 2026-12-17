@@ -9,7 +9,7 @@ use App\Actions\Action;
  */
 final class NullApprovalQueue implements ApprovalQueue
 {
-    public function submit(Action $action, Actor $actor, array $input): ActionResult
+    public function submit(Action $action, Actor $actor, array $input, ?Risk $risiko = null): ActionResult
     {
         return ActionResult::rejected(
             'Tindakan ini memerlukan persetujuan manusia, tetapi antrean persetujuan agent belum tersedia (Fase 12).',
