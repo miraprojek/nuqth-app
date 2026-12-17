@@ -107,11 +107,6 @@ final class HalamanPortal extends Controller
         return $this->tampil('portal.jadwal', 'portal.jadwal', $s === null ? ['jadwal' => [], 'tugas' => collect()] : $this->data->jadwal($s));
     }
 
-    public function tutor(): View
-    {
-        return $this->tampil('portal.tutor', 'portal.tutor');
-    }
-
     public function profil(): View
     {
         return $this->tampil('portal.profil', 'portal.profil');

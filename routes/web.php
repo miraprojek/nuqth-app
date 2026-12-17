@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Ai\AiTutorPortal;
 use App\Http\Controllers\Ai\PemanduDanTur;
 use App\Http\Controllers\DokumentasiApiController;
 use App\Http\Controllers\HalamanAman;
@@ -61,7 +62,9 @@ Route::middleware(AksesPortal::class)->prefix('portal')->group(function (): void
     Route::get('/pesan', [HalamanPortal::class, 'pesan'])->name('portal.pesan');
     Route::post('/tiket', [AksiPortal::class, 'tiket'])->middleware('throttle:6,10')->name('portal.tiket');
     Route::get('/jadwal', [HalamanPortal::class, 'jadwal'])->name('portal.jadwal');
-    Route::get('/tutor', [HalamanPortal::class, 'tutor'])->name('portal.tutor');
+    // Fase 12 M5: AI Tutor santri (D-131).
+    Route::get('/tutor', [AiTutorPortal::class, 'halaman'])->name('portal.tutor');
+    Route::post('/tutor/tanya', [AiTutorPortal::class, 'tanya'])->middleware('throttle:20,1')->name('portal.tutor.tanya');
     Route::get('/profil', [HalamanPortal::class, 'profil'])->name('portal.profil');
     Route::post('/profil', [AksiPortal::class, 'profil'])->middleware('throttle:6,10')->name('portal.profil.simpan');
     // Fase 12: Pemandu AI portal (D-130).

@@ -205,3 +205,64 @@
     .nq-lembar-latar, .nq-lembar-panel { animation: none; }
 }
 
+/* ===== AI Tutor (Fase 12, D-131) — mobile-first 375 px; aksen Kuningan hanya dengan tinta --on-gold ===== */
+.nq-tutor { display: flex; flex-direction: column; gap: 0.875rem; }
+.nq-tutor-kepala { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; align-items: center; }
+.nq-tutor-kepala .nq-p-tutor-ikon { width: 2.75rem; height: 2.75rem; }
+.nq-tutor-kepala .nq-p-tutor-ikon svg { width: 1.4rem; height: 1.4rem; }
+.nq-tutor-kepala h1 { margin: 0; }
+.nq-tutor-kepala p { margin: 0.125rem 0 0; font-size: 0.8125rem; }
+.nq-tutor-kuota {
+    grid-column: 1 / -1; justify-self: start; padding: 0.25rem 0.75rem; border-radius: var(--nq-radius-pil);
+    background: var(--nuqth-gold-soft); color: var(--on-gold); font-size: 0.8125rem; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.nq-tutor-kuota-habis { background: var(--nuqth-surface-2); color: var(--nuqth-ink-muted); }
+.nq-tutor-form { display: flex; flex-direction: column; gap: 0.75rem; }
+.nq-tutor-mode { display: flex; gap: 0.5rem; overflow-x: auto; border: 0; padding: 0; margin: 0; scrollbar-width: none; }
+.nq-tutor-mode label { flex: none; }
+.nq-tutor-mode input { position: absolute; opacity: 0; pointer-events: none; }
+.nq-tutor-mode span {
+    display: inline-flex; align-items: center; min-height: var(--nq-touch, 44px); padding: 0 0.95rem; border-radius: var(--nq-radius-pil);
+    border: 1px solid var(--nuqth-border); background: #FFFFFF; color: var(--nuqth-ink); font-size: 0.875rem; font-weight: 600; cursor: pointer;
+    transition: background-color var(--nq-dur-1) var(--nq-ease), border-color var(--nq-dur-1) var(--nq-ease);
+}
+.nq-tutor-mode input:checked + span { background: var(--nuqth-primary); border-color: var(--nuqth-primary); color: var(--on-primary); }
+.nq-tutor-mode input:focus-visible + span { outline: 2px solid var(--nuqth-primary); outline-offset: 2px; }
+.nq-tutor-mapel { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8125rem; color: var(--nuqth-ink-muted); }
+.nq-tutor-mapel select, .nq-tutor-komposer textarea {
+    width: 100%; min-height: var(--nq-touch, 44px); border: 1px solid var(--nuqth-border); border-radius: 0.875rem;
+    background: #FFFFFF; color: var(--nuqth-ink); font: inherit; font-size: 1rem; padding: 0.6rem 0.8rem;
+}
+.nq-tutor-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.625rem; max-height: 60vh; overflow-y: auto; }
+.nq-tutor-pesan { max-width: 92%; padding: 0.7rem 0.9rem; border-radius: 1.1rem; font-size: 0.9375rem; line-height: 1.55; overflow-wrap: anywhere; }
+.nq-tutor-pesan p,
+.nq-portal-kartu .nq-tutor-pesan p { margin: 0 0 0.4rem; color: inherit; font-size: inherit; line-height: inherit; }
+.nq-tutor-pesan p:last-child { margin-bottom: 0; }
+.nq-tutor-santri { align-self: flex-end; background: var(--nuqth-primary); color: var(--on-primary); border-bottom-right-radius: 0.35rem; }
+.nq-tutor-tutor { align-self: flex-start; background: var(--nuqth-surface-2); color: var(--nuqth-ink); border: 1px solid var(--nuqth-border); border-bottom-left-radius: 0.35rem; }
+.nq-tutor-ditandai { border-left: 3px solid var(--status-warn, #B45309); }
+.nq-tutor-pesan .nq-arab { font-size: 1.375rem; line-height: 2; }
+.nq-tutor-pesan p.nq-arab,
+.nq-portal-kartu .nq-tutor-pesan p.nq-arab { display: block; text-align: right; margin: 0.25rem 0 0.5rem; font-size: 1.375rem; line-height: 2; }
+.nq-tutor-santri .nq-arab { color: var(--on-primary); }
+.nq-tutor-waktu { display: block; font-size: 0.75rem; color: var(--nuqth-ink-muted); margin-bottom: 0.25rem; }
+.nq-tutor-kosong { color: var(--nuqth-ink-muted); font-size: 0.875rem; text-align: center; padding: 0.75rem 0; }
+.nq-tutor-kosong .nq-arab { display: block; color: var(--nuqth-ink); font-size: 1.5rem; }
+.nq-tutor-komposer { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: end; position: sticky; bottom: 0; }
+.nq-tutor-komposer textarea { resize: none; min-height: 3rem; }
+.nq-tutor-kirim {
+    min-height: var(--nq-touch, 44px); padding: 0 1.1rem; border: 0; border-radius: var(--nq-radius-pil);
+    background: var(--nuqth-primary); color: var(--on-primary); font-weight: 700; cursor: pointer;
+    transition: background-color var(--nq-dur-1) var(--nq-ease);
+}
+.nq-tutor-kirim:hover { background: var(--nuqth-primary-hover); }
+.nq-tutor-kirim:disabled, .nq-tutor-komposer textarea:disabled { opacity: 0.55; cursor: not-allowed; }
+.nq-tutor-riwayat { list-style: none; margin: 0 0 0.75rem; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.nq-tutor-riwayat li { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.nq-tutor-riwayat a { display: flex; flex-direction: column; min-height: var(--nq-touch, 44px); justify-content: center; color: var(--nuqth-ink); text-decoration: none; flex: 1; min-width: 0; }
+.nq-tutor-riwayat a span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.nq-tutor-riwayat a[aria-current] span { color: var(--nuqth-primary); }
+.nq-tutor-panel .nq-tutor-log { max-height: none; }
+@media (min-width: 768px) { .nq-tutor-pesan { max-width: 80%; } }
+@media (prefers-reduced-motion: reduce) { .nq-tutor-mode span, .nq-tutor-kirim { transition: none; } }
