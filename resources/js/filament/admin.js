@@ -177,6 +177,11 @@ function selaraskanTabGrup() {
         a.classList.toggle('nq-aktif', cocok);
         if (cocok) {
             a.setAttribute('aria-current', 'page');
+            // Strip tab bisa digulir di laptop sempit (6 grup): pastikan pil aktif terlihat tanpa menggeser halaman.
+            const strip = a.parentElement;
+            if (strip && strip.scrollWidth > strip.clientWidth) {
+                strip.scrollLeft = Math.max(0, a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2);
+            }
         } else {
             a.removeAttribute('aria-current');
         }

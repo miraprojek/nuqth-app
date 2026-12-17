@@ -115,10 +115,11 @@
 .nq-ai-tabel th.nq-angka { text-align: right; }
 
 /* ---------- Kartu Persetujuan AI di Ringkasan ---------- */
-.nq-kartu-agent { display: grid; gap: 0.75rem; }
-.nq-kartu-agent ul { display: grid; gap: 0.5rem; }
-.nq-kartu-agent li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: var(--nq-teks-sm); }
-.nq-kartu-agent li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nq-kartu-agent { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; min-width: 0; }
+.nq-kartu-agent ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; min-width: 0; }
+.nq-kartu-agent li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-width: 0; font-size: var(--nq-teks-sm); }
+.nq-kartu-agent li span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nq-kartu-agent li small { flex: none; }
 
 /* ---------- Konfigurasi klien MCP (token tampil sekali) ---------- */
 .nq-konfig-mcp pre {

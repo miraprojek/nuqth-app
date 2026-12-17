@@ -3,7 +3,7 @@
 <section class="nq-tur-tawaran" x-data="{ tampil: true }" x-show="tampil" x-on:nq-tur-selesai.document="tampil = false"
     aria-labelledby="nq-tawaran-judul" data-testid="tawaran-tur">
     <strong id="nq-tawaran-judul">Baru di sini? Mulai Tur Interaktif</strong>
-    <p>Kenali layar ini dalam kurang dari satu menit: {{ $judul }}. Bisa dihentikan kapan saja dengan Esc.</p>
+    <p>Kenali layar ini dalam kurang dari satu menit: {{ rtrim($judul, '.') }}. Bisa dihentikan kapan saja dengan Esc.</p>
     <div class="nq-tur-tawaran-aksi">
         <button type="button" class="nq-tur-mulai" data-nq-tur-mulai="{{ $skenario }}">Mulai tur</button>
         <form method="POST" action="{{ route('tur.nanti') }}">
