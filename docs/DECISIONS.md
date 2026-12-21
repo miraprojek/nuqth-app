@@ -442,7 +442,7 @@ Mapel umum hanya dinilai di rombel formal. Rapor Pondok menampilkannya di bagian
 ### D-140 · Silabus dari dokumen asli + pemetaan kelas intensif
 Dokumen kurikulum disimpan di `database/data/kurikulum-tmi.md` dan diurai langsung (`DokumenKurikulum`) agar teks Arab tidak berubah; seeder gagal keras bila bukan 8 bidang studi dan 29 mapel. Kelas intensif tidak menyalin silabus, tetapi membaca `silabus_pemetaan` yang dapat diedit:
 - `1 Int` ← materi I–II, `3 Int` ← materi III–IV; `6 Int` Semester 1 ← **seluruh** materi Kelas V, Semester 2 ← seluruh materi Kelas VI. Mapel tanpa baris Kelas VI tetap mendapat isi, tidak pernah kosong.
-- `Al-Faroidh 3 Int` tuntas di Semester 1. `Al-Tauhid 3 Int` ditafsirkan **dipadatkan di Semester 2**; bila maksud pondok berbeda, ubah lewat "Atur pemetaan".
+- `Al-Faroidh 3 Int` tuntas di Semester 1. `Al-Tauhid 3 Int` **dipadatkan di Semester 2** (dikonfirmasi pengguna 2026-12-21); dapat diubah lewat "Atur pemetaan".
 - Dokumen hanya memuat SKS per *bidang studi*. SKS per mapel dibiarkan kosong ("Belum diisi"), kecuali Dictation = 0; tidak ada angka karangan.
 
 ### D-141 · RPP & I'dad Tadris dengan persetujuan
