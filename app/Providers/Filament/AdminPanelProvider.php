@@ -14,6 +14,7 @@ use App\Filament\Support\TabGrup;
 use App\Http\Controllers\Ai\PemanduDanTur;
 use App\Http\Controllers\CetakDokumen;
 use App\Http\Controllers\FotoBuktiAbsen;
+use App\Http\Controllers\FotoJurnal;
 use App\Http\Controllers\NotifikasiPeramban;
 use App\Http\Controllers\UnduhAkademik;
 use App\Http\Controllers\UnduhKeuangan;
@@ -126,12 +127,14 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('cetak/surat-izin/{izin}', [CetakDokumen::class, 'suratIzin'])->name('cetak.surat-izin');
                 Route::get('laporan/kehadiran.{format}', UnduhLaporanKehadiran::class)->name('laporan.kehadiran');
                 Route::get('absensi-lokasi/{absensiWajah}/foto', FotoBuktiAbsen::class)->middleware('signed')->name('absensi-lokasi.foto');
+                Route::get('akademik/jurnal/{jurnal}/foto', FotoJurnal::class)->whereNumber('jurnal')->middleware('signed')->name('akademik.jurnal-foto');
                 // Dokumen akademik (Fase 4) — setiap unduhan tercatat di audit (CatatUnduhAkademik).
                 Route::get('akademik/rapor-cetak/{raporCetak}', [UnduhAkademik::class, 'raporCetak'])->name('akademik.rapor-cetak');
                 Route::get('akademik/rapor/{kelas}/{semester}', [UnduhAkademik::class, 'rapor'])->whereNumber('semester')->name('akademik.rapor');
                 Route::get('akademik/legger/{kelas}/{semester}.{format}', [UnduhAkademik::class, 'legger'])->whereNumber('semester')->name('akademik.legger');
                 Route::get('akademik/skl/{skl}', [UnduhAkademik::class, 'skl'])->name('akademik.skl');
                 Route::get('akademik/ujian/{ujian}/kartu', [UnduhAkademik::class, 'kartuUjian'])->name('akademik.kartu-ujian');
+                Route::get('akademik/rencana-ajar/{rencanaAjar}', [UnduhAkademik::class, 'rencanaAjar'])->whereNumber('rencanaAjar')->name('akademik.rencana-ajar');
                 // Dokumen pembinaan (Fase 5) — tercatat lewat CatatUnduhPembinaan.
                 Route::get('pembinaan/surat-panggilan/{surat}', [UnduhPembinaan::class, 'suratPanggilan'])->whereNumber('surat')->name('pembinaan.surat-panggilan');
                 Route::get('pembinaan/raport-tahfidz/{santri}', [UnduhPembinaan::class, 'raportTahfidz'])->whereNumber('santri')->name('pembinaan.raport-tahfidz');

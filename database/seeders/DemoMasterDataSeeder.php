@@ -56,7 +56,7 @@ class DemoMasterDataSeeder extends Seeder
                 ['TFS', 'Tafsir', 'diniyah', 'arab', 'التفسير'],
                 ['HDS', 'Hadits', 'diniyah', 'arab', 'الحديث'],
                 ['ING', 'Bahasa Inggris', 'umum', 'inggris'],
-                ['MTK', 'Matematika', 'umum', 'indonesia'],
+                ['MTL', 'Al-Muthola\'ah', 'diniyah', 'arab', 'المطالعة'], // pengganti Matematika: rombel pondok hanya memuat mapel kepesantrenan (D-136)
             ],
         ],
         'SMP' => [

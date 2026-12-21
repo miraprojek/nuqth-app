@@ -4,6 +4,8 @@ namespace App\Support\Akademik;
 
 use App\Enums\Semester;
 use App\Enums\StatusRapor;
+use App\Models\Mapel;
+use App\Models\MapelIntegrasi;
 use App\Models\MapelKelas;
 use App\Models\Nilai;
 use App\Models\Penilaian;
@@ -30,6 +32,12 @@ final class PenulisNilai
 
         if ($ta?->isDitutup() === true) {
             throw ValidationException::withMessages([$kunci => 'Tahun ajaran sudah ditutup; nilai tidak bisa diubah.']);
+        }
+
+        if ($ta !== null && ($induk = MapelIntegrasi::rujukanNilai([$mk->mapel_id], $ta->nama)[$mk->mapel_id] ?? []) !== []) {
+            $nama = Mapel::query()->withoutGlobalScopes()->whereIn('id', $induk)->pluck('nama')->unique()->implode(', ');
+
+            throw ValidationException::withMessages([$kunci => "Nilai mapel ini mengikuti {$nama} di rombel formal, jadi hanya diinput sekali di sana."]);
         }
 
         $penilaian = Penilaian::query()->where('mapel_kelas_id', $mk->id)->where('semester', $semester->value)->first();

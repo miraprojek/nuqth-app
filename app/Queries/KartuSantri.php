@@ -33,7 +33,7 @@ final class KartuSantri
 
         return Santri::query()->withoutGlobalScopes()->whereNull('deleted_at')
             ->where('uuid', $uuid)
-            ->where('kelas_id', $kelasId)
+            ->anggotaRombel($kelasId)
             ->where('status', 'aktif')
             ->first();
     }

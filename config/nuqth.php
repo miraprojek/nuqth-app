@@ -147,6 +147,7 @@ return [
         'absensi.jam_batas_kedatangan' => '17:00', // batas datang pada hari terakhir libur
         'absensi.jeda_tempel_detik' => 60,
         'absensi.retensi_foto_bukti_hari' => 90,
+        'kurikulum.pekan_efektif' => 11, // per semester; target pertemuan = hishoh per pekan × angka ini bila silabus tidak menyebut target (D-143)
 
         // Pembinaan (Fase 5, D-064…D-072).
         'tahfidz.nilai_lulus' => 70, // rata-rata kelancaran & tajwid minimal agar ziyadah dihitung hafal

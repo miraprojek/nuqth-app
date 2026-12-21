@@ -75,6 +75,7 @@
             </tr>
             </tbody>
         </table>
+        @include('dokumen._rapor-umum')
 
         <table style="width:100%; margin-top:3mm"><tr>
             <td style="width:50%; vertical-align:top; padding-right:3mm">

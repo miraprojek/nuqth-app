@@ -9,13 +9,15 @@ use App\Agent\Actor;
 use App\Agent\Risk;
 use App\Models\Kelas;
 use App\Models\RaporCetak;
+use App\Models\RencanaAjar;
 use App\Models\Skl;
 use App\Models\Ujian;
 use App\Support\Akademik\AksesNilai;
+use App\Support\AksesKelas;
 use Illuminate\Validation\Rule;
 
 /**
- * Mencatat unduhan dokumen akademik berisi data pribadi (rapor, legger, SKL, kartu peserta ujian)
+ * Mencatat unduhan dokumen akademik berisi data pribadi (rapor, legger, SKL, kartu peserta ujian) serta RPP/I'dad
  * agar jejak aksesnya ada di audit log. Dokumen dibuat di luar Action (hanya baca). R1.
  */
 final class CatatUnduhAkademik extends Action
@@ -31,6 +33,8 @@ final class CatatUnduhAkademik extends Action
     public const SKL = 'skl';
 
     public const KARTU_UJIAN = 'kartu_ujian';
+
+    public const RENCANA_AJAR = 'rencana_ajar';
 
     public function risk(): Risk
     {
@@ -59,14 +63,22 @@ final class CatatUnduhAkademik extends Action
             self::RAPOR_CETAK => $actor->can('rapor.cetak') && AksesNilai::bolehKelas($actor, Kelas::query()->find(RaporCetak::query()->whereKey(self::id($input, 'rapor_cetak_id'))->value('kelas_id'))),
             self::SKL => $actor->can('skl.view') && Skl::query()->whereKey(self::id($input, 'skl_id'))->exists(),
             self::KARTU_UJIAN => $actor->can('ujian.view') && $this->bolehAwasiUjian($actor, Ujian::query()->find(self::id($input, 'ujian_id'))),
+            self::RENCANA_AJAR => $actor->can('rencana_ajar.view') && $this->bolehRencana($actor, RencanaAjar::query()->find(self::id($input, 'rencana_ajar_id'))),
             default => false,
         };
+    }
+
+    /** Penyusunnya sendiri, atau penyetuju/pengelola kurikulum di cakupan unitnya (global scope RencanaAjar). */
+    private function bolehRencana(Actor $actor, ?RencanaAjar $rencana): bool
+    {
+        return $rencana !== null && ($actor->can('rencana_ajar.setujui') || $actor->can('silabus.kelola')
+            || ($actor->userId !== null && $rencana->pegawai_id !== null && $rencana->pegawai_id === AksesKelas::pegawaiId($actor->userId)));
     }
 
     public function rules(array $input): array
     {
         return [
-            'jenis' => ['required', Rule::in([self::RAPOR, self::RAPOR_CETAK, self::LEGGER, self::SKL, self::KARTU_UJIAN])],
+            'jenis' => ['required', Rule::in([self::RAPOR, self::RAPOR_CETAK, self::LEGGER, self::SKL, self::KARTU_UJIAN, self::RENCANA_AJAR])],
             'kelas_id' => ['required_if:jenis,'.self::RAPOR.','.self::LEGGER, 'nullable', 'integer'],
             'semester' => ['nullable', 'integer', 'in:1,2'],
             'santri_ids' => ['nullable', 'array', 'max:60'],
@@ -75,6 +87,7 @@ final class CatatUnduhAkademik extends Action
             'rapor_cetak_id' => ['required_if:jenis,'.self::RAPOR_CETAK, 'nullable', 'integer'],
             'skl_id' => ['required_if:jenis,'.self::SKL, 'nullable', 'integer'],
             'ujian_id' => ['required_if:jenis,'.self::KARTU_UJIAN, 'nullable', 'integer'],
+            'rencana_ajar_id' => ['required_if:jenis,'.self::RENCANA_AJAR, 'nullable', 'integer'],
         ];
     }
 
@@ -89,6 +102,7 @@ final class CatatUnduhAkademik extends Action
             'rapor_cetak_id' => $input['rapor_cetak_id'] ?? null,
             'skl_id' => $input['skl_id'] ?? null,
             'ujian_id' => $input['ujian_id'] ?? null,
+            'rencana_ajar_id' => $input['rencana_ajar_id'] ?? null,
         ], fn (mixed $v): bool => $v !== null);
 
         return ActionResult::ok(data: $after, before: [], after: $after, message: 'Dokumen akademik diunduh.');

@@ -43,6 +43,7 @@ final class BuatMapel extends Action
     public function handle(Actor $actor, array $input): ActionResult
     {
         $mapel = Mapel::query()->create($input);
+        $this->pastikanRumpun($mapel);
 
         return ActionResult::ok(
             data: ['id' => $mapel->id],

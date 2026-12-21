@@ -18,7 +18,9 @@ use App\Filament\Resources\Santri\RelationManagers\WaliRelationManager;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
+use App\Models\KelasSantri;
 use App\Models\Santri;
+use App\Support\Akademik\AnggotaRombel;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -37,6 +39,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -164,11 +167,14 @@ class SantriResource extends Resource
                 TextEntry::make('ttl')->label('Tempat, tanggal lahir')
                     ->state(fn (Santri $record): string => trim(($record->tempat_lahir ?? '').', '.($record->tanggal_lahir?->translatedFormat('j F Y') ?? ''), ', ') ?: '—'),
                 TextEntry::make('unit.nama')->label('Unit'),
-                TextEntry::make('kelas.nama')->label('Kelas')->placeholder('—'),
+                TextEntry::make('kelas.nama')->label('Rombel utama')->placeholder('—'),
                 TextEntry::make('status')->label('Status')->badge(),
                 TextEntry::make('tanggal_masuk')->label('Tanggal masuk')->date('j F Y')->placeholder('—'),
                 TextEntry::make('tanggal_keluar')->label('Tanggal keluar')->date('j F Y')->placeholder('—'),
                 TextEntry::make('asal_sekolah')->label('Asal sekolah')->placeholder('—'),
+            ]),
+            Section::make('Rombel')->description('Rombel pondok / TMI dan formal yang sedang diikuti.')->schema([
+                View::make('components.nq.identitas-rombel')->viewData(fn (Santri $record): array => ['rombel' => AnggotaRombel::perTipe($record)]),
             ]),
             Section::make('Alamat')->columns(3)->collapsed()->schema([
                 TextEntry::make('alamat')->label('Alamat')->placeholder('—')->columnSpanFull(),
@@ -191,20 +197,22 @@ class SantriResource extends Resource
                 Action::make('imporKosong')->label(fn (): string => 'Impor Data '.istilah('santri'))->icon(Heroicon::OutlinedArrowUpTray)
                     ->visible(fn (): bool => PusatImpor::canAccess())->url(fn (): string => PusatImpor::getUrl()),
             ])
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['unit', 'kelas']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['unit', 'kelas', 'rombelAktif.kelas' => fn ($q) => $q->withoutGlobalScopes()]))
             ->defaultSort('nama')
             ->columns([
                 TextColumn::make('nis')->label('NIS')->searchable()->sortable(),
                 TextColumn::make('nama')->label('Nama')->searchable()->sortable(),
                 TextColumn::make('jk')->label('L/P'),
                 TextColumn::make('unit.kode')->label('Unit'),
-                TextColumn::make('kelas.nama')->label('Kelas')->placeholder('—'),
+                TextColumn::make('rombel')->label('Rombel')->placeholder('—')->badge()
+                    ->state(fn (Santri $record): array => $record->rombelAktif->map(fn (KelasSantri $b): string => $b->tipe_rombel->getLabel().': '.$b->kelas->nama)->all()),
                 TextColumn::make('status')->label('Status')->badge(),
                 TextColumn::make('nisn')->label('NISN')->searchable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('unit_id')->label('Unit')->options(fn (): array => Pilihan::unit()),
-                SelectFilter::make('kelas_id')->label('Kelas')->options(fn (): array => Pilihan::kelas())->searchable(),
+                SelectFilter::make('kelas_id')->label('Kelas')->options(fn (): array => Pilihan::kelas())->searchable()
+                    ->query(fn (Builder $query, array $data): Builder => filled($data['value'] ?? null) ? AnggotaRombel::saring($query, [(int) $data['value']]) : $query),
                 SelectFilter::make('status')->label('Status')->options(StatusSantri::class)->default(StatusSantri::Aktif->value),
                 SelectFilter::make('jk')->label('Jenis kelamin')->options(JenisKelamin::class),
             ])

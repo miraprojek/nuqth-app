@@ -9,20 +9,27 @@ use App\Agent\Actor;
 use App\Agent\Risk;
 use App\Enums\StatusKelasSantri;
 use App\Enums\StatusSantri;
+use App\Enums\TipeRombel;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
 use App\Models\Santri;
+use App\Queries\BentrokJadwal;
+use App\Support\Akademik\AnggotaRombel;
+use App\Support\AksesUnit;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
  * Menempatkan santri ke kelas pada tahun ajaran yang sama (SPEC §7.3 kelas_santri).
- * Santri yang sudah berada di kelas lain pada tahun ajaran ini dipindahkan (riwayat lama
- * ditutup "pindah"); perpindahan antar-tahun ajaran memakai Kenaikan Kelas. R2.
+ * Santri yang sudah berada di kelas lain bertipe sama pada tahun ajaran ini dipindahkan (riwayat lama
+ * ditutup "pindah"); perpindahan antar-tahun ajaran memakai Kenaikan Kelas. Rombel kedua (pondok ↔ formal,
+ * boleh lintas unit) ditambahkan tanpa menutup rombel pertamanya, asal jadwalnya tidak berbenturan (D-136). R2.
  */
 final class TempatkanSantri extends Action
 {
     use CakupanUnit;
+
+    public function __construct(private readonly BentrokJadwal $bentrok) {}
 
     public function risk(): Risk
     {
@@ -65,8 +72,12 @@ final class TempatkanSantri extends Action
 
         /** @var list<int> $ids */
         $ids = array_map('intval', $input['santri_ids']);
-        $santri = Santri::query()->withoutGlobalScopes()->whereIn('id', $ids)->get()->keyBy('id');
-        $aktif = KelasSantri::query()->whereIn('santri_id', $ids)->where('status', StatusKelasSantri::Aktif->value)->get()->keyBy('santri_id');
+        $santri = Santri::query()->withoutGlobalScopes()->with(['unit' => fn ($q) => $q->withoutGlobalScopes()])->whereIn('id', $ids)->get()->keyBy('id');
+        $semuaAktif = KelasSantri::query()->whereIn('santri_id', $ids)->where('status', StatusKelasSantri::Aktif->value)->get();
+        $aktif = $semuaAktif->filter(fn (KelasSantri $b): bool => $b->tipe_rombel === $kelas->tipe_rombel)->keyBy('santri_id');
+        $rombelLain = $semuaAktif->filter(fn (KelasSantri $b): bool => $b->tipe_rombel !== $kelas->tipe_rombel)->pluck('kelas_id', 'santri_id');
+        /** @var array<int, string|null> $benturan rombel lain => pesan */
+        $benturan = [];
 
         $galat = [];
         $baru = [];
@@ -75,7 +86,10 @@ final class TempatkanSantri extends Action
             $s = $santri[$id];
             $lama = $aktif[$id] ?? null;
 
-            if ($s->unit_id !== $kelas->unit_id) {
+            // Rombel di unit lain hanya boleh sebagai rombel kedua: tipenya berbeda dari jalur unit asal santri.
+            $rombelKedua = TipeRombel::bawaan($s->unit->jenjang) !== $kelas->tipe_rombel && AksesUnit::boleh($actor, $s->unit_id);
+
+            if ($s->unit_id !== $kelas->unit_id && ! $rombelKedua) {
                 $galat["santri_ids.{$i}"] = "{$s->nama} terdaftar di unit lain. Gunakan Mutasi pindah unit.";
             } elseif ($s->status !== StatusSantri::Aktif) {
                 $galat["santri_ids.{$i}"] = "{$s->nama} berstatus {$s->status->getLabel()}.";
@@ -83,6 +97,8 @@ final class TempatkanSantri extends Action
                 continue; // sudah di kelas ini
             } elseif ($lama !== null && $lama->tahun_ajaran_id !== $kelas->tahun_ajaran_id) {
                 $galat["santri_ids.{$i}"] = "{$s->nama} masih aktif di kelas tahun ajaran lain. Gunakan Kenaikan Kelas.";
+            } elseif (isset($rombelLain[$id]) && ($bentur = $benturan[$rombelLain[$id]] ??= $this->bentrok->antarKelas($kelas->id, $rombelLain[$id])) !== null) {
+                $galat["santri_ids.{$i}"] = "{$s->nama}: jadwal {$bentur}.";
             } else {
                 $baru[] = $id;
             }
@@ -112,10 +128,7 @@ final class TempatkanSantri extends Action
                 'status' => StatusKelasSantri::Aktif,
                 'mulai' => $tanggal,
             ]);
-        }
-
-        if ($baru !== []) {
-            Santri::query()->withoutGlobalScopes()->whereIn('id', $baru)->update(['kelas_id' => $kelas->id, 'updated_by' => $actor->userId, 'updated_at' => now()]);
+            AnggotaRombel::segarkanUtama($santri[$id]);
         }
 
         return ActionResult::ok(

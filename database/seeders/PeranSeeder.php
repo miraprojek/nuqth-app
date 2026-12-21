@@ -20,15 +20,10 @@ class PeranSeeder extends Seeder
     {
         $registrar->forgetCachedPermissions();
 
-        $izinBaru = [];
-
-        foreach (Peran::semuaIzin() as $izin) {
-            $permission = Permission::findOrCreate($izin, 'web');
-
-            if ($permission->wasRecentlyCreated) {
-                $izinBaru[] = $izin;
-            }
-        }
+        // Sekali insert: findOrCreate per izin memuat ulang seluruh daftar izin setiap kali (± 4 detik).
+        $izinBaru = array_values(array_diff(Peran::semuaIzin(), Permission::query()->where('guard_name', 'web')->pluck('name')->all()));
+        Permission::query()->insert(array_map(fn (string $izin): array => ['name' => $izin, 'guard_name' => 'web', 'created_at' => now(), 'updated_at' => now()], $izinBaru));
+        $registrar->forgetCachedPermissions();
 
         foreach (array_keys(Peran::bawaan()) as $slug) {
             $role = Role::findOrCreate($slug, 'web');

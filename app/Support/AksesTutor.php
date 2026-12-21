@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Agent\Actor;
 use App\Models\Santri;
 use App\Models\User;
+use App\Support\Akademik\AnggotaRombel;
 use App\Support\Pembinaan\AksesPembinaan;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -38,7 +39,7 @@ final class AksesTutor
 
         if ($pegawai !== null) {
             $kelas = DB::table('kelas')->where('wali_kelas_id', $pegawai)->whereNull('deleted_at')->pluck('id');
-            $ids = $ids->merge(DB::table('santri')->whereIn('kelas_id', $kelas)->whereNull('deleted_at')->pluck('id'));
+            $ids = $ids->merge(AnggotaRombel::saring(DB::table('santri'), $kelas->map(fn (mixed $id): int => (int) $id)->all())->whereNull('deleted_at')->pluck('id'));
         }
 
         $kamar = AksesPembinaan::kamar($actor);

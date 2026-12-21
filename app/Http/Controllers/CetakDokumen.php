@@ -37,7 +37,7 @@ class CetakDokumen extends Controller
 
         if ($kelasId !== null) {
             $kelas = Kelas::query()->findOrFail($kelasId);
-            $santri = Santri::query()->where('kelas_id', $kelas->id)->where('status', StatusSantri::Aktif->value)->orderBy('nama')->get();
+            $santri = Santri::query()->anggotaRombel($kelas->id)->where('status', StatusSantri::Aktif->value)->orderBy('nama')->get();
             $nama = 'kartu-'.Str::slug(istilah('santri')).'-'.Str::slug($kelas->nama).'.pdf';
         } else {
             $ids = array_values(array_filter(array_map('intval', explode(',', (string) $request->query('santri', '')))));

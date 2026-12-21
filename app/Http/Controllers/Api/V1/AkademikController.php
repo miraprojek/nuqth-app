@@ -24,7 +24,7 @@ final class AkademikController extends ApiController
         $this->wajibIzin($request, 'kelas.view');
         $ta = $this->filterId($request, 'tahun_ajaran_id');
 
-        $q = Kelas::query()->with(['unit', 'waliKelas.user'])->withCount(['santri as santri_aktif_count' => fn (Builder $s) => $s->where('status', 'aktif')])
+        $q = Kelas::query()->with(['unit', 'waliKelas.user'])->withCount('anggotaAktif as santri_aktif_count')
             ->when($ta, fn (Builder $q, int $id) => $q->where('tahun_ajaran_id', $id), fn (Builder $q) => $q->whereHas('tahunAjaran', fn (Builder $t) => $t->where('is_aktif', true)))
             ->when($this->filterId($request, 'unit_id'), fn (Builder $q, int $id) => $q->where('unit_id', $id))
             ->orderBy('id');

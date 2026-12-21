@@ -11,6 +11,7 @@ use App\Models\Kelas;
 use App\Models\Mapel;
 use App\Models\MapelKelas;
 use App\Queries\BentrokJadwal;
+use App\Support\Akademik\KonteksRombel;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -62,6 +63,9 @@ final class AturPengampu extends Action
         if ($mapel->unit_id !== $kelas->unit_id) {
             throw ValidationException::withMessages(['mapel_id' => 'Mata pelajaran milik unit lain.']);
         }
+
+        KonteksRombel::pastikanMurni($kelas, $mapel);
+        KonteksRombel::pastikanTerjadwal($mapel, 'mapel_id');
 
         $mk = MapelKelas::query()->withoutGlobalScopes()->firstOrNew(['kelas_id' => $kelas->id, 'mapel_id' => $mapel->id]);
         $before = $mk->exists ? ['pegawai_id' => $mk->pegawai_id, 'jam_per_minggu' => $mk->jam_per_minggu] : [];

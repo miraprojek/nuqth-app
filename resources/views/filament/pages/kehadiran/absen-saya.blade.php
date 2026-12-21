@@ -46,6 +46,7 @@
                             </div>
                             <div class="nq-judul">{{ $j->mapelKelas->mapel->nama }} · {{ $j->kelas->nama }}</div>
                             <div class="nq-redup" style="display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.35rem">
+                                <x-nq.rumpun :nilai="$j->mapelKelas->mapel->rumpun" />
                                 <span>{{ $j->kelas->unit->kode }}</span>
                                 <span class="nq-lencana {{ $s['jurnal'] ? 'nq-l-hijau' : 'nq-l-abu' }}">{{ $s['jurnal'] ? 'Jurnal terisi' : 'Jurnal belum' }}</span>
                                 @if ($s['pengganti'])
@@ -56,6 +57,9 @@
                                 @endif
                             </div>
                         </a>
+                        @if (\App\Filament\Pages\IsiJurnal::canAccess())
+                            <a class="nq-tombol" href="{{ \App\Filament\Pages\IsiJurnal::getUrl(['jadwal' => $j->id]) }}" wire:navigate>{{ $s['jurnal'] ? 'Buka jurnal' : 'Isi jurnal & foto' }}</a>
+                        @endif
                     @endif
                 </div>
             @empty

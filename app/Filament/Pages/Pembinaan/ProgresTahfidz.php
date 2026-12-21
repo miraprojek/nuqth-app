@@ -78,7 +78,7 @@ class ProgresTahfidz extends Page
     protected function getViewData(): array
     {
         $santri = Santri::query()->with('kelas')->where('status', StatusSantri::Aktif->value)
-            ->when($this->kelasId, fn (Builder $q) => $q->where('kelas_id', $this->kelasId))
+            ->when($this->kelasId, fn (Builder $q) => $q->anggotaRombel((int) $this->kelasId))
             ->when($this->halaqahId, fn (Builder $q) => $q->whereHas('keanggotaanHalaqah', fn (Builder $h) => $h->where('halaqah_id', $this->halaqahId)->whereNull('selesai')))
             ->when(trim($this->cari) !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('nama', 'like', '%'.trim($this->cari).'%')->orWhere('nis', 'like', '%'.trim($this->cari).'%')))
             ->orderBy('nama')->limit(self::BATAS)->get();

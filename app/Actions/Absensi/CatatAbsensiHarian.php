@@ -77,7 +77,7 @@ final class CatatAbsensiHarian extends Action
 
         $this->pastikanHariIni($actor, $tanggal);
         $this->pastikanHariEfektif($tanggal, $kelas->unit_id);
-        $this->pastikanAnggota($input['entri'], $this->anggotaKelas($kelas->id), $kelas->nama);
+        $this->pastikanAnggota($input['entri'], $this->anggotaKelas($kelas->id, utamaSaja: true), $kelas->nama);
 
         $hasil = $this->simpanEntri(
             AbsensiHarian::class,

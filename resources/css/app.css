@@ -8,6 +8,7 @@
 @import './cbt.css';
 @import './tur.css';
 @import './keamanan.css';
+@import './dua-rombel.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

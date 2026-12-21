@@ -76,6 +76,8 @@ class DemoSeeder extends Seeder
         $this->call(DemoMutuSeeder::class);
         $this->call(DemoPublikSeeder::class);
         $this->call(DemoAgentSeeder::class);
+        $this->call(KurikulumTmiSeeder::class);
+        $this->call(DemoKurikulumSeeder::class);
     }
 
     /**

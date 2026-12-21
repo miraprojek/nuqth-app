@@ -3,18 +3,20 @@
 namespace App\Models;
 
 use App\Enums\StatusKelasSantri;
+use App\Enums\TipeRombel;
 use App\Models\Concerns\HasPembuat;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * Riwayat kelas santri (SPEC §7.3). Satu baris aktif per santri (dijamin DB).
+ * Riwayat kelas santri (SPEC §7.3). Satu baris aktif per santri per tipe rombel (dijamin DB, D-135).
  *
  * @property int $id
  * @property int $kelas_id
  * @property int $santri_id
  * @property int $tahun_ajaran_id
+ * @property TipeRombel $tipe_rombel
  * @property StatusKelasSantri $status
  * @property Carbon $mulai
  * @property Carbon|null $selesai
@@ -29,7 +31,7 @@ class KelasSantri extends Model
 
     protected $table = 'kelas_santri';
 
-    protected $fillable = ['kelas_id', 'santri_id', 'tahun_ajaran_id', 'status', 'mulai', 'selesai', 'keterangan'];
+    protected $fillable = ['kelas_id', 'santri_id', 'tahun_ajaran_id', 'tipe_rombel', 'status', 'mulai', 'selesai', 'keterangan'];
 
     /**
      * @return array<string, string>
@@ -38,9 +40,18 @@ class KelasSantri extends Model
     {
         return [
             'status' => StatusKelasSantri::class,
+            'tipe_rombel' => TipeRombel::class,
             'mulai' => 'date',
             'selesai' => 'date',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Selalu disalin dari kelasnya: tidak boleh berbeda dengan tipe rombel yang ditempati.
+        static::creating(function (KelasSantri $baris): void {
+            $baris->tipe_rombel = Kelas::query()->withoutGlobalScopes()->findOrFail($baris->kelas_id)->tipe_rombel;
+        });
     }
 
     /** @return BelongsTo<Kelas, $this> */

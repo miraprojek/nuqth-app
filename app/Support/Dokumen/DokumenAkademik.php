@@ -8,7 +8,9 @@ use App\Enums\TemplateRapor;
 use App\Models\Kelas;
 use App\Models\PengaturanRapor;
 use App\Models\Rapor;
+use App\Models\RencanaAjar;
 use App\Models\Skl;
+use App\Models\TahunAjaran;
 use App\Models\Ujian;
 use App\Models\UjianPeserta;
 use App\Models\Yayasan;
@@ -128,6 +130,19 @@ final class DokumenAkademik
         ]);
 
         return $this->pdf('dokumen.kartu-ujian', ['ujian' => $ujian, 'peserta' => $peserta, 'url' => route('cbt.masuk')]);
+    }
+
+    /** RPP (umum/kejuruan) atau I'dad Tadris (kepesantrenan), sesuai jenisnya. */
+    public function rencanaAjar(RencanaAjar $rencana): string
+    {
+        $rencana->loadMissing(['kelas.unit', 'penyusun.user', 'penyetuju', 'butir', 'mapelKelas.mapel' => fn ($q) => $q->withoutGlobalScopes()]);
+
+        return $this->pdf('dokumen.'.$rencana->jenis->value, [
+            'rencana' => $rencana,
+            'mapel' => $rencana->mapelKelas->mapel,
+            'tahunAjaran' => TahunAjaran::query()->withoutGlobalScopes()->whereKey($rencana->kelas->tahun_ajaran_id)->value('nama'),
+            'unitNama' => $rencana->kelas->unit->nama,
+        ]);
     }
 
     /**

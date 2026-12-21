@@ -86,7 +86,7 @@ class LaporanKeamananResource extends Resource
                 TimePicker::make('jam')->label('Jam')->seconds(false)->default(now()->format('H:i'))->required(),
                 Select::make('santri_ids')->label(istilah('santri').' yang tidak di kelas')->multiple()->required()->columnSpanFull()
                     ->options(fn (Get $get): array => $get('kelas_id') === null ? [] : Santri::query()->withoutGlobalScopes()->whereNull('deleted_at')
-                        ->where('kelas_id', $get('kelas_id'))->where('status', StatusSantri::Aktif->value)->orderBy('nama')->pluck('nama', 'id')->all()),
+                        ->anggotaRombel((int) $get('kelas_id'))->where('status', StatusSantri::Aktif->value)->orderBy('nama')->pluck('nama', 'id')->all()),
                 Textarea::make('catatan')->label('Catatan')->maxLength(1000)->columnSpanFull(),
             ]),
         ]);

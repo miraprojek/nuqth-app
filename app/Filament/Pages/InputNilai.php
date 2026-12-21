@@ -7,11 +7,14 @@ use App\Actions\Akademik\Nilai\FinalkanNilai;
 use App\Actions\Akademik\Nilai\SimpanNilai;
 use App\Agent\ActionRunner;
 use App\Enums\Semester;
+use App\Enums\TipeRombel;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
 use App\Models\MapelKelas;
+use App\Models\User;
 use App\Queries\Akademik\LembarNilai;
 use App\Support\Akademik\AksesNilai;
+use App\Support\Akademik\KonteksRombel;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -51,6 +54,10 @@ class InputNilai extends Page
     #[Url(as: 'smt')]
     public ?int $semester = null;
 
+    /** Jalur rombel; bawaan mengikuti rumpun yang diampu guru (D-136). */
+    #[Url]
+    public ?string $jalur = null;
+
     public static function canAccess(): bool
     {
         $u = auth()->user();
@@ -60,7 +67,16 @@ class InputNilai extends Page
 
     public function mount(): void
     {
+        $user = auth()->user();
+        $this->jalur ??= $user instanceof User && $this->mapelKelasId === null ? KonteksRombel::tipeBawaan($user)?->value : null;
         $this->semester ??= $this->mk()?->kelas?->tahunAjaran?->semester_aktif->value ?? Semester::Ganjil->value;
+    }
+
+    public function updatedJalur(): void
+    {
+        if (($tipe = TipeRombel::tryFrom((string) $this->jalur)) !== null && $this->mk()?->kelas->tipe_rombel !== $tipe) {
+            $this->mapelKelasId = null;
+        }
     }
 
     public function updatedMapelKelasId(): void
@@ -246,13 +262,14 @@ class InputNilai extends Page
     }
 
     /** @return array<string, array<int, string>> kelas => [mapel_kelas_id => mapel] */
-    public static function pilihan(): array
+    public static function pilihan(?TipeRombel $tipe = null): array
     {
         $ids = AksesNilai::mapelKelasIds(Aksi::actor());
 
         $q = MapelKelas::query()
             ->with(['kelas', 'mapel'])
-            ->whereHas('kelas', fn ($k) => $k->whereHas('tahunAjaran', fn ($t) => $t->where('is_aktif', true)));
+            ->whereHas('kelas', fn ($k) => $k->when($tipe !== null, fn ($q) => $q->where('tipe_rombel', $tipe->value))
+                ->whereHas('tahunAjaran', fn ($t) => $t->where('is_aktif', true)));
 
         if ($ids !== null) {
             $q->whereIn('id', $ids === [] ? [0] : $ids);
@@ -276,7 +293,8 @@ class InputNilai extends Page
             && ! $mk->kelas->tahunAjaran->isDitutup();
 
         return [
-            'pilihan' => self::pilihan(),
+            'pilihan' => self::pilihan(TipeRombel::tryFrom((string) $this->jalur)),
+            'konteks' => $mk === null ? null : KonteksRombel::untukKelas($mk->kelas),
             'lembar' => $lembar,
             'bolehTulis' => $bolehTulis,
             'semesterPilihan' => collect(Semester::cases())->mapWithKeys(fn (Semester $s): array => [$s->value => $s->getLabel()])->all(),

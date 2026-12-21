@@ -37,7 +37,7 @@ final class TargetPengumuman
 
         if ((bool) ($target['wali'] ?? false)) {
             Santri::query()->withoutGlobalScopes()->whereNull('deleted_at')->where('status', StatusSantri::Aktif->value)
-                ->when($kelas !== [], fn (Builder $q) => $q->whereIn('kelas_id', $kelas))
+                ->when($kelas !== [], fn (Builder $q) => $q->anggotaRombel($kelas))
                 ->when($kelas === [] && $unit !== [], fn (Builder $q) => $q->whereIn('unit_id', $unit))
                 ->with(['wali' => fn ($q) => $q->wherePivot('boleh_terima_notif', true)])
                 ->chunkById(200, function ($santri) use (&$hasil): void {

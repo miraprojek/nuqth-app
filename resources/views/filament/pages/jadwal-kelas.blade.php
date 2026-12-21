@@ -3,6 +3,17 @@
     <div class="nq-op">
         <section class="nq-op-kartu" aria-label="Pilih kelas">
             <div class="nq-op-filter">
+                <div class="nq-op-field">
+                    <label for="pilih-tipe">Jalur rombel</label>
+                    <x-filament::input.wrapper>
+                        <x-filament::input.select id="pilih-tipe" wire:model.live="tipe">
+                            <option value="">Semua jalur</option>
+                            @foreach (\App\Enums\TipeRombel::cases() as $t)
+                                <option value="{{ $t->value }}">{{ $t->getLabel() }}</option>
+                            @endforeach
+                        </x-filament::input.select>
+                    </x-filament::input.wrapper>
+                </div>
                 <div class="nq-op-field nq-op-field-lebar">
                     <label for="pilih-kelas">Kelas</label>
                     <x-filament::input.wrapper>
@@ -14,17 +25,42 @@
                     </x-filament::input.wrapper>
                 </div>
                 @if ($kelasTerpilih)
+                    <div class="nq-op-field">
+                        <label for="pilih-santri">{{ istilah('santri') }} (opsional)</label>
+                        <x-filament::input.wrapper>
+                            <x-filament::input.select id="pilih-santri" wire:model.live="santri">
+                                <option value="">Semua peserta rombel</option>
+                                @foreach ($pilihanSantri as $id => $nama)
+                                    <option value="{{ $id }}">{{ $nama }}</option>
+                                @endforeach
+                            </x-filament::input.select>
+                        </x-filament::input.wrapper>
+                    </div>
                     <div class="nq-op-meta">
+                        <x-nq.rumpun :nilai="$kelasTerpilih->tipe_rombel" />
                         <span>Wali kelas <strong>{{ $kelasTerpilih->waliKelas?->nama() ?? '—' }}</strong></span>
                         <span>Ruang <strong class="nq-kode">{{ $kelasTerpilih->ruang?->kode ?? '—' }}</strong></span>
                         <span>Profil jam <strong>{{ $kelasTerpilih->profil_jam->getLabel() }}</strong></span>
                     </div>
                 @endif
             </div>
+            @if ($kelasTerpilih)
+                <div class="nq-segmen" role="group" aria-label="Tampilan jadwal" style="margin-top:1rem">
+                    @foreach (['kisi' => 'Kisi kelas', ...\App\Queries\Akademik\JadwalGabungan::FILTER] as $kunci => $label)
+                        <button type="button" wire:click="pilihTampilan('{{ $kunci }}')" aria-pressed="{{ $this->tampilan === $kunci ? 'true' : 'false' }}">{{ $label }}</button>
+                    @endforeach
+                </div>
+            @endif
         </section>
 
         @if (! $kelasTerpilih)
             <x-nq.empty-state ikon="kosong" judul="Belum ada kelas">Belum ada kelas di tahun ajaran aktif.</x-nq.empty-state>
+        @elseif ($linimasa !== null)
+            @if ($linimasa === [])
+                <x-nq.empty-state ikon="kalender" judul="Belum ada jadwal">Belum ada slot untuk jalur ini.</x-nq.empty-state>
+            @else
+                <x-nq.linimasa-jadwal :jadwal="$linimasa" :semua-terbuka="true" />
+            @endif
         @elseif ($jam->isEmpty())
             <x-nq.empty-state ikon="kosong" judul="Jam pelajaran belum diatur">Jam pelajaran untuk unit & profil ini belum diatur.</x-nq.empty-state>
         @else

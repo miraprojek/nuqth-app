@@ -13,6 +13,13 @@
         </dl>
     </section>
 
+    @if ($santriDilihat)
+        <section class="nq-portal-kartu" aria-labelledby="judul-rombel">
+            <h2 id="judul-rombel" class="nq-p-judul">Rombel {{ $santriDilihat->nama }}</h2>
+            <x-nq.identitas-rombel :rombel="$rombel" style="margin-top:.75rem" />
+        </section>
+    @endif
+
     @can('portal.profil')
         <section class="nq-portal-kartu" aria-labelledby="judul-ubah">
             <h2 id="judul-ubah" class="nq-p-judul">Ubah kontak & sandi</h2>

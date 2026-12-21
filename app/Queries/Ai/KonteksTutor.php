@@ -7,6 +7,7 @@ use App\Integrations\Ai\KuotaAi;
 use App\Models\AiTutorSesi;
 use App\Models\Santri;
 use App\Models\UjianPeserta;
+use App\Support\Akademik\AnggotaRombel;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -21,13 +22,9 @@ final class KonteksTutor
     /** @return array<int, string> mapel_id => nama (mapel yang diajarkan di kelas santri) */
     public function mapel(Santri $santri): array
     {
-        if ($santri->kelas_id === null) {
-            return [];
-        }
-
         /** @var array<int, string> $mapel */
         $mapel = DB::table('mapel_kelas as mk')->join('mapel as m', 'm.id', '=', 'mk.mapel_id')
-            ->where('mk.kelas_id', $santri->kelas_id)->whereNull('m.deleted_at')
+            ->whereIn('mk.kelas_id', AnggotaRombel::kelasIds($santri))->whereNull('m.deleted_at')
             ->orderBy('m.nama')->distinct()->pluck('m.nama', 'm.id')->all();
 
         return $mapel;

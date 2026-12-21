@@ -65,7 +65,7 @@ final class BukaEvoting extends Action
 
         if (($c['kelas_ids'] ?? []) !== [] || (bool) ($c['semua_santri'] ?? false)) {
             $santri = Santri::query()->withoutGlobalScopes()->whereNull('deleted_at')->where('status', StatusSantri::Aktif->value)
-                ->when(($c['kelas_ids'] ?? []) !== [], fn (Builder $q) => $q->whereIn('kelas_id', $c['kelas_ids']))
+                ->when(($c['kelas_ids'] ?? []) !== [], fn (Builder $q) => $q->anggotaRombel(array_map('intval', $c['kelas_ids'])))
                 ->when(($c['kelas_ids'] ?? []) === [] && $e->unit_id !== null, fn (Builder $q) => $q->where('unit_id', $e->unit_id))
                 ->pluck('id');
         }

@@ -101,6 +101,11 @@ a.nq-jadwal-slot:focus-visible { outline: none; box-shadow: inset 3px 0 0 var(--
     }
 }
 
+/* Pilihan centang di bilah filter & dua kontrol berdampingan dalam satu sel. */
+.nq-op-centang { display: inline-flex; align-items: center; gap: 0.625rem; min-height: var(--nq-touch); font-size: var(--nq-teks-sm); font-weight: 600; color: var(--nuqth-ink); cursor: pointer; }
+.nq-op-dua { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.nq-op-dua > * { flex: 1 1 8rem; }
+
 /* ---------- Pusat impor & kenaikan: progres tumpuk + legenda ---------- */
 .nq-op-legenda { display: flex; flex-wrap: wrap; gap: 0.375rem; }
 .nq-progres-tumpuk .nq-progres-netral { background: var(--nq-obsidian); }

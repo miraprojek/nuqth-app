@@ -239,6 +239,7 @@ class RaporKelas extends Page
             'pilihanKelas' => self::pilihanKelas(),
             'semesterPilihan' => collect(Semester::cases())->mapWithKeys(fn (Semester $s): array => [$s->value => $s->getLabel()])->all(),
             'rekap' => $rekap,
+            'adaUmum' => $rekap !== null && array_filter(array_column($rekap['santri'], 'umum')) !== [],
             'rapor' => $rapor,
             'cetak' => $cetak,
             'sedangCetak' => $cetak !== null && in_array($cetak->status, [StatusCetak::Antre, StatusCetak::Proses], true),

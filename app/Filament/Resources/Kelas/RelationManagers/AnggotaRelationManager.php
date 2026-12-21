@@ -5,9 +5,12 @@ namespace App\Filament\Resources\Kelas\RelationManagers;
 use App\Actions\Akademik\TempatkanSantri;
 use App\Enums\StatusKelasSantri;
 use App\Enums\StatusSantri;
+use App\Enums\TipeRombel;
 use App\Filament\Support\Aksi;
 use App\Models\Kelas;
+use App\Models\KelasSantri;
 use App\Models\Santri;
+use App\Models\Unit;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -39,11 +42,13 @@ class AnggotaRelationManager extends RelationManager
         $kelas = $this->getOwnerRecord();
 
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('santri'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['santri.rombelAktif.kelas' => fn ($q) => $q->withoutGlobalScopes()]))
             ->defaultSort('status')
             ->columns([
                 TextColumn::make('santri.nis')->label('NIS')->searchable(),
                 TextColumn::make('santri.nama')->label('Nama')->searchable(),
+                TextColumn::make('rombel_lain')->label('Rombel jalur lain')->placeholder('—')->badge()->color('gray')
+                    ->state(fn (KelasSantri $record): array => $record->santri->rombelAktif->where('tipe_rombel', '!=', $kelas->tipe_rombel)->map(fn (KelasSantri $b): string => $b->tipe_rombel->getLabel().': '.$b->kelas->nama)->values()->all()),
                 TextColumn::make('status')->label('Status')->badge(),
                 TextColumn::make('mulai')->label('Mulai')->date('d M Y'),
                 TextColumn::make('selesai')->label('Selesai')->date('d M Y')->placeholder('—'),
@@ -59,14 +64,14 @@ class AnggotaRelationManager extends RelationManager
                     ->schema([
                         Select::make('santri_ids')
                             ->label(istilah('santri'))
-                            ->helperText('Hanya '.mb_strtolower(istilah('santri')).' aktif di unit ini yang belum berada di kelas ini.')
+                            ->helperText(istilah('santri').' aktif di unit ini, atau dari jalur '.($kelas->tipe_rombel === TipeRombel::Formal ? 'pondok' : 'formal').' sebagai rombel keduanya.')
                             ->multiple()
                             ->searchable()
                             ->required()
                             ->getSearchResultsUsing(fn (string $search): array => Santri::query()
-                                ->where('unit_id', $kelas->unit_id)
+                                ->whereIn('unit_id', [$kelas->unit_id, ...self::unitJalurLain($kelas)])
                                 ->where('status', StatusSantri::Aktif->value)
-                                ->where(fn ($q) => $q->whereNull('kelas_id')->orWhere('kelas_id', '!=', $kelas->id))
+                                ->whereDoesntHave('rombelAktif', fn ($q) => $q->where('kelas_id', $kelas->id))
                                 ->where(fn ($q) => $q->where('nama', 'like', "%{$search}%")->orWhere('nis', 'like', "%{$search}%"))
                                 ->orderBy('nama')->limit(50)->get()
                                 ->mapWithKeys(fn (Santri $s): array => [$s->id => "{$s->nis} — {$s->nama}"])->all())
@@ -80,5 +85,11 @@ class AnggotaRelationManager extends RelationManager
                         'tanggal' => $data['tanggal'] ?? null,
                     ])),
             ]);
+    }
+
+    /** @return list<int> unit yang santrinya boleh memakai kelas ini sebagai rombel kedua */
+    private static function unitJalurLain(Kelas $kelas): array
+    {
+        return array_values(Unit::query()->get()->filter(fn (Unit $u): bool => TipeRombel::bawaan($u->jenjang) !== $kelas->tipe_rombel)->modelKeys());
     }
 }

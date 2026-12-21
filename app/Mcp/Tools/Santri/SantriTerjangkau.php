@@ -15,7 +15,7 @@ final class SantriTerjangkau
     {
         $kelas = AksesKelas::ids($konteks->actor);
 
-        return Santri::query()->when($kelas !== null, fn (Builder $q) => $q->whereIn('kelas_id', $kelas));
+        return Santri::query()->when($kelas !== null, fn (Builder $q) => $q->anggotaRombel($kelas));
     }
 
     public static function temukan(AgentKonteks $konteks, int $id): Santri

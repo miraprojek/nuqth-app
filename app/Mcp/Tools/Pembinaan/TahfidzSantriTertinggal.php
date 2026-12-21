@@ -32,7 +32,7 @@ final class TahfidzSantriTertinggal extends AgentTool
     protected function run(Request $request, AgentKonteks $konteks): HasilTool
     {
         $santri = SantriTerjangkau::kueri($konteks)->with('kelas')->where('status', 'aktif')
-            ->when($request->get('kelas_id'), fn ($q, $id) => $q->where('kelas_id', (int) $id))->limit(1000)->get();
+            ->when($request->get('kelas_id'), fn ($q, $id) => $q->anggotaRombel((int) $id))->limit(1000)->get();
 
         $tertinggal = collect(app(ProgresTahfidz::class)->daftar($santri))
             ->filter(fn (array $r): bool => in_array($r['status'], ['danger', 'warn'], true))

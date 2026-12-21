@@ -19,6 +19,8 @@ use App\Enums\JenisPegawai;
 use App\Enums\KategoriTagihan;
 use App\Enums\KelompokMapel;
 use App\Enums\ProfilJam;
+use App\Enums\ProgramTmi;
+use App\Enums\RumpunMapel;
 use App\Enums\Semester;
 use App\Enums\StatusKelasSantri;
 use App\Enums\StatusKepegawaian;
@@ -566,4 +568,58 @@ function sebagaiAgent(AgentToken $token): AgentKonteks
 function hasilMcp(McpTestResponse $r): array
 {
     return (fn (): array => $this->structuredContent() ?? [])->call($r);
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helper Tahap 12B (dua rombel & kurikulum)
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * Unit TMI + SMK dengan tahun ajaran masing-masing (nama sama, id berbeda) dan tiga rombel: 4 TMI A, 1 Int A, X TKJ 1.
+ *
+ * @return array{tmi: Unit, smk: Unit, biasa: Kelas, intensif: Kelas, formal: Kelas}
+ */
+function duaJalurUji(): array
+{
+    $tmi = unit('TMI', 'tmi');
+    $smk = unit('SMK', 'smk');
+
+    return [
+        'tmi' => $tmi,
+        'smk' => $smk,
+        'biasa' => kelasUji($tmi, nama: '4 TMI A', tingkat: 4),
+        'intensif' => kelasUji($tmi, nama: '1 Int A', tingkat: 1, attrs: ['program' => ProgramTmi::Intensif]),
+        'formal' => kelasUji($smk, nama: 'X TKJ 1', tingkat: 10),
+    ];
+}
+
+function mapelRumpun(Unit $unit, RumpunMapel $rumpun, string $kode, array $attrs = []): Mapel
+{
+    return Mapel::query()->create([
+        'unit_id' => $unit->id,
+        'kode' => $kode,
+        'nama' => "Mapel {$kode}",
+        'kelompok' => match ($rumpun) {
+            RumpunMapel::KepesantrenanTmi => KelompokMapel::Diniyah,
+            RumpunMapel::UmumTerintegrasi => KelompokMapel::Umum,
+            RumpunMapel::KejuruanFormal => KelompokMapel::Kejuruan,
+        },
+        'rumpun' => $rumpun,
+        'kkm' => 70,
+        'bahasa_pengantar' => BahasaPengantar::Indonesia,
+        'urutan' => 1,
+        ...$attrs,
+    ]);
+}
+
+/** Slot jadwal lengkap (mapel, pengampu, jam) di satu kelas. */
+function slotUji(Kelas $kelas, Mapel $mapel, string $mulai, string $selesai, int $hari = 1, ?Pegawai $guru = null): Jadwal
+{
+    static $urut = 100;
+    $jam = JamPelajaran::query()->where('unit_id', $kelas->unit_id)->where('mulai', $mulai.':00')->first() ?? jamUji($kelas->unit, ++$urut, $mulai, $selesai);
+    $mk = MapelKelas::query()->firstOrCreate(['kelas_id' => $kelas->id, 'mapel_id' => $mapel->id], ['pegawai_id' => $guru?->id, 'jam_per_minggu' => 2]);
+
+    return Jadwal::query()->create(['kelas_id' => $kelas->id, 'mapel_kelas_id' => $mk->id, 'hari' => $hari, 'jam_pelajaran_id' => $jam->id]);
 }

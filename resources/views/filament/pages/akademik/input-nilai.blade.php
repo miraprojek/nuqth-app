@@ -3,6 +3,17 @@
         <x-filament::section>
             <div class="nq-akd-filter">
                 <label class="nq-akd-label">
+                    <span>Jalur rombel</span>
+                    <x-filament::input.wrapper>
+                        <x-filament::input.select wire:model.live="jalur">
+                            <option value="">Semua jalur</option>
+                            @foreach (\App\Enums\TipeRombel::cases() as $t)
+                                <option value="{{ $t->value }}">{{ $t->getLabel() }}</option>
+                            @endforeach
+                        </x-filament::input.select>
+                    </x-filament::input.wrapper>
+                </label>
+                <label class="nq-akd-label">
                     <span>Kelas &amp; mata pelajaran</span>
                     <x-filament::input.wrapper>
                         <x-filament::input.select wire:model.live="mapelKelasId">
@@ -28,6 +39,9 @@
                     </x-filament::input.wrapper>
                 </label>
             </div>
+            @if ($konteks)
+                <x-nq.konteks-rombel :konteks="$konteks" style="margin-top:1rem" />
+            @endif
         </x-filament::section>
 
         @if ($lembar === null)

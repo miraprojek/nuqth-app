@@ -417,3 +417,39 @@ Setiap jalur tanpa sandi berakhir di `GerbangMasuk::lanjutkan($user, $via)`: bil
 
 ### D-134 · URL disk `public` root-relatif (`/storage`)
 FilePond Filament mem-`fetch()` URL berkas lama untuk pratinjau tanpa menangani galat; dengan URL absolut dari `APP_URL`, membuka panel dari origin lain (HP lewat IP LAN, `localhost` vs `127.0.0.1`, port lain) membuat fetch gagal dan item tertahan *"Menunggu ukuran berkas"*. Disk `public` kini `'url' => PUBLIC_STORAGE_URL ?: '/storage'` (sama-origin di host mana pun; isi `PUBLIC_STORAGE_URL` hanya untuk CDN). PDF tidak terdampak (data-URI). Logo pondok/yayasan menerima JPG/PNG/WebP/SVG; Galeri tetap JPG/PNG/WebP (varian WebP GD).
+
+## Tahap 12B — Dua rombel murni & modul kurikulum (2026-12-21)
+
+### D-135 · Satu santri, dua rombel: `kelas_santri` + `tipe_rombel`, `santri.kelas_id` tetap ada
+`kelas` mendapat `tipe_rombel` (`pondok_tmi`/`formal`) dan `program` (`biasa`/`intensif`). `kelas_santri` yang sudah ada dipakai ulang; unique lama `aktif_santri_id` menjadi `(aktif_santri_id, tipe_rombel)`, jadi satu santri paling banyak satu rombel aktif **per tipe**. `santri.kelas_id` tidak dihapus: artinya *rombel utama* (rombel di unit asal, atau rombel aktif yang tersisa), sehingga keuangan, tahfidz, asrama, dan pembinaan tidak berubah. Semua daftar peserta membaca `Santri::anggotaRombel()` / `AnggotaRombel`.
+- Label `1 Int`, `3 Int`, `6 Int` dihitung dari program + tingkat; tidak ada kolom label.
+- TMI, SMP, dan SMK punya baris `tahun_ajaran` sendiri. Rombel dua jalur dicocokkan lewat **nama** tahun ajaran + semester (`App\Support\Akademik\Periode`), tidak pernah lewat id.
+- Absensi harian tetap sekali sehari di rombel utama; absensi mapel mengikuti rombel slotnya. `down()` migrasi menolak bila sudah ada santri dengan dua rombel aktif.
+- **Alternatif ditolak:** kolom `kelas_formal_id` di `santri` (dua sumber kebenaran), menghapus `kelas_id` (menyentuh puluhan pembaca di luar cakupan).
+
+### D-136 · Kemurnian rombel, konteks kelas, dan anti-bentrok santri
+Mapel `kepesantrenan_tmi` hanya di rombel `pondok_tmi`; `umum_terintegrasi`, `kejuruan_formal`, dan P5 hanya di rombel `formal`. Satu aturan (`KonteksRombel::pastikanMurni`) dipanggil Action pengampu dan jadwal, dan perubahan rumpun mapel dijaga `AturanMapel`; form hanya menyaring pilihan. Filter jalur bawaan guru mengikuti rumpun yang diampu, tetapi batas aksesnya tetap `AksesKelas`. `BentrokJadwal` memeriksa ruang, guru, **dan santri** lintas rombel dan unit menurut jam nyata; pemeriksaan yang sama berjalan saat santri ditempatkan atau dinaikkan. Kisi dan form jadwal memuat semua profil jam yang dipakai rombel, jadi pelajaran malam tidak tersembunyi.
+
+### D-137 · Kenaikan kelas dua jalur (`KenaikanDuaJalur`, R3)
+Membungkus `KenaikanKelasMassal` untuk kedua jalur dalam satu transaksi, atau satu jalur saja. Saran tujuan intensif: `1 Int → 3 Int → 6 Int`. Lulus dari satu jalur hanya menutup jalur itu; status santri menjadi Lulus bila tidak ada rombel aktif lain.
+
+### D-138 · Jadwal gabungan
+`JadwalGabungan` menghasilkan jadwal santri atau rombel dengan filter `gabungan`/`pondok`/`formal`, dipakai admin, Portal Santri, dan Portal Wali. Urutannya hari + jam mulai, bukan nomor jam, karena "Jam 1" tiap unit berbeda.
+
+### D-139 · Nilai umum sumber tunggal
+Mapel umum hanya dinilai di rombel formal. Rapor Pondok menampilkannya di bagian terpisah, baca-saja, bertanda rombel sumber dan "Belum final" bila belum difinalkan; rata-rata dan peringkat pondok dihitung dari mapel pondok saja. `mapel_integrasi` mengatur dua kasus: `terintegrasi` (tanpa jadwal sendiri, mis. Dictation) dan `nilai_rujukan` (mapel tumpang tindih). Tata letak dua versi rapor menjadi pekerjaan 12D.
+
+### D-140 · Silabus dari dokumen asli + pemetaan kelas intensif
+Dokumen kurikulum disimpan di `database/data/kurikulum-tmi.md` dan diurai langsung (`DokumenKurikulum`) agar teks Arab tidak berubah; seeder gagal keras bila bukan 8 bidang studi dan 29 mapel. Kelas intensif tidak menyalin silabus, tetapi membaca `silabus_pemetaan` yang dapat diedit:
+- `1 Int` ← materi I–II, `3 Int` ← materi III–IV; `6 Int` Semester 1 ← **seluruh** materi Kelas V, Semester 2 ← seluruh materi Kelas VI. Mapel tanpa baris Kelas VI tetap mendapat isi, tidak pernah kosong.
+- `Al-Faroidh 3 Int` tuntas di Semester 1. `Al-Tauhid 3 Int` **dipadatkan di Semester 2** (dikonfirmasi pengguna 2026-12-21); dapat diubah lewat "Atur pemetaan".
+- Dokumen hanya memuat SKS per *bidang studi*. SKS per mapel dibiarkan kosong ("Belum diisi"), kecuali Dictation = 0; tidak ada angka karangan.
+
+### D-141 · RPP & I'dad Tadris dengan persetujuan
+Satu tabel `rencana_ajar`; jenis mengikuti rumpun mapel (I'dad untuk pondok, RPP untuk formal), isi disimpan sebagai JSON per jenis. Alur draf → diajukan → disetujui/dikembalikan. Penyetuju: Wakil Kurikulum, Mudir, Admin Unit, dan tidak pernah miliknya sendiri (R2). PDF memakai DomPDF + `ArabPdf`. Kalimat Arab dipecah maksimal 60 huruf per baris **sebelum** dibalik ke urutan visual, karena baris yang dibungkus DomPDF sendiri terbaca terbalik.
+
+### D-142 · Jurnal terkunci konteks + foto berstempel server
+Rombel, guru, peserta, dan isi stempel ditentukan server dari slot jadwal; kiriman klien untuk kolom itu diabaikan. `StempelFoto` (GD murni) mencetak tanggal, jam, koordinat, guru, dan rombel. Jam pada stempel adalah **waktu server menerima foto**, bukan jam kamera. GPS ditolak → jurnal tetap tersimpan, distempel "GPS tidak tersedia", dan ditandai untuk verifikator. Koordinat pondok belum diatur → jarak kosong, tanpa galat. Foto di disk privat, dibuka lewat URL bertanda tangan, dan tidak ikut terhapus oleh `absensi:hapus-foto-bukti`. Koordinat berasal dari peramban, jadi stempel adalah bukti pendukung, bukan pembuktian anti-palsu.
+
+### D-143 · Dasbor Capaian Kurikulum
+Satuan hitung = satu mapel di satu rombel. Butir terhitung dari jurnal ber-ketercapaian "Tuntas"; target pertemuan = hishoh jadwal × pekan efektif (bawaan 11 per semester, setting `kurikulum.pekan_efektif`), kecuali silabus menetapkan target sendiri. Target atau silabus kosong menampilkan "belum diatur", tidak pernah membagi dengan nol.

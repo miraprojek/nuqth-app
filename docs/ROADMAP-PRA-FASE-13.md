@@ -6,8 +6,8 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 
 | Tahap | Cakupan | Status |
 | --- | --- | --- |
-| **12A** | Portal Login Terpadu & Perbaikan Bug `FileUpload` | SEDANG DIKERJAKAN |
-| **12B** (Revisi) | Sistem **Dua Rombel Murni Terintegrasi** + Modul Kurikulum | BELUM |
+| **12A** | Portal Login Terpadu & Perbaikan Bug `FileUpload` | SELESAI (2026-12-21) |
+| **12B** (Revisi) | Sistem **Dua Rombel Murni Terintegrasi** + Modul Kurikulum | SELESAI (2026-12-21) |
 | **12C** | Upgrade Sistem CBT + Perencanaan & Pelaksanaan Ujian | BELUM |
 | **12D** | Rapor 2 Versi, KHS, Transkrip, Ijazah + Data Alumni & Tracer Study | BELUM |
 | **12E** | Analisis Kecerdasan Majemuk, IQ, EQ, dan SQ | BELUM |
@@ -24,6 +24,7 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 - Dua jenis rombel murni: `pondok_tmi` khusus mapel `kepesantrenan_tmi`, dan `formal` khusus mapel `umum_terintegrasi` / `kejuruan_formal`.
 - Tampilan kelas dinamis mengikuti rumpun mapel; jadwal gabungan anti-bentrok lintas rombel; sumber tunggal nilai umum di rombel formal.
 - Modul Kurikulum: Silabus, RPP / I'dad Tadris, Jurnal Mengajar terkunci konteks + foto berstempel GPS & waktu (via GD), Capaian Target.
+- Keputusan: D-135…D-143. Diserahkan ke 12D: pembobotan & tata letak dua versi rapor.
 
 ## 12C · Upgrade CBT + Perencanaan & Pelaksanaan Ujian
 - Ujian Lisan (Syafahi), Tulis (Tahriri), dan CBT: perencanaan, jadwal, pengawas, pelaksanaan, rekap.

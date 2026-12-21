@@ -16,6 +16,9 @@ final class FotoBukti
 
     public const FOLDER = 'absensi-lokasi';
 
+    /** Foto jurnal mengajar berstempel (D-142): tidak ikut retensi foto bukti absen. */
+    public const FOLDER_JURNAL = 'jurnal-mengajar';
+
     public const MAKS_BYTE = 600 * 1024;
 
     /** Isi gambar dari data URI JPEG/PNG/WebP; null bila bukan gambar yang sah. */
@@ -37,9 +40,9 @@ final class FotoBukti
     /**
      * Siapkan path dan tulis berkas SETELAH transaksi commit (D-010: dry_run tidak menulis berkas).
      */
-    public static function simpanSetelahCommit(string $isi): string
+    public static function simpanSetelahCommit(string $isi, string $folder = self::FOLDER): string
     {
-        $path = self::FOLDER.'/'.now()->format('Y/m').'/'.Str::uuid().'.jpg';
+        $path = $folder.'/'.now()->format('Y/m').'/'.Str::uuid().'.jpg';
 
         DB::afterCommit(fn () => Storage::disk(self::DISK)->put($path, $isi));
 

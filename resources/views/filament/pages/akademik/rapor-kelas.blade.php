@@ -74,6 +74,7 @@
                 <div class="nq-akd-bilah">
                     <div class="nq-akd-info">
                         <strong>{{ $rekap['kelas']->nama }} · {{ $rekap['tahun_ajaran']?->nama }} · Semester {{ $rekap['semester']->getLabel() }}</strong>
+                        <x-nq.rumpun :nilai="$rekap['kelas']->tipe_rombel" />
                         <span>Template {{ $rekap['pengaturan']->template->getLabel() }}</span>
                         <span><span class="nq-angka">{{ count($rekap['mapel']) }}</span> mapel</span>
                     </div>
@@ -88,6 +89,7 @@
                                     <th class="nq-akd-num">Rank</th>
                                     <th>{{ istilah('santri') }}</th>
                                     <th class="nq-akd-num">Rata-rata</th>
+                                    @if ($adaUmum)<th class="nq-akd-num" title="Dari rombel formal (baca-saja)">Rata-rata umum</th>@endif
                                     <th>Ketuntasan</th>
                                     <th class="nq-akd-num" title="Sakit / Izin / Alpa">S/I/A</th>
                                     <th>Sikap</th>
@@ -102,6 +104,9 @@
                                         <td class="nq-akd-num nq-angka">{{ $s['peringkat'] ?? '—' }}</td>
                                         <td>{{ $s['nama'] }} <span class="nq-kode" style="color:var(--nuqth-ink-muted)">{{ $s['nis'] }}</span></td>
                                         <td class="nq-akd-num nq-angka"><strong>{{ $s['rata'] === null ? '—' : number_format($s['rata'], 2, ',', '.') }}</strong></td>
+                                        @if ($adaUmum)
+                                            <td class="nq-akd-num nq-angka">{{ $s['rata_umum'] === null ? '—' : number_format($s['rata_umum'], 2, ',', '.') }}@if ($s['umum'] !== [])<br><span style="color:var(--nuqth-ink-muted); font-size:var(--nq-teks-xs)">{{ $s['umum'][0]['rombel'] }}{{ in_array(false, array_column($s['umum'], 'final'), true) ? ' · belum final' : '' }}</span>@endif</td>
+                                        @endif
                                         <td>
                                             @if ($s['rata'] === null)
                                                 <x-nq.status jenis="netral">Belum dinilai</x-nq.status>
@@ -133,6 +138,7 @@
                         </table>
                     </div>
                 @endif
+                @if ($adaUmum)<p class="nq-akd-bantuan">Mapel umum dibaca dari rombel formal masing-masing {{ mb_strtolower(istilah('santri')) }}, tidak diinput ulang di sini, dan tidak ikut menghitung rata-rata maupun peringkat pondok.</p>@endif
                 <p class="nq-akd-bantuan">Alur: wali kelas mengisi catatan & sikap → Finalkan rapor (isi dibekukan) → kurikulum/admin Terbitkan (bernomor, permanen) → Cetak PDF kelas diproses di antrean.</p>
             </div>
         @endif

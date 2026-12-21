@@ -147,10 +147,11 @@ class JadwalResource extends Resource
 
         return JamPelajaran::query()
             ->where('unit_id', $kelas->unit_id)
-            ->where('profil', $kelas->profil_jam)
             ->where('is_istirahat', false)
-            ->orderBy('urutan')
+            ->orderBy('mulai')
             ->get()
+            // Jam profil kelas dulu; profil lain (sore/malam) tetap bisa dipilih.
+            ->sortBy(fn (JamPelajaran $j): int => $j->profil === $kelas->profil_jam ? 0 : 1)
             ->mapWithKeys(fn (JamPelajaran $j): array => [$j->id => $j->label()])
             ->all();
     }
