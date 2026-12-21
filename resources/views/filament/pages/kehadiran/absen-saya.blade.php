@@ -57,6 +57,9 @@
                                 @endif
                             </div>
                         </a>
+                        @if (\App\Filament\Pages\IsiJurnal::canAccess())
+                            <a class="nq-tombol" href="{{ \App\Filament\Pages\IsiJurnal::getUrl(['jadwal' => $j->id]) }}" wire:navigate>{{ $s['jurnal'] ? 'Buka jurnal' : 'Isi jurnal & foto' }}</a>
+                        @endif
                     @endif
                 </div>
             @empty

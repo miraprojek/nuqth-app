@@ -149,6 +149,7 @@ final class Format
         return [
             'id' => $j->id, 'jadwal_id' => $j->jadwal_id, 'kelas_id' => $j->kelas_id, 'tanggal' => self::tanggal($j->tanggal),
             'materi' => $j->materi, 'catatan' => $j->catatan, 'terverifikasi' => $j->diverifikasi_pada !== null,
+            'rombel' => $j->rombel_label, 'ketercapaian' => $j->ketercapaian?->value, 'ada_foto' => $j->foto !== null,
         ];
     }
 

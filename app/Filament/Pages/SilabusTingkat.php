@@ -131,14 +131,15 @@ class SilabusTingkat extends Page
     {
         $jalur = $this->jalurEnum();
         $hasil = [];
-        // shortcut: 2–3 kueri per mapel (± 30 mapel); gabungkan bila satu jalur melebihi ± 100 mapel.
         $mapel = Mapel::query()->with('bidangStudi')
             ->whereIn('rumpun', array_map(fn (RumpunMapel $r): string => $r->value, array_values(array_filter(RumpunMapel::cases(), fn (RumpunMapel $r): bool => $r->tipeRombel() === $jalur->tipeRombel()))))
             ->whereIn('id', Silabus::query()->where('tahun_ajaran', (string) $this->ta)->select('mapel_id'))
             ->orderBy('urutan')->orderBy('nama')->get();
 
+        $silabus = app(PetaSilabus::class)->muat((string) $this->ta, array_values($mapel->modelKeys()));
+
         foreach ($mapel as $m) {
-            $peta = app(PetaSilabus::class)->untuk($m->id, (string) $this->ta, $jalur, $this->tingkat, Semester::from($this->semester));
+            $peta = $silabus->untuk($m->id, (string) $this->ta, $jalur, $this->tingkat, Semester::from($this->semester));
 
             if ($peta['sumber'] !== []) {
                 $hasil[] = ['mapel' => $m, 'bidang' => $m->bidangStudi->nama ?? 'Lainnya', 'peta' => $peta];

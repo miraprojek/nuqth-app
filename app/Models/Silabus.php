@@ -67,7 +67,7 @@ class Silabus extends Model
     /** @return HasMany<SilabusButir, $this> */
     public function butir(): HasMany
     {
-        return $this->hasMany(SilabusButir::class)->orderBy('semester')->orderBy('urutan');
+        return $this->hasMany(SilabusButir::class)->orderBy('semester')->orderBy('urutan')->orderBy('id');
     }
 
     public function target(Semester $semester): ?int

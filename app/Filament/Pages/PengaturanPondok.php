@@ -250,6 +250,8 @@ class PengaturanPondok extends Page
                                     ->helperText('Setelah tanggal ini, nilai mapel yang belum difinalkan ditandai merah di Ringkasan. Kosong = tanpa tenggat.'),
                                 TextInput::make('kinerja.hari_jurnal')->label('Jendela jurnal mengajar kosong')->numeric()->minValue(1)->maxValue(60)->required()->suffix('hari')
                                     ->helperText('Sesi tanpa jurnal dalam rentang ini dihitung di Ringkasan & rapor kinerja.'),
+                                TextInput::make('kurikulum.pekan_efektif')->label('Pekan efektif per semester')->numeric()->minValue(1)->maxValue(26)->required()->suffix('pekan')
+                                    ->helperText('Dipakai Capaian Kurikulum untuk menghitung target pertemuan bila silabus belum menyebut target.'),
                                 TextInput::make('absensi.retensi_foto_bukti_hari')->label('Simpan foto bukti absen lokasi')->numeric()->minValue(7)->maxValue(730)->required()->suffix('hari')
                                     ->helperText('Setelah itu berkas foto dihapus otomatis; catatan absen tetap.'),
                             ]),

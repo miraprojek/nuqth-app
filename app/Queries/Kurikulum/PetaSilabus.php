@@ -21,6 +21,26 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final class PetaSilabus
 {
+    /** @var array<string, array{silabus: Collection<int, Silabus>, pemetaan: Collection<int, SilabusPemetaan>}> */
+    private array $muatan = [];
+
+    /**
+     * Muat silabus banyak mapel sekaligus (tiga kueri), dipakai halaman ringkasan & Dasbor Capaian.
+     *
+     * @param  list<int>  $mapelIds
+     */
+    public function muat(string $tahunAjaran, array $mapelIds): self
+    {
+        $silabus = Silabus::query()->withoutGlobalScopes()->with('butir')->whereIn('mapel_id', $mapelIds)->where('tahun_ajaran', $tahunAjaran)->orderByDesc('tingkat')->get();
+        $pemetaan = SilabusPemetaan::query()->whereIn('mapel_id', $mapelIds)->where('tahun_ajaran', $tahunAjaran)->orderBy('urutan')->orderBy('id')->get();
+
+        foreach ($mapelIds as $id) {
+            $this->muatan["{$tahunAjaran}|{$id}"] = ['silabus' => $silabus->where('mapel_id', $id)->keyBy('id'), 'pemetaan' => $pemetaan->where('mapel_id', $id)->values()];
+        }
+
+        return $this;
+    }
+
     /** @return Peta */
     public function untukKelas(Kelas $kelas, int $mapelId, Semester $semester): array
     {
@@ -32,10 +52,15 @@ final class PetaSilabus
     /** @return Peta */
     public function untuk(int $mapelId, string $tahunAjaran, JalurKurikulum $jalur, int $tingkat, Semester $semester): array
     {
-        /** @var Silabus|null $sendiri */
-        $sendiri = Silabus::query()->withoutGlobalScopes()->where('mapel_id', $mapelId)->where('tahun_ajaran', $tahunAjaran)->where('jalur', $jalur->value)
-            ->where('tingkat', '<=', $tingkat)->where('tingkat_akhir', '>=', $tingkat)->orderByDesc('tingkat')->first();
-        $sumber = $jalur === JalurKurikulum::Intensif ? $this->pemetaan($mapelId, $tahunAjaran, $tingkat, $semester) : [];
+        $kunci = "{$tahunAjaran}|{$mapelId}";
+
+        if (! isset($this->muatan[$kunci])) {
+            $this->muat($tahunAjaran, [$mapelId]);
+        }
+
+        ['silabus' => $silabus, 'pemetaan' => $pemetaan] = $this->muatan[$kunci];
+        $sendiri = $silabus->first(fn (Silabus $s): bool => $s->jalur === $jalur && $s->tingkat <= $tingkat && $s->tingkat_akhir >= $tingkat);
+        $sumber = $jalur === JalurKurikulum::Intensif ? $this->pemetaan($silabus, $pemetaan, $tingkat, $semester) : [];
 
         if ($sumber === [] && $sendiri !== null) {
             $sumber = [['silabus' => $sendiri, 'semester' => $semester->value, 'label' => $sendiri->labelTingkat(), 'catatan' => null]];
@@ -44,26 +69,33 @@ final class PetaSilabus
         $butir = new Collection;
 
         foreach ($sumber as $s) {
-            $butir = $butir->merge(SilabusButir::query()->where('silabus_id', $s['silabus']->id)
-                // Butir tanpa semester (CP satu fase) berlaku di kedua semester.
-                ->when($s['semester'] !== null, fn ($q) => $q->where(fn ($w) => $w->where('semester', $s['semester'])->orWhereNull('semester')))
-                ->orderBy('semester')->orderBy('urutan')->orderBy('id')->get());
+            // Butir tanpa semester (CP satu fase) berlaku di kedua semester.
+            $butir = $butir->merge($s['silabus']->butir->filter(fn (SilabusButir $b): bool => $s['semester'] === null || $b->semester === null || $b->semester === $s['semester']));
         }
 
         return ['silabus' => $sendiri, 'sumber' => $sumber, 'butir' => $butir];
     }
 
-    /** @return list<Sumber> */
-    private function pemetaan(int $mapelId, string $tahunAjaran, int $tingkat, Semester $semester): array
+    /**
+     * @param  Collection<int, Silabus>  $silabus
+     * @param  Collection<int, SilabusPemetaan>  $pemetaan
+     * @return list<Sumber>
+     */
+    private function pemetaan(Collection $silabus, Collection $pemetaan, int $tingkat, Semester $semester): array
     {
         $hasil = [];
 
-        foreach (SilabusPemetaan::query()->with(['silabus' => fn ($q) => $q->withoutGlobalScopes()])->where('mapel_id', $mapelId)->where('tahun_ajaran', $tahunAjaran)
-            ->where('tingkat', $tingkat)->where('semester', $semester->value)->orderBy('urutan')->orderBy('id')->get() as $p) {
+        foreach ($pemetaan->where('tingkat', $tingkat)->where('semester', $semester->value) as $p) {
+            $asal = $silabus->get($p->silabus_id);
+
+            if ($asal === null) {
+                continue;
+            }
+
             $hasil[] = [
-                'silabus' => $p->silabus,
+                'silabus' => $asal,
                 'semester' => $p->semester_sumber,
-                'label' => $p->silabus->labelTingkat().($p->semester_sumber === null ? ' (seluruh materi)' : ' semester '.Semester::from($p->semester_sumber)->getLabel()),
+                'label' => $asal->labelTingkat().($p->semester_sumber === null ? ' (seluruh materi)' : ' semester '.Semester::from($p->semester_sumber)->getLabel()),
                 'catatan' => $p->catatan,
             ];
         }

@@ -107,6 +107,9 @@
                 <input id="materi" type="text" class="nq-input" wire:model="materi" maxlength="500" placeholder="mis. Bab 3 — Thaharah" @disabled($jurnalTerkunci)>
                 <label class="nq-label" for="catatan" style="margin-top:.6rem">Catatan kelas (opsional)</label>
                 <textarea id="catatan" class="nq-input" wire:model="catatan" maxlength="2000" @disabled($jurnalTerkunci)></textarea>
+                @if (! $this->koreksi)
+                    <a class="nq-tombol" style="margin-top:.75rem" href="{{ \App\Filament\Pages\IsiJurnal::getUrl(['jadwal' => $this->jadwal]) }}" wire:navigate>Jurnal lengkap: foto, butir silabus, ketercapaian</a>
+                @endif
             </div>
         @endif
 
