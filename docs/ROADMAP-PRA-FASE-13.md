@@ -1,14 +1,15 @@
 # Peta Jalan Pra-Fase 13
 
 Fase 0–12 selesai dan sudah di-merge ke `main` (PR #9, 805 tes hijau, `composer audit` 0 advisori).
-Sebelum **Fase 13 Pengerasan & rilis**, tujuh tahap berikut dikerjakan berurutan. Setiap tahap punya
+Sebelum **Fase 13 Pengerasan & rilis**, delapan tahap berikut dikerjakan berurutan. Setiap tahap punya
 branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` dan `docs/DECISIONS.md`.
 
 | Tahap | Cakupan | Status |
 | --- | --- | --- |
 | **12A** | Portal Login Terpadu & Perbaikan Bug `FileUpload` | SELESAI (2026-12-21) |
 | **12B** (Revisi) | Sistem **Dua Rombel Murni Terintegrasi** + Modul Kurikulum | SELESAI (2026-12-21) |
-| **12C** | Upgrade Sistem CBT + Perencanaan & Pelaksanaan Ujian | BELUM |
+| **12C-1** | Fondasi Event Ujian & Kartu Peserta QR + Upgrade Sistem CBT | SEDANG DIKERJAKAN |
+| **12C-2** | Ujian Tulis (Tahriri) & Ujian Lisan (Syafahi) | BELUM |
 | **12D** | Rapor 2 Versi, KHS, Transkrip, Ijazah + Data Alumni & Tracer Study | BELUM |
 | **12E** | Analisis Kecerdasan Majemuk, IQ, EQ, dan SQ | BELUM |
 | **12F** | Koperasi Profesional | BELUM |
@@ -26,8 +27,13 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 - Modul Kurikulum: Silabus, RPP / I'dad Tadris, Jurnal Mengajar terkunci konteks + foto berstempel GPS & waktu (via GD), Capaian Target.
 - Keputusan: D-135…D-143. Diserahkan ke 12D: pembobotan & tata letak dua versi rapor.
 
-## 12C · Upgrade CBT + Perencanaan & Pelaksanaan Ujian
-- Ujian Lisan (Syafahi), Tulis (Tahriri), dan CBT: perencanaan, jadwal, pengawas, pelaksanaan, rekap.
+## 12C-1 · Fondasi Event Ujian + Upgrade CBT
+- `ujian_event` (siklus DRAFT → ARSIP), jenis ujian dinamis, ruang event, dan satu kartu peserta ber-QR yang dipakai bersama CBT, Tulis, dan Lisan.
+- CBT menurut [`referensi/cbt-an-naba.md`](referensi/cbt-an-naba.md): bank soal 5 tipe + impor Excel, sesi bergiliran, token dinamis, satu perangkat, anti-curang, monitoring, saran koreksi esai, analisis butir, rekap & leger.
+
+## 12C-2 · Ujian Tulis (Tahriri) & Ujian Lisan (Syafahi)
+- Mengacu `BLUEPRINT.md` SIAGA Ujian. **Berkas ini belum ada di repo; perlu disediakan sebelum tahap dimulai.**
+- Memakai event, ruang, dan kartu peserta dari 12C-1; menambah naskah, berita acara, dan penilaian lisan.
 
 ## 12D · Rapor 2 Versi, KHS, Transkrip, Ijazah + Alumni
 - Rapor Pondok/TMI & Rapor Umum, KHS, Transkrip.
