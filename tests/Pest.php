@@ -11,6 +11,7 @@ use App\Actions\Cbt\SimpanJadwal;
 use App\Actions\Cbt\SimpanSoalBank;
 use App\Actions\Cbt\UbahStatusJadwal;
 use App\Actions\Sistem\UbahPengaturan;
+use App\Actions\Ujian\SimpanEvent;
 use App\Agent\ActionResult;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
@@ -47,6 +48,7 @@ use App\Models\Santri;
 use App\Models\TagihanJenis;
 use App\Models\TahunAjaran;
 use App\Models\Ujian;
+use App\Models\UjianEvent;
 use App\Models\UjianPeserta;
 use App\Models\Unit;
 use App\Models\User;
@@ -726,4 +728,30 @@ function kodeTampil(UjianPeserta $p, array $jawaban): array
     $butir = array_column($p->refresh()->urutan_soal_json, null, 'id');
 
     return collect($jawaban)->map(fn (mixed $j, int $id): mixed => UrutanBeku::keBrowser($butir[$id], $j))->all();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helper Tahap 12C-2 (ujian tulis & lisan)
+|--------------------------------------------------------------------------
+*/
+
+/** Event ujian tulis pondok di rombel biasa, 14–19 Des 2026 (Senin–Sabtu). */
+function eventTulisUji(array $j, array $ganti = []): UjianEvent
+{
+    $id = jalankan(SimpanEvent::class, Actor::system(), [
+        'unit_id' => $j['tmi']->id, 'tahun_ajaran_id' => $j['biasa']->tahun_ajaran_id, 'semester' => 1, 'jenis_ujian' => 'PAS', 'nama' => 'PAS Ganjil',
+        'moda_utama' => 'tulis', 'jalur' => 'pondok_tmi', 'tanggal_mulai' => '2026-12-14', 'tanggal_selesai' => '2026-12-19', 'kelas_ids' => [$j['biasa']->id], ...$ganti,
+    ])->data['id'];
+
+    return UjianEvent::query()->withoutGlobalScopes()->findOrFail($id);
+}
+
+/** Mapel kepesantrenan berkesukaran tertentu yang diajarkan di rombel biasa. */
+function mapelTulisUji(array $j, string $kode, string $kesukaran, array $attrs = []): Mapel
+{
+    $mapel = mapelRumpun($j['tmi'], RumpunMapel::KepesantrenanTmi, $kode, ['kesukaran' => $kesukaran, ...$attrs]);
+    MapelKelas::query()->create(['kelas_id' => $j['biasa']->id, 'mapel_id' => $mapel->id, 'jam_per_minggu' => 2]);
+
+    return $mapel;
 }

@@ -4,7 +4,6 @@ use App\Actions\Ujian\AturRuangEvent;
 use App\Actions\Ujian\DaftarkanPesertaEvent;
 use App\Actions\Ujian\SalinEvent;
 use App\Actions\Ujian\SimpanAgenda;
-use App\Actions\Ujian\SimpanEvent;
 use App\Actions\Ujian\SimpanKepanitiaan;
 use App\Agent\Actor;
 use App\Enums\RumpunMapel;
@@ -19,16 +18,6 @@ use App\Support\Ujian\KalenderIcs;
 use Illuminate\Validation\ValidationException;
 
 /* Tahap 12C-2 (2/11): salin event, timeline, panitia, dan kalender .ics. */
-
-function eventTulisUji(array $j, array $ganti = []): UjianEvent
-{
-    $id = jalankan(SimpanEvent::class, Actor::system(), [
-        'unit_id' => $j['tmi']->id, 'tahun_ajaran_id' => $j['biasa']->tahun_ajaran_id, 'semester' => 1, 'jenis_ujian' => 'PAS', 'nama' => 'PAS Ganjil',
-        'moda_utama' => 'tulis', 'jalur' => 'pondok_tmi', 'tanggal_mulai' => '2026-12-14', 'tanggal_selesai' => '2026-12-19', 'kelas_ids' => [$j['biasa']->id], ...$ganti,
-    ])->data['id'];
-
-    return UjianEvent::query()->withoutGlobalScopes()->findOrFail($id);
-}
 
 it('menyalin persiapan event dengan tanggal bergeser tanpa peserta', function () {
     hariUji();

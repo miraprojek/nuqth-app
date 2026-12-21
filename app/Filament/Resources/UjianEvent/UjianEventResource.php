@@ -8,6 +8,7 @@ use App\Enums\Semester;
 use App\Enums\StatusEvent;
 use App\Filament\Resources\UjianEvent\Pages\CreateUjianEvent;
 use App\Filament\Resources\UjianEvent\Pages\EditUjianEvent;
+use App\Filament\Resources\UjianEvent\Pages\JadwalTulisEvent;
 use App\Filament\Resources\UjianEvent\Pages\KelolaUjianEvent;
 use App\Filament\Resources\UjianEvent\Pages\ListUjianEvent;
 use App\Filament\Support\Aksi;
@@ -26,6 +27,8 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Pages\Enums\SubNavigationPosition;
+use Filament\Resources\Pages\Page;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -58,6 +61,14 @@ class UjianEventResource extends Resource
     protected static ?string $recordTitleAttribute = 'nama';
 
     protected static ?int $navigationSort = 21;
+
+    protected static ?SubNavigationPosition $subNavigationPosition = SubNavigationPosition::Top;
+
+    /** Sub-navigasi record mengikuti moda event lewat canAccess tiap halaman (Tahap 12C-2). */
+    public static function getRecordSubNavigation(Page $page): array
+    {
+        return $page->generateNavigationItems([KelolaUjianEvent::class, JadwalTulisEvent::class]);
+    }
 
     /** @return array<int, string> rombel yang cocok dengan jalur & periode event */
     private static function pilihanKelas(Get $get): array
@@ -148,6 +159,7 @@ class UjianEventResource extends Resource
             'create' => CreateUjianEvent::route('/tambah'),
             'edit' => EditUjianEvent::route('/{record}/ubah'),
             'kelola' => KelolaUjianEvent::route('/{record}'),
+            'jadwal-tulis' => JadwalTulisEvent::route('/{record}/jadwal-tulis'),
         ];
     }
 }

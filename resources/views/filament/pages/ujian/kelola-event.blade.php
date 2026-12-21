@@ -28,6 +28,44 @@
             </x-nq.ringkas-angka>
         </div>
 
+        @php
+            $merahRadar = collect($kesiapan['radar'])->where('tingkat', 'merah')->count();
+            $kuningRadar = collect($kesiapan['radar'])->where('tingkat', 'kuning')->count();
+        @endphp
+        <div class="nq-uj-dua">
+            <section class="nq-akd-lembar" aria-label="Kesiapan event" data-nq-tur="ujian-kesiapan">
+                <div class="nq-akd-bilah">
+                    <strong>Kesiapan <span class="nq-angka">{{ $kesiapan['skor'] }}%</span></strong>
+                    <x-nq.status :jenis="$kesiapan['skor'] >= 90 ? 'ok' : ($kesiapan['skor'] >= 60 ? 'warn' : 'danger')">{{ $kesiapan['skor'] >= 90 ? 'Siap' : ($kesiapan['skor'] >= 60 ? 'Hampir siap' : 'Belum siap') }}</x-nq.status>
+                </div>
+                <x-nq.progres :nilai="$kesiapan['skor']" :jenis="$kesiapan['skor'] >= 90 ? 'ok' : 'warn'" label="Skor kesiapan event" class="nq-uj-kesiapan-batang" />
+                <ul class="nq-uj-cek">
+                    @foreach ($kesiapan['butir'] as $b)
+                        <li>
+                            <x-nq.status :jenis="$b['rasio'] >= 1 ? 'ok' : ($b['rasio'] > 0 ? 'warn' : 'netral')">{{ $b['rasio'] >= 1 ? 'Beres' : ($b['rasio'] > 0 ? 'Sebagian' : 'Belum') }}</x-nq.status>
+                            <span><strong>{{ $b['label'] }}</strong> <small>{{ $b['ket'] }}</small></span>
+                            <span class="nq-angka nq-uj-bobot">{{ $b['bobot'] }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+
+            <section class="nq-akd-lembar" aria-label="Ringkasan radar bentrok">
+                <div class="nq-akd-bilah"><strong>Radar bentrok</strong>
+                    @if (\App\Filament\Resources\UjianEvent\Pages\JadwalTulisEvent::canAccess(['record' => $event]))
+                        <a class="nq-uj-taut" href="{{ \App\Filament\Resources\UjianEvent\UjianEventResource::getUrl('jadwal-tulis', ['record' => $event]) }}">Buka jadwal</a>
+                    @endif
+                </div>
+                <div class="nq-uj-lencana nq-uj-catatan">
+                    <x-nq.status :jenis="$merahRadar === 0 ? 'ok' : 'danger'">Merah <span class="nq-angka">{{ $merahRadar }}</span></x-nq.status>
+                    <x-nq.status :jenis="$kuningRadar === 0 ? 'ok' : 'warn'">Kuning <span class="nq-angka">{{ $kuningRadar }}</span></x-nq.status>
+                </div>
+                @foreach (collect($kesiapan['radar'])->take(4) as $t)
+                    <p class="nq-uj-catatan"><small>{{ $t['pesan'] }}</small></p>
+                @endforeach
+            </section>
+        </div>
+
         @if ($agenda->isNotEmpty() || $panitia->isNotEmpty())
             <div class="nq-uj-dua">
                 @if ($agenda->isNotEmpty())

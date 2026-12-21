@@ -24,6 +24,7 @@ use App\Models\UjianEvent;
 use App\Models\UjianEventPeserta;
 use App\Models\UjianKepanitiaan;
 use App\Models\UjianRuangEvent;
+use App\Queries\Ujian\KesiapanEvent;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
@@ -55,6 +56,10 @@ class KelolaUjianEvent extends Page implements HasTable
     protected static string $resource = UjianEventResource::class;
 
     protected string $view = 'filament.pages.ujian.kelola-event';
+
+    protected static ?string $navigationLabel = 'Ringkasan';
+
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
     public function mount(int|string $record): void
     {
@@ -245,6 +250,7 @@ class KelolaUjianEvent extends Page implements HasTable
             'ruang' => $ruang,
             'terisi' => $terisi,
             'kapasitas' => $ruang->sum(fn (UjianRuangEvent $r): int => $r->kapasitas()),
+            'kesiapan' => KesiapanEvent::untuk($event),
             'agenda' => UjianAgenda::query()->where('ujian_event_id', $event->id)->with('pic.user')->orderBy('urutan')->get(),
             'panitia' => UjianKepanitiaan::query()->where('ujian_event_id', $event->id)->with('pegawai.user')->orderBy('urutan')->get(),
         ];
