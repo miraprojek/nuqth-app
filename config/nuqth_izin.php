@@ -242,6 +242,20 @@ return [
                 'koreksi' => 'Koreksi esai & kirim nilai ujian',
             ],
         ],
+        // Tahap 12C-1 — event ujian & kartu peserta (D-144). `cbt.hapus_sesi` terpisah dari `ujian.*` agar tidak ikut wildcard kurikulum.
+        'ujian_event' => [
+            'label' => 'Event Ujian & Kartu Peserta',
+            'aksi' => [
+                'view' => 'Lihat event ujian & pesertanya',
+                'kelola' => 'Susun event, ruang, peserta & jenis ujian',
+                'kartu' => 'Cetak & perbarui kartu peserta ber-QR',
+                'kelayakan' => 'Tangguhkan / beri dispensasi peserta',
+            ],
+        ],
+        'cbt' => [
+            'label' => 'CBT (tindakan khusus)',
+            'aksi' => ['hapus_sesi' => 'Hapus sesi CBT agar peserta mengulang dari awal'],
+        ],
         'tugas' => [
             'label' => 'Tugas',
             'aksi' => ['view' => 'Lihat tugas', 'kelola' => 'Buat tugas, catat pengumpulan & beri nilai'],
@@ -540,7 +554,7 @@ return [
                 'jadwal.*', 'ruang.*', 'impor.*', 'mutasi.*', 'kenaikan_kelas.*',
                 'absensi.*', 'izin_santri.*', 'jurnal.view', 'silabus.*', 'rencana_ajar.view', 'rencana_ajar.setujui', 'capaian_kurikulum.view', 'piket.*', 'keamanan_kelas.*', 'absensi_pegawai.*',
                 'absensi_wajah.*', 'rfid.*', 'perangkat.*', 'kedatangan.*', 'persetujuan_data.*',
-                'komponen_nilai.*', 'nilai.view', 'bank_soal.view', 'ujian.view', 'tugas.view', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.*',
+                'komponen_nilai.*', 'nilai.view', 'bank_soal.view', 'ujian.view', 'ujian_event.*', 'cbt.hapus_sesi', 'tugas.view', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.*',
                 'tahfidz.*', 'asrama.*', 'bk.view', 'bk.kategori', 'uks.view', 'kesiswaan.*', 'ekskul.*',
                 'tagihan.view', 'pembayaran.view',
                 'cuti.view', 'cuti.ajukan', 'cuti.kelola',
@@ -566,7 +580,7 @@ return [
             'istimewa' => true,
             'izin' => ['unit.view', 'tahun_ajaran.view', 'kalender.*', 'santri.view', 'pegawai.view', 'kelas.*', 'mapel.*', 'jadwal.*', 'ruang.view', 'kenaikan_kelas.run',
                 'absensi.view', 'absensi.koreksi', 'jurnal.*', 'silabus.*', 'rencana_ajar.*', 'capaian_kurikulum.view', 'piket.*', 'keamanan_kelas.view', 'absensi_pegawai.view', 'absensi_wajah.mandiri',
-                'komponen_nilai.*', 'nilai.*', 'bank_soal.*', 'ujian.*', 'tugas.*', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.view', 'skl.terbitkan',
+                'komponen_nilai.*', 'nilai.*', 'bank_soal.*', 'ujian.*', 'ujian_event.*', 'tugas.*', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.view', 'skl.terbitkan',
                 'tahfidz.view', 'tahfidz.target', 'tahfidz.btq', 'tahfidz.cetak', 'ekskul.view', 'cuti.ajukan', 'pengumuman.view', 'pengumuman.create', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
                 'kinerja.view', 'kinerja.mandiri', 'kinerja.verifikasi', 'kinerja.supervisi', 'mutu.view', 'mutu.analitik'],
         ],

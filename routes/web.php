@@ -18,6 +18,7 @@ use App\Http\Controllers\Portal\MasukPortal;
 use App\Http\Controllers\Publik\PortalPublik;
 use App\Http\Controllers\Publik\SpmbPublik;
 use App\Http\Controllers\VerifikasiSkl;
+use App\Http\Controllers\VerifikasiUjian;
 use App\Http\Controllers\WebhookPembayaran;
 use App\Http\Middleware\AksesPortal;
 use App\Livewire\Cbt\Kerjakan as CbtKerjakan;
@@ -122,6 +123,9 @@ Route::post('/tracer/{token}', [LayananPublik::class, 'tracerKirim'])->middlewar
 Route::get('/e-voting', [LayananPublik::class, 'evoting'])->name('evoting.publik');
 Route::post('/e-voting/cek', [LayananPublik::class, 'evotingCek'])->middleware('throttle:10,1')->name('evoting.cek');
 Route::post('/e-voting/pilih', [LayananPublik::class, 'evotingPilih'])->middleware('throttle:10,1')->name('evoting.pilih');
+
+// Verifikasi QR kartu peserta ujian (Tahap 12C-1, D-145) — publik, tanpa data sensitif.
+Route::get('/verifikasi/ujian/{token}', VerifikasiUjian::class)->middleware('throttle:30,1')->name('verifikasi.ujian');
 
 // Verifikasi QR SKL/E-Ijazah (SPEC §6.3) & surat keluar (Fase 8) — publik, hanya data minimum.
 Route::get('/verifikasi/{kode}', VerifikasiSkl::class)->middleware('throttle:30,1')->name('verifikasi.skl');

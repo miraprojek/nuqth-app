@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Action;
 use App\Actions\Akademik\Rapor\CatatUnduhAkademik;
+use App\Actions\Ujian\CatatCetakKartu;
+use App\Agent\ActionResult;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Agent\Channel;
@@ -13,6 +16,7 @@ use App\Models\RaporCetak;
 use App\Models\RencanaAjar;
 use App\Models\Skl;
 use App\Models\Ujian;
+use App\Models\UjianEvent;
 use App\Models\User;
 use App\Support\Dokumen\DokumenAkademik;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -86,6 +90,18 @@ class UnduhAkademik extends Controller
         return response($this->dokumen->kartuUjian($ujian, $peserta), 200, $this->kepala('kartu-ujian-'.Str::slug($ujian->judul).'.pdf'));
     }
 
+    /** Kartu peserta event ber-QR (Tahap 12C-1): ?kelas=ID atau ?peserta=ID untuk sebagian. */
+    public function kartuEvent(Request $request, UjianEvent $ujianEvent): Response
+    {
+        $hasil = $this->jalankan($request, app(CatatCetakKartu::class), array_filter([
+            'ujian_event_id' => $ujianEvent->id,
+            'kelas_id' => $request->integer('kelas') ?: null,
+            'peserta_id' => $request->integer('peserta') ?: null,
+        ]));
+
+        return response($this->dokumen->kartuEvent($ujianEvent, $hasil->data['peserta_ids']), 200, $this->kepala('kartu-peserta-'.Str::slug($ujianEvent->nama).'.pdf'));
+    }
+
     /** RPP / I'dad Tadris (Tahap 12B). */
     public function rencanaAjar(Request $request, RencanaAjar $rencanaAjar): Response
     {
@@ -97,11 +113,17 @@ class UnduhAkademik extends Controller
     /** @param  array<string, mixed>  $input */
     private function catat(Request $request, array $input): void
     {
+        $this->jalankan($request, app(CatatUnduhAkademik::class), array_filter($input, fn (mixed $v): bool => $v !== null));
+    }
+
+    /** @param  array<string, mixed>  $input */
+    private function jalankan(Request $request, Action $action, array $input): ActionResult
+    {
         /** @var User $user */
         $user = $request->user();
 
         try {
-            $hasil = $this->runner->run(app(CatatUnduhAkademik::class), Actor::fromUser($user, Channel::Web, $request->ip(), $request->userAgent()), array_filter($input, fn (mixed $v): bool => $v !== null));
+            $hasil = $this->runner->run($action, Actor::fromUser($user, Channel::Web, $request->ip(), $request->userAgent()), $input);
         } catch (AuthorizationException) {
             abort(403, 'Anda tidak berhak mengunduh dokumen ini.');
         } catch (ValidationException $e) {
@@ -109,6 +131,8 @@ class UnduhAkademik extends Controller
         }
 
         abort_unless($hasil->isOk(), 403, (string) $hasil->message);
+
+        return $hasil;
     }
 
     /** @return array<string, string> */
