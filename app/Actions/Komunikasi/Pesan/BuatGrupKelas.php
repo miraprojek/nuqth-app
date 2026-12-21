@@ -54,7 +54,7 @@ final class BuatGrupKelas extends Action
         $baru = $t->wasRecentlyCreated;
 
         $anggota = [(int) $actor->userId => 'pengelola'];
-        Santri::query()->withoutGlobalScopes()->where('kelas_id', $kelas->id)->where('status', StatusSantri::Aktif->value)->with('wali')->get()
+        Santri::query()->withoutGlobalScopes()->whereNull('deleted_at')->anggotaRombel($kelas->id)->where('status', StatusSantri::Aktif->value)->with('wali')->get()
             ->each(function (Santri $s) use (&$anggota): void {
                 if ($s->user_id !== null) {
                     $anggota[$s->user_id] ??= 'anggota';

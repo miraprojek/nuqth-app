@@ -6,6 +6,7 @@ use App\Agent\Actor;
 use App\Models\KamarPenghuni;
 use App\Models\Santri;
 use App\Models\User;
+use App\Support\Akademik\AnggotaRombel;
 use App\Support\AksesKelas;
 use App\Support\AksesUnit;
 use Illuminate\Support\Facades\DB;
@@ -41,7 +42,7 @@ final class AksesPembinaan
 
         $kelas = AksesKelas::ids($actor);
 
-        if ($kelas === null || in_array((int) $santri->kelas_id, $kelas, true)) {
+        if ($kelas === null || array_intersect(AnggotaRombel::kelasIds($santri), $kelas) !== []) {
             return true;
         }
 

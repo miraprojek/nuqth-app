@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\BahasaPengantar;
 use App\Enums\KelompokMapel;
+use App\Enums\RumpunMapel;
 use App\Models\Concerns\HasPembuat;
 use App\Models\Concerns\TerikatUnit;
 use Illuminate\Database\Eloquent\Model;
@@ -19,10 +20,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $nama
  * @property string|null $nama_arab
  * @property KelompokMapel $kelompok
+ * @property RumpunMapel $rumpun
+ * @property bool $is_kokurikuler
+ * @property int|null $bidang_studi_id
+ * @property int|null $bobot_sks
  * @property int $kkm
  * @property BahasaPengantar $bahasa_pengantar
  * @property int $urutan
  * @property-read Unit $unit
+ * @property-read BidangStudi|null $bidangStudi
  */
 class Mapel extends Model
 {
@@ -30,7 +36,7 @@ class Mapel extends Model
 
     protected $table = 'mapel';
 
-    public const KOLOM = ['unit_id', 'kode', 'nama', 'nama_arab', 'kelompok', 'kkm', 'bahasa_pengantar', 'urutan'];
+    public const KOLOM = ['unit_id', 'kode', 'nama', 'nama_arab', 'kelompok', 'rumpun', 'is_kokurikuler', 'bidang_studi_id', 'bobot_sks', 'kkm', 'bahasa_pengantar', 'urutan'];
 
     protected $fillable = self::KOLOM;
 
@@ -42,9 +48,31 @@ class Mapel extends Model
         return [
             'kelompok' => KelompokMapel::class,
             'bahasa_pengantar' => BahasaPengantar::class,
+            'rumpun' => RumpunMapel::class,
+            'is_kokurikuler' => 'boolean',
+            'bobot_sks' => 'integer',
             'kkm' => 'integer',
             'urutan' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Rumpun mengikuti unit & kelompok bila tidak disebut (kode & data lama tetap jalan, D-135).
+        static::creating(function (Mapel $mapel): void {
+            $mapel->rumpun ??= RumpunMapel::bawaan(
+                Unit::query()->withoutGlobalScopes()->find($mapel->unit_id)?->jenjang,
+                $mapel->kelompok,
+                $mapel->nama,
+            );
+            $mapel->is_kokurikuler ??= false;
+        });
+    }
+
+    /** @return BelongsTo<BidangStudi, $this> */
+    public function bidangStudi(): BelongsTo
+    {
+        return $this->belongsTo(BidangStudi::class);
     }
 
     /** @return BelongsTo<Unit, $this> */

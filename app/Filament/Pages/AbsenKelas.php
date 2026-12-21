@@ -26,6 +26,7 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Enums\Width;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
@@ -217,7 +218,8 @@ class AbsenKelas extends Page
     {
         $kelas = $this->kelasModel();
         $santri = $kelas === null ? new EloquentCollection : Santri::query()->withoutGlobalScopes()->whereNull('deleted_at')
-            ->where('kelas_id', $kelas->id)->where('status', StatusSantri::Aktif->value)->orderBy('nama')->get(['id', 'nama', 'nis']);
+            ->when($this->jadwal !== null, fn (Builder $q) => $q->anggotaRombel($kelas->id), fn (Builder $q) => $q->where('kelas_id', $kelas->id))
+            ->where('status', StatusSantri::Aktif->value)->orderBy('nama')->get(['id', 'nama', 'nis']);
 
         $tersimpan = $this->tersimpan($santri->modelKeys());
         $izin = $this->izinBerjalan($santri->modelKeys());
@@ -319,7 +321,7 @@ class AbsenKelas extends Page
             return collect();
         }
 
-        $ids ??= Santri::query()->withoutGlobalScopes()->where('kelas_id', $kelas->id)->pluck('id')->all();
+        $ids ??= Santri::query()->withoutGlobalScopes()->anggotaRombel($kelas->id)->pluck('id')->all();
         $tgl = (string) $this->tanggal;
         $jadwal = $this->jadwalModel();
 

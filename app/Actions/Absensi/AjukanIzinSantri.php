@@ -12,6 +12,7 @@ use App\Enums\StatusIzinSantri;
 use App\Enums\StatusSantri;
 use App\Models\IzinSantri;
 use App\Models\Santri;
+use App\Support\Akademik\AnggotaRombel;
 use App\Support\AksesKelas;
 use App\Support\AksesUnit;
 use Illuminate\Support\Carbon;
@@ -57,7 +58,7 @@ final class AjukanIzinSantri extends Action
 
         $kelasIds = AksesKelas::ids($actor);
 
-        return AksesUnit::boleh($actor, $santri->unit_id) && ($kelasIds === null || in_array((int) $santri->kelas_id, $kelasIds, true));
+        return AksesUnit::boleh($actor, $santri->unit_id) && ($kelasIds === null || array_intersect(AnggotaRombel::kelasIds($santri), $kelasIds) !== []);
     }
 
     public function rules(array $input): array

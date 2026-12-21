@@ -85,7 +85,7 @@ final class KoreksiAbsensi extends Action
         }
 
         $this->pastikanHariEfektif($tanggal, $kelas->unit_id);
-        $this->pastikanAnggota($input['entri'], $this->anggotaKelas($kelas->id), $kelas->nama);
+        $this->pastikanAnggota($input['entri'], $this->anggotaKelas($kelas->id, utamaSaja: $jadwal === null), $kelas->nama);
 
         $hasil = $jadwal === null
             ? $this->simpanEntri(AbsensiHarian::class, ['tanggal' => $tanggal->toDateString()], ['unit_id' => $kelas->unit_id, 'kelas_id' => $kelas->id], $input['entri'], $actor)

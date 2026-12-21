@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Enums\JenisKelamin;
+use App\Enums\StatusKelasSantri;
 use App\Enums\StatusSantri;
 use App\Models\Concerns\HasPembuat;
 use App\Models\Concerns\TerikatUnit;
+use App\Support\Akademik\AnggotaRombel;
 use App\Support\AksesKelas;
+use App\Support\AksesUnit;
 use App\Support\Nik;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -102,12 +105,24 @@ class Santri extends Model
             }
         });
 
+        // Cakupan unit (menimpa TerikatUnit): santri unit sendiri + peserta rombel kedua di unit itu (D-135).
+        // Izin tulis tetap mengikuti unit asal lewat CakupanUnit di tiap Action.
+        static::addGlobalScope('unit', function (Builder $query): void {
+            $ids = AksesUnit::idsTerbatasSaatIni();
+
+            if ($ids !== null) {
+                $query->where(fn (Builder $q) => $q
+                    ->whereIn($q->getModel()->qualifyColumn('unit_id'), $ids)
+                    ->orWhereHas('rombelAktif', fn (Builder $r) => $r->whereIn('kelas_id', Kelas::query()->withoutGlobalScopes()->whereIn('unit_id', $ids)->select('id'))));
+            }
+        });
+
         // Cakupan kelas untuk ustadz/wali kelas (AksesKelas).
         static::addGlobalScope('kelas', function (Builder $query): void {
             $ids = AksesKelas::idsTerbatasSaatIni();
 
             if ($ids !== null) {
-                $query->whereIn($query->getModel()->qualifyColumn('kelas_id'), $ids);
+                AnggotaRombel::saring($query, $ids);
             }
         });
     }
@@ -142,6 +157,27 @@ class Santri extends Model
     public function riwayatKelas(): HasMany
     {
         return $this->hasMany(KelasSantri::class)->orderBy('mulai')->orderBy('id');
+    }
+
+    /**
+     * Rombel aktif: paling banyak satu pondok dan satu formal (D-135).
+     *
+     * @return HasMany<KelasSantri, $this>
+     */
+    public function rombelAktif(): HasMany
+    {
+        return $this->hasMany(KelasSantri::class)->where('status', StatusKelasSantri::Aktif->value)->orderByDesc('tipe_rombel');
+    }
+
+    /**
+     * Peserta rombel tertentu (rombel utama atau rombel kedua).
+     *
+     * @param  Builder<self>  $query
+     * @param  int|list<int>  $kelas
+     */
+    public function scopeAnggotaRombel(Builder $query, int|array $kelas): void
+    {
+        AnggotaRombel::saring($query, (array) $kelas);
     }
 
     /** @return HasMany<MutasiSantri, $this> */

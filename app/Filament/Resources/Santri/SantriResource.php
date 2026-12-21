@@ -19,6 +19,7 @@ use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\Santri;
+use App\Support\Akademik\AnggotaRombel;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -204,7 +205,8 @@ class SantriResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('unit_id')->label('Unit')->options(fn (): array => Pilihan::unit()),
-                SelectFilter::make('kelas_id')->label('Kelas')->options(fn (): array => Pilihan::kelas())->searchable(),
+                SelectFilter::make('kelas_id')->label('Kelas')->options(fn (): array => Pilihan::kelas())->searchable()
+                    ->query(fn (Builder $query, array $data): Builder => filled($data['value'] ?? null) ? AnggotaRombel::saring($query, [(int) $data['value']]) : $query),
                 SelectFilter::make('status')->label('Status')->options(StatusSantri::class)->default(StatusSantri::Aktif->value),
                 SelectFilter::make('jk')->label('Jenis kelamin')->options(JenisKelamin::class),
             ])

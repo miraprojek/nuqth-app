@@ -39,7 +39,7 @@ final class CariGlobal extends AgentTool
 
         if ($konteks->punyaSkop('santri:read') && ($a->can('santri.view') || $a->can('santri.view_kelas'))) {
             $kelas = AksesKelas::ids($a);
-            $hasil['santri'] = Santri::query()->when($kelas !== null, fn ($w) => $w->whereIn('kelas_id', $kelas))
+            $hasil['santri'] = Santri::query()->when($kelas !== null, fn ($w) => $w->anggotaRombel($kelas))
                 ->where(fn ($w) => $w->where('nama', 'like', "%{$q}%")->orWhere('nis', $q))->limit($n)->get(['id', 'nama', 'nis', 'kelas_id', 'status'])
                 ->map(fn (Santri $s): array => ['id' => $s->id, 'nama' => $s->nama, 'nis' => $s->nis, 'status' => $s->status->value])->all();
         }

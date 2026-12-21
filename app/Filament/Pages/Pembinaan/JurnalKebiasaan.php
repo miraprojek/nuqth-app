@@ -90,7 +90,7 @@ class JurnalKebiasaan extends Page
         }
 
         if ($this->kelasId !== null) {
-            return Santri::query()->where('kelas_id', $this->kelasId)->where('status', StatusSantri::Aktif->value)->orderBy('nama')->get();
+            return Santri::query()->anggotaRombel((int) $this->kelasId)->where('status', StatusSantri::Aktif->value)->orderBy('nama')->get();
         }
 
         return collect();

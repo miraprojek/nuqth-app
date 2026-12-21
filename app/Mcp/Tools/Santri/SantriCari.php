@@ -37,7 +37,7 @@ final class SantriCari extends AgentTool
         $q = trim((string) $request->get('q', ''));
 
         $santri = SantriTerjangkau::kueri($konteks)->with(['unit', 'kelas'])
-            ->when($request->get('kelas_id'), fn ($w, $id) => $w->where('kelas_id', (int) $id))
+            ->when($request->get('kelas_id'), fn ($w, $id) => $w->anggotaRombel((int) $id))
             ->when($request->get('unit_id'), fn ($w, $id) => $w->where('unit_id', (int) $id))
             ->when($request->get('status'), fn ($w, $s) => $w->where('status', (string) $s))
             ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('nama', 'like', "%{$q}%")->orWhere('nis', $q)->orWhere('nisn', $q)))

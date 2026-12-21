@@ -33,6 +33,7 @@ use App\Models\Survei;
 use App\Models\Tiket;
 use App\Models\User;
 use App\Queries\SesiMengajar;
+use App\Support\Akademik\AnggotaRombel;
 use App\Support\AksesUnit;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
@@ -307,15 +308,14 @@ final class RingkasanDasbor
 
         $ids = $kelas->pluck('id')->all();
         $dari = today()->subDays(29)->toDateString();
-        $santri = DB::table('santri')->whereNull('deleted_at')->where('status', StatusSantri::Aktif->value)->whereIn('kelas_id', $ids)
-            ->groupBy('kelas_id')->selectRaw('kelas_id, count(*) as n')->pluck('n', 'kelas_id');
+        $santri = AnggotaRombel::jumlah($ids);
         $hariIni = DB::table('absensi_harian')->whereNull('deleted_at')->whereDate('tanggal', today())->whereIn('kelas_id', $ids)->distinct()->pluck('kelas_id')->flip();
         $hadir = DB::table('absensi_harian')->whereNull('deleted_at')->where('tanggal', '>=', $dari)->whereIn('kelas_id', $ids)->groupBy('kelas_id')
             ->selectRaw("kelas_id, count(*) as n, sum(case when status in ('hadir','dispensasi') then 1 else 0 end) as hadir")->get()->keyBy('kelas_id');
         $alpa = DB::table('absensi_harian')->whereNull('deleted_at')->where('tanggal', '>=', $dari)->whereIn('kelas_id', $ids)->where('status', 'alpa')
             ->groupBy('kelas_id', 'santri_id')->havingRaw('count(*) >= 3')->selectRaw('kelas_id, santri_id')->get()->countBy('kelas_id');
-        $izin = DB::table('izin_santri as i')->join('santri as s', 's.id', '=', 'i.santri_id')->whereNull('i.deleted_at')->where('i.status', 'keluar')
-            ->whereIn('s.kelas_id', $ids)->groupBy('s.kelas_id')->selectRaw('s.kelas_id, count(*) as n')->pluck('n', 's.kelas_id');
+        $izin = collect($ids)->mapWithKeys(fn (int $id): array => [$id => AnggotaRombel::saring(DB::table('izin_santri as i')->join('santri as s', 's.id', '=', 'i.santri_id')
+            ->whereNull('i.deleted_at')->where('i.status', 'keluar'), [$id], 's')->count()]);
 
         return $kelas->map(function (Kelas $k) use ($santri, $hariIni, $hadir, $alpa, $izin): array {
             $h = $hadir->get($k->id);

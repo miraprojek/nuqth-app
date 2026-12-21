@@ -49,14 +49,15 @@ trait MencatatKehadiran
     }
 
     /**
-     * Santri aktif di kelas (tanpa cakupan; hak diperiksa di authorize), per id.
+     * Santri aktif di kelas (tanpa cakupan; hak diperiksa di authorize), per id. Absensi sesi memakai semua
+     * peserta rombel; absensi harian hanya rombel utama agar santri dua rombel tidak tercatat dua kali sehari (D-135).
      *
      * @return Collection<int, Santri>
      */
-    protected function anggotaKelas(int $kelasId): Collection
+    protected function anggotaKelas(int $kelasId, bool $utamaSaja = false): Collection
     {
         return Santri::query()->withoutGlobalScopes()->whereNull('deleted_at')
-            ->where('kelas_id', $kelasId)
+            ->when($utamaSaja, fn (Builder $q) => $q->where('kelas_id', $kelasId), fn (Builder $q) => $q->anggotaRombel($kelasId))
             ->where('status', StatusSantri::Aktif->value)
             ->get(['id', 'nama', 'kelas_id', 'unit_id'])
             ->keyBy('id');

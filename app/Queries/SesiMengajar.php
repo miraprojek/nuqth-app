@@ -2,12 +2,11 @@
 
 namespace App\Queries;
 
-use App\Enums\StatusSantri;
 use App\Models\AbsensiSesi;
 use App\Models\Jadwal;
 use App\Models\JurnalMengajar;
 use App\Models\PenugasanPengganti;
-use App\Models\Santri;
+use App\Support\Akademik\AnggotaRombel;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
@@ -46,9 +45,7 @@ final class SesiMengajar
         $tercatat = AbsensiSesi::query()->withoutGlobalScopes()->whereNull('deleted_at')->whereIn('jadwal_id', $ids)->whereDate('tanggal', $tgl)
             ->selectRaw('jadwal_id, count(*) as n')->groupBy('jadwal_id')->pluck('n', 'jadwal_id');
         $jurnal = JurnalMengajar::query()->withoutGlobalScopes()->whereNull('deleted_at')->whereIn('jadwal_id', $ids)->whereDate('tanggal', $tgl)->pluck('jadwal_id')->flip();
-        $santri = Santri::query()->withoutGlobalScopes()->whereNull('deleted_at')->where('status', StatusSantri::Aktif->value)
-            ->whereIn('kelas_id', $jadwal->pluck('kelas_id')->unique()->all())
-            ->selectRaw('kelas_id, count(*) as n')->groupBy('kelas_id')->pluck('n', 'kelas_id');
+        $santri = AnggotaRombel::jumlah($jadwal->pluck('kelas_id')->unique()->values()->all());
 
         return $jadwal->map(fn (Jadwal $j): array => [
             'jadwal' => $j,

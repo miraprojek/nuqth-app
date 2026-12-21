@@ -18,7 +18,7 @@ final class SantriController extends ApiController
     public function index(Request $request): JsonResponse
     {
         $q = $this->kueri($request)->with(['unit', 'kelas'])
-            ->when($this->filterId($request, 'kelas_id'), fn (Builder $q, int $id) => $q->where('kelas_id', $id))
+            ->when($this->filterId($request, 'kelas_id'), fn (Builder $q, int $id) => $q->anggotaRombel($id))
             ->when($this->filterId($request, 'unit_id'), fn (Builder $q, int $id) => $q->where('unit_id', $id))
             ->when($this->filterTeks($request, 'status'), fn (Builder $q, string $s) => $q->where('status', $s))
             ->when($this->cari($request), fn (Builder $q, string $c) => $q->where(fn (Builder $w) => $w->where('nama', 'like', "%{$c}%")->orWhere('nis', $c)->orWhere('nisn', $c)))
@@ -55,7 +55,7 @@ final class SantriController extends ApiController
         $this->wajibIzin($request, 'santri.view', 'santri.view_kelas');
         $kelas = AksesKelas::ids($this->actor($request));
 
-        return Santri::query()->when($kelas !== null, fn (Builder $q) => $q->whereIn('kelas_id', $kelas));
+        return Santri::query()->when($kelas !== null, fn (Builder $q) => $q->anggotaRombel($kelas));
     }
 
     /** @return array<string, mixed> */

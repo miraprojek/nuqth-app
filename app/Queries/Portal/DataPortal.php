@@ -8,6 +8,7 @@ use App\Models\SetoranHafalan;
 use App\Models\User;
 use App\Queries\Dasbor\RingkasanSantri;
 use App\Queries\Pembinaan\ProgresTahfidz;
+use App\Support\Akademik\AnggotaRombel;
 use App\Support\Keuangan\SaldoSantri;
 use App\Support\Komunikasi\TargetPengumuman;
 use App\Support\Tahfidz\Mushaf;
@@ -157,7 +158,7 @@ final class DataPortal
                     $kelas = array_map('intval', (array) ($p->target['kelas_ids'] ?? []));
                     $unit = array_map('intval', (array) ($p->target['unit_ids'] ?? []));
 
-                    return ($kelas === [] || in_array((int) $santri->kelas_id, $kelas, true)) && ($unit === [] || in_array((int) $santri->unit_id, $unit, true));
+                    return ($kelas === [] || array_intersect(AnggotaRombel::kelasIds($santri), $kelas) !== []) && ($unit === [] || in_array((int) $santri->unit_id, $unit, true));
                 }
 
                 return TargetPengumuman::untuk($p, $user);

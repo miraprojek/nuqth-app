@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\ProfilJam;
+use App\Enums\ProgramTmi;
 use App\Enums\StatusKelasSantri;
+use App\Enums\TipeRombel;
 use App\Models\Concerns\HasPembuat;
 use App\Models\Concerns\TerikatUnit;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +21,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $tahun_ajaran_id
  * @property int $tingkat
  * @property string $nama
+ * @property TipeRombel $tipe_rombel
+ * @property ProgramTmi|null $program
  * @property int|null $wali_kelas_id
  * @property int|null $ruang_id
  * @property ProfilJam $profil_jam
@@ -34,7 +38,7 @@ class Kelas extends Model
 
     protected $table = 'kelas';
 
-    public const KOLOM = ['unit_id', 'tahun_ajaran_id', 'tingkat', 'nama', 'wali_kelas_id', 'ruang_id', 'profil_jam', 'kapasitas'];
+    public const KOLOM = ['unit_id', 'tahun_ajaran_id', 'tingkat', 'nama', 'tipe_rombel', 'program', 'wali_kelas_id', 'ruang_id', 'profil_jam', 'kapasitas'];
 
     protected $fillable = self::KOLOM;
 
@@ -47,7 +51,18 @@ class Kelas extends Model
             'tingkat' => 'integer',
             'kapasitas' => 'integer',
             'profil_jam' => ProfilJam::class,
+            'tipe_rombel' => TipeRombel::class,
+            'program' => ProgramTmi::class,
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Tipe rombel mengikuti jenjang unit bila tidak disebut (kode & data lama tetap jalan, D-135).
+        static::creating(function (Kelas $kelas): void {
+            $kelas->tipe_rombel ??= TipeRombel::bawaan(Unit::query()->withoutGlobalScopes()->find($kelas->unit_id)?->jenjang);
+            $kelas->program = $kelas->tipe_rombel === TipeRombel::PondokTmi ? ($kelas->program ?? ProgramTmi::Biasa) : null;
+        });
     }
 
     /** @return BelongsTo<Unit, $this> */
@@ -107,6 +122,12 @@ class Kelas extends Model
     public function jumlahAnggotaAktif(): int
     {
         return $this->anggotaAktif()->count();
+    }
+
+    /** Mis. "Kelas IV", "1 Int", atau "Kelas 10". */
+    public function labelTingkat(): string
+    {
+        return $this->program?->labelTingkat($this->tingkat) ?? "Kelas {$this->tingkat}";
     }
 
     /** Mis. "7A — SMP (2026/2027)". */
