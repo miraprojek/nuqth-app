@@ -45,7 +45,7 @@ final class BuatKelas extends Action
     {
         $this->pastikanKelasKonsisten($input, null);
 
-        $kelas = Kelas::query()->create([...$input, 'profil_jam' => $input['profil_jam'] ?? ProfilJam::Pagi->value]);
+        $kelas = Kelas::query()->create([...$input, ...$this->rombel($input, null), 'profil_jam' => $input['profil_jam'] ?? ProfilJam::Pagi->value]);
 
         return ActionResult::ok(
             data: ['id' => $kelas->id],

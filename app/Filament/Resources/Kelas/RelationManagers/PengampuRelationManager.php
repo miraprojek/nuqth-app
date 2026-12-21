@@ -91,7 +91,9 @@ class PengampuRelationManager extends RelationManager
         return [
             Select::make('mapel_id')
                 ->label('Mapel')
-                ->options(fn (): array => Mapel::query()->where('unit_id', $kelas->unit_id)->orderBy('urutan')->orderBy('nama')->pluck('nama', 'id')->all())
+                ->helperText('Hanya mapel jalur '.$kelas->tipe_rombel->getLabel().' yang boleh diajarkan di rombel ini.')
+                ->options(fn (): array => Mapel::query()->where('unit_id', $kelas->unit_id)->whereIn('rumpun', $kelas->tipe_rombel->rumpun())
+                    ->where(fn (Builder $q) => $q->whereNull('bobot_sks')->orWhere('bobot_sks', '>', 0))->orderBy('urutan')->orderBy('nama')->pluck('nama', 'id')->all())
                 ->searchable()
                 ->required()
                 ->disabled($ubah),

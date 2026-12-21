@@ -3,10 +3,13 @@
 namespace App\Actions\Akademik;
 
 use App\Enums\ProfilJam;
+use App\Enums\ProgramTmi;
+use App\Enums\TipeRombel;
 use App\Models\Kelas;
 use App\Models\Pegawai;
 use App\Models\Ruang;
 use App\Models\TahunAjaran;
+use App\Models\Unit;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -23,6 +26,8 @@ trait AturanKelas
                 'required', 'string', 'max:50',
                 Rule::unique('kelas', 'nama')->where('tahun_ajaran_id', $tahunAjaranId)->whereNull('deleted_at')->ignore($abaikanId),
             ],
+            'tipe_rombel' => ['sometimes', 'nullable', Rule::enum(TipeRombel::class)],
+            'program' => ['sometimes', 'nullable', Rule::enum(ProgramTmi::class)],
             'wali_kelas_id' => ['nullable', 'integer', Rule::exists('pegawai', 'id')->whereNull('deleted_at')->where('is_aktif', true)],
             'ruang_id' => ['nullable', 'integer', Rule::exists('ruang', 'id')->whereNull('deleted_at')],
             'profil_jam' => ['sometimes', Rule::enum(ProfilJam::class)],
@@ -69,5 +74,33 @@ trait AturanKelas
                 throw ValidationException::withMessages(['wali_kelas_id' => "{$nama} sudah menjadi wali kelas {$lain->nama} pada tahun ajaran ini."]);
             }
         }
+    }
+
+    /**
+     * Tipe rombel & program yang berlaku (D-135): tipe kosong mengikuti unit/data lama, program hanya untuk
+     * rombel pondok, dan rombel Intensif hanya bertingkat 1, 3, atau 6.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array{tipe_rombel: TipeRombel, program: ProgramTmi|null}
+     */
+    protected function rombel(array $data, ?Kelas $lama): array
+    {
+        $tipe = $data['tipe_rombel'] ?? null;
+        $tipe = $tipe === null || $tipe instanceof TipeRombel ? $tipe : TipeRombel::from((string) $tipe);
+        $tipe ??= $lama !== null ? $lama->tipe_rombel : TipeRombel::bawaan(Unit::query()->withoutGlobalScopes()->findOrFail($data['unit_id'])->jenjang);
+
+        $program = $data['program'] ?? null;
+        $program = $program === null || $program instanceof ProgramTmi ? $program : ProgramTmi::from((string) $program);
+        $program = $tipe === TipeRombel::PondokTmi ? ($program ?? $lama->program ?? ProgramTmi::Biasa) : null;
+
+        if ($program === ProgramTmi::Intensif && ! in_array((int) $data['tingkat'], $program->tingkat(), true)) {
+            throw ValidationException::withMessages(['tingkat' => 'Rombel Intensif hanya bertingkat 1, 3, atau 6 (1 Int, 3 Int, 6 Int).']);
+        }
+
+        if ($lama !== null && $tipe !== $lama->tipe_rombel && ($lama->anggota()->exists() || $lama->mapelKelas()->exists())) {
+            throw ValidationException::withMessages(['tipe_rombel' => 'Jalur rombel tidak dapat diubah karena kelas sudah punya anggota atau mapel. Buat kelas baru.']);
+        }
+
+        return ['tipe_rombel' => $tipe, 'program' => $program];
     }
 }

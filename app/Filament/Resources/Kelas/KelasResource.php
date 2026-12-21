@@ -4,6 +4,8 @@ namespace App\Filament\Resources\Kelas;
 
 use App\Actions\Akademik\HapusKelas;
 use App\Enums\ProfilJam;
+use App\Enums\ProgramTmi;
+use App\Enums\TipeRombel;
 use App\Filament\Pages\JadwalKelas;
 use App\Filament\Resources\Kelas\Pages\CreateKelas;
 use App\Filament\Resources\Kelas\Pages\EditKelas;
@@ -14,6 +16,9 @@ use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\Kelas;
+use App\Models\Unit;
+use App\Models\User;
+use App\Support\Akademik\KonteksRombel;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -23,6 +28,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -62,12 +68,18 @@ class KelasResource extends Resource
                     ->options(fn (): array => Pilihan::unit())
                     ->required()
                     ->live()
+                    ->afterStateUpdated(fn (Set $set, mixed $state) => $set('tipe_rombel', TipeRombel::bawaan(Unit::query()->find($state)?->jenjang)->value))
                     ->disabledOn('edit'),
                 Select::make('tahun_ajaran_id')
                     ->label('Tahun ajaran')
                     ->options(fn (Get $get): array => filled($get('unit_id')) ? Pilihan::tahunAjaran((int) $get('unit_id')) : [])
                     ->required()
                     ->disabledOn('edit'),
+                Select::make('tipe_rombel')->label('Jalur rombel')->options(TipeRombel::class)->required()->live()
+                    ->helperText('Rombel Pondok / TMI hanya memuat mapel kepesantrenan; rombel Formal hanya mapel umum, kejuruan, dan P5.'),
+                Select::make('program')->label('Program')->options(ProgramTmi::class)->default(ProgramTmi::Biasa->value)
+                    ->helperText('Intensif: tingkat 1, 3, atau 6 (1 Int, 3 Int, 6 Int).')
+                    ->visible(fn (Get $get): bool => ($t = $get('tipe_rombel')) === TipeRombel::PondokTmi || $t === TipeRombel::PondokTmi->value),
                 TextInput::make('tingkat')->label('Tingkat')->numeric()->minValue(1)->maxValue(12)->required(),
                 TextInput::make('nama')->label('Nama kelas')->placeholder('7A')->required()->maxLength(30),
                 Select::make('wali_kelas_id')
@@ -96,7 +108,8 @@ class KelasResource extends Resource
                 TextColumn::make('unit.nama')->label('Unit'),
                 TextColumn::make('tahunAjaran.nama')->label('Tahun ajaran'),
                 TextColumn::make('nama')->label('Kelas')->searchable(),
-                TextColumn::make('tingkat')->label('Tingkat'),
+                TextColumn::make('tipe_rombel')->label('Jalur')->badge(),
+                TextColumn::make('tingkat')->label('Tingkat')->formatStateUsing(fn (Kelas $record): string => $record->labelTingkat()),
                 TextColumn::make('waliKelas.user.name')->label('Wali kelas')->placeholder('—'),
                 TextColumn::make('ruang.kode')->label('Ruang')->placeholder('—'),
                 TextColumn::make('anggota_aktif_count')
@@ -105,6 +118,8 @@ class KelasResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('unit_id')->label('Unit')->options(fn (): array => Pilihan::unit()),
+                SelectFilter::make('tipe_rombel')->label('Jalur rombel')->options(TipeRombel::class)
+                    ->default(fn (): ?string => ($u = auth()->user()) instanceof User ? KonteksRombel::tipeBawaan($u)?->value : null),
                 TernaryFilter::make('ta_aktif')
                     ->label('Tahun ajaran aktif')
                     ->default(true)

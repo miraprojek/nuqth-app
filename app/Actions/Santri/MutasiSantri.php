@@ -10,10 +10,15 @@ use App\Agent\Risk;
 use App\Enums\JenisMutasi;
 use App\Enums\StatusKelasSantri;
 use App\Enums\StatusSantri;
+use App\Enums\TipeRombel;
+use App\Models\Kelas;
 use App\Models\KelasSantri;
 use App\Models\MutasiSantri as Mutasi;
 use App\Models\Santri;
+use App\Models\Unit;
+use App\Support\Akademik\AnggotaRombel;
 use App\Support\AksesUnit;
+use Closure;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -157,8 +162,12 @@ final class MutasiSantri extends Action
 
         $kelas = isset($input['kelas_tujuan_id']) ? $this->kelasUntukSantriBaru((int) $input['kelas_tujuan_id'], $tujuan, 1, 'kelas_tujuan_id') : null;
 
-        $this->tutupKelasAktif($santri, $tanggal, 'Pindah unit');
+        // Rombel jalur lain di unit ketiga (mis. rombel pondok saat pindah SMP → SMK) tetap berjalan (D-136).
+        $tipeTujuan = TipeRombel::bawaan(Unit::query()->withoutGlobalScopes()->findOrFail($tujuan)->jenjang);
+        $kelasUnitAsal = Kelas::query()->withoutGlobalScopes()->where('unit_id', $santri->unit_id)->select('id');
+        $this->tutupKelasAktif($santri, $tanggal, 'Pindah unit', fn ($q) => $q->where(fn ($w) => $w->whereIn('kelas_id', $kelasUnitAsal)->orWhere('tipe_rombel', $tipeTujuan->value)));
         $santri->update(['unit_id' => $tujuan, 'nis' => $nis, 'kelas_id' => null, 'status' => StatusSantri::Aktif]);
+        AnggotaRombel::segarkanUtama($santri);
 
         if ($kelas !== null) {
             $this->masukkanKeKelas($santri, $kelas, $tanggal);
@@ -167,9 +176,10 @@ final class MutasiSantri extends Action
         return $tujuan;
     }
 
-    private function tutupKelasAktif(Santri $santri, string $tanggal, string $keterangan): void
+    private function tutupKelasAktif(Santri $santri, string $tanggal, string $keterangan, ?Closure $hanya = null): void
     {
         KelasSantri::query()
+            ->when($hanya !== null, $hanya)
             ->where('santri_id', $santri->id)
             ->where('status', StatusKelasSantri::Aktif->value)
             ->update(['status' => StatusKelasSantri::Pindah->value, 'selesai' => $tanggal, 'keterangan' => mb_substr($keterangan, 0, 255), 'updated_at' => now()]);

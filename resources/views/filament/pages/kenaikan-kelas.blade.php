@@ -21,6 +21,12 @@
                         <x-filament::input type="date" id="tanggal" wire:model.live="tanggal" />
                     </x-filament::input.wrapper>
                 </div>
+                @if ($asalTerpilih)
+                    <label class="nq-op-centang">
+                        <x-filament::input.checkbox wire:model.live="duaJalur" />
+                        <span>Proses juga rombel {{ $asalTerpilih->tipe_rombel === \App\Enums\TipeRombel::Formal ? 'Pondok / TMI' : 'Formal' }}</span>
+                    </label>
+                @endif
             </div>
             @if ($asalTerpilih && $tujuan === [])
                 <div class="nq-op-pesan">
@@ -76,6 +82,9 @@
                                 <th scope="col">Nama</th>
                                 <th scope="col" style="width: 11rem">Aksi</th>
                                 <th scope="col" style="width: 17rem">Kelas tujuan</th>
+                                @if ($duaJalur)
+                                    <th scope="col" style="width: 19rem">Rombel jalur lain</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
@@ -106,6 +115,35 @@
                                             <span class="nq-op-kosong">—</span>
                                         @endif
                                     </td>
+                                    @if ($duaJalur)
+                                        <td data-label="Rombel jalur lain">
+                                            @if ($lain = $itemsLain[$s->id] ?? null)
+                                                @php($asalLain = $kelasLain[$lain['kelas_asal_id']])
+                                                <div class="nq-op-redup" style="margin-bottom: .375rem">{{ $asalLain->tipe_rombel->getLabel() }} · <strong>{{ $asalLain->nama }}</strong></div>
+                                                <div class="nq-op-dua">
+                                                    <x-filament::input.wrapper>
+                                                        <x-filament::input.select wire:model.live="itemsLain.{{ $s->id }}.aksi" aria-label="Aksi {{ $s->nama }} di {{ $asalLain->nama }}">
+                                                            <option value="naik">Naik</option>
+                                                            <option value="tinggal">Tinggal</option>
+                                                            <option value="lulus">Lulus</option>
+                                                        </x-filament::input.select>
+                                                    </x-filament::input.wrapper>
+                                                    @if ($lain['aksi'] !== 'lulus')
+                                                        <x-filament::input.wrapper>
+                                                            <x-filament::input.select wire:model.live="itemsLain.{{ $s->id }}.kelas_tujuan_id" aria-label="Kelas tujuan {{ $s->nama }} dari {{ $asalLain->nama }}">
+                                                                <option value="">— pilih —</option>
+                                                                @foreach ($tujuanLain[$asalLain->id] ?? [] as $id => $label)
+                                                                    <option value="{{ $id }}">{{ $label }}</option>
+                                                                @endforeach
+                                                            </x-filament::input.select>
+                                                        </x-filament::input.wrapper>
+                                                    @endif
+                                                </div>
+                                            @else
+                                                <span class="nq-op-redup">Tidak punya rombel jalur lain</span>
+                                            @endif
+                                        </td>
+                                    @endif
                                 </tr>
                             @endforeach
                         </tbody>

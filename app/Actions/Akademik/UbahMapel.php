@@ -61,6 +61,7 @@ final class UbahMapel extends Action
     public function handle(Actor $actor, array $input): ActionResult
     {
         $mapel = Mapel::query()->findOrFail($input['mapel_id']);
+        $this->pastikanRumpun((clone $mapel)->fill(Arr::except($input, ['mapel_id', 'unit_id'])));
         [$before, $after] = $this->ubahModel($mapel, Arr::except($input, ['mapel_id', 'unit_id']));
 
         return ActionResult::ok(

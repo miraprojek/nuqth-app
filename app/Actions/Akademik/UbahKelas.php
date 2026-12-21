@@ -70,7 +70,7 @@ final class UbahKelas extends Action
             throw ValidationException::withMessages(['kapasitas' => "Kapasitas tidak boleh kurang dari jumlah anggota aktif ({$anggota})."]);
         }
 
-        [$before, $after] = $this->ubahModel($kelas, Arr::except($input, ['kelas_id', 'unit_id', 'tahun_ajaran_id']));
+        [$before, $after] = $this->ubahModel($kelas, [...Arr::except($input, ['kelas_id', 'unit_id', 'tahun_ajaran_id']), ...$this->rombel($input, $kelas)]);
 
         return ActionResult::ok(
             data: ['id' => $kelas->id],
