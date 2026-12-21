@@ -13,14 +13,14 @@
         <div class="sub">{{ $ujian->judul }} · {{ $ujian->mapel->nama }} · Kelas {{ $r['kelas'] }}@if ($ujian->event) · {{ $ujian->event->nama }}@endif · KKM {{ $rekap['kkm'] }}</div>
         <table class="grid">
             <thead><tr>
-                <th style="width:7mm">No</th><th style="width:24mm">{{ $ujian->event ? 'No. peserta' : 'NIS' }}</th><th>Nama</th><th style="width:10mm">Sesi</th>
+                <th style="width:7mm">No</th><th style="width:28mm">{{ $ujian->event ? 'No. peserta' : 'NIS' }}</th><th>Nama</th><th style="width:10mm">Sesi</th>
                 <th style="width:17mm">Objektif</th><th style="width:17mm">Uraian</th><th style="width:15mm">Nilai</th><th style="width:30mm">Keterangan</th>
             </tr></thead>
             <tbody>
             @foreach ($r['baris'] as $i => $b)
                 <tr>
                     <td class="tengah">{{ $i + 1 }}</td>
-                    <td>{{ $ujian->event ? $b['nomor'] : $b['nis'] }}</td>
+                    <td style="white-space:nowrap">{{ $ujian->event ? $b['nomor'] : $b['nis'] }}</td>
                     <td>{{ $b['nama'] }}</td>
                     <td class="tengah">{{ $b['sesi'] }}</td>
                     <td class="angka">{{ $n($b['objektif']) }}</td>

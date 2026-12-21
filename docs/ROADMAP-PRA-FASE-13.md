@@ -8,7 +8,7 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 | --- | --- | --- |
 | **12A** | Portal Login Terpadu & Perbaikan Bug `FileUpload` | SELESAI (2026-12-21) |
 | **12B** (Revisi) | Sistem **Dua Rombel Murni Terintegrasi** + Modul Kurikulum | SELESAI (2026-12-21) |
-| **12C-1** | Fondasi Event Ujian & Kartu Peserta QR + Upgrade Sistem CBT | SEDANG DIKERJAKAN |
+| **12C-1** | Fondasi Event Ujian & Kartu Peserta QR + Upgrade Sistem CBT | SELESAI (2026-12-21) |
 | **12C-2** | Ujian Tulis (Tahriri) & Ujian Lisan (Syafahi) | BELUM |
 | **12D** | Rapor 2 Versi, KHS, Transkrip, Ijazah + Data Alumni & Tracer Study | BELUM |
 | **12E** | Analisis Kecerdasan Majemuk, IQ, EQ, dan SQ | BELUM |
@@ -30,6 +30,7 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 ## 12C-1 · Fondasi Event Ujian + Upgrade CBT
 - `ujian_event` (siklus DRAFT → ARSIP), jenis ujian dinamis, ruang event, dan satu kartu peserta ber-QR yang dipakai bersama CBT, Tulis, dan Lisan.
 - CBT menurut [`referensi/cbt-an-naba.md`](referensi/cbt-an-naba.md): bank soal 5 tipe + impor Excel, sesi bergiliran, token dinamis, satu perangkat, anti-curang, monitoring, saran koreksi esai, analisis butir, rekap & leger.
+- Keputusan: D-144…D-148. Diserahkan ke Fase 13: tool MCP CBT dan uji beban.
 
 ## 12C-2 · Ujian Tulis (Tahriri) & Ujian Lisan (Syafahi)
 - Mengacu `BLUEPRINT.md` SIAGA Ujian. **Berkas ini belum ada di repo; perlu disediakan sebelum tahap dimulai.**

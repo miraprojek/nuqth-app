@@ -16,6 +16,8 @@ use App\Models\Ruang;
 use App\Models\TahunAjaran;
 use App\Models\UjianEvent;
 use App\Models\UjianEventPeserta;
+use App\Support\Dokumen\DokumenAkademik;
+use App\Support\Settings;
 use App\Support\Ujian\NomorPeserta;
 use App\Support\Ujian\QrPeserta;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -179,4 +181,20 @@ it('nomor peserta mengikuti pola', function () {
 
     expect(NomorPeserta::buat($event, $j['biasa'], 7))->toBe('TMI/4/SYAFAHI-2627-2-007')
         ->and(NomorPeserta::sah('{URUT:4}'))->toBeTrue()->and(NomorPeserta::sah('<b>{URUT}'))->toBeFalse();
+});
+
+it('delapan kartu peserta muat dalam satu lembar A4 walau nama event dan pondok panjang', function () {
+    hariUji();
+    app(Settings::class)->set('pondok.nama', 'Pondok Pesantren Terpadu Darul Nuqth Al-Islamiyah');
+    $j = duaJalurUji();
+    $admin = pengguna('admin_unit', [$j['tmi'], $j['smk']]);
+    foreach (range(1, 8) as $n) {
+        santriUji($j['tmi'], $j['biasa']);
+    }
+    $id = jalankan(SimpanEvent::class, $admin, inputEvent($j, ['nama' => 'Penilaian Akhir Semester Kepesantrenan Ganjil 2026/2027']))->data['id'];
+    jalankan(DaftarkanPesertaEvent::class, $admin, ['ujian_event_id' => $id]);
+    $pdf = app(DokumenAkademik::class)->kartuEvent(UjianEvent::query()->withoutGlobalScopes()->findOrFail($id), UjianEventPeserta::query()->orderBy('id')->pluck('id')->all());
+
+    preg_match_all('~/Count (\d+)~', $pdf, $halaman);
+    expect(max(array_map(intval(...), $halaman[1])))->toBe(1);
 });

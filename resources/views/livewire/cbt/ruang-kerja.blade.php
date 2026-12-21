@@ -101,7 +101,7 @@
                     <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M12.7 4.3 7 10l5.7 5.7 1.06-1.06L9.12 10l4.64-4.64z"/></svg><span class="cbt-lebar">Sebelumnya</span>
                 </button>
                 <button type="button" class="cbt-tombol" :class="{ 'cbt-tombol-ragu': ragu[soal[aktif].id] }" x-on:click="tandaiRagu()" :aria-pressed="String(!!ragu[soal[aktif].id])"><span x-text="ragu[soal[aktif].id] ? '? Ragu-ragu' : 'Ragu-ragu'"></span></button>
-                <button type="button" class="cbt-tombol cbt-buka-nomor" x-on:click="nomor = !nomor" :aria-expanded="String(nomor)">Daftar soal</button>
+                <button type="button" class="cbt-tombol cbt-buka-nomor" x-on:click="nomor = !nomor" :aria-expanded="String(nomor)" aria-label="Daftar soal">Daftar<span class="cbt-lebar">&nbsp;soal</span></button>
                 <button type="button" class="cbt-tombol cbt-tombol-utama" x-show="aktif < soal.length - 1" x-on:click="ke(aktif + 1)" aria-label="Soal berikutnya">
                     <span class="cbt-lebar">Berikutnya</span><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M7.3 15.7 13 10 7.3 4.3 6.24 5.36 10.88 10l-4.64 4.64z"/></svg>
                 </button>

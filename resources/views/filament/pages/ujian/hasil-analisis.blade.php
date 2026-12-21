@@ -39,6 +39,6 @@
                 </tbody>
             </table>
         </div>
-        <p class="nq-uj-isi nq-ringkas-ket">P di bawah 0,30 berarti sukar dan di atas 0,70 mudah. D di bawah 0,20 perlu direvisi. ✓ = kunci, ✗ = pengecoh dipilih kurang dari 5% peserta.</p>
+        <p class="nq-uj-isi nq-ringkas-ket">P di bawah 0,30 berarti sukar dan di atas 0,70 mudah. D di bawah 0,20 perlu direvisi. ✓ = kunci, ✗ = pengecoh dipilih kurang dari 5% peserta. Alfa Cronbach baru dihitung bila semua peserta mendapat soal yang sama dan seluruh uraian sudah dinilai.</p>
     @endif
 </section>

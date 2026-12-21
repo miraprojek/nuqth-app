@@ -8,10 +8,11 @@
         table.kartu-grid { width: 100%; border-collapse: separate; border-spacing: 2.5mm; page-break-after: always; }
         table.kartu-grid.akhir { page-break-after: auto; }
         td.kartu { width: 50%; height: 60mm; border: 1px solid #DDE5E1; border-top: 3px solid #0B5D4B; padding: 2.5mm 3mm; vertical-align: top; }
+        td.kartu, td.kartu div, td.kartu td { line-height: 1.15; }
         .judul { font-weight: bold; color: #0B5D4B; font-size: 8.5pt; }
         .no { font-family: "DejaVu Sans Mono", monospace; font-size: 12.5pt; font-weight: bold; color: #161A19; margin: 1.2mm 0 1mm; }
         .kode { font-family: "DejaVu Sans Mono", monospace; font-size: 10pt; font-weight: bold; letter-spacing: 1pt; background: #E3F1EC; padding: .4mm 1.5mm; }
-        .isi td { padding: .35mm 0; font-size: 8pt; vertical-align: top; }
+        .isi td { padding: .1mm 0; font-size: 8pt; vertical-align: top; }
         .isi td.l { width: 15mm; color: #5A6863; }
         .qr { width: 28mm; text-align: center; vertical-align: top; }
         .qr img { width: 27mm; height: 27mm; }
@@ -40,7 +41,7 @@
                             </td>
                             <td class="qr"><img src="{{ $k['qr'] }}" alt=""></td>
                         </tr></table>
-                        <div class="kecil" style="margin-top:.8mm">Bawa kartu ini ke setiap ujian. QR hanya untuk pemeriksaan identitas.@if ($pakaiCbt) Kode CBT bersifat pribadi.@endif</div>
+                        <div class="kecil" style="margin-top:.8mm">QR untuk pemeriksaan identitas.@if ($pakaiCbt) Kode CBT bersifat pribadi.@endif</div>
                     </td>
                 @endforeach
                 @if ($baris->count() === 1)<td></td>@endif

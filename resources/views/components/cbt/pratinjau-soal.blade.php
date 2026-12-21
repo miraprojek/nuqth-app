@@ -43,7 +43,7 @@
             @if (($kunci['kata_kunci'] ?? []) !== [])
                 <div class="nq-uj-catatan"><b>Kata kunci</b><div class="nq-uj-lencana">
                     @foreach ($kunci['kata_kunci'] as $k)
-                        <span class="nq-uj-kata" dir="auto">{{ implode(' / ', $k['k']) }} <small class="nq-angka">×{{ (float) $k['b'] }}</small></span>
+                        <span class="nq-uj-kata"><bdi>{{ implode(' / ', $k['k']) }}</bdi> <small class="nq-angka">×{{ (float) $k['b'] }}</small></span>
                     @endforeach
                 </div></div>
             @endif

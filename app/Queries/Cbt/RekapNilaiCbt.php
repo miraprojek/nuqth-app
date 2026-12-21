@@ -50,7 +50,7 @@ final class RekapNilaiCbt
             'terjawab' => $p->jumlah_terjawab,
             'soal' => count($p->urutan_soal_json ?? []),
             'objektif' => $p->nilai_objektif === null ? null : (float) $p->nilai_objektif,
-            'esai' => $p->nilai_esai === null ? null : (float) $p->nilai_esai,
+            'esai' => $p->nilai_esai === null || $p->perlu_koreksi ? null : (float) $p->nilai_esai,
             'nilai' => $p->nilai === null ? null : (float) $p->nilai,
             'menunggu' => $p->perlu_koreksi,
             'pelanggaran' => $p->pelanggaran,

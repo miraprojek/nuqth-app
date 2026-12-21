@@ -116,13 +116,13 @@ class PantauJadwalCbt extends Page implements HasTable
             ->columns([
                 TextColumn::make('santri.nama')->label(istilah('santri'))->weight('semibold')->description(fn (UjianPeserta $p): string => ($p->pesertaEvent->no_peserta ?? $p->santri->nis).' · '.$p->kelas->nama)
                     ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas('santri', fn (Builder $q) => $q->where('nama', 'like', "%{$search}%")->orWhere('nis', 'like', "%{$search}%"))),
-                TextColumn::make('sesi_ke')->label('Sesi · ruang')->formatStateUsing(fn (UjianPeserta $p): string => $p->sesi_ke.' · '.($p->ruang->nama ?? '—'))->extraAttributes(['class' => 'nq-angka']),
-                TextColumn::make('hadir_status')->label('Hadir')->badge()->placeholder('Belum')
+                TextColumn::make('sesi_ke')->label('Sesi · ruang')->visibleFrom('md')->formatStateUsing(fn (UjianPeserta $p): string => $p->sesi_ke.' · '.($p->ruang->nama ?? '—'))->extraAttributes(['class' => 'nq-angka']),
+                TextColumn::make('hadir_status')->label('Hadir')->visibleFrom('md')->badge()->placeholder('Belum')
                     ->formatStateUsing(fn (string $state): string => CatatHadirUjian::STATUS[$state] ?? $state)->icon(fn (string $state): Heroicon => $state === 'hadir' ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedMinusCircle)
                     ->color(fn (string $state): string => $state === 'hadir' ? 'success' : 'warning')->tooltip(fn (UjianPeserta $p): ?string => $p->hadir_pada === null ? null : "{$p->hadir_metode}, {$p->hadir_pada->format('H.i')}"),
                 TextColumn::make('status')->label('Status')->badge()
                     ->description(fn (UjianPeserta $p): ?string => $p->status === StatusPeserta::Mengerjakan && $p->sinkron_pada?->lt(now()->subSeconds(DataMonitor::LURING)) ? 'Luring sejak '.$p->sinkron_pada->format('H.i') : null),
-                TextColumn::make('jumlah_terjawab')->label('Terjawab')->alignEnd()->extraAttributes(['class' => 'nq-angka'])
+                TextColumn::make('jumlah_terjawab')->label('Terjawab')->visibleFrom('md')->alignEnd()->extraAttributes(['class' => 'nq-angka'])
                     ->formatStateUsing(fn (UjianPeserta $p): string => $p->urutan_soal_json === null ? '—' : $p->jumlah_terjawab.'/'.$p->getAttribute('jumlah_soal')),
                 TextColumn::make('sisa')->label('Sisa')->alignEnd()->extraAttributes(['class' => 'nq-angka'])->state(fn (UjianPeserta $p): string => $berjalan($p) ? (string) ceil($p->sisaDetik() / 60).' mnt' : '—'),
                 TextColumn::make('pelanggaran')->label('Pelanggaran')->alignEnd()->extraAttributes(['class' => 'nq-angka'])->badge()
