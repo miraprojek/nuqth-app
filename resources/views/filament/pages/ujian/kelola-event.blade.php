@@ -44,6 +44,21 @@
             </section>
         @endif
 
+        @if ($jadwal->isNotEmpty())
+            <section class="nq-akd-lembar" aria-label="Jadwal CBT">
+                <div class="nq-akd-bilah"><strong>Jadwal CBT</strong><span class="nq-ringkas-ket"><span class="nq-angka">{{ $jadwal->count() }}</span> jadwal</span></div>
+                <ul class="nq-uj-ruang">
+                    @foreach ($jadwal as $u)
+                        @php $k = \App\Support\Cbt\JendelaSesi::keadaan($u); @endphp
+                        <li>
+                            <span><a class="nq-uj-taut" href="{{ \App\Filament\Resources\JadwalCbt\JadwalCbtResource::getUrl('kelola', ['record' => $u]) }}">{{ $u->judul }}</a> <small>{{ $u->mapel->nama }} · {{ $u->mulai?->translatedFormat('l, d M H.i') }} · {{ count($u->sesi_json ?? []) }} sesi · {{ $u->peserta_count }} peserta</small></span>
+                            <x-nq.status :jenis="['draft' => 'netral', 'mendatang' => 'info', 'berlangsung' => 'warn', 'selesai' => 'ok'][$k->value]">{{ $k->getLabel() }}</x-nq.status>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         {{ $this->table }}
     </div>
 </x-filament-panels::page>

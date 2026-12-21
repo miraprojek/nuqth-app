@@ -48,7 +48,7 @@ final class KoreksiJawaban extends Action
     public function rules(array $input): array
     {
         return [
-            'jawaban_id' => ['required', 'integer', Rule::exists('jawaban', 'id')],
+            'jawaban_id' => ['required', 'integer', Rule::exists('jawaban', 'id')->whereNull('skor_maks')],
             'skor' => ['required', 'numeric', 'min:0', 'decimal:0,2'],
             'umpan_balik' => ['nullable', 'string', 'max:1000'],
         ];

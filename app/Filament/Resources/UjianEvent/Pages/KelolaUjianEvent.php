@@ -199,6 +199,7 @@ class KelolaUjianEvent extends Page implements HasTable
             'jumlah' => $event->peserta()->count(),
             'kelayakan' => $event->peserta()->selectRaw('status_kelayakan as s, count(*) as n')->groupBy('status_kelayakan')->pluck('n', 's')->all(),
             'ditempatkan' => $terisi->sum(),
+            'jadwal' => $event->jadwalCbt()->with('mapel')->withCount('peserta')->get(),
             'ruang' => $ruang,
             'terisi' => $terisi,
             'kapasitas' => $ruang->sum(fn (UjianRuangEvent $r): int => $r->kapasitas()),

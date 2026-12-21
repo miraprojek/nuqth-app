@@ -102,6 +102,12 @@ class UjianEvent extends Model
         return $this->hasMany(UjianRuangEvent::class)->orderBy('urutan')->orderBy('id');
     }
 
+    /** @return HasMany<Ujian, $this> Jadwal CBT event ini */
+    public function jadwalCbt(): HasMany
+    {
+        return $this->hasMany(Ujian::class)->withoutGlobalScopes()->whereNull('deleted_at')->orderBy('mulai');
+    }
+
     /** @return HasMany<UjianEventPeserta, $this> */
     public function peserta(): HasMany
     {

@@ -46,7 +46,7 @@ final class AturPesertaCbt extends Action
     public function rules(array $input): array
     {
         return [
-            'peserta_id' => ['required', 'integer', Rule::exists('ujian_peserta', 'id')],
+            'peserta_id' => ['required', 'integer', Rule::exists('ujian_peserta', 'id')->whereNull('urutan_soal_json')],
             'aksi' => ['required', Rule::in(['jeda', 'lanjut', 'reset', 'tambah_waktu'])],
             'menit' => ['required_if:aksi,tambah_waktu', 'nullable', 'integer', 'min:1', 'max:120'],
             'catatan' => ['nullable', 'string', 'max:200'],

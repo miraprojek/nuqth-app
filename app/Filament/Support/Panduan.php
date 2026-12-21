@@ -33,6 +33,7 @@ use App\Filament\Resources\Evoting\EvotingResource;
 use App\Filament\Resources\GajiPeriode\GajiPeriodeResource;
 use App\Filament\Resources\GaleriPondok\GaleriPondokResource;
 use App\Filament\Resources\IzinSantri\IzinSantriResource;
+use App\Filament\Resources\JadwalCbt\JadwalCbtResource;
 use App\Filament\Resources\JurnalMengajar\JurnalMengajarResource;
 use App\Filament\Resources\KartuRfid\KartuRfidResource;
 use App\Filament\Resources\KasTransaksi\KasTransaksiResource;
@@ -96,6 +97,7 @@ final class Panduan
         InputNilai::class => ['judul' => 'Input nilai', 'view' => 'panduan.input-nilai'],
         SoalResource::class => ['judul' => 'Bank soal', 'view' => 'panduan.bank-soal'],
         UjianResource::class => ['judul' => 'Ujian & CBT', 'view' => 'panduan.ujian'],
+        JadwalCbtResource::class => ['judul' => 'Jadwal CBT', 'view' => 'panduan.jadwal-cbt'],
         BankSoalResource::class => ['judul' => 'Bank soal CBT', 'view' => 'panduan.bank-cbt'],
         UjianEventResource::class => ['judul' => 'Event ujian & kartu peserta', 'view' => 'panduan.event-ujian'],
         UjianJenisResource::class => ['judul' => 'Event ujian & kartu peserta', 'view' => 'panduan.event-ujian'],

@@ -40,6 +40,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use UnitEnum;
 
@@ -52,17 +53,23 @@ class UjianResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
-    protected static ?string $navigationLabel = 'Ujian & CBT';
+    protected static ?string $navigationLabel = 'Ujian Kertas & Lisan';
 
     protected static ?string $modelLabel = 'ujian';
 
-    protected static ?string $pluralModelLabel = 'Ujian & CBT';
+    protected static ?string $pluralModelLabel = 'Ujian Kertas & Lisan';
 
     protected static ?string $slug = 'ujian';
 
     protected static ?string $recordTitleAttribute = 'judul';
 
-    protected static ?int $navigationSort = 23;
+    protected static ?int $navigationSort = 27;
+
+    /** Jadwal CBT baru (bank soal) punya layarnya sendiri; daftar ini memuat ujian kertas, lisan, dan CBT lama. */
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->whereNull('bank_soal_id');
+    }
 
     private static function mapel(Get $get): ?Mapel
     {
@@ -78,7 +85,9 @@ class UjianResource extends Resource
                 Select::make('mapel_id')->label('Mata pelajaran')->options(fn (): array => SoalResource::pilihanMapel())->searchable()->required()->live(),
                 TextInput::make('judul')->label('Judul')->required()->maxLength(150)->columnSpan(2),
                 Select::make('jenis')->label('Jenis')->options(JenisUjian::class)->required()->default(JenisUjian::Uh->value),
-                Select::make('mode')->label('Mode')->options(ModeUjian::class)->required()->default(ModeUjian::Cbt->value)->live(),
+                Select::make('mode')->label('Mode')->required()->default(ModeUjian::Kertas->value)->live()
+                    ->options(fn (?Ujian $record): array => array_filter([ModeUjian::Kertas->value => ModeUjian::Kertas->getLabel(), ModeUjian::Lisan->value => ModeUjian::Lisan->getLabel(), ModeUjian::Cbt->value => $record?->mode === ModeUjian::Cbt ? ModeUjian::Cbt->getLabel().' (lama)' : null]))
+                    ->helperText('Ujian CBT dibuat di menu Jadwal CBT.'),
                 TextInput::make('durasi_menit')->label('Durasi (menit)')->numeric()->minValue(5)->maxValue(300)->default(60)->required(),
                 DateTimePicker::make('mulai')->label('Dibuka')->seconds(false),
                 DateTimePicker::make('selesai')->label('Ditutup')->seconds(false)->after('mulai'),
