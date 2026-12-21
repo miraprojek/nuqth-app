@@ -41,7 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Root-relatif (D-134): FilePond Filament mem-fetch URL ini untuk pratinjau berkas lama; URL absolut
+            // APP_URL gagal (CORS/host tak terjangkau) saat panel dibuka dari host/port lain → macet "Menunggu ukuran berkas".
+            'url' => rtrim((string) (env('PUBLIC_STORAGE_URL') ?: '/storage'), '/'),
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

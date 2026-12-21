@@ -17,7 +17,8 @@
 | 10 Portal, publik & PWA | SELESAI | 2026-12-17 | 703 test hijau (5.462 asersi), Pint & Larastan lolos, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Galeri Pondok & CMS (varian WebP GD, cache berversi), Portal Publik sinematik, SPMB end-to-end (CAPTCHA, berkas privat, kuota, daftar ulang → santri), Portal Santri & Wali (login email/HP, isolasi KonteksPortal, izin pulang, konfirmasi transfer tagihan/tabungan/saldo) + PWA cangkang. Branch `fase-10-portal-spmb`, 5 commit, belum di-push. D-117…D-119. |
 | 11 REST API & webhook | SELESAI | 2026-12-17 | 731 test (suite penuh: 729 lulus, 2 gagal lalu diperbaiki & lulus saat dijalankan ulang), Pint & Larastan lolos. `/api/v1` 46 endpoint dari satu Katalog (Sanctum PAT, izin = pemilik ∩ skop, RFC 9457, cursor, `Idempotency-Key`, `dry_run`), polling notifikasi n8n, 6 webhook HMAC dengan coba ulang & penjaga SSRF, OpenAPI 3.1 di `/docs/api` (khusus admin) + tes kontrak. Branch `fase-11-rest-api`, belum di-push. |
 | 12 MCP & AI Agent | SELESAI | 2026-12-17 | **805 test hijau** (6.750 asersi, suite paralel penuh), Pint & Larastan lolos, `composer audit` 0 advisori, `npm run build` lolos, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375 + curl `/mcp`. MCP 48 tool (R0/R1 langsung, R2 → antrean persetujuan, R3 tidak pernah jadi tool), AiGateway (driver `fake`), panel AI Agent, Tur Interaktif, Pemandu AI, AI Tutor. Branch `fase-12-ai-mcp`, 7 commit, belum di-push. D-125…D-131. |
-| 13 Pengerasan & rilis | BELUM | | |
+| 12A Login terpadu & perbaikan unggah | SEDANG DIKERJAKAN | 2026-12-21 | Tahap pertama dari 7 tahap pra-Fase 13 (12A–12G), lihat [docs/ROADMAP-PRA-FASE-13.md](docs/ROADMAP-PRA-FASE-13.md). Branch `fase-12a-login-upload-fix`. |
+| 13 Pengerasan & rilis | BELUM | | Menunggu 12A–12G ([peta jalan](docs/ROADMAP-PRA-FASE-13.md)). |
 
 ## Log sesi
 
