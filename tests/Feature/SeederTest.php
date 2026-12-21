@@ -1,6 +1,8 @@
 <?php
 
 use App\Accounting\CoaBawaan;
+use App\Enums\StatusEvent;
+use App\Enums\StatusPeserta;
 use App\Enums\StatusRapor;
 use App\Enums\StatusUjian;
 use App\Integrations\Ai\PenyediaPalsu;
@@ -58,6 +60,9 @@ use App\Models\TempelRfid;
 use App\Models\Tugas;
 use App\Models\TurProgres;
 use App\Models\Ujian;
+use App\Models\UjianEvent;
+use App\Models\UjianEventPeserta;
+use App\Models\UjianPeserta;
 use App\Models\UksKunjungan;
 use App\Models\Unit;
 use App\Models\User;
@@ -168,10 +173,21 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
         ->and(Rapor::query()->withoutGlobalScopes()->where('kelas_id', $perwalian->id)->where('status', StatusRapor::Terbit->value)->count())->toBe(30)
         ->and(Remedial::query()->withoutGlobalScopes()->count())->toBeGreaterThan(0)
         ->and(Skl::query()->withoutGlobalScopes()->count())->toBe(1)
-        ->and(Soal::query()->withoutGlobalScopes()->count())->toBe(8)
-        ->and(Ujian::query()->withoutGlobalScopes()->where('status', StatusUjian::Selesai->value)->whereNotNull('analisis')->count())->toBe(1)
-        ->and(Ujian::query()->withoutGlobalScopes()->where('status', StatusUjian::Terbit->value)->count())->toBe(1)
+        ->and(Soal::query()->withoutGlobalScopes()->whereNull('bank_soal_id')->count())->toBe(8)
+        ->and(Ujian::query()->withoutGlobalScopes()->whereNull('bank_soal_id')->where('status', StatusUjian::Selesai->value)->whereNotNull('analisis')->count())->toBe(1)
+        ->and(Ujian::query()->withoutGlobalScopes()->whereNull('bank_soal_id')->where('status', StatusUjian::Terbit->value)->count())->toBe(1)
         ->and(Tugas::query()->withoutGlobalScopes()->count())->toBe(2);
+
+    // Tahap 12C-1: event ujian & CBT (lima tipe soal, selesai + menunggu koreksi + berjalan).
+    $nahwu = Ujian::query()->withoutGlobalScopes()->where('judul', 'PAS Nahwu Kelas 4')->sole();
+    expect(UjianEvent::query()->withoutGlobalScopes()->where('status', StatusEvent::Berlangsung->value)->count())->toBe(1)
+        ->and(UjianEventPeserta::query()->whereNull('ruang_id')->count())->toBe(0)
+        ->and(Soal::query()->withoutGlobalScopes()->whereNotNull('bank_soal_id')->distinct()->count('jenis'))->toBe(5)
+        ->and($nahwu->analisis['butir'])->toHaveCount(8)
+        ->and($nahwu->peserta()->where('perlu_koreksi', true)->count())->toBeGreaterThan(0)
+        ->and($nahwu->peserta()->whereNotNull('nilai')->count())->toBeGreaterThan(0)
+        ->and(UjianPeserta::query()->where('status', StatusPeserta::Dikick->value)->count())->toBe(1)
+        ->and(UjianPeserta::query()->whereHas('ujian', fn ($q) => $q->withoutGlobalScopes()->where('judul', 'PAS Fikih Kelas 1'))->where('status', StatusPeserta::Mengerjakan->value)->count())->toBe(6);
 
     // Fase 5: pembinaan (tetap sekali walau seeder dua kali).
     expect(Halaqah::query()->withoutGlobalScopes()->count())->toBe(2)

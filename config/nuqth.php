@@ -196,9 +196,11 @@ return [
         'ai.urutan_penyedia' => '', // mis. "groq,openai,gemini,anthropic" (utama + maks. 3 cadangan); kosong = AI_URUTAN di .env
         'ai.tutor_aktif' => true,
         'ai.pemandu_aktif' => true,
+        'ai.esai_aktif' => false, // saran skor esai CBT; jawaban santri (tanpa nama) dikirim ke penyedia AI
         'ai.kuota_tutor_harian' => 20, // pertanyaan per santri per hari; 0 = tanpa batas
         'ai.kuota_pemandu_harian' => 30, // pertanyaan per pengguna per hari
         'ai.kuota_bantuan_harian' => 0, // jawaban AI Pusat Bantuan (per pelapor)
+        'ai.kuota_esai_harian' => 200, // saran skor esai per guru per hari
         'ai.anggaran_bulanan' => 500000, // rupiah estimasi biaya penyedia per bulan; 0 = tanpa batas
         'ai.batas_per_menit' => 10, // pertanyaan per pengguna per menit
     ],

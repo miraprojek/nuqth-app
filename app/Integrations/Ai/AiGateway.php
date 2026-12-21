@@ -20,7 +20,7 @@ class AiGateway
         'ada', 'bisa', 'tidak', 'apakah', 'kapan', 'mohon', 'tolong', 'pak', 'bu', 'ustadz', 'anak', 'kami', 'kenapa', 'mengapa', 'sudah', 'belum', 'akan'];
 
     /** Pengaturan aktif/nonaktif per fitur. */
-    private const SAKLAR = ['tutor' => 'ai.tutor_aktif', 'pemandu' => 'ai.pemandu_aktif'];
+    private const SAKLAR = ['tutor' => 'ai.tutor_aktif', 'pemandu' => 'ai.pemandu_aktif', 'esai' => 'ai.esai_aktif'];
 
     public function __construct(
         private readonly KuotaAi $kuota,

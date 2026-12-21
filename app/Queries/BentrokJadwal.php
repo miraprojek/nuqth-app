@@ -96,7 +96,7 @@ final class BentrokJadwal
      *
      * @return array<int, array{jumlah: int, contoh: string}>
      */
-    private function rombelBerbagiSantri(int $kelasId): array
+    public function rombelBerbagiSantri(int $kelasId): array
     {
         return DB::table('kelas_santri as a')->join('kelas_santri as b', 'b.santri_id', '=', 'a.santri_id')->join('santri as s', 's.id', '=', 'a.santri_id')
             ->where('a.kelas_id', $kelasId)->where('a.status', 'aktif')->where('b.status', 'aktif')->where('b.kelas_id', '!=', $kelasId)

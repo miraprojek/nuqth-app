@@ -12,6 +12,8 @@ final class SesiCbt
 
     public const SESI = 'cbt.sesi_id';
 
+    private const IZIN = 'cbt.izin';
+
     public static function sesiId(): string
     {
         $id = session(self::SESI);
@@ -31,6 +33,18 @@ final class SesiCbt
         return is_numeric($id) ? (int) $id : null;
     }
 
+    /** @param  list<int>  $ids  peserta mesin baru yang dibuka dengan kode kartu di browser ini */
+    public static function izinkan(array $ids): void
+    {
+        session([self::IZIN => $ids]);
+    }
+
+    /** @return list<int> */
+    public static function diizinkan(): array
+    {
+        return array_values(array_map(intval(...), (array) session(self::IZIN, [])));
+    }
+
     public static function tamu(): Actor
     {
         return new Actor(userId: null, channel: Channel::Web, ip: request()->ip(), userAgent: request()->userAgent());
@@ -43,6 +57,6 @@ final class SesiCbt
 
     public static function keluar(): void
     {
-        session()->forget(self::PESERTA);
+        session()->forget([self::PESERTA, self::IZIN]);
     }
 }

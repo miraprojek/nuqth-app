@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Action;
 use App\Actions\Akademik\Rapor\CatatUnduhAkademik;
+use App\Actions\Ujian\CatatCetakKartu;
+use App\Agent\ActionResult;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Agent\Channel;
@@ -13,8 +16,10 @@ use App\Models\RaporCetak;
 use App\Models\RencanaAjar;
 use App\Models\Skl;
 use App\Models\Ujian;
+use App\Models\UjianEvent;
 use App\Models\User;
 use App\Support\Dokumen\DokumenAkademik;
+use App\Support\Dokumen\DokumenCbt;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -63,7 +68,7 @@ class UnduhAkademik extends Controller
         $nama = 'legger-'.Str::slug($kelas->nama).'-s'.$smt->value;
 
         if ($format === 'xlsx') {
-            return response()->download($this->dokumen->leggerExcel($kelas, $smt), $nama.'.xlsx', ['Cache-Control' => 'private, no-store'])->deleteFileAfterSend();
+            return $this->excel($this->dokumen->leggerExcel($kelas, $smt), $nama);
         }
 
         return response($this->dokumen->leggerPdf($kelas, $smt), 200, $this->kepala($nama.'.pdf'));
@@ -86,6 +91,44 @@ class UnduhAkademik extends Controller
         return response($this->dokumen->kartuUjian($ujian, $peserta), 200, $this->kepala('kartu-ujian-'.Str::slug($ujian->judul).'.pdf'));
     }
 
+    /** Kartu peserta event ber-QR (Tahap 12C-1): ?kelas=ID atau ?peserta=ID untuk sebagian. */
+    public function kartuEvent(Request $request, UjianEvent $ujianEvent): Response
+    {
+        $hasil = $this->jalankan($request, app(CatatCetakKartu::class), array_filter([
+            'ujian_event_id' => $ujianEvent->id,
+            'kelas_id' => $request->integer('kelas') ?: null,
+            'peserta_id' => $request->integer('peserta') ?: null,
+        ]));
+
+        return response($this->dokumen->kartuEvent($ujianEvent, $hasil->data['peserta_ids']), 200, $this->kepala('kartu-peserta-'.Str::slug($ujianEvent->nama).'.pdf'));
+    }
+
+    /** Rekap nilai satu jadwal CBT (Tahap 12C-1): ?kelas=ID untuk satu rombel. */
+    public function rekapCbt(Request $request, DokumenCbt $cbt, Ujian $ujian, string $format): Response|BinaryFileResponse
+    {
+        abort_unless($ujian->bank_soal_id !== null, 404);
+        $kelas = $request->integer('kelas') ?: null;
+        $this->catat($request, ['jenis' => CatatUnduhAkademik::REKAP_CBT, 'ujian_id' => $ujian->id, 'kelas_id' => $kelas, 'format' => $format]);
+        $nama = 'rekap-cbt-'.Str::slug($ujian->judul);
+
+        return $format === 'xlsx' ? $this->excel($cbt->rekapExcel($ujian, $kelas), $nama) : response($cbt->rekapPdf($ujian, $kelas), 200, $this->kepala($nama.'.pdf'));
+    }
+
+    /** Leger CBT satu rombel: semua CBT di event atau semester yang sama dengan jadwal ini. */
+    public function legerCbt(Request $request, DokumenCbt $cbt, Ujian $ujian, Kelas $kelas, string $format): Response|BinaryFileResponse
+    {
+        abort_unless($ujian->bank_soal_id !== null, 404);
+        $this->catat($request, ['jenis' => CatatUnduhAkademik::LEGER_CBT, 'ujian_id' => $ujian->id, 'kelas_id' => $kelas->id, 'format' => $format]);
+        $nama = 'leger-cbt-'.Str::slug($kelas->nama);
+
+        return $format === 'xlsx' ? $this->excel($cbt->legerExcel($ujian, $kelas), $nama) : response($cbt->legerPdf($ujian, $kelas), 200, $this->kepala($nama.'.pdf'));
+    }
+
+    private function excel(string $path, string $nama): BinaryFileResponse
+    {
+        return response()->download($path, $nama.'.xlsx', ['Cache-Control' => 'private, no-store'])->deleteFileAfterSend();
+    }
+
     /** RPP / I'dad Tadris (Tahap 12B). */
     public function rencanaAjar(Request $request, RencanaAjar $rencanaAjar): Response
     {
@@ -97,11 +140,17 @@ class UnduhAkademik extends Controller
     /** @param  array<string, mixed>  $input */
     private function catat(Request $request, array $input): void
     {
+        $this->jalankan($request, app(CatatUnduhAkademik::class), array_filter($input, fn (mixed $v): bool => $v !== null));
+    }
+
+    /** @param  array<string, mixed>  $input */
+    private function jalankan(Request $request, Action $action, array $input): ActionResult
+    {
         /** @var User $user */
         $user = $request->user();
 
         try {
-            $hasil = $this->runner->run(app(CatatUnduhAkademik::class), Actor::fromUser($user, Channel::Web, $request->ip(), $request->userAgent()), array_filter($input, fn (mixed $v): bool => $v !== null));
+            $hasil = $this->runner->run($action, Actor::fromUser($user, Channel::Web, $request->ip(), $request->userAgent()), $input);
         } catch (AuthorizationException) {
             abort(403, 'Anda tidak berhak mengunduh dokumen ini.');
         } catch (ValidationException $e) {
@@ -109,6 +158,8 @@ class UnduhAkademik extends Controller
         }
 
         abort_unless($hasil->isOk(), 403, (string) $hasil->message);
+
+        return $hasil;
     }
 
     /** @return array<string, string> */

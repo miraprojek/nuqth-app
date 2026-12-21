@@ -11,6 +11,7 @@ use App\Enums\JenisSoal;
 use App\Enums\StatusPeserta;
 use App\Models\Jawaban;
 use App\Models\Soal;
+use App\Models\SoalOpsi;
 use App\Models\Ujian;
 use App\Models\UjianPeserta;
 use App\Support\Akademik\TeksSoal;
@@ -50,6 +51,9 @@ final class Kerjakan extends Component
     #[Locked]
     public bool $selesai = false;
 
+    /** @var array<int, array<int, int>> soal_id => (id opsi => kode) */
+    private array $kodeJodoh = [];
+
     public function mount(): void
     {
         $id = SesiCbt::pesertaId();
@@ -66,7 +70,7 @@ final class Kerjakan extends Component
         $this->selesai = $peserta->status === StatusPeserta::Selesai;
 
         foreach (Jawaban::query()->where('ujian_peserta_id', $peserta->id)->get() as $j) {
-            $this->jawabanAwal[(string) $j->soal_id] = $j->jawaban;
+            $this->jawabanAwal[(string) $j->soal_id] = $this->sandikanJodoh($j->soal_id, $j->jawaban);
             $this->raguAwal[(string) $j->soal_id] = $j->ragu;
         }
     }
@@ -119,12 +123,13 @@ final class Kerjakan extends Component
                 $tampil[] = ['id' => $o->id, 'huruf' => chr(65 + $i), 'html' => (string) TeksSoal::html($o->teks), 'arah' => TeksSoal::arah($o->teks)];
 
                 if ($s->jenis === JenisSoal::Menjodohkan) {
-                    $pasangan[] = ['id' => $o->id, 'html' => e((string) $o->pasangan)];
+                    $pasangan[$o->id] = e((string) $o->pasangan);
                 }
             }
 
-            // Pasangan diurutkan berbeda dari pernyataan agar tidak tertebak.
-            usort($pasangan, fn (array $a, array $b): int => strcmp(md5($this->pesertaId.'-'.$a['id']), md5($this->pesertaId.'-'.$b['id'])));
+            // Kolom kanan memakai kode acak per peserta: id opsinya = kunci, jadi tidak boleh sampai ke browser.
+            $kode = $this->kodeJodoh($id);
+            $pasangan = array_map(fn (int $oid): array => ['id' => $kode[$oid], 'html' => $pasangan[$oid] ?? ''], array_keys($kode));
 
             $hasil[] = [
                 'id' => $s->id,
@@ -152,9 +157,54 @@ final class Kerjakan extends Component
             'peserta_id' => $this->pesertaId,
             'sesi_id' => SesiCbt::sesiId(),
             'soal_id' => $soalId,
-            'jawaban' => $jawaban,
+            'jawaban' => $this->uraikanJodoh($soalId, $jawaban),
             'ragu' => $ragu,
         ]));
+    }
+
+    /**
+     * id opsi → kode kolom kanan (1..n). Urutannya dari HMAC sehingga tidak bisa dihitung ulang di browser.
+     * Kosong bila soal ini bukan menjodohkan.
+     *
+     * @return array<int, int>
+     */
+    private function kodeJodoh(int $soalId): array
+    {
+        if (isset($this->kodeJodoh[$soalId])) {
+            return $this->kodeJodoh[$soalId];
+        }
+
+        $soal = Soal::query()->withoutGlobalScopes()->withTrashed()->with('opsi')->find($soalId);
+
+        if ($soal?->jenis !== JenisSoal::Menjodohkan || $soal->opsi->isEmpty()) {
+            return $this->kodeJodoh[$soalId] = [];
+        }
+
+        $sidik = fn (int $id): string => hash_hmac('sha256', "jodoh|{$this->pesertaId}|{$id}", (string) config('app.key'));
+        $ids = $soal->opsi->map(fn (SoalOpsi $o): int => $o->id)->all();
+        usort($ids, fn (int $a, int $b): int => strcmp($sidik($a), $sidik($b)));
+
+        return $this->kodeJodoh[$soalId] = array_combine($ids, range(1, count($ids)));
+    }
+
+    /** Jawaban tersimpan (id opsi) → kode untuk browser. */
+    private function sandikanJodoh(int $soalId, mixed $jawaban): mixed
+    {
+        return $this->petakan($this->kodeJodoh($soalId), $jawaban);
+    }
+
+    /** Kode dari browser → id opsi untuk disimpan. */
+    private function uraikanJodoh(int $soalId, mixed $jawaban): mixed
+    {
+        return $this->petakan(array_flip($this->kodeJodoh($soalId)), $jawaban);
+    }
+
+    /** @param  array<int, int>  $peta */
+    private function petakan(array $peta, mixed $jawaban): mixed
+    {
+        return $peta === [] || ! is_array($jawaban)
+            ? $jawaban
+            : array_map(fn (mixed $v): ?int => is_numeric($v) ? ($peta[(int) $v] ?? null) : null, $jawaban);
     }
 
     /** @return array{ok: bool, pesan: string|null, pada: string|null, sisa: int|null, status: string|null} */

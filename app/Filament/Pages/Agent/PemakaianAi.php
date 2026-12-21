@@ -56,6 +56,8 @@ class PemakaianAi extends Page
                     'urutan_penyedia' => (string) pengaturan('ai.urutan_penyedia', ''),
                     'tutor_aktif' => (bool) pengaturan('ai.tutor_aktif', true),
                     'pemandu_aktif' => (bool) pengaturan('ai.pemandu_aktif', true),
+                    'esai_aktif' => (bool) pengaturan('ai.esai_aktif', false),
+                    'kuota_esai_harian' => (int) pengaturan('ai.kuota_esai_harian', 200),
                     'kuota_tutor_harian' => (int) pengaturan('ai.kuota_tutor_harian', 20),
                     'kuota_pemandu_harian' => (int) pengaturan('ai.kuota_pemandu_harian', 30),
                     'kuota_bantuan_harian' => (int) pengaturan('ai.kuota_bantuan_harian', 0),
@@ -68,6 +70,8 @@ class PemakaianAi extends Page
                     Grid::make(2)->schema([
                         Toggle::make('tutor_aktif')->label('AI Tutor aktif'),
                         Toggle::make('pemandu_aktif')->label('Pemandu AI aktif'),
+                        Toggle::make('esai_aktif')->label('Saran skor esai CBT aktif')->helperText('Soal, rubrik, dan jawaban dikirim tanpa nama.'),
+                        TextInput::make('kuota_esai_harian')->label('Kuota saran esai / guru / hari')->numeric()->minValue(0)->maxValue(2000)->helperText('0 = tanpa batas'),
                         TextInput::make('kuota_tutor_harian')->label('Kuota AI Tutor / '.mb_strtolower(istilah('santri')).' / hari')->numeric()->minValue(0)->maxValue(500)->helperText('0 = tanpa batas'),
                         TextInput::make('kuota_pemandu_harian')->label('Kuota Pemandu / pengguna / hari')->numeric()->minValue(0)->maxValue(500),
                         TextInput::make('kuota_bantuan_harian')->label('Kuota Pusat Bantuan / pelapor / hari')->numeric()->minValue(0)->maxValue(500),
@@ -80,6 +84,7 @@ class PemakaianAi extends Page
                     'urutan_penyedia' => (string) ($data['urutan_penyedia'] ?? ''),
                     'tutor_aktif' => (bool) ($data['tutor_aktif'] ?? false),
                     'pemandu_aktif' => (bool) ($data['pemandu_aktif'] ?? false),
+                    'esai_aktif' => (bool) ($data['esai_aktif'] ?? false),
                 ])),
         ];
     }

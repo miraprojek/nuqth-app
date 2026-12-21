@@ -34,6 +34,22 @@ use Illuminate\Support\Carbon;
  * @property string|null $nilai
  * @property bool $perlu_koreksi
  * @property Carbon|null $dikirim_ke_nilai_pada
+ * @property int|null $ujian_event_peserta_id
+ * @property int $sesi_ke
+ * @property int|null $ruang_id
+ * @property string|null $resume_hash
+ * @property int $pelanggaran
+ * @property int $pel_reset generasi hitungan: naik setiap peringatan dihapus pengawas
+ * @property list<array{id: int, o?: list<string>, k?: list<string>}>|null $urutan_soal_json
+ * @property int $jumlah_terjawab
+ * @property Carbon|null $sinkron_pada
+ * @property string|null $nilai_objektif
+ * @property string|null $nilai_esai
+ * @property string|null $hadir_status
+ * @property string|null $hadir_metode
+ * @property Carbon|null $hadir_pada
+ * @property-read UjianEventPeserta|null $pesertaEvent
+ * @property-read Ruang|null $ruang
  * @property-read Ujian $ujian
  * @property-read Santri $santri
  * @property-read Kelas $kelas
@@ -49,9 +65,11 @@ class UjianPeserta extends Model
     protected $fillable = [
         'ujian_id', 'santri_id', 'kelas_id', 'kode_akses', 'status', 'mulai_pada', 'batas_pada', 'dijeda_pada', 'selesai_pada',
         'sesi_id', 'ip', 'pindah_tab', 'urutan_soal', 'urutan_opsi', 'skor', 'skor_maks', 'nilai', 'perlu_koreksi', 'dikirim_ke_nilai_pada',
+        'ujian_event_peserta_id', 'sesi_ke', 'ruang_id', 'resume_hash', 'pelanggaran', 'pel_reset', 'urutan_soal_json', 'jumlah_terjawab', 'sinkron_pada',
+        'nilai_objektif', 'nilai_esai', 'hadir_status', 'hadir_metode', 'hadir_pada', 'hadir_oleh',
     ];
 
-    protected $hidden = ['kode_akses', 'sesi_id'];
+    protected $hidden = ['kode_akses', 'sesi_id', 'resume_hash'];
 
     /**
      * @return array<string, string>
@@ -73,6 +91,15 @@ class UjianPeserta extends Model
             'nilai' => 'decimal:2',
             'perlu_koreksi' => 'boolean',
             'dikirim_ke_nilai_pada' => 'datetime',
+            'sesi_ke' => 'integer',
+            'pelanggaran' => 'integer',
+            'pel_reset' => 'integer',
+            'urutan_soal_json' => 'array',
+            'jumlah_terjawab' => 'integer',
+            'sinkron_pada' => 'datetime',
+            'nilai_objektif' => 'decimal:2',
+            'nilai_esai' => 'decimal:2',
+            'hadir_pada' => 'datetime',
         ];
     }
 
@@ -94,6 +121,24 @@ class UjianPeserta extends Model
         return $this->belongsTo(Kelas::class)->withoutGlobalScopes()->withTrashed();
     }
 
+    /** @return BelongsTo<UjianEventPeserta, $this> */
+    public function pesertaEvent(): BelongsTo
+    {
+        return $this->belongsTo(UjianEventPeserta::class, 'ujian_event_peserta_id');
+    }
+
+    /** @return BelongsTo<Ruang, $this> */
+    public function ruang(): BelongsTo
+    {
+        return $this->belongsTo(Ruang::class)->withoutGlobalScopes();
+    }
+
+    /** Kode akses yang berlaku: kode kartu event bila jadwal terhubung ke event. */
+    public function kodeBerlaku(): string
+    {
+        return $this->pesertaEvent->kode_akses ?? $this->kode_akses;
+    }
+
     /** @return HasMany<Jawaban, $this> */
     public function jawaban(): HasMany
     {
@@ -104,6 +149,12 @@ class UjianPeserta extends Model
     public function kejadian(): HasMany
     {
         return $this->hasMany(UjianKejadian::class)->orderBy('pada');
+    }
+
+    /** Perangkat ini pemegang `resume_key` yang berlaku (mesin CBT baru)? */
+    public function perangkatDikenal(?string $kunci): bool
+    {
+        return $this->resume_hash !== null && $kunci !== null && hash_equals($this->resume_hash, hash('sha256', $kunci));
     }
 
     /** Sisa detik pengerjaan (dibekukan saat dijeda). */

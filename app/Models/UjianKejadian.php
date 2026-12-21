@@ -47,6 +47,15 @@ class UjianKejadian extends Model
             'selesai' => 'Menyelesaikan ujian',
             'waktu_habis' => 'Waktu habis',
             'tambah_waktu' => 'Waktu ditambah',
+            'tab' => 'Pindah tab',
+            'blur' => 'Meninggalkan jendela ujian',
+            'fullscreen' => 'Keluar layar penuh',
+            'dikick' => 'Dikumpulkan paksa (batas pelanggaran)',
+            'pindah_perangkat' => 'Pindah perangkat',
+            'kunci' => 'Dikunci pengawas',
+            'buka' => 'Dibuka pengawas',
+            'hapus_peringatan' => 'Peringatan dihapus pengawas',
+            'dikumpulkan_pengawas' => 'Dikumpulkan pengawas',
             default => $this->jenis,
         };
     }

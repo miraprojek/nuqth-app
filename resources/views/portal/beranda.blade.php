@@ -7,6 +7,21 @@
     @if ($tawaranTur ?? null)
         <div class="nq-p-lebar"><x-nq.tawaran-tur :skenario="$tawaranTur" :judul="\App\Support\Tur\RegistriTur::semua()[$tawaranTur]['ringkas']" /></div>
     @endif
+    @if ($ujian !== [])
+        <section class="nq-portal-kartu nq-p-lebar" aria-labelledby="judul-ujian">
+            <h2 id="judul-ujian" class="nq-p-judul">Ujian</h2>
+            @foreach ($ujian as $u)
+                <article class="nq-p-ujian">
+                    <div>
+                        <h3>{{ $u['judul'] }}</h3>
+                        <p class="nq-p-redup">{{ $u['mapel'] }} · <span class="nq-angka">{{ $u['waktu'] }}</span></p>
+                        <x-nq.status :jenis="$u['lencana']">{{ $u['keadaan'] }}</x-nq.status>
+                    </div>
+                    <a href="{{ route('cbt.ruang', ['peserta' => $u['id']]) }}" class="nq-p-tautan">{{ $u['aksi'] }}</a>
+                </article>
+            @endforeach
+        </section>
+    @endif
     <section class="nq-portal-kartu nq-p-lebar" aria-labelledby="judul-ringkas" data-nq-tur="portal-ringkas">
         <h1 id="judul-ringkas" class="nq-p-judul">Ringkasan {{ mb_strtolower(istilah('santri')) }}</h1>
         <dl class="nq-p-ringkas">

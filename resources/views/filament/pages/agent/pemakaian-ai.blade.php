@@ -21,7 +21,7 @@
                         <tbody>
                             @foreach ($r['per_fitur'] as $f)
                                 <tr>
-                                    <td>{{ ['tutor' => 'AI Tutor', 'pemandu' => 'Pemandu AI', 'bantuan' => 'Pusat Bantuan', 'soal' => 'Bank soal'][$f['fitur']] ?? $f['fitur'] }}</td>
+                                    <td>{{ ['tutor' => 'AI Tutor', 'pemandu' => 'Pemandu AI', 'bantuan' => 'Pusat Bantuan', 'soal' => 'Bank soal', 'esai' => 'Saran skor esai'][$f['fitur']] ?? $f['fitur'] }}</td>
                                     <td class="nq-angka">{{ number_format($f['panggilan'], 0, ',', '.') }}</td>
                                     <td class="nq-angka">{{ number_format($f['token'], 0, ',', '.') }}</td>
                                     <td class="nq-angka">{{ $rp($f['biaya']) }}</td>

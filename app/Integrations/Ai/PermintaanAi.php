@@ -3,7 +3,7 @@
 namespace App\Integrations\Ai;
 
 /**
- * Satu permintaan ke AiGateway (D-128). `fitur` menentukan kuota & pencatatan: bantuan | pemandu | tutor | soal.
+ * Satu permintaan ke AiGateway (D-128). `fitur` menentukan kuota & pencatatan: bantuan | pemandu | tutor | soal | esai.
  */
 final readonly class PermintaanAi
 {

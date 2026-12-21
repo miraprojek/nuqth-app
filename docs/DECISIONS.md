@@ -453,3 +453,32 @@ Rombel, guru, peserta, dan isi stempel ditentukan server dari slot jadwal; kirim
 
 ### D-143 · Dasbor Capaian Kurikulum
 Satuan hitung = satu mapel di satu rombel. Butir terhitung dari jurnal ber-ketercapaian "Tuntas"; target pertemuan = hishoh jadwal × pekan efektif (bawaan 11 per semester, setting `kurikulum.pekan_efektif`), kecuali silabus menetapkan target sendiri. Target atau silabus kosong menampilkan "belum diatur", tidak pernah membagi dengan nol.
+
+## Tahap 12C-1 — Fondasi event ujian, kartu QR & upgrade CBT (2026-12-21)
+
+### D-144 · `ujian_event` sebagai induk; peserta event di `ujian_event_peserta`
+Satu event (PTS, PAS, Syafahi, Tahriri, …) menaungi rombel, ruang, peserta, dan jadwal ujian semua moda. Siklus DRAFT → PERSIAPAN → BERLANGSUNG → KOREKSI → SELESAI → ARSIP bergerak satu langkah maju/mundur; ARSIP final.
+- `ujian_peserta` sudah dipakai sejak Fase 4 sebagai **sesi pengerjaan CBT**, jadi peserta event memakai tabel `ujian_event_peserta`. Sesi CBT menunjuk ke sana lewat `ujian_event_peserta_id`.
+- Rombel lintas unit dicocokkan lewat nama tahun ajaran (`Periode`), sama seperti 12B. Kolom JSON `pengaturan` disiapkan untuk naskah, berita acara, dan penilaian lisan (12C-2).
+- **Alternatif ditolak:** mengganti nama `ujian_peserta` (merusak data dan tes Fase 4), satu tabel peserta per moda (tiga kartu untuk satu santri).
+
+### D-145 · Kartu QR hanya identitas; kehadiran ujian terpisah
+QR berisi `acak.tandatangan` (HMAC) tanpa nama atau NIS, dan bisa diperbarui sehingga kartu lama gugur. `/verifikasi/ujian/{token}` menampilkan event, nomor peserta, nama tersamar, dan "berlaku"/"hubungi panitia"; alasan penangguhan tidak pernah tampil. QR **bukan** kredensial masuk: `/cbt` tetap meminta kode akses, dan token pengawas berlaku di kedua pintu.
+- Kehadiran dicatat di sesi ujian (`hadir_status`, metode `ujian`/`qr`/`manual`), tidak ditulis ke `absensi_harian`.
+- Peserta DITANGGUHKAN tidak dapat memulai; DISPENSASI dapat. Keduanya wajib beralasan (R2, diaudit).
+
+### D-146 · Mesin CBT baru berjalan berdampingan dengan ujian lama
+Mesin baru aktif hanya untuk `ujian` yang punya `bank_soal_id`; ujian lama tetap memakai Action lama dan tes `UjianCbtTest` tidak berubah. Soal bank memakai HTML tersanitasi (`symfony/html-sanitizer`), gambar di disk privat dengan URL bertanda tangan.
+- **Kunci tidak pernah ke browser.** Peserta menerima kode posisi per sesi; server menerjemahkannya (`UrutanBeku::keBrowser/dariBrowser`). Celah serupa pada soal menjodohkan lama ikut ditutup.
+- Token HMAC dihitung per interval dan tidak disimpan. `resume_key` disimpan sebagai hash, cookie HttpOnly.
+- Bank terkunci saat peserta pertama mulai. `bank_soal.updated_at` presisi mikrodetik menjadi versi cache paket soal.
+- Toleransi server 120 detik dan cron 5 menit berlaku untuk mesin baru saja.
+
+### D-147 · Anti-curang dan tindakan pengawas
+`TAB`, `BLUR`, dan `FULLSCREEN` dalam satu detik dihitung satu pelanggaran. Hitungan = `max(browser, server)`; melewati batas → dikumpulkan paksa (`DIKICK`) dan tetap dinilai. `pel_reset` adalah nomor generasi, sehingga peringatan yang sudah dihapus tidak kembali dari browser. Deteksi ini pencegah, bukan bukti kecurangan: perangkat kedua di luar layar tidak terdeteksi.
+- Pengawas hanya bertindak di ruang/jadwal tugasnya. `HAPUS_SESI` (R2, `cbt.hapus_sesi`, hanya Super Admin & Admin Unit) menyalin percobaan ke `ujian_sesi_arsip` lebih dulu; nilai tidak pernah dihapus permanen.
+
+### D-148 · Skor esai selalu saran sampai guru menyetujui
+Saran kata kunci dihitung saat kumpul (normalisasi Arab: harakat, tatweel, alif, ta marbuthah, alif maqshurah). Saran AI lewat `AiGateway` fitur `esai`: **mati bawaan**, kuota per guru, satu job per jawaban, tanpa identitas santri, dan teks jawaban diperlakukan sebagai data, bukan perintah. `nilai` tetap kosong selama ada esai yang belum dinilai.
+- Analisis butir hanya memakai sesi selesai/dikeluarkan; Cronbach dihitung bila semua peserta mendapat set soal yang sama.
+- Ekspor Excel menetralkan sel berawalan `= + - @`; setiap unduhan rekap dan leger diaudit.

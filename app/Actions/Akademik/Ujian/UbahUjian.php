@@ -39,7 +39,7 @@ final class UbahUjian extends Action
 
     public function rules(array $input): array
     {
-        return ['ujian_id' => ['required', 'integer', Rule::exists('ujian', 'id')->whereNull('deleted_at')], ...$this->aturanUjian()];
+        return ['ujian_id' => ['required', 'integer', Rule::exists('ujian', 'id')->whereNull('bank_soal_id')->whereNull('deleted_at')], ...$this->aturanUjian()];
     }
 
     public function handle(Actor $actor, array $input): ActionResult

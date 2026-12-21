@@ -1,0 +1,81 @@
+/* Event ujian & CBT (Tahap 12C-1) — Zona Operasional §15A.8: bento ringkas, status selalu bersimbol + teks. */
+.nq-uj-tahap { display: flex; gap: 0.375rem; margin: 0; padding: 0.5rem; overflow-x: auto; list-style: none; background: var(--nuqth-surface); border-radius: var(--nuqth-radius-card); box-shadow: var(--nq-elev-1); }
+.nq-uj-tahap li { display: flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.5rem; padding: 0 0.875rem; border-radius: 0.875rem; font-size: var(--nq-teks-sm); font-weight: 600; color: var(--nuqth-ink-muted); }
+.nq-uj-tahap li > span { display: grid; place-items: center; width: 1.375rem; height: 1.375rem; border-radius: 9999px; font-size: 0.75rem; font-variant-numeric: tabular-nums; background: var(--nuqth-surface-2); }
+.nq-uj-tahap .nq-uj-lewat > span { background: var(--status-ok-bg); color: var(--status-ok); }
+.nq-uj-tahap .nq-uj-kini { background: var(--nuqth-primary-soft); color: var(--nuqth-primary); font-weight: 700; }
+.nq-uj-tahap .nq-uj-kini > span { background: var(--nuqth-primary); color: var(--nuqth-surface); }
+
+.nq-uj-bento { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@media (min-width: 768px) { .nq-uj-bento { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .nq-uj-bento { grid-template-columns: 5fr 4fr 4fr; } }
+.nq-uj-lencana { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.nq-uj-ruang { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.75rem 1.5rem; margin: 0; padding: 1rem 1.25rem; list-style: none; }
+.nq-uj-ruang li { display: grid; grid-template-columns: 1fr auto; gap: 0.375rem 0.75rem; align-items: baseline; }
+.nq-uj-ruang a { display: block; }
+.nq-uj-ruang small { color: var(--nuqth-ink-muted); }
+.nq-uj-ruang .nq-progres { grid-column: 1 / -1; }
+
+/* Bank soal: teks campuran Latin–Arab. Arab memakai Amiri (glif jatuh ke font berikutnya), baris longgar untuk harakat. */
+.nq-soal-html { overflow-wrap: anywhere; line-height: 1.7; }
+.nq-soal-html p + p { margin-top: 0.5rem; }
+.nq-soal-html .nq-arab { font-family: var(--nuqth-font-arab); font-size: 1.375em; line-height: 2; }
+.nq-soal-html [dir='rtl'] { text-align: right; }
+.nq-soal-html ul { list-style: disc; padding-inline-start: 1.25rem; }
+.nq-soal-html ol { list-style: decimal; padding-inline-start: 1.5rem; }
+.nq-soal-html table { border-collapse: collapse; margin: 0.5rem 0; }
+.nq-soal-html td, .nq-soal-html th { border: 1px solid var(--nuqth-border); padding: 0.375rem 0.625rem; }
+.nq-soal-gambar { max-width: min(100%, 32rem); height: auto; border-radius: 0.5rem; }
+.nq-teks-soal, .nq-teks-soal .tiptap { font-family: 'Plus Jakarta Sans Variable', var(--nuqth-font-arab), sans-serif; line-height: 2; }
+.nq-teks-soal .tiptap :is(p, li, td, th) { unicode-bidi: plaintext; text-align: start; }
+
+.nq-uj-aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
+.nq-uj-isi { display: flex; flex-direction: column; gap: 0.875rem; padding: 1rem 1.25rem; }
+.nq-uj-opsi { display: flex; flex-direction: column; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
+.nq-uj-opsi > li { display: grid; grid-template-columns: 1.5rem 1fr auto; gap: 0.75rem; align-items: center; padding: 0.5rem 0.75rem; border: 1px solid var(--nuqth-border); border-radius: 0.75rem; }
+.nq-uj-opsi > li.nq-uj-benar { border-color: var(--status-ok); background: var(--status-ok-bg); }
+.nq-uj-opsi > li.nq-uj-pasang { grid-template-columns: 1fr 1.5rem 1fr; }
+.nq-uj-catatan { padding: 0.75rem 1rem; border-radius: 0.75rem; background: var(--nuqth-surface-2); }
+.nq-uj-catatan > b, .nq-uj-catatan > summary { display: block; font-size: var(--nq-teks-sm); font-weight: 700; color: var(--nuqth-ink-muted); cursor: default; }
+.nq-uj-catatan > summary { cursor: pointer; }
+.nq-uj-kata { padding: 0.125rem 0.625rem; border-radius: 9999px; background: var(--nuqth-surface); border: 1px solid var(--nuqth-border); font-family: 'Plus Jakarta Sans Variable', var(--nuqth-font-arab), sans-serif; }
+
+/* Jadwal CBT */
+.nq-uj-taut { font-size: var(--nq-teks-sm); font-weight: 600; color: var(--nuqth-primary); text-decoration: underline; text-underline-offset: 3px; }
+.nq-uj-sesi { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.75rem; margin: 0; padding: 1rem 1.25rem; list-style: none; }
+.nq-uj-sesi li { display: flex; flex-direction: column; gap: 0.125rem; padding: 0.75rem 1rem; border: 1px solid var(--nuqth-border); border-radius: 0.875rem; }
+.nq-uj-sesi .nq-uj-kini { border-color: var(--nuqth-primary); background: var(--nuqth-primary-soft); }
+.nq-uj-sesi small { color: var(--nuqth-ink-muted); }
+
+/* Pantau ujian: token dibaca dari jauh (dibacakan atau diproyeksikan pengawas). */
+.nq-uj-token .nq-kode { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: 0.18em; color: var(--nuqth-primary); }
+.nq-uj-riwayat { display: grid; margin: 0; padding: 0; list-style: none; }
+.nq-uj-riwayat li { display: flex; gap: 1rem; padding: 0.5rem 0; border-top: 1px solid var(--nuqth-border); }
+.nq-uj-riwayat li:first-child { border-top: 0; }
+.nq-uj-riwayat :is(time, small) { color: var(--nuqth-ink-muted); }
+
+/* Hasil: koreksi uraian (daftar soal · soal + rubrik · jawaban) dan analisis butir. */
+.nq-uj-koreksi { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (min-width: 1024px) { .nq-uj-koreksi { grid-template-columns: 15rem minmax(0, 1fr); } }
+.nq-uj-daftar { display: flex; gap: 0.375rem; padding: 0.5rem; overflow-x: auto; }
+@media (min-width: 1024px) { .nq-uj-daftar { flex-direction: column; position: sticky; top: 5.5rem; } }
+.nq-uj-daftar button { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.75rem; padding: 0.375rem 0.75rem; border-radius: 0.75rem; text-align: left; transition: background-color var(--nq-dur-1) var(--nq-ease); }
+.nq-uj-daftar button:hover { background: var(--nuqth-surface-2); }
+.nq-uj-daftar .nq-uj-aktif { background: var(--nuqth-primary-soft); color: var(--nuqth-primary); }
+.nq-uj-daftar button:focus-visible { outline: 2px solid var(--nuqth-primary); outline-offset: 2px; }
+.nq-uj-centang { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: var(--nq-teks-sm); }
+.nq-uj-jawaban { margin: 0; padding: 0; list-style: none; }
+.nq-uj-jawaban > li { display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem 1.25rem; border-top: 1px solid var(--nuqth-border); }
+.nq-uj-jawaban > li:first-child { border-top: 0; }
+.nq-uj-penjawab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+.nq-uj-tulisan { max-width: 75ch; }
+.nq-uj-nilai { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+.nq-uj-nilai label { display: flex; flex-direction: column; gap: 0.25rem; width: 9rem; font-size: var(--nq-teks-sm); }
+.nq-uj-nilai label > span { color: var(--nuqth-ink-muted); }
+.nq-uj-nilai .nq-uj-lebar { flex: 1 1 14rem; width: auto; }
+.nq-uj-galat { flex-basis: 100%; margin: 0; font-size: var(--nq-teks-sm); color: var(--status-danger); }
+.nq-uj-cuplikan { color: var(--nuqth-ink-muted); font-family: 'Plus Jakarta Sans Variable', var(--nuqth-font-arab), sans-serif; }
+.nq-uj-pengecoh { display: inline-block; margin: 0.125rem 0.25rem 0.125rem 0; padding: 0.125rem 0.5rem; border: 1px solid var(--nuqth-border); border-radius: 9999px; font-size: 0.75rem; white-space: nowrap; }
+.nq-uj-pengecoh.nq-uj-benar { border-color: var(--status-ok); background: var(--status-ok-bg); }
+.nq-uj-pengecoh.nq-uj-mati { border-color: var(--status-danger); color: var(--status-danger); }

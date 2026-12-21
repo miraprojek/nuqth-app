@@ -38,7 +38,19 @@ use Illuminate\Support\Carbon;
  * @property StatusUjian $status
  * @property array<string, mixed>|null $analisis
  * @property Carbon|null $analisis_pada
+ * @property int|null $ujian_event_id
+ * @property int|null $bank_soal_id terisi = mesin CBT 12C-1; kosong = mesin lama
+ * @property int $batas_telat_menit
+ * @property int $jumlah_soal_tampil
+ * @property bool $pakai_token
+ * @property int $token_interval_menit
+ * @property bool $izinkan_cetak
+ * @property int $max_pelanggaran
+ * @property list<string>|null $sesi_json waktu mulai tiap sesi
  * @property int|null $created_by
+ * @property-read BankSoal|null $bank
+ * @property-read UjianEvent|null $event
+ * @property-read Collection<int, UjianPengawas> $pengawas
  * @property-read Mapel $mapel
  * @property-read Unit $unit
  * @property-read Pegawai|null $pembuat
@@ -55,7 +67,10 @@ class Ujian extends Model
 
     public const KOLOM = ['unit_id', 'mapel_id', 'tahun_ajaran_id', 'semester', 'judul', 'jenis', 'mode', 'durasi_menit', 'mulai', 'selesai', 'acak_soal', 'acak_opsi', 'tampilkan_nilai', 'komponen_nilai_id'];
 
-    protected $fillable = [...self::KOLOM, 'pegawai_id', 'token', 'status', 'analisis', 'analisis_pada'];
+    /** Kolom mesin CBT baru (D-146). */
+    public const KOLOM_CBT = ['ujian_event_id', 'bank_soal_id', 'batas_telat_menit', 'jumlah_soal_tampil', 'pakai_token', 'token_interval_menit', 'izinkan_cetak', 'max_pelanggaran', 'sesi_json'];
+
+    protected $fillable = [...self::KOLOM, ...self::KOLOM_CBT, 'pegawai_id', 'token', 'status', 'analisis', 'analisis_pada'];
 
     protected $hidden = ['token'];
 
@@ -75,6 +90,13 @@ class Ujian extends Model
             'acak_soal' => 'boolean',
             'acak_opsi' => 'boolean',
             'tampilkan_nilai' => 'boolean',
+            'batas_telat_menit' => 'integer',
+            'jumlah_soal_tampil' => 'integer',
+            'pakai_token' => 'boolean',
+            'token_interval_menit' => 'integer',
+            'izinkan_cetak' => 'boolean',
+            'max_pelanggaran' => 'integer',
+            'sesi_json' => 'array',
             'analisis' => 'array',
             'analisis_pada' => 'datetime',
         ];
@@ -102,6 +124,24 @@ class Ujian extends Model
     public function komponen(): BelongsTo
     {
         return $this->belongsTo(KomponenNilai::class, 'komponen_nilai_id')->withoutGlobalScopes()->withTrashed();
+    }
+
+    /** @return BelongsTo<BankSoal, $this> */
+    public function bank(): BelongsTo
+    {
+        return $this->belongsTo(BankSoal::class, 'bank_soal_id')->withoutGlobalScopes()->withTrashed();
+    }
+
+    /** @return BelongsTo<UjianEvent, $this> */
+    public function event(): BelongsTo
+    {
+        return $this->belongsTo(UjianEvent::class, 'ujian_event_id')->withoutGlobalScopes()->withTrashed();
+    }
+
+    /** @return HasMany<UjianPengawas, $this> */
+    public function pengawas(): HasMany
+    {
+        return $this->hasMany(UjianPengawas::class);
     }
 
     /** @return HasMany<UjianKelas, $this> */

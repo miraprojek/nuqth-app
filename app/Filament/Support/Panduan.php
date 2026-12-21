@@ -25,6 +25,7 @@ use App\Filament\Resources\AbsensiWajah\AbsensiWajahResource;
 use App\Filament\Resources\Alumni\AlumniResource;
 use App\Filament\Resources\Anggaran\AnggaranResource;
 use App\Filament\Resources\AsetTetap\AsetTetapResource;
+use App\Filament\Resources\BankSoal\BankSoalResource;
 use App\Filament\Resources\BelProfil\BelProfilResource;
 use App\Filament\Resources\BuktiTransfer\BuktiTransferResource;
 use App\Filament\Resources\DokumenResmi\DokumenResmiResource;
@@ -32,6 +33,7 @@ use App\Filament\Resources\Evoting\EvotingResource;
 use App\Filament\Resources\GajiPeriode\GajiPeriodeResource;
 use App\Filament\Resources\GaleriPondok\GaleriPondokResource;
 use App\Filament\Resources\IzinSantri\IzinSantriResource;
+use App\Filament\Resources\JadwalCbt\JadwalCbtResource;
 use App\Filament\Resources\JurnalMengajar\JurnalMengajarResource;
 use App\Filament\Resources\KartuRfid\KartuRfidResource;
 use App\Filament\Resources\KasTransaksi\KasTransaksiResource;
@@ -57,6 +59,8 @@ use App\Filament\Resources\TitipanMutasi\TitipanMutasiResource;
 use App\Filament\Resources\TokenAgent\TokenAgentResource;
 use App\Filament\Resources\TokenApi\TokenApiResource;
 use App\Filament\Resources\Ujian\UjianResource;
+use App\Filament\Resources\UjianEvent\UjianEventResource;
+use App\Filament\Resources\UjianJenis\UjianJenisResource;
 use App\Filament\Resources\UksKunjungan\UksKunjunganResource;
 use App\Filament\Resources\WebhookLangganan\WebhookLanggananResource;
 use App\Integrations\Ai\AiGateway;
@@ -93,6 +97,10 @@ final class Panduan
         InputNilai::class => ['judul' => 'Input nilai', 'view' => 'panduan.input-nilai'],
         SoalResource::class => ['judul' => 'Bank soal', 'view' => 'panduan.bank-soal'],
         UjianResource::class => ['judul' => 'Ujian & CBT', 'view' => 'panduan.ujian'],
+        JadwalCbtResource::class => ['judul' => 'Jadwal CBT', 'view' => 'panduan.jadwal-cbt'],
+        BankSoalResource::class => ['judul' => 'Bank soal CBT', 'view' => 'panduan.bank-cbt'],
+        UjianEventResource::class => ['judul' => 'Event ujian & kartu peserta', 'view' => 'panduan.event-ujian'],
+        UjianJenisResource::class => ['judul' => 'Event ujian & kartu peserta', 'view' => 'panduan.event-ujian'],
         RaporKelas::class => ['judul' => 'Rapor & legger', 'view' => 'panduan.rapor-kelas'],
         GaleriPondokResource::class => ['judul' => 'Galeri Pondok (foto publik)', 'view' => 'panduan.galeri-pondok'],
         SpmbPendaftarResource::class => ['judul' => 'SPMB online', 'view' => 'panduan.spmb'],

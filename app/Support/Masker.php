@@ -16,7 +16,9 @@ final class Masker
         // Biometrik & foto bukti mentah (Fase 3B): tidak pernah masuk audit/log.
         'embedding', 'sampel', 'vector', 'foto', 'kode_aktivasi',
         // Kode akses peserta CBT (Fase 4).
-        'kode_akses',
+        'kode_akses', 'qr_acak',
+        // Bank soal CBT (Tahap 12C-1): kunci jawaban & isi berkas impor/gambar.
+        'kunci_json', 'baris_soal', 'berkas_gambar', 'resume_key', 'jawaban_peserta',
         // Pembinaan (Fase 5): rincian kesehatan, isi laporan perundungan & identitas pelapor (D-068, D-070).
         'keluhan', 'obat', 'tindakan_medis', 'catatan_medis', 'korban', 'terlapor', 'isi_laporan',
         'pelapor_nama', 'pelapor_kontak', 'tanggapan_laporan',
@@ -45,6 +47,15 @@ final class Masker
         }
 
         return mb_substr($phone, 0, 4).str_repeat('*', $length - 7).mb_substr($phone, -3);
+    }
+
+    /** Nama untuk halaman publik: kata pertama utuh, sisanya inisial ("Ahmad Fauzi Rahman" → "Ahmad F••• R•••"). */
+    public static function nama(string $nama): string
+    {
+        $kata = preg_split('/\s+/u', trim($nama), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $depan = array_shift($kata) ?? '';
+
+        return implode(' ', [$depan, ...array_map(fn (string $k): string => mb_substr($k, 0, 1).'•••', $kata)]);
     }
 
     /**

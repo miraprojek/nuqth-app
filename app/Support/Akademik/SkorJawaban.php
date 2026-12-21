@@ -36,6 +36,7 @@ final class SkorJawaban
             JenisSoal::PgKompleks => self::kompleks($opsi->where('is_benar', true)->pluck('id')->map(fn ($i): int => (int) $i)->all(), (array) $jawaban, $bobot),
             JenisSoal::Isian => self::isian((array) ($soal->kunci ?? []), is_scalar($jawaban) ? (string) $jawaban : '', $bobot),
             JenisSoal::Menjodohkan => self::jodoh($opsi->pluck('id')->map(fn ($i): int => (int) $i)->all(), (array) $jawaban, $bobot),
+            JenisSoal::Bs => ['skor' => null, 'benar' => null], // hanya ada di bank CBT, dinilai SkorCbt
         };
     }
 

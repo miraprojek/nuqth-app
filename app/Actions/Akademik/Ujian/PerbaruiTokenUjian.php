@@ -38,7 +38,7 @@ final class PerbaruiTokenUjian extends Action
 
     public function rules(array $input): array
     {
-        return ['ujian_id' => ['required', 'integer', Rule::exists('ujian', 'id')->whereNull('deleted_at')]];
+        return ['ujian_id' => ['required', 'integer', Rule::exists('ujian', 'id')->whereNull('bank_soal_id')->whereNull('deleted_at')]];
     }
 
     public function handle(Actor $actor, array $input): ActionResult

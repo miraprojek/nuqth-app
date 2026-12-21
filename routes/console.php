@@ -2,6 +2,7 @@
 
 use App\Actions\Absensi\HapusFotoBuktiKedaluwarsa;
 use App\Actions\Akademik\Ujian\SelesaikanUjian;
+use App\Actions\Cbt\KumpulkanUjian;
 use App\Actions\Keuangan\SusutkanAsetBulanan;
 use App\Actions\Mutu\PerbaruiRaporPondok;
 use App\Actions\Sarpras\Bel\ProsesBelTerjadwal;
@@ -50,6 +51,20 @@ Artisan::command('cbt:kumpulkan-kedaluwarsa', function () {
 })->purpose('Kumpulkan & nilai otomatis pengerjaan CBT yang melewati batas waktu');
 
 Schedule::command('cbt:kumpulkan-kedaluwarsa')->everyMinute()->withoutOverlapping();
+
+// Tahap 12C-1: tutup & nilai sesi CBT mesin baru yang lewat deadline + 120 detik.
+Artisan::command('cbt:tutup-sesi', function () {
+    $runner = app(ActionRunner::class);
+    $ids = KumpulkanUjian::kedaluwarsa();
+
+    foreach ($ids as $id) {
+        $runner->run(app(KumpulkanUjian::class), Actor::system(), ['peserta_id' => $id]);
+    }
+
+    $this->info("{$ids->count()} sesi CBT ditutup otomatis.");
+})->purpose('Tutup & nilai sesi CBT yang melewati batas waktu + masa tenggang');
+
+Schedule::command('cbt:tutup-sesi')->everyFiveMinutes()->withoutOverlapping();
 
 // Fase 7: penyusutan aset tetap otomatis (D-086) — tanggal 1 untuk bulan sebelumnya, sebelum tutup buku.
 Artisan::command('keuangan:susutkan {tahun?} {bulan?}', function (?string $tahun = null, ?string $bulan = null) {

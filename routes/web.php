@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\KeamananAkun;
 use App\Http\Controllers\Auth\MasukGoogle;
 use App\Http\Controllers\Auth\MasukPasskey;
 use App\Http\Controllers\DokumentasiApiController;
+use App\Http\Controllers\GambarSoal;
 use App\Http\Controllers\HalamanAman;
 use App\Http\Controllers\KembaliDariMasukSebagai;
 use App\Http\Controllers\LayananPublik;
@@ -18,10 +19,12 @@ use App\Http\Controllers\Portal\MasukPortal;
 use App\Http\Controllers\Publik\PortalPublik;
 use App\Http\Controllers\Publik\SpmbPublik;
 use App\Http\Controllers\VerifikasiSkl;
+use App\Http\Controllers\VerifikasiUjian;
 use App\Http\Controllers\WebhookPembayaran;
 use App\Http\Middleware\AksesPortal;
 use App\Livewire\Cbt\Kerjakan as CbtKerjakan;
 use App\Livewire\Cbt\Masuk as CbtMasuk;
+use App\Livewire\Cbt\Ruang as CbtRuang;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
@@ -123,12 +126,18 @@ Route::get('/e-voting', [LayananPublik::class, 'evoting'])->name('evoting.publik
 Route::post('/e-voting/cek', [LayananPublik::class, 'evotingCek'])->middleware('throttle:10,1')->name('evoting.cek');
 Route::post('/e-voting/pilih', [LayananPublik::class, 'evotingPilih'])->middleware('throttle:10,1')->name('evoting.pilih');
 
+// Verifikasi QR kartu peserta ujian (Tahap 12C-1, D-145) — publik, tanpa data sensitif.
+Route::get('/verifikasi/ujian/{token}', VerifikasiUjian::class)->middleware('throttle:30,1')->name('verifikasi.ujian');
+Route::get('/cbt/gambar/{gambar}', GambarSoal::class)->whereNumber('gambar')->middleware('signed:relative')->name('cbt.gambar');
+
 // Verifikasi QR SKL/E-Ijazah (SPEC §6.3) & surat keluar (Fase 8) — publik, hanya data minimum.
 Route::get('/verifikasi/{kode}', VerifikasiSkl::class)->middleware('throttle:30,1')->name('verifikasi.skl');
 
 // CBT santri (SPEC §6.3, D-060): tanpa akun; NIS + kode akses + token ujian.
 Route::livewire('/cbt', CbtMasuk::class)->name('cbt.masuk');
 Route::livewire('/cbt/ujian', CbtKerjakan::class)->name('cbt.ujian');
+// Mesin CBT baru (Tahap 12C-1, D-146): dari /cbt (kode kartu) atau Portal Santri (akun santri).
+Route::livewire('/cbt/ruang/{peserta?}', CbtRuang::class)->whereNumber('peserta')->name('cbt.ruang');
 
 // Program Pondok Aman & Nyaman (BSAN, D-070): lapor perundungan & survei rasa aman — publik, anonim, throttle.
 Route::get('/lapor-aman', [HalamanAman::class, 'lapor'])->name('bsan.lapor');

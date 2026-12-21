@@ -41,7 +41,7 @@ final class SelesaikanUjian extends Action
     public function rules(array $input): array
     {
         return [
-            'peserta_id' => ['required', 'integer', Rule::exists('ujian_peserta', 'id')],
+            'peserta_id' => ['required', 'integer', Rule::exists('ujian_peserta', 'id')->whereNull('urutan_soal_json')],
             'sesi_id' => ['sometimes', 'string', 'max:100'],
             'alasan' => ['sometimes', Rule::in(['selesai', 'waktu_habis', 'ditutup'])],
         ];
@@ -74,6 +74,7 @@ final class SelesaikanUjian extends Action
     {
         return UjianPeserta::query()
             ->where('status', StatusPeserta::Mengerjakan->value)
+            ->whereNull('urutan_soal_json') // mesin CBT baru punya penyapu sendiri
             ->where('batas_pada', '<', now()->subSeconds(SimpanJawaban::TOLERANSI))
             ->pluck('id')
             ->map(fn (mixed $id): int => (int) $id);

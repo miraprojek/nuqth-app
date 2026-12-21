@@ -2,6 +2,7 @@
 
 namespace App\Queries\Ai;
 
+use App\Actions\Cbt\KumpulkanUjian;
 use App\Enums\StatusPeserta;
 use App\Integrations\Ai\KuotaAi;
 use App\Models\AiTutorSesi;
@@ -46,7 +47,11 @@ final class KonteksTutor
     /** Santri sedang mengerjakan ujian CBT: Tutor dinonaktifkan selama ujian berlangsung. */
     public function sedangUjian(Santri $santri): bool
     {
-        return UjianPeserta::query()->where('santri_id', $santri->id)->where('status', StatusPeserta::Mengerjakan)
-            ->where(fn ($q) => $q->whereNull('batas_pada')->orWhere('batas_pada', '>', now()))->exists();
+        // Masa tenggang pengumpulan ikut terkunci; sesi yang dikunci pengawas bisa dibuka lagi sampai jadwal berakhir.
+        return UjianPeserta::query()->where('santri_id', $santri->id)->where(fn ($q) => $q
+            ->where(fn ($m) => $m->where('status', StatusPeserta::Mengerjakan->value)
+                ->where(fn ($w) => $w->whereNull('batas_pada')->orWhere('batas_pada', '>=', now()->subSeconds(KumpulkanUjian::TENGGANG))))
+            ->orWhere(fn ($k) => $k->where('status', StatusPeserta::Dikunci->value)
+                ->where(fn ($w) => $w->where('batas_pada', '>', now())->orWhereIn('ujian_id', DB::table('ujian')->where('selesai', '>', now())->select('id')))))->exists();
     }
 }

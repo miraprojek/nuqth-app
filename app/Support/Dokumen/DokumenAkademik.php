@@ -12,9 +12,12 @@ use App\Models\RencanaAjar;
 use App\Models\Skl;
 use App\Models\TahunAjaran;
 use App\Models\Ujian;
+use App\Models\UjianEvent;
+use App\Models\UjianEventPeserta;
 use App\Models\UjianPeserta;
 use App\Models\Yayasan;
 use App\Queries\Akademik\DataRapor;
+use App\Support\Ujian\QrPeserta;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\File;
@@ -132,6 +135,24 @@ final class DokumenAkademik
         return $this->pdf('dokumen.kartu-ujian', ['ujian' => $ujian, 'peserta' => $peserta, 'url' => route('cbt.masuk')]);
     }
 
+    /**
+     * Kartu peserta event ber-QR (Tahap 12C-1): 8 kartu per A4, dipakai bersama CBT, Tulis, dan Lisan.
+     *
+     * @param  list<int>  $pesertaIds  urutan cetak
+     */
+    public function kartuEvent(UjianEvent $event, array $pesertaIds): string
+    {
+        $event->loadMissing(['unit', 'tahunAjaran', 'jenis']);
+        $urutan = array_flip($pesertaIds);
+        $peserta = UjianEventPeserta::query()->with(['santri', 'kelas', 'ruang'])->whereIn('id', $pesertaIds)->get()->sortBy(fn (UjianEventPeserta $p): int => $urutan[$p->id]);
+
+        return $this->pdf('dokumen.kartu-event', [
+            'event' => $event,
+            'kartu' => $peserta->map(fn (UjianEventPeserta $p): array => ['p' => $p, 'qr' => $this->dokumen->qr(QrPeserta::url($p))])->values(),
+            'pakaiCbt' => $event->moda_utama->menerimaCbt(),
+        ]);
+    }
+
     /** RPP (umum/kejuruan) atau I'dad Tadris (kepesantrenan), sesuai jenisnya. */
     public function rencanaAjar(RencanaAjar $rencana): string
     {
@@ -148,7 +169,7 @@ final class DokumenAkademik
     /**
      * @param  array<string, mixed>  $data
      */
-    private function pdf(string $view, array $data, string $orientasi = 'portrait'): string
+    public function pdf(string $view, array $data, string $orientasi = 'portrait'): string
     {
         File::ensureDirectoryExists(storage_path('fonts'));
 

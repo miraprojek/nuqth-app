@@ -45,6 +45,14 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - Kemurnian rumpun hanya lewat `KonteksRombel::pastikanMurni()`. Periode lintas unit dicocokkan lewat **nama** (`Periode`), bukan `tahun_ajaran_id`.
 - Isi silabus dibaca lewat `PetaSilabus` (kelas intensif memakai pemetaan); jadwal santri lewat `JadwalGabungan`; stempel foto jurnal lewat `StempelFoto`.
 - Teks Arab panjang di PDF wajib dipecah `ArabPdf::tampil($teks, $maks)`; jangan biarkan DomPDF membungkusnya.
+
+## Event ujian & CBT (Tahap 12C-1, D-144…D-148)
+- `ujian_event_peserta` = peserta event (nomor, QR, kelayakan); `ujian_peserta` = **sesi** pengerjaan CBT. Jangan tertukar.
+- Mesin baru hanya untuk `ujian` ber-`bank_soal_id` (`app/Actions/Cbt`, `app/Support/Cbt`); ujian lama tetap di `app/Actions/Akademik/Ujian`.
+- `kunci_json` DILARANG sampai ke browser/Livewire peserta: kirim kode posisi lewat `UrutanBeku::keBrowser()`, terjemahkan dengan `dariBrowser()`.
+- Bentrok sesi lewat `BentrokSesi`; skor lewat `SkorCbt`; saran esai (kata kunci/AI) tidak pernah langsung menjadi skor.
+- Hapus sesi = arsip ke `ujian_sesi_arsip`. Ekspor Excel wajib lewat `SelAman`.
+
 ## Perintah
 - Test: php artisan test --parallel
 - Gaya: ./vendor/bin/pint && ./vendor/bin/phpstan analyse
