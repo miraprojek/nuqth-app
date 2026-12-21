@@ -9,7 +9,7 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 | **12A** | Portal Login Terpadu & Perbaikan Bug `FileUpload` | SELESAI (2026-12-21) |
 | **12B** (Revisi) | Sistem **Dua Rombel Murni Terintegrasi** + Modul Kurikulum | SELESAI (2026-12-21) |
 | **12C-1** | Fondasi Event Ujian & Kartu Peserta QR + Upgrade Sistem CBT | SELESAI (2026-12-21) |
-| **12C-2** | Ujian Tulis (Tahriri) & Ujian Lisan (Syafahi) | BELUM |
+| **12C-2** | Ujian Tulis (Tahriri) & Ujian Lisan (Syafahi) | SEDANG DIKERJAKAN |
 | **12D** | Rapor 2 Versi, KHS, Transkrip, Ijazah + Data Alumni & Tracer Study | BELUM |
 | **12E** | Analisis Kecerdasan Majemuk, IQ, EQ, dan SQ | BELUM |
 | **12F** | Koperasi Profesional | BELUM |
