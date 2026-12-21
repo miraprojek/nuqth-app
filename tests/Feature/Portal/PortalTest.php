@@ -39,12 +39,12 @@ function keluargaUji(int $jumlahAnak = 2, string $hp = '6281234500001'): array
 it('tamu diarahkan ke halaman masuk; masuk dengan email atau nomor HP; staf ditolak dengan pesan seragam', function () {
     $k = keluargaUji(1);
 
-    $this->get('/portal')->assertRedirect(route('portal.masuk'));
-    $this->get(route('portal.masuk'))->assertOk()->assertSee('nq-portal-kepala', false)->assertSee('Portal Santri')->assertDontSee('nq-portal-nav', false);
+    $this->get('/portal')->assertRedirect(route('filament.admin.auth.login'));
+    $this->get(route('portal.masuk'))->assertRedirect(route('filament.admin.auth.login'));
 
     $this->post(route('portal.masuk.kirim'), ['identitas' => '0812-3450-0001', 'password' => 'Sandi-Rahasia-123'])->assertRedirect(route('portal'));
     $this->assertAuthenticatedAs($k['user']);
-    $this->post(route('portal.keluar'))->assertRedirect(route('portal.masuk'));
+    $this->post(route('portal.keluar'))->assertRedirect(route('filament.admin.auth.login'));
     $this->assertGuest();
 
     // Tujuan /admin yang tersisa di sesi diabaikan; tujuan di dalam portal dihormati.
@@ -57,9 +57,9 @@ it('tamu diarahkan ke halaman masuk; masuk dengan email atau nomor HP; staf dito
 
     $staf = pengguna('bendahara', [], ['email' => 'staf@contoh.test', 'password' => 'Sandi-Rahasia-123']);
     $this->post(route('portal.masuk.kirim'), ['identitas' => 'staf@contoh.test', 'password' => 'Sandi-Rahasia-123'])
-        ->assertSessionHasErrors(['identitas' => 'Email/nomor HP atau sandi tidak cocok.']);
+        ->assertSessionHasErrors(['identitas' => 'Identitas atau kata sandi tidak cocok.']);
     $this->post(route('portal.masuk.kirim'), ['identitas' => $k['user']->email, 'password' => 'salah'])
-        ->assertSessionHasErrors(['identitas' => 'Email/nomor HP atau sandi tidak cocok.']);
+        ->assertSessionHasErrors(['identitas' => 'Identitas atau kata sandi tidak cocok.']);
     $this->assertGuest();
     expect($staf->can('portal.akses'))->toBeFalse();
 });

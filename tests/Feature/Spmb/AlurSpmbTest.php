@@ -252,7 +252,7 @@ it('alur lengkap: verifikasi, nilai, kelulusan sesuai kuota, daftar ulang menjad
 
     // Tautan sandi sekali pakai.
     $this->get('/sandi/atur/'.$token)->assertOk()->assertSee('Sandi baru');
-    $this->post('/sandi/atur/'.$token, ['password' => 'Sandi-Baru-2027', 'password_confirmation' => 'Sandi-Baru-2027'])->assertRedirect(route('portal'));
+    $this->post('/sandi/atur/'.$token, ['password' => 'Sandi-Baru-2027', 'password_confirmation' => 'Sandi-Baru-2027'])->assertRedirect(route('filament.admin.auth.login'));
     $pemilik = TautanSandi::query()->whereNotNull('dipakai_pada')->sole()->user;
     expect(Hash::check('Sandi-Baru-2027', $pemilik->password))->toBeTrue();
     $this->get('/sandi/atur/'.$token)->assertOk()->assertSee('Tautan tidak berlaku');
