@@ -161,7 +161,7 @@ final class SpmbPublik extends Controller
     {
         $this->runner->run(app(AturSandiDariTautan::class), Actor::publik(), [...$request->only(['password', 'password_confirmation']), 'token' => $token]);
 
-        return redirect()->route('portal')->with('pesan', 'Sandi berhasil diatur. Silakan masuk.');
+        return redirect()->route('filament.admin.auth.login')->with('pesan', 'Sandi berhasil diatur. Silakan masuk.');
     }
 
     /** Unduh berkas pendaftar untuk panitia: URL bertanda tangan sementara + login + izin SPMB. */

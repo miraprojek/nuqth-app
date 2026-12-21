@@ -11,6 +11,7 @@
 @import '@fontsource-variable/jetbrains-mono/wght.css';
 @import '@fontsource/amiri/arabic-400.css';
 @import '@fontsource/amiri/arabic-700.css';
+@import '@fontsource/gilda-display/latin-400.css';
 @import './kehadiran.css';
 @import './akademik.css';
 @import './pembinaan.css';
@@ -20,6 +21,8 @@
 @import './subhalaman.css';
 @import './operasional.css';
 @import './agent.css';
+@import './masuk.css';
+@import '../../keamanan.css';
 @import '../../tur.css';
 
 @source '../../../../app/Filament/**/*';

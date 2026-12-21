@@ -21,14 +21,14 @@ final class AksesPortal
         $user = $request->user();
 
         if (! $user instanceof User) {
-            return redirect()->guest(route('portal.masuk'));
+            return redirect()->guest(route('filament.admin.auth.login'));
         }
 
         if (! $user->isActive()) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
 
-            return redirect()->route('portal.masuk')->withErrors(['login' => 'Akun tidak aktif. Hubungi admin pondok.']);
+            return redirect()->route('filament.admin.auth.login')->with('galat_masuk', 'Akun tidak aktif. Hubungi admin pondok.');
         }
 
         if (! $user->can('portal.akses')) {

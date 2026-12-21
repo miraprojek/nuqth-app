@@ -110,11 +110,9 @@ it('halaman operasional kustom memakai kelas bento tanpa HEX inline', function (
 })->with(['jadwal-kelas', 'kenaikan-kelas', 'pusat-impor-laporan']);
 
 it('portal memakai kerangka header gelap melengkung, dan kapsul portal hanya tampil bila diberi item', function () {
-    $this->get('/portal')->assertRedirect(route('portal.masuk'));
-    $this->get('/portal/masuk')->assertOk()
-        ->assertSee('nq-portal-kepala', false)
-        ->assertSee('Portal Santri')
-        ->assertDontSee('nq-portal-nav', false);
+    // Sejak Tahap 12A (D-132) tamu portal masuk lewat halaman tunggal /admin/login.
+    $this->get('/portal')->assertRedirect(route('filament.admin.auth.login'));
+    $this->get('/portal/masuk')->assertRedirect(route('filament.admin.auth.login'));
 
     $kosong = Blade::render('<x-nq.portal-navbawah :item="[]" />');
     $isi = Blade::render('<x-nq.portal-navbawah :item="$i" />', ['i' => [

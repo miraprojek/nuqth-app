@@ -18,3 +18,6 @@ if (document.getElementById('nq-tur-data')) {
 if (document.querySelector('[data-nq-bantuan]') || document.querySelector('[data-nq-tutor]')) {
     import('./portal-ai.js').then(({ pasangPortalAi }) => pasangPortalAi()).catch(() => {});
 }
+
+// Sidik jari / wajah (Tahap 12A): modul WebAuthn dimuat hanya saat dipakai (Keamanan Akun portal).
+window.nqPasskey = (aksi, opsi) => import('./auth/passkey.js').then((m) => m[aksi](opsi));

@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\MasukTerpadu;
 use App\Filament\Pages\Auth\Profil;
 use App\Filament\Pages\PengaturanPondok;
 use App\Filament\Pages\Ringkasan;
@@ -53,7 +54,8 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            // Halaman masuk tunggal untuk semua peran (Tahap 12A, D-132).
+            ->login(MasukTerpadu::class)
             ->databaseNotifications()
             ->profile(Profil::class, isSimple: false)
             // Verifikasi dua langkah TOTP (SPEC §3, §14; D-017). "Wajib" diterapkan per peran oleh WajibkanDuaLangkah.

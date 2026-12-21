@@ -94,6 +94,7 @@ final class UbahPengaturan extends Action
             'values.istilah.*' => ['required', 'string', 'max:50'],
             'values.pondok.nama' => ['sometimes', 'required', 'string', 'max:150'],
             'values.pondok.email' => ['nullable', 'email', 'max:150'],
+            'values.pondok.nama_arab' => ['nullable', 'string', 'max:200'],
             'values.pondok.telepon' => ['nullable', 'string', 'regex:/^(62\d{8,13})?$/'],
             'values.pondok.status' => ['nullable', Rule::enum(StatusPondok::class)],
             'values.pondok.kode_surat' => ['nullable', 'string', 'max:30'],

@@ -94,6 +94,11 @@ class PengaturanPondok extends Page
                             ->schema([
                                 TextInput::make('pondok.nama')->label('Nama pondok')->required()->maxLength(150),
                                 TextInput::make('pondok.tagline')->label('Tagline')->maxLength(500),
+                                TextInput::make('pondok.nama_arab')
+                                    ->label('Nama pondok (Arab)')
+                                    ->helperText('Tampil di halaman masuk, mis. "معهد التربية والدعوة الإسلامية".')
+                                    ->extraInputAttributes(['dir' => 'rtl', 'lang' => 'ar', 'class' => 'nq-arab'])
+                                    ->maxLength(200),
                                 Select::make('pondok.status')->label('Status')->options(StatusPondok::class)->required(),
                                 self::unggahGambar('pondok.logo', 'Logo pondok')
                                     ->helperText('PNG/JPG/SVG persegi, maks. 1 MB. Dipakai di kop, kartu, dan panel.'),
@@ -298,6 +303,7 @@ class PengaturanPondok extends Page
         return FileUpload::make($nama)
             ->label($label)
             ->image()
+            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'])
             ->maxSize(1024)
             ->disk('public')
             ->directory(self::FOLDER_UNGGAHAN)

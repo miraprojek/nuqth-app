@@ -112,6 +112,7 @@ return [
     'settings' => [
         'pondok.nama' => 'Pondok Pesantren',
         'pondok.tagline' => '',
+        'pondok.nama_arab' => '',
         'pondok.alamat' => '',
         'pondok.telepon' => '',
         'pondok.email' => '',

@@ -34,6 +34,11 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - Pemandu AI: konteks dari `App\Support\Pemandu\PetaFitur` (hanya halaman yang `canAccess()`); tombol hanya dari kunci `[AKSI:buka|tur:<kunci>]` yang ada di peta pengguna. Slide-over Panduan (tab Panduan · Tanya Pemandu AI · Tur) dirender di semua halaman panel.
 - AI Tutor: `TanyaTutor` (santri pemilik akun saja), teks Arab jawaban lewat `TeksArab::segmen()` + `portal.tutor-teks`; pengawasan riwayat via `AksesTutor` + `BukaRiwayatTutor` (diaudit).
 
+## Masuk terpadu (Tahap 12A, D-132…D-134)
+- Satu halaman masuk `/admin/login` (`App\Filament\Pages\Auth\MasukTerpadu`) untuk staf, santri, dan wali; identitas Email/NISN/NIP(NIY/NUPTK)/No. HP lewat `App\Support\Auth\PenentuIdentitas`. GET `/portal/masuk` hanya pengalihan.
+- Jalur masuk baru (kode email, Google, passkey, dst.) WAJIB berakhir di `GerbangMasuk::lanjutkan()` — akun ber-TOTP selalu ditantang kode aplikasi; jangan pernah memanggil `Auth::login` langsung untuk akun itu.
+- Pesan gagal masuk/kirim kode/lupa sandi selalu generik (jangan bocorkan keberadaan akun); kode & tautan tidak pernah disimpan polos atau dikirim lewat outbox.
+- URL disk `public` root-relatif (`/storage`); jangan kembalikan ke `APP_URL` (pratinjau FileUpload macet lintas origin).
 ## Perintah
 - Test: php artisan test --parallel
 - Gaya: ./vendor/bin/pint && ./vendor/bin/phpstan analyse

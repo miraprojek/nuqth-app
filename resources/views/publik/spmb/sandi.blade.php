@@ -1,16 +1,16 @@
 @extends('layouts.publik')
 
-@section('title', 'Atur Sandi Portal')
+@section('title', 'Atur Sandi Akun')
 
 @section('content')
     <div class="nq-halaman nq-wadah" style="max-width: 560px">
         <header class="nq-halaman-kepala">
-            <span class="nq-label-atas">Portal {{ istilah('santri') }} &amp; {{ istilah('wali') }}</span>
+            <span class="nq-label-atas">Akun {{ pengaturan('pondok.nama', config('app.name')) }}</span>
             <h1 class="nq-judul-editorial">Atur sandi akun</h1>
         </header>
 
         @if (! $berlaku)
-            <p class="nq-pesan nq-pesan--galat" role="alert">Tautan tidak berlaku, sudah kedaluwarsa, atau sudah dipakai. Minta tautan baru ke panitia/admin pondok.</p>
+            <p class="nq-pesan nq-pesan--galat" role="alert">Tautan tidak berlaku, sudah kedaluwarsa, atau sudah dipakai. Minta tautan baru lewat <a href="{{ route('filament.admin.auth.login') }}">Lupa kata sandi?</a> di halaman masuk, atau hubungi admin pondok.</p>
         @else
             <form method="post" action="{{ route('sandi.atur.kirim', $token) }}" class="nq-kartu-form" novalidate>
                 @csrf
