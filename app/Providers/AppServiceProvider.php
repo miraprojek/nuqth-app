@@ -5,7 +5,10 @@ namespace App\Providers;
 use App\Agent\Actor;
 use App\Agent\AntreanAgent;
 use App\Agent\ApprovalQueue;
+use App\Agent\AuditLogger;
+use App\Agent\Channel;
 use App\Checkers\PenandaKerja;
+use App\Http\Responses\LoginResponse;
 use App\Models\PerangkatAbsen;
 use App\Models\TokenApi;
 use App\Models\User;
@@ -13,8 +16,10 @@ use App\Policies\RolePolicy;
 use App\Support\FeatureFlags;
 use App\Support\PengalihSesi;
 use App\Support\Settings;
+use Filament\Auth\Http\Responses\Contracts\LoginResponse as KontrakLoginResponse;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -42,6 +47,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Antrean persetujuan R2 untuk AI agent (Fase 12, D-127).
         $this->app->bind(ApprovalQueue::class, AntreanAgent::class);
+
+        // Login terpadu (Tahap 12A, D-132): staf → panel, santri/wali → portal.
+        $this->app->bind(KontrakLoginResponse::class, LoginResponse::class);
     }
 
     /**
@@ -80,11 +88,27 @@ class AppServiceProvider extends ServiceProvider
             if ($event->user instanceof User && ! PengalihSesi::sedangAktif()) {
                 // Telemetri login, bukan perubahan bisnis: tidak lewat Action/audit.
                 $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
+                self::auditMasuk('akun.masuk', 'Masuk', $event->user->id, ['ingat' => $event->remember ?: null]);
             }
+        });
+
+        // Percobaan masuk gagal (Tahap 12A): tanpa identitas/sandi mentah; akun hanya bila sandi cocok tetapi ditolak.
+        Event::listen(Failed::class, function (Failed $event): void {
+            self::auditMasuk('akun.masuk_gagal', 'Percobaan masuk gagal', $event->user instanceof User ? $event->user->id : null);
         });
 
         // Pemberitahuan ditandai dibaca/dihapus dari lonceng panel (bukan lewat Action) → lupakan penanda kerjanya.
         DatabaseNotification::updated(fn () => app(PenandaKerja::class)->lupakan('pemberitahuan'));
         DatabaseNotification::deleted(fn () => app(PenandaKerja::class)->lupakan('pemberitahuan'));
+    }
+
+    /** @param  array<string, mixed>  $meta */
+    private static function auditMasuk(string $aksi, string $judul, ?int $userId, array $meta = []): void
+    {
+        $request = request();
+        $actor = new Actor(userId: $userId, channel: Channel::Web, ip: $request->ip(), userAgent: $request->userAgent());
+        $via = $request->attributes->get('nq_masuk_via') ?? ($request->routeIs('portal.masuk.kirim') ? 'sandi_portal' : 'sandi');
+
+        app(AuditLogger::class)->catatAkses($aksi, $judul, $actor, ['via' => $via, ...$meta]);
     }
 }

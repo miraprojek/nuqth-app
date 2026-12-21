@@ -22,6 +22,8 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\LaravelPasskeys\Models\Concerns\HasPasskeys;
+use Spatie\LaravelPasskeys\Models\Concerns\InteractsWithPasskeys;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -31,6 +33,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $name
  * @property string $email
  * @property string|null $phone
+ * @property string|null $google_id
+ * @property string|null $google_email
  * @property string $status
  * @property bool $wajib_ganti_sandi
  * @property Carbon|null $last_login_at
@@ -39,11 +43,11 @@ use Spatie\Permission\Traits\HasRoles;
  * @property-read Pegawai|null $pegawai
  */
 #[Fillable(['name', 'email', 'phone', 'password', 'status', 'wajib_ganti_sandi', 'locale'])]
-#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery
+#[Hidden(['password', 'remember_token', 'google_id'])]
+class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasPasskeys
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, HasPembuat, HasRoles, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFactory, HasPembuat, HasRoles, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery, InteractsWithPasskeys, Notifiable, SoftDeletes;
 
     public const STATUS_AKTIF = 'aktif';
 

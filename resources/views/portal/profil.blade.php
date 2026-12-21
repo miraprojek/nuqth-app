@@ -32,6 +32,8 @@
         </section>
     @endcan
 
+    @include('akun.keamanan', ['user' => $konteks->user])
+
     @if ($kunciTur = \App\Support\Tur\RegistriTur::utama($konteks->user, 'portal'))
         <section class="nq-portal-kartu" aria-labelledby="judul-bantuan-profil">
             <h2 id="judul-bantuan-profil" class="nq-p-judul">Bantuan</h2>

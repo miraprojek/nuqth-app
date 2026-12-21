@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Ai\AiTutorPortal;
 use App\Http\Controllers\Ai\PemanduDanTur;
+use App\Http\Controllers\Auth\KeamananAkun;
+use App\Http\Controllers\Auth\MasukGoogle;
+use App\Http\Controllers\Auth\MasukPasskey;
 use App\Http\Controllers\DokumentasiApiController;
 use App\Http\Controllers\HalamanAman;
 use App\Http\Controllers\KembaliDariMasukSebagai;
@@ -44,6 +47,20 @@ Route::post('/daftar/status/keluar', [SpmbPublik::class, 'keluarStatus'])->name(
 Route::get('/sandi/atur/{token}', [SpmbPublik::class, 'sandi'])->name('sandi.atur');
 Route::post('/sandi/atur/{token}', [SpmbPublik::class, 'aturSandi'])->middleware('throttle:6,10')->name('sandi.atur.kirim');
 Route::get('/spmb/berkas/{dokumen}', [SpmbPublik::class, 'berkas'])->middleware('signed')->name('spmb.berkas');
+
+// Login terpadu (Tahap 12A, D-132/D-133): halaman tunggal /admin/login. Jalur Google & sidik jari/wajah berakhir di
+// GerbangMasuk (akun ber-TOTP tetap diminta kode aplikasi).
+Route::get('/masuk/google', [MasukGoogle::class, 'arahkan'])->middleware('throttle:10,1')->name('masuk.google');
+Route::get('/masuk/google/kembali', [MasukGoogle::class, 'kembali'])->middleware('throttle:10,1')->name('masuk.google.kembali');
+Route::post('/masuk/passkey/opsi', [MasukPasskey::class, 'opsi'])->middleware('throttle:20,1')->name('masuk.passkey.opsi');
+Route::post('/masuk/passkey', [MasukPasskey::class, 'masuk'])->middleware('throttle:10,1')->name('masuk.passkey');
+Route::middleware('auth')->prefix('akun/keamanan')->name('akun.keamanan.')->group(function (): void {
+    Route::get('/google', [MasukGoogle::class, 'tautkan'])->middleware('throttle:6,1')->name('google');
+    Route::post('/google/lepas', [KeamananAkun::class, 'lepasGoogle'])->middleware('throttle:6,1')->name('google.lepas');
+    Route::post('/passkey/opsi', [KeamananAkun::class, 'opsiPasskey'])->middleware('throttle:10,1')->name('passkey.opsi');
+    Route::post('/passkey', [KeamananAkun::class, 'simpanPasskey'])->middleware('throttle:10,1')->name('passkey.simpan');
+    Route::delete('/passkey/{passkey}', [KeamananAkun::class, 'hapusPasskey'])->whereNumber('passkey')->middleware('throttle:10,1')->name('passkey.hapus');
+});
 
 // Portal santri & wali (SPEC §2 prinsip 5, Fase 10, D-118): login email/HP + sandi, isolasi lewat KonteksPortal.
 Route::get('/portal/masuk', [MasukPortal::class, 'formulir'])->name('portal.masuk');
