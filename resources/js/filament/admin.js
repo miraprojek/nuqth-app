@@ -209,3 +209,6 @@ window.nqBukaCari = () => {
 window.nqBukaNotifikasi = () => {
     window.dispatchEvent(new CustomEvent('open-modal', { detail: { id: 'database-notifications' } }));
 };
+
+// Sidik jari / wajah (Tahap 12A, D-133): modul WebAuthn dimuat hanya saat tombol dipakai.
+window.nqPasskey = (aksi, opsi) => import('../auth/passkey.js').then((m) => m[aksi](opsi));

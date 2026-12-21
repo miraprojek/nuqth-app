@@ -1,0 +1,382 @@
+/*
+ * Halaman masuk terpadu (Tahap 12A, D-132; SPEC v1.3 §15A). Zona Showcase: hero gelap --nq-sc-* + kartu putih.
+ * HP (< 1024 px): hero di atas, kartu radius 26 px menumpuk hero. Desktop: dua kolom (hero kiri, kanvas kanan).
+ * Kontras: teks di hero gelap = putih/--nq-sc-ink/--nuqth-gold-warm (≥ 8:1); tidak ada teks putih di atas Kuningan.
+ */
+
+.nq-masuk {
+    min-height: 100dvh;
+    background: var(--nq-sc-bg);
+    color: var(--nuqth-ink);
+    font-family: var(--nuqth-font-sans);
+    overflow-x: clip;
+}
+
+/* ---------- Hero ---------- */
+.nq-masuk-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    min-height: clamp(19rem, 46dvh, 26rem);
+    padding: 2.5rem 1.5rem 4.75rem;
+    overflow: hidden;
+    color: #FFFFFF;
+    text-align: center;
+}
+
+.nq-masuk-hero__foto {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.nq-masuk-hero__lapis {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+        radial-gradient(120% 80% at 50% 0%, rgb(11 93 75 / 0.55), transparent 70%),
+        linear-gradient(180deg, rgb(7 18 15 / 0.62) 0%, rgb(7 18 15 / 0.86) 62%, var(--nq-sc-bg) 100%);
+}
+
+.nq-masuk-hero__pola {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    color: var(--nuqth-gold-warm);
+    opacity: 0.09;
+}
+
+.nq-masuk-hero__isi {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    max-width: 26rem;
+}
+
+.nq-masuk-logo {
+    display: grid;
+    place-items: center;
+    width: 5.25rem;
+    height: 5.25rem;
+    margin-bottom: 0.6rem;
+    border-radius: 9999px;
+    background: var(--nuqth-surface);
+    border: 2px solid var(--nuqth-gold-warm);
+    box-shadow: 0 0 0 5px rgb(227 195 106 / 0.18), 0 10px 30px rgb(0 0 0 / 0.35);
+    overflow: hidden;
+}
+
+.nq-masuk-logo img { width: 100%; height: 100%; object-fit: contain; padding: 0.55rem; }
+.nq-masuk-logo span { font-family: var(--nq-font-editorial); font-size: 2.1rem; color: var(--nuqth-primary); }
+
+.nq-masuk-hero__nama {
+    font-family: var(--nq-font-editorial);
+    font-size: clamp(1.45rem, 5.4vw, 1.9rem);
+    line-height: 1.2;
+    color: #FFFFFF;
+    text-wrap: balance;
+}
+
+.nq-masuk-hero__arab {
+    color: var(--nuqth-gold-warm);
+    font-size: 1.35rem;
+    line-height: 1.7;
+}
+
+.nq-masuk-hero__sub {
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+    color: var(--nq-sc-ink);
+    opacity: 0.9;
+    text-wrap: balance;
+}
+
+/* ---------- Sisi kartu ---------- */
+.nq-masuk-sisi {
+    position: relative;
+    padding: 0 1rem 1.5rem;
+    margin-top: -3.5rem;
+}
+
+.nq-masuk-kartu {
+    position: relative;
+    max-width: 28rem;
+    margin-inline: auto;
+    padding: 1.9rem 1.35rem 1.4rem;
+    border-radius: 26px;
+    background: var(--nuqth-surface);
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+    overflow: hidden;
+    animation: nq-masuk var(--nq-dur-3) var(--nq-ease) both;
+}
+
+.nq-masuk-kartu::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: linear-gradient(90deg, var(--nuqth-gold) 0%, var(--nuqth-gold-warm) 35%, var(--nuqth-primary) 100%);
+}
+
+.nq-masuk-basmalah {
+    text-align: center;
+    color: var(--nuqth-primary);
+    font-size: 1.35rem;
+}
+
+.nq-masuk-judul {
+    margin-top: 0.15rem;
+    text-align: center;
+    font-family: var(--nq-font-editorial);
+    font-size: 1.85rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--nuqth-ink);
+}
+
+.nq-masuk-sub {
+    margin-top: 0.3rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--nuqth-ink-muted);
+}
+
+.nq-masuk-pesan {
+    margin-top: 1rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 12px;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    background: var(--nuqth-primary-soft);
+    color: var(--nuqth-primary);
+}
+
+.nq-masuk-pesan--galat { background: var(--status-danger-bg); color: var(--status-danger-ink); }
+
+.nq-masuk-form { display: grid; gap: 0.9rem; margin-top: 1.25rem; }
+
+.nq-masuk-medan { display: grid; gap: 0.4rem; }
+
+.nq-masuk-medan label { font-size: 0.85rem; font-weight: 600; color: var(--nuqth-ink); }
+
+.nq-masuk-medan input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--nuqth-border-strong);
+    border-radius: 14px;
+    background: var(--nuqth-surface);
+    color: var(--nuqth-ink);
+    font-size: 1rem; /* ≥ 16 px: Safari HP tidak memperbesar */
+    transition: border-color var(--nq-dur-1) var(--nq-ease), box-shadow var(--nq-dur-1) var(--nq-ease);
+}
+
+.nq-masuk-medan input::placeholder { color: var(--nuqth-ink-muted); opacity: 0.75; }
+
+.nq-masuk-medan input:focus {
+    outline: none;
+    border-color: var(--nuqth-primary);
+    box-shadow: 0 0 0 3px rgb(31 143 117 / 0.22);
+}
+
+.nq-masuk-medan input[aria-invalid='true'] { border-color: var(--status-danger); }
+
+.nq-masuk-sandi { position: relative; }
+.nq-masuk-sandi input { padding-right: 7.25rem; }
+
+.nq-masuk-lihat {
+    position: absolute;
+    top: 50%;
+    right: 0.4rem;
+    transform: translateY(-50%);
+    min-height: 2.25rem;
+    padding: 0 0.75rem;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--nuqth-primary);
+    background: var(--nuqth-primary-soft);
+}
+
+.nq-masuk-galat { font-size: 0.82rem; color: var(--status-danger-ink); }
+
+.nq-masuk-baris { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+.nq-masuk-baris--kanan { justify-content: flex-end; margin-top: -0.35rem; }
+
+.nq-masuk-tautan,
+.nq-masuk-kaki-kartu a,
+.nq-masuk-kaki a {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--nuqth-primary);
+    text-underline-offset: 3px;
+}
+
+.nq-masuk-tautan:hover,
+.nq-masuk-kaki-kartu a:hover { text-decoration: underline; }
+
+.nq-masuk-tombol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 3.25rem;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--nuqth-primary) 0%, var(--nuqth-primary-hover) 100%);
+    color: #FFFFFF; /* 7,8:1 di Zamrud */
+    font-size: 1rem;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgb(11 93 75 / 0.28);
+    transition: transform var(--nq-dur-1) var(--nq-ease-press), box-shadow var(--nq-dur-2) var(--nq-ease), opacity var(--nq-dur-1);
+}
+
+.nq-masuk-tombol:hover { box-shadow: 0 10px 26px rgb(11 93 75 / 0.36); }
+.nq-masuk-tombol:active { transform: scale(0.985); }
+.nq-masuk-tombol:disabled { opacity: 0.7; cursor: progress; }
+
+.nq-masuk-alternatif { display: grid; gap: 0.7rem; margin-top: 0.9rem; }
+
+.nq-masuk-tombol-garis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0 1rem;
+    border: 1px solid var(--nuqth-border-strong);
+    border-radius: 14px;
+    background: var(--nuqth-surface);
+    color: var(--nuqth-ink);
+    font-size: 0.94rem;
+    font-weight: 600;
+    transition: border-color var(--nq-dur-1) var(--nq-ease), background-color var(--nq-dur-1) var(--nq-ease);
+}
+
+.nq-masuk-tombol-garis:hover { border-color: var(--nuqth-primary); background: var(--nuqth-surface-2); }
+.nq-masuk-tombol-garis:disabled { opacity: 0.7; cursor: progress; }
+.nq-masuk-tombol-garis svg { width: 1.25rem; height: 1.25rem; flex: none; color: var(--nuqth-primary); }
+
+.nq-masuk-tombol:focus-visible,
+.nq-masuk-tombol-garis:focus-visible,
+.nq-masuk-tautan:focus-visible,
+.nq-masuk-lihat:focus-visible,
+.nq-masuk-kembali:focus-visible,
+.nq-masuk a:focus-visible { outline: none; box-shadow: var(--nq-fokus); border-radius: 10px; }
+
+.nq-masuk-atau {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--nuqth-ink-muted);
+}
+
+.nq-masuk-atau::before,
+.nq-masuk-atau::after { content: ''; flex: 1; height: 1px; background: var(--nuqth-border); }
+
+.nq-masuk-petunjuk {
+    font-size: 0.78rem;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--nuqth-ink-muted);
+}
+
+.nq-masuk-kembali {
+    justify-self: center;
+    margin-top: 0.85rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--nuqth-ink-muted);
+}
+
+.nq-masuk-kartu > .nq-masuk-kembali { display: block; width: 100%; text-align: center; }
+
+.nq-masuk-kaki-kartu {
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--nuqth-border);
+    font-size: 0.86rem;
+    color: var(--nuqth-ink-muted);
+}
+
+.nq-masuk-kaki {
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+    margin-top: 1.25rem;
+    font-size: 0.8rem;
+    text-align: center;
+    color: var(--nq-sc-muted);
+}
+
+.nq-masuk-kaki a { color: var(--nq-sc-ink); font-size: 0.8rem; }
+
+/* Tantangan TOTP bawaan Filament di dalam kartu. */
+.nq-masuk-form .fi-sc { gap: 0.9rem; }
+
+/* ---------- Desktop: dua kolom ---------- */
+@media (min-width: 1024px) {
+    .nq-masuk {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        background: var(--nuqth-canvas);
+    }
+
+    .nq-masuk-hero {
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+        min-height: 36rem;
+        padding: 3rem;
+        border-radius: 0 32px 32px 0;
+    }
+
+    .nq-masuk-hero__lapis {
+        background:
+            radial-gradient(90% 70% at 30% 20%, rgb(11 93 75 / 0.55), transparent 70%),
+            linear-gradient(180deg, rgb(7 18 15 / 0.5) 0%, rgb(7 18 15 / 0.88) 100%);
+    }
+
+    .nq-masuk-logo { width: 6.5rem; height: 6.5rem; }
+    .nq-masuk-hero__nama { font-size: 2.4rem; }
+    .nq-masuk-hero__arab { font-size: 1.6rem; }
+    .nq-masuk-hero__sub { font-size: 1rem; }
+
+    .nq-masuk-sisi {
+        display: grid;
+        align-content: center;
+        min-height: 100dvh;
+        margin-top: 0;
+        padding: 2.5rem 2rem;
+    }
+
+    .nq-masuk-kartu {
+        width: 100%;
+        padding: 2.25rem 2rem 1.6rem;
+        box-shadow: 0 1px 2px rgb(22 26 25 / 0.06), 0 18px 48px rgb(22 26 25 / 0.1);
+    }
+
+    .nq-masuk-kaki { color: var(--nuqth-ink-muted); }
+    .nq-masuk-kaki a { color: var(--nuqth-primary); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nq-masuk-kartu { animation: none; }
+    .nq-masuk-tombol,
+    .nq-masuk-tombol-garis,
+    .nq-masuk-medan input { transition: none; }
+}
+
+[x-cloak] { display: none !important; }
