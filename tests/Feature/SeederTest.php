@@ -14,6 +14,7 @@ use App\Models\AiTutorSesi;
 use App\Models\Akun;
 use App\Models\AuditLog;
 use App\Models\Berita;
+use App\Models\BidangStudi;
 use App\Models\BuktiTransfer;
 use App\Models\CutiJenis;
 use App\Models\FaceEmbedding;
@@ -23,6 +24,7 @@ use App\Models\GaleriFoto;
 use App\Models\GaleriPondok;
 use App\Models\Halaqah;
 use App\Models\Jadwal;
+use App\Models\JurnalMengajar;
 use App\Models\KalenderEvent;
 use App\Models\KamarPenghuni;
 use App\Models\KartuRfid;
@@ -30,6 +32,7 @@ use App\Models\KedatanganSantri;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
 use App\Models\LaporanPerundungan;
+use App\Models\Mapel;
 use App\Models\Nilai;
 use App\Models\Pegawai;
 use App\Models\Pembayaran;
@@ -40,6 +43,7 @@ use App\Models\Persetujuan;
 use App\Models\PersetujuanData;
 use App\Models\Rapor;
 use App\Models\Remedial;
+use App\Models\RencanaAjar;
 use App\Models\Santri;
 use App\Models\SetoranHafalan;
 use App\Models\Setting;
@@ -61,6 +65,7 @@ use App\Models\Wali;
 use App\Models\Yayasan;
 use App\Support\Peran;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\KurikulumTmiSeeder;
 use Database\Seeders\ProductionSeeder;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
@@ -120,18 +125,30 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
         ->and(User::role('super_admin')->count())->toBe(1);
 
     // Fase 2: data master demo.
-    expect(Kelas::query()->count())->toBe(18)
-        ->and(Santri::query()->count())->toBe(541) // 540 + 1 pendaftar SPMB yang sudah daftar ulang (Fase 10)
-        ->and(Wali::query()->count())->toBe(702) // + wali pendaftar SPMB + wali demo portal
+    expect(Kelas::query()->count())->toBe(26) // 18 + 8 rombel dua jalur (Tahap 12B)
+        ->and(Santri::query()->count())->toBe(577) // 540 + 1 pendaftar SPMB yang sudah daftar ulang (Fase 10) + 36 santri dua rombel (Tahap 12B)
+        ->and(Wali::query()->count())->toBe(738) // + wali pendaftar SPMB + wali demo portal + 36 wali santri dua rombel
         ->and(Pegawai::query()->where('jenis', 'ustadz')->count())->toBe(46) // 45 + akun musyrif@ (Fase 5)
-        ->and(KelasSantri::query()->where('status', 'aktif')->count())->toBe(540) // santri hasil SPMB belum ditempatkan kelas
+        ->and(KelasSantri::query()->where('status', 'aktif')->count())->toBe(614) // 540 + 36 santri baru + 38 rombel kedua; santri hasil SPMB belum ditempatkan
         ->and(Jadwal::query()->count())->toBeGreaterThan(0)
         ->and(Wali::query()->has('santri', '>', 1)->count())->toBeGreaterThan(0)
         ->and(Pegawai::query()->whereHas('user', fn ($query) => $query->where('email', 'wali-kelas@nuqth.test'))->sole()->kelasPerwalian()->exists())->toBeTrue();
 
+    // Tahap 12B: rombel murni dua jalur, X TKJ 1 dihuni santri 4 TMI A (10), 1 Int A (8), dan siswa formal murni (6).
+    $isi = ['X TKJ 1' => 24, 'XI TKJ 1' => 6, 'XII TKJ 1' => 6, '7C' => 8, '4 TMI A' => 10, '1 Int A' => 8, '3 Int A' => 6, '6 Int A' => 6];
+
     foreach (Kelas::query()->get() as $kelas) {
-        expect($kelas->jumlahAnggotaAktif())->toBe(30);
+        expect($kelas->jumlahAnggotaAktif())->toBe($isi[$kelas->nama] ?? 30);
     }
+
+    $tmi = Unit::query()->where('kode', 'TMI')->sole();
+    expect(BidangStudi::query()->where('kode', 'like', 'TMI-%')->count())->toBe(8)
+        ->and(Mapel::query()->withoutGlobalScopes()->where('unit_id', $tmi->id)->whereIn('kode', KurikulumTmiSeeder::KODE)->count())->toBe(29)
+        ->and(Mapel::query()->withoutGlobalScopes()->where('unit_id', $tmi->id)->where('kode', 'DCT')->sole()->bobot_sks)->toBe(0)
+        ->and(RencanaAjar::query()->withoutGlobalScopes()->distinct()->count('status'))->toBe(4)
+        ->and(JurnalMengajar::query()->withoutGlobalScopes()->whereNotNull('foto')->count())->toBe(8)
+        ->and(Jadwal::query()->withoutGlobalScopes()->whereHas('mapelKelas', fn ($q) => $q->withoutGlobalScopes()->whereHas('mapel', fn ($m) => $m->withoutGlobalScopes()->where('rumpun', 'kepesantrenan_tmi')))
+            ->whereIn('kelas_id', Kelas::query()->where('tipe_rombel', 'formal')->select('id'))->count())->toBe(0);
 
     // Fase 3B: wajah, lokasi, perangkat (tetap sekali walau seeder dijalankan dua kali).
     expect(PerangkatAbsen::query()->withoutGlobalScopes()->count())->toBe(2)

@@ -1,7 +1,10 @@
 <?php
 
+use App\Enums\ProfilJam;
 use App\Enums\RumpunMapel;
 use App\Filament\Pages\JadwalKelas;
+use App\Filament\Resources\Jadwal\JadwalResource;
+use App\Models\Jadwal;
 use App\Models\KelasSantri;
 use App\Models\User;
 use App\Queries\Akademik\JadwalGabungan;
@@ -59,6 +62,18 @@ it('halaman jadwal admin menampilkan linimasa menurut segmen', function () {
         ->assertSee('An-Nahwu')->assertDontSee('Matematika')
         ->set('santri', $d['santri']->id)
         ->assertSee('An-Nahwu');
+});
+
+it('kisi & formulir jadwal memuat jam profil lain yang dipakai rombel', function () {
+    $d = jadwalUji();
+    $malam = jamUji($d['tmi'], 1, '19:30', '20:10', ProfilJam::Malam);
+    $mk = $d['biasa']->mapelKelas()->firstOrFail();
+    Jadwal::query()->create(['kelas_id' => $d['biasa']->id, 'mapel_kelas_id' => $mk->id, 'hari' => 3, 'jam_pelajaran_id' => $malam->id]);
+    masukSebagai(admin());
+
+    // Rombel berprofil pagi, tetapi pelajaran malamnya tidak boleh tersembunyi.
+    Livewire::test(JadwalKelas::class, ['kelas' => $d['biasa']->id])->set('kelas', $d['biasa']->id)->assertSee('19.30');
+    expect(array_key_last(JadwalResource::pilihanJam($d['biasa']->id)))->toBe($malam->id);
 });
 
 it('portal santri menampilkan jadwal gabungan, filter jalur, dan dua identitas rombel', function () {

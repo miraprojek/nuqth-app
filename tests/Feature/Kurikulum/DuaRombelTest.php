@@ -50,6 +50,15 @@ it('memindahkan rombel hanya pada jalur yang sama dan basis data menolak dua rom
     ]))->toThrow(UniqueConstraintViolationException::class);
 });
 
+it('jumlah santri kelas di REST API menghitung anggota rombel kedua', function () {
+    ['tmi' => $tmi, 'biasa' => $biasa, 'formal' => $formal] = duaJalurUji();
+    $s = santriUji($tmi, $biasa);
+    jalankan(TempatkanSantri::class, admin(), ['kelas_id' => $formal->id, 'santri_ids' => [$s->id]]);
+
+    $data = collect($this->withToken(tokenUji(admin()))->getJson('/api/v1/kelas')->assertOk()->json('data'))->pluck('jumlah_santri', 'id');
+    expect($data[$formal->id])->toBe(1)->and($data[$biasa->id])->toBe(1);
+});
+
 it('menolak santri unit formal lain masuk rombel formal di luar unitnya', function () {
     ['formal' => $formal] = duaJalurUji();
     $siswaSmp = santriUji(unit('SMP', 'smp'));

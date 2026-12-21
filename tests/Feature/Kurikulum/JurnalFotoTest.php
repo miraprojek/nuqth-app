@@ -79,7 +79,7 @@ it('mengunci rombel, guru, jam, dan teks stempel walau klien mengirim nilai lain
     $img = imagecreatefromstring((string) Storage::disk('local')->get((string) $j->foto));
     $terang = fn (int $x, int $y): int => (imagecolorat($img, $x, $y) >> 8) & 0xFF;
     expect($j->foto)->toStartWith('jurnal-mengajar/')->and(imagesx($img))->toBe(900)
-        ->and($terang(60, 580))->toBeLessThan(140) // sudut kiri bawah berstempel
+        ->and($terang(36, 566))->toBeLessThan(140) // alas stempel di sudut kiri bawah (antara garis dan huruf)
         ->and($terang(880, 20))->toBeGreaterThan(220) // sisanya utuh
         ->and(AuditLog::query()->where('subject_type', $j->getMorphClass())->where('subject_id', $j->id)->sole()->after['rombel_label'])->toBe('4 TMI A — TMI');
 });

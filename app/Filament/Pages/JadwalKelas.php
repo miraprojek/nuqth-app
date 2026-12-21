@@ -136,13 +136,16 @@ class JadwalKelas extends Page
             return ['pilihan' => $this->pilihanKelas(), 'kelasTerpilih' => null, 'linimasa' => null, 'jam' => collect(), 'hari' => [], 'isi' => []];
         }
 
-        $jam = JamPelajaran::query()->where('unit_id', $kelas->unit_id)->where('profil', $kelas->profil_jam)->orderBy('urutan')->get();
         $isi = [];
 
         foreach (Jadwal::query()->with(['mapelKelas.mapel', 'mapelKelas.pengampu.user', 'ruang'])->where('kelas_id', $kelas->id)->get() as $j) {
             $isi[$j->hari->value][$j->jam_pelajaran_id] = $j;
         }
 
+        // Jam profil kelas + jam profil lain yang dipakai jadwalnya (mis. malam), supaya tidak ada pelajaran yang tersembunyi.
+        $dipakai = array_unique(array_merge([], ...array_map(array_keys(...), array_values($isi))));
+        $jam = JamPelajaran::query()->where('unit_id', $kelas->unit_id)
+            ->where(fn ($q) => $q->where('profil', $kelas->profil_jam)->orWhereIn('id', $dipakai))->orderBy('mulai')->get();
         $hari = array_filter(Hari::cases(), fn (Hari $h): bool => $h !== Hari::Ahad || isset($isi[$h->value]));
 
         return [

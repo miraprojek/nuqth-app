@@ -71,7 +71,7 @@ final class StempelFoto
         $img = OlahGambar::ubah($asli, self::LEBAR_MAKS, null);
         [$w, $h] = [imagesx($img), imagesy($img)];
         $font = base_path(self::FONT);
-        $ukuran = max(8.0, min($w, $h * 1.4) / 46);
+        $ukuran = max(8.0, min($w, $h * 1.4) / 36);
 
         // Nama yang sangat panjang: perkecil huruf, jangan keluar dari foto.
         while ($ukuran > 5 && self::lebar($baris, $ukuran, $font) > $w * 0.86) {

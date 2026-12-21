@@ -13,6 +13,7 @@ use App\Models\AuditLog;
 use App\Models\MapelKelas;
 use App\Models\RencanaAjar;
 use App\Models\Silabus;
+use App\Support\Dokumen\ArabPdf;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -99,6 +100,14 @@ it('mencetak PDF RPP & I\'dad, mencatat unduhan, dan menutup akses guru lain', f
     expect(AuditLog::query()->where('after->jenis', 'rencana_ajar')->count())->toBe(2);
     masukSebagai(ustadzUji($d['smk'], 'Ust. Lain')->user);
     expect($this->get(route('filament.admin.akademik.rencana-ajar', $id))->status())->toBeIn([403, 404]);
+});
+
+it('memecah kalimat Arab panjang di PDF secara logis: kata pertama tetap di baris pertama', function () {
+    $html = view('dokumen._teks-campuran', ['teks' => 'أن يقدر الطلاب على ذكر القواعد، والإتيان بالأمثلة، وتطبيقها في الجمل المفيدة.'])->render();
+    $baris = explode('<br>', $html);
+
+    // Teks sudah dibalik ke urutan visual, jadi kata pertama berada di ujung kanan baris pertama.
+    expect($baris)->toHaveCount(2)->and($baris[0])->toEndWith(ArabPdf::visual('أن'))->and($baris[1])->not->toContain(ArabPdf::visual('أن').'<');
 });
 
 it('menyusun I\'dad lewat form kanan-ke-kiri dan hanya melihat miliknya', function () {

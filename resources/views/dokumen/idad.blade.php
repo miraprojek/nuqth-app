@@ -12,6 +12,7 @@
 <style>
     table.idad { width: 100%; border-collapse: collapse; }
     table.idad td { border: 1px solid #DDE5E1; padding: 1.5mm 2mm; vertical-align: top; }
+    table.idad .ar { font-size: 13pt; line-height: 1.7; }
     table.idad td.bagian { width: 38mm; background: #F3F5F4; text-align: right; color: #0B5D4B; }
 </style>
 </head>

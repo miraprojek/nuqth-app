@@ -1,7 +1,7 @@
 {{-- Rincian satu jurnal: foto berstempel, GPS, rencana ajar, butir silabus, ketercapaian. --}}
 <div class="nq-jurnal-rincian">
     @if ($urlFoto)
-        <img src="{{ $urlFoto }}" alt="Foto kelas {{ $jurnal->rombel() }}" loading="lazy">
+        <img src="{{ $urlFoto }}" alt="Foto kelas {{ $jurnal->rombel() }}">
     @else
         <x-nq.empty-state ikon="kamera" judul="Tanpa foto">Jurnal ini disimpan tanpa foto kelas.</x-nq.empty-state>
     @endif

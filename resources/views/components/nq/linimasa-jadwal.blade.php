@@ -3,7 +3,7 @@
 @php($hariIni = (int) now()->isoWeekday())
 <div {{ $attributes->class(['nq-linimasa']) }}>
     @foreach ($jadwal as $hari => $baris)
-        <details class="nq-linimasa-hari" @if ($semuaTerbuka || $hari === $hariIni) open @endif>
+        <details class="nq-linimasa-hari" @if ($semuaTerbuka || $hari === $hariIni || ($loop->first && ! isset($jadwal[$hariIni]))) open @endif>
             <summary>{{ \App\Enums\Hari::from($hari)->getLabel() }} @if ($hari === $hariIni) <x-nq.status jenis="zamrud">Hari ini</x-nq.status> @endif</summary>
             <ol>
                 @foreach ($baris as $b)

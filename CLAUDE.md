@@ -39,6 +39,12 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - Jalur masuk baru (kode email, Google, passkey, dst.) WAJIB berakhir di `GerbangMasuk::lanjutkan()` — akun ber-TOTP selalu ditantang kode aplikasi; jangan pernah memanggil `Auth::login` langsung untuk akun itu.
 - Pesan gagal masuk/kirim kode/lupa sandi selalu generik (jangan bocorkan keberadaan akun); kode & tautan tidak pernah disimpan polos atau dikirim lewat outbox.
 - URL disk `public` root-relatif (`/storage`); jangan kembalikan ke `APP_URL` (pratinjau FileUpload macet lintas origin).
+
+## Dua rombel & kurikulum (Tahap 12B, D-135…D-143)
+- Satu santri bisa punya dua rombel aktif (`pondok_tmi` + `formal`). `santri.kelas_id` = rombel **utama** saja; daftar peserta rombel WAJIB lewat `Santri::anggotaRombel()` / `AnggotaRombel`, bukan `where('kelas_id', …)`.
+- Kemurnian rumpun hanya lewat `KonteksRombel::pastikanMurni()`. Periode lintas unit dicocokkan lewat **nama** (`Periode`), bukan `tahun_ajaran_id`.
+- Isi silabus dibaca lewat `PetaSilabus` (kelas intensif memakai pemetaan); jadwal santri lewat `JadwalGabungan`; stempel foto jurnal lewat `StempelFoto`.
+- Teks Arab panjang di PDF wajib dipecah `ArabPdf::tampil($teks, $maks)`; jangan biarkan DomPDF membungkusnya.
 ## Perintah
 - Test: php artisan test --parallel
 - Gaya: ./vendor/bin/pint && ./vendor/bin/phpstan analyse

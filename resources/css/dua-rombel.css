@@ -36,6 +36,8 @@
 .nq-linimasa { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1rem; align-items: start; }
 .nq-linimasa-hari { background: var(--nuqth-surface); border-radius: var(--nuqth-radius-card); box-shadow: var(--nq-elev-1); padding: 0.375rem 1.125rem 0.5rem; }
 .nq-linimasa-hari > summary { display: flex; align-items: center; gap: 0.5rem; min-height: var(--nq-touch); font-weight: 700; color: var(--nuqth-ink); cursor: pointer; }
+.nq-linimasa details > summary::after { content: ''; margin-inline-start: auto; width: 0.5rem; height: 0.5rem; border: solid var(--nuqth-ink-muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--nq-dur-1); }
+.nq-linimasa details[open] > summary::after { transform: rotate(225deg); }
 .nq-linimasa ol { list-style: none; margin: 0; padding: 0; }
 .nq-linimasa li { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: 0.75rem; padding: 0.75rem 0; border-top: 1px solid var(--nuqth-border); }
 .nq-linimasa-jam { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; font-size: var(--nq-teks-sm); font-weight: 700; color: var(--nuqth-ink); }
@@ -47,7 +49,7 @@
 /* Di dalam kartu portal: tanpa kartu bertumpuk. */
 .nq-portal-kartu .nq-linimasa { grid-template-columns: 1fr; gap: 0; margin-top: 0.75rem; }
 .nq-portal-kartu .nq-linimasa-hari { padding: 0; box-shadow: none; border-radius: 0; border-top: 1px solid var(--nuqth-border); }
-@media (prefers-reduced-motion: reduce) { .nq-segmen > * { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .nq-segmen > *, .nq-linimasa details > summary::after { transition: none; } }
 
 /* Silabus & RPP/I'dad: materi campuran, Arab selalu RTL Amiri line-height 2. */
 .nq-materi { min-width: 0; }
@@ -111,3 +113,4 @@ textarea.nq-input-campuran:dir(rtl) { font-family: var(--nuqth-font-arab); font-
 .nq-jurnal .nq-simpan { width: 100%; min-height: 3rem; }
 .nq-jurnal-rincian { display: grid; gap: 0.875rem; }
 .nq-jurnal-rincian p { margin: 0; }
+.nq-jurnal-rincian img { width: auto; max-width: 100%; max-height: 60vh; margin-inline: auto; }
