@@ -8,11 +8,14 @@ use App\Enums\StatusRapor;
 use App\Http\Controllers\Controller;
 use App\Models\Kelas;
 use App\Models\Rapor;
+use App\Queries\Akademik\JadwalGabungan;
 use App\Queries\Portal\DataPortal;
+use App\Support\Akademik\AnggotaRombel;
 use App\Support\Dokumen\DokumenAkademik;
 use App\Support\Portal\KonteksPortal;
 use App\Support\Portal\MenuPortal;
 use App\Support\Tur\RegistriTur;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -100,16 +103,19 @@ final class HalamanPortal extends Controller
         ]);
     }
 
-    public function jadwal(): View
+    public function jadwal(Request $request): View
     {
         $s = $this->konteks()->santri();
+        $jalur = JadwalGabungan::filter($request->query('jalur'));
 
-        return $this->tampil('portal.jadwal', 'portal.jadwal', $s === null ? ['jadwal' => [], 'tugas' => collect()] : $this->data->jadwal($s));
+        return $this->tampil('portal.jadwal', 'portal.jadwal', $s === null ? ['jadwal' => [], 'tugas' => collect(), 'duaRombel' => false, 'jalur' => $jalur] : $this->data->jadwal($s, $jalur));
     }
 
     public function profil(): View
     {
-        return $this->tampil('portal.profil', 'portal.profil');
+        $s = $this->konteks()->santri();
+
+        return $this->tampil('portal.profil', 'portal.profil', ['santriDilihat' => $s, 'rombel' => $s === null ? [] : AnggotaRombel::perTipe($s)]);
     }
 
     /** Halaman luring PWA (tanpa data pribadi; di-cache service worker). */

@@ -3,29 +3,19 @@
 @section('title', 'Jadwal & tugas')
 
 @section('isi')
-    @php($hariNama = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Ahad'])
-    @php($hariIni = (int) now()->isoWeekday())
     <section class="nq-portal-kartu nq-p-lebar" aria-labelledby="judul-jadwal">
         <h1 id="judul-jadwal" class="nq-p-judul">Jadwal pelajaran</h1>
+        @if ($duaRombel)
+            <nav class="nq-segmen" aria-label="Saring jadwal menurut jalur" style="margin-top:.75rem">
+                @foreach (\App\Queries\Akademik\JadwalGabungan::FILTER as $kunci => $label)
+                    <a href="{{ route('portal.jadwal', $kunci === 'gabungan' ? [] : ['jalur' => $kunci]) }}" @if ($jalur === $kunci) aria-current="true" @endif>{{ $label }}</a>
+                @endforeach
+            </nav>
+        @endif
         @if ($jadwal === [])
             <x-nq.empty-state ikon="kalender">Jadwal kelas belum disusun.</x-nq.empty-state>
         @else
-            @foreach ($jadwal as $hari => $baris)
-                <details class="nq-p-hari" @if ((int) $hari === $hariIni) open @endif>
-                    <summary>{{ $hariNama[(int) $hari] ?? 'Hari '.$hari }} @if ((int) $hari === $hariIni) <x-nq.status jenis="zamrud">Hari ini</x-nq.status> @endif</summary>
-                    <ul class="nq-p-daftar">
-                        @foreach ($baris as $b)
-                            <li class="nq-p-daftar-dua">
-                                <div>
-                                    <strong>{{ $b['mapel'] }}</strong>
-                                    @if ($b['pengajar']) <span class="nq-p-redup">{{ $b['pengajar'] }}</span> @endif
-                                </div>
-                                <span class="nq-angka">{{ substr((string) $b['mulai'], 0, 5) }}–{{ substr((string) $b['selesai'], 0, 5) }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
-                </details>
-            @endforeach
+            <x-nq.linimasa-jadwal :jadwal="$jadwal" />
         @endif
     </section>
 

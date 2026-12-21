@@ -2,9 +2,11 @@
 
 namespace App\Filament\Resources\Mapel;
 
+use App\Actions\Akademik\AturIntegrasiMapel;
 use App\Actions\Akademik\HapusMapel;
 use App\Enums\BahasaPengantar;
 use App\Enums\KelompokMapel;
+use App\Enums\ModeIntegrasi;
 use App\Enums\RumpunMapel;
 use App\Filament\Resources\Mapel\Pages\CreateMapel;
 use App\Filament\Resources\Mapel\Pages\EditMapel;
@@ -14,6 +16,8 @@ use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\BidangStudi;
 use App\Models\Mapel;
+use App\Models\MapelIntegrasi;
+use App\Models\TahunAjaran;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -93,6 +97,7 @@ class MapelResource extends Resource
                 SelectFilter::make('kelompok')->label('Kelompok')->options(KelompokMapel::class),
             ])
             ->recordActions([
+                self::aksiIntegrasi(),
                 EditAction::make(),
                 Action::make('hapus')
                     ->label('Hapus')
@@ -111,5 +116,34 @@ class MapelResource extends Resource
             'create' => CreateMapel::route('/tambah'),
             'edit' => EditMapel::route('/{record}/ubah'),
         ];
+    }
+
+    /** Pemetaan mapel tumpang tindih / 0 SKS untuk tahun ajaran aktif (D-139). */
+    private static function aksiIntegrasi(): Action
+    {
+        $periode = fn (Mapel $m): string => (string) TahunAjaran::query()->withoutGlobalScopes()->where('unit_id', $m->unit_id)->where('is_aktif', true)->value('nama');
+
+        return Action::make('integrasi')
+            ->label('Integrasi')
+            ->icon(Heroicon::OutlinedLink)
+            ->color('gray')
+            ->visible(fn (Mapel $record): bool => (auth()->user()?->can('mapel.update') ?? false) && $periode($record) !== '')
+            ->modalHeading(fn (Mapel $record): string => "Integrasi {$record->nama} ({$periode($record)})")
+            ->fillForm(function (Mapel $record) use ($periode): array {
+                $baris = MapelIntegrasi::query()->where('mapel_id', $record->id)->where('tahun_ajaran', $periode($record))->get();
+
+                return ['mode' => ($baris->first()->mode ?? ($record->bobot_sks === 0 ? ModeIntegrasi::Terintegrasi : ModeIntegrasi::NilaiRujukan))->value, 'induk_ids' => $baris->pluck('mapel_induk_id')->all()];
+            })
+            ->schema([
+                Select::make('mode')->label('Cara integrasi')->options(ModeIntegrasi::class)->required()
+                    ->helperText('Nilai rujukan: nilai cukup diinput sekali di rombel formal, lalu dibaca Rapor Pondok.'),
+                Select::make('induk_ids')->label('Mapel induk')->multiple()->searchable()
+                    ->options(fn (Mapel $record): array => Mapel::query()->withoutGlobalScope('unit')->with('unit')->whereKeyNot($record->id)->orderBy('nama')->get()
+                        ->mapWithKeys(fn (Mapel $m): array => [$m->id => "{$m->nama} ({$m->unit->kode})"])->all())
+                    ->helperText('Kosongkan untuk melepas integrasi.'),
+            ])
+            ->action(fn (Mapel $record, array $data) => Aksi::jalankanAtauBeritahu(app(AturIntegrasiMapel::class), [
+                ...Aksi::polos($data), 'mapel_id' => $record->id, 'tahun_ajaran' => $periode($record), 'induk_ids' => array_values($data['induk_ids'] ?? []),
+            ]));
     }
 }

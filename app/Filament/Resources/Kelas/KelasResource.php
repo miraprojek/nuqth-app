@@ -16,6 +16,7 @@ use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\Kelas;
+use App\Models\Mapel;
 use App\Models\Unit;
 use App\Models\User;
 use App\Support\Akademik\KonteksRombel;
@@ -118,6 +119,9 @@ class KelasResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('unit_id')->label('Unit')->options(fn (): array => Pilihan::unit()),
+                SelectFilter::make('mapel')->label('Mapel')->searchable()
+                    ->options(fn (): array => Mapel::query()->with('unit')->orderBy('nama')->get()->mapWithKeys(fn (Mapel $m): array => [$m->id => "{$m->nama} ({$m->unit->kode})"])->all())
+                    ->query(fn (Builder $query, array $data): Builder => $query->when($data['value'] ?? null, fn (Builder $q, mixed $id) => $q->whereHas('mapelKelas', fn (Builder $m) => $m->where('mapel_id', $id)))),
                 SelectFilter::make('tipe_rombel')->label('Jalur rombel')->options(TipeRombel::class)
                     ->default(fn (): ?string => ($u = auth()->user()) instanceof User ? KonteksRombel::tipeBawaan($u)?->value : null),
                 TernaryFilter::make('ta_aktif')

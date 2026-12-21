@@ -3,6 +3,7 @@
 namespace App\Filament\Support;
 
 use App\Enums\StatusSantri;
+use App\Enums\TipeRombel;
 use App\Models\Kelas;
 use App\Models\Pegawai;
 use App\Models\Ruang;
@@ -38,12 +39,13 @@ final class Pilihan
     }
 
     /** @return array<int, string> */
-    public static function kelas(?int $unitId = null, bool $hanyaTaAktif = true): array
+    public static function kelas(?int $unitId = null, bool $hanyaTaAktif = true, ?TipeRombel $tipe = null): array
     {
         return Kelas::query()
             ->with(['unit', 'tahunAjaran'])
             ->when($unitId !== null, fn ($q) => $q->where('unit_id', $unitId))
             ->when($hanyaTaAktif, fn ($q) => $q->whereHas('tahunAjaran', fn ($t) => $t->where('is_aktif', true)))
+            ->when($tipe !== null, fn ($q) => $q->where('tipe_rombel', $tipe->value))
             ->orderBy('unit_id')->orderBy('tingkat')->orderBy('nama')
             ->get()
             ->mapWithKeys(fn (Kelas $k): array => [$k->id => $k->labelLengkap()])

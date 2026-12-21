@@ -71,6 +71,16 @@ final class FinalkanRapor extends Action
             throw ValidationException::withMessages(['kelas_id' => 'Nilai mapel berikut belum final: '.implode(', ', $belum).'.']);
         }
 
+        $umumBelum = [];
+
+        foreach ($rekap['santri'] as $s) {
+            foreach ($s['umum'] as $u) {
+                if (! $u['final']) {
+                    $umumBelum[$u['nama'].' ('.$u['rombel'].')'] = true;
+                }
+            }
+        }
+
         $template = PengaturanRapor::untukUnit($kelas->unit_id)->template;
         $jumlah = 0;
 
@@ -106,6 +116,7 @@ final class FinalkanRapor extends Action
             subject: $kelas,
             before: ['status' => StatusRapor::Draft->value],
             after: ['status' => StatusRapor::Final->value, 'semester' => $semester->value, 'jumlah' => $jumlah],
+            warnings: $umumBelum === [] ? [] : ['Mapel umum berikut belum final di rombel formal dan dibekukan apa adanya: '.implode(', ', array_keys($umumBelum)).'.'],
             message: "{$jumlah} rapor kelas {$kelas->nama} difinalkan.",
         );
     }

@@ -2,15 +2,20 @@
 
 namespace App\Queries\Akademik;
 
+use App\Enums\RumpunMapel;
 use App\Enums\Semester;
 use App\Enums\StatusKehadiran;
+use App\Enums\StatusKelasSantri;
+use App\Enums\TipeRombel;
 use App\Models\Kelas;
+use App\Models\MapelIntegrasi;
 use App\Models\MapelKelas;
 use App\Models\Pegawai;
 use App\Models\PengaturanRapor;
 use App\Models\TahunAjaran;
 use App\Models\Unit;
 use App\Support\Akademik\HitungNilai;
+use App\Support\Akademik\Periode;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -18,9 +23,14 @@ use Illuminate\Support\Facades\DB;
  * Rekap nilai satu kelas per semester untuk rapor & legger (SPEC §6.3): semua mapel, nilai rapor
  * (setelah remedial), predikat, ketuntasan, rata-rata, peringkat, dan rekap kehadiran.
  *
+ * Sumber tunggal (D-139): nilai mapel umum hanya diinput di rombel formal. Rapor pondok membacanya dari rombel
+ * formal tiap santri pada tahun ajaran setara, di bagian terpisah dengan rata-rata sendiri; rata-rata dan
+ * peringkat pondok tetap dari mapel pondok saja.
+ *
  * @phpstan-type MapelRapor array{mapel_kelas_id: int, kode: string, nama: string, nama_arab: string|null, kelompok: string, kkm: int, final: bool, pengampu: string|null}
  * @phpstan-type NilaiRapor array{nilai: float|null, predikat: string|null, predikat_label: string|null, predikat_arab: string|null, tuntas: bool|null, deskripsi: string|null}
- * @phpstan-type SantriRapor array{santri_id: int, nis: string, nisn: string|null, nama: string, nilai: array<int, NilaiRapor>, jumlah: float, rata: float|null, peringkat: int|null, tuntas_semua: bool, kehadiran: array{sakit: int, izin: int, alpa: int}}
+ * @phpstan-type UmumRapor array{mapel_id: int, nama: string, nama_arab: string|null, rombel: string, kkm: int, final: bool, nilai: float|null, predikat: string|null, predikat_label: string|null, predikat_arab: string|null, tuntas: bool|null, deskripsi: string|null}
+ * @phpstan-type SantriRapor array{santri_id: int, nis: string, nisn: string|null, nama: string, nilai: array<int, NilaiRapor>, jumlah: float, rata: float|null, peringkat: int|null, tuntas_semua: bool, kehadiran: array{sakit: int, izin: int, alpa: int}, umum: list<UmumRapor>, rata_umum: float|null}
  * @phpstan-type Rekap array{kelas: Kelas, semester: Semester, tahun_ajaran: TahunAjaran, pengaturan: PengaturanRapor, mapel: list<MapelRapor>, santri: list<SantriRapor>, semua_final: bool}
  */
 final class DataRapor
@@ -55,13 +65,48 @@ final class DataRapor
                 'peringkat' => null,
                 'tuntas_semua' => true,
                 'kehadiran' => ['sakit' => 0, 'izin' => 0, 'alpa' => 0],
+                'umum' => [],
+                'rata_umum' => null,
             ];
+        }
+
+        $pondok = $kelas->tipe_rombel === TipeRombel::PondokTmi;
+        $umum = $pondok ? $this->nilaiUmum($ta, $semester, array_keys($santri), $pengaturan) : [];
+        $rujukan = $pondok ? MapelIntegrasi::rujukanNilai(array_values($daftarMk->pluck('mapel_id')->all()), $ta->nama) : [];
+        $indukRujukan = array_merge([], ...array_values($rujukan));
+
+        foreach ($umum as $id => $baris) {
+            // Mapel yang sudah menjadi rujukan mapel pondok tidak ditampilkan dua kali.
+            $tampil = array_values(array_filter($baris, fn (array $u): bool => ! in_array($u['mapel_id'], $indukRujukan, true)));
+            $angka = array_values(array_filter(array_column($tampil, 'nilai'), fn (?float $n): bool => $n !== null));
+            $santri[$id]['umum'] = $tampil;
+            $santri[$id]['rata_umum'] = $angka === [] ? null : HitungNilai::bulat(array_sum($angka) / count($angka));
         }
 
         $semuaFinal = $daftarMk->isNotEmpty();
 
         foreach ($daftarMk as $mk) {
             $lembar = $this->lembar->untuk($mk, $semester);
+
+            if (isset($rujukan[$mk->mapel_id])) {
+                $terkait = [];
+
+                foreach ($umum as $id => $baris) {
+                    foreach ($baris as $u) {
+                        if (in_array($u['mapel_id'], $rujukan[$mk->mapel_id], true)) {
+                            $terkait[] = $u['final'];
+                            $santri[$id]['nilai'][$mk->id] = [
+                                'nilai' => $u['nilai'], 'predikat' => $u['predikat'], 'predikat_label' => $u['predikat_label'],
+                                'predikat_arab' => $u['predikat_arab'], 'tuntas' => $u['tuntas'], 'deskripsi' => $u['deskripsi'],
+                            ];
+                        }
+                    }
+                }
+
+                $lembar['final'] = $terkait !== [] && ! in_array(false, $terkait, true);
+                $lembar['baris'] = [];
+            }
+
             $semuaFinal = $semuaFinal && $lembar['final'];
 
             $mapel[] = [
@@ -80,18 +125,12 @@ final class DataRapor
                     continue;
                 }
 
-                $predikat = HitungNilai::predikat($b['rapor'], $pengaturan->predikat ?? PengaturanRapor::PREDIKAT_BAWAAN);
-                $santri[$b['santri_id']]['nilai'][$mk->id] = [
-                    'nilai' => $b['rapor'],
-                    'predikat' => $predikat['kode'] ?? null,
-                    'predikat_label' => $predikat['label'] ?? null,
-                    'predikat_arab' => $predikat['label_arab'] ?? null,
-                    'tuntas' => $b['tuntas'],
-                    'deskripsi' => $b['deskripsi'],
-                ];
+                $santri[$b['santri_id']]['nilai'][$mk->id] = self::nilaiRapor($b, $pengaturan);
+            }
 
-                if ($b['tuntas'] !== true) {
-                    $santri[$b['santri_id']]['tuntas_semua'] = false;
+            foreach ($santri as $id => $s) {
+                if (isset($s['nilai'][$mk->id]) && $s['nilai'][$mk->id]['tuntas'] !== true) {
+                    $santri[$id]['tuntas_semua'] = false;
                 }
             }
         }
@@ -189,6 +228,69 @@ final class DataRapor
             'jumlah_santri' => count($rekap['santri']),
             'tuntas_semua' => $baris['tuntas_semua'],
             'kehadiran' => $baris['kehadiran'],
+            'umum' => $baris['umum'],
+            'rata_umum' => $baris['rata_umum'],
+        ];
+    }
+
+    /**
+     * Nilai mapel umum terintegrasi dari rombel formal tiap santri pada tahun ajaran setara (baca-saja).
+     * Tahun ajaran dicocokkan lewat nama karena unit pondok dan formal punya id masing-masing.
+     *
+     * @param  list<int>  $santriIds
+     * @return array<int, list<UmumRapor>> santri_id => mapel umum
+     */
+    private function nilaiUmum(TahunAjaran $ta, Semester $semester, array $santriIds, PengaturanRapor $pengaturan): array
+    {
+        $anggota = DB::table('kelas_santri as ks')->join('kelas as k', 'k.id', '=', 'ks.kelas_id')
+            ->whereIn('ks.santri_id', $santriIds)->where('ks.status', '!=', StatusKelasSantri::Pindah->value)
+            ->where('ks.tipe_rombel', TipeRombel::Formal->value)->whereNull('k.deleted_at')->whereIn('k.tahun_ajaran_id', Periode::setara($ta->id))
+            ->pluck('k.id', 'ks.santri_id')->map(fn (mixed $id): int => (int) $id);
+
+        $daftar = MapelKelas::query()->withoutGlobalScopes()->whereIn('kelas_id', $anggota->unique()->values()->all())
+            ->whereHas('mapel', fn ($q) => $q->withoutGlobalScopes()->whereNull('deleted_at')->where('rumpun', RumpunMapel::UmumTerintegrasi->value)->where('is_kokurikuler', false))
+            ->with(['mapel' => fn ($q) => $q->withoutGlobalScopes()])->get()
+            ->sortBy(fn (MapelKelas $mk): string => sprintf('%03d-%s', $mk->mapel->urutan ?? 0, $mk->mapel->nama));
+        $hasil = [];
+
+        foreach ($daftar as $mk) {
+            $lembar = $this->lembar->untuk($mk, $semester);
+
+            foreach ($lembar['baris'] as $b) {
+                if ($anggota->get($b['santri_id']) !== $mk->kelas_id) {
+                    continue;
+                }
+
+                $hasil[$b['santri_id']][] = [
+                    'mapel_id' => $mk->mapel_id,
+                    'nama' => $mk->mapel->nama,
+                    'nama_arab' => $mk->mapel->nama_arab,
+                    'rombel' => $lembar['kelas']->nama,
+                    'kkm' => $lembar['kkm'],
+                    'final' => $lembar['final'],
+                    ...self::nilaiRapor($b, $pengaturan),
+                ];
+            }
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * @param  array{rapor: float|null, tuntas: bool|null, deskripsi: string|null, ...}  $b
+     * @return NilaiRapor
+     */
+    private static function nilaiRapor(array $b, PengaturanRapor $pengaturan): array
+    {
+        $predikat = HitungNilai::predikat($b['rapor'], $pengaturan->predikat ?? PengaturanRapor::PREDIKAT_BAWAAN);
+
+        return [
+            'nilai' => $b['rapor'],
+            'predikat' => $predikat['kode'] ?? null,
+            'predikat_label' => $predikat['label'] ?? null,
+            'predikat_arab' => $predikat['label_arab'] ?? null,
+            'tuntas' => $b['tuntas'],
+            'deskripsi' => $b['deskripsi'],
         ];
     }
 

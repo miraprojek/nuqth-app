@@ -8,6 +8,7 @@ use App\Enums\StatusSantri;
 use App\Enums\TipeRombel;
 use App\Filament\Support\Aksi;
 use App\Models\Kelas;
+use App\Models\KelasSantri;
 use App\Models\Santri;
 use App\Models\Unit;
 use Filament\Actions\Action;
@@ -41,11 +42,13 @@ class AnggotaRelationManager extends RelationManager
         $kelas = $this->getOwnerRecord();
 
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('santri'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['santri.rombelAktif.kelas' => fn ($q) => $q->withoutGlobalScopes()]))
             ->defaultSort('status')
             ->columns([
                 TextColumn::make('santri.nis')->label('NIS')->searchable(),
                 TextColumn::make('santri.nama')->label('Nama')->searchable(),
+                TextColumn::make('rombel_lain')->label('Rombel jalur lain')->placeholder('—')->badge()->color('gray')
+                    ->state(fn (KelasSantri $record): array => $record->santri->rombelAktif->where('tipe_rombel', '!=', $kelas->tipe_rombel)->map(fn (KelasSantri $b): string => $b->tipe_rombel->getLabel().': '.$b->kelas->nama)->values()->all()),
                 TextColumn::make('status')->label('Status')->badge(),
                 TextColumn::make('mulai')->label('Mulai')->date('d M Y'),
                 TextColumn::make('selesai')->label('Selesai')->date('d M Y')->placeholder('—'),

@@ -6,6 +6,7 @@ use App\Models\Pengumuman;
 use App\Models\Santri;
 use App\Models\SetoranHafalan;
 use App\Models\User;
+use App\Queries\Akademik\JadwalGabungan;
 use App\Queries\Dasbor\RingkasanSantri;
 use App\Queries\Pembinaan\ProgresTahfidz;
 use App\Support\Akademik\AnggotaRombel;
@@ -119,23 +120,16 @@ final class DataPortal
     }
 
     /** @return array{jadwal: array<int, list<array<string, mixed>>>, tugas: Collection<int, \stdClass>} */
-    public function jadwal(Santri $santri): array
+    public function jadwal(Santri $santri, string $jalur = 'gabungan'): array
     {
-        if ($santri->kelas_id === null) {
-            return ['jadwal' => [], 'tugas' => collect()];
-        }
-
-        $jadwal = DB::table('jadwal as j')->join('jam_pelajaran as jp', 'jp.id', '=', 'j.jam_pelajaran_id')
-            ->join('mapel_kelas as mk', 'mk.id', '=', 'j.mapel_kelas_id')->join('mapel as m', 'm.id', '=', 'mk.mapel_id')
-            ->leftJoin('pegawai as p', 'p.id', '=', 'mk.pegawai_id')->leftJoin('users as u', 'u.id', '=', 'p.user_id')
-            ->where('j.kelas_id', $santri->kelas_id)->orderBy('j.hari')->orderBy('jp.mulai')
-            ->get(['j.hari', 'jp.mulai', 'jp.selesai', 'm.nama as mapel', 'm.nama_arab', 'u.name as pengajar'])
-            ->groupBy('hari')->map(fn (Collection $baris): array => $baris->map(fn ($b): array => (array) $b)->values()->all())->all();
+        $rombel = JadwalGabungan::rombelSantri($santri);
 
         return [
-            'jadwal' => $jadwal,
+            'jalur' => $jalur,
+            'duaRombel' => count($rombel) > 1,
+            'jadwal' => app(JadwalGabungan::class)->santri($santri, $jalur),
             'tugas' => DB::table('tugas as t')->join('mapel_kelas as mk', 'mk.id', '=', 't.mapel_kelas_id')->join('mapel as m', 'm.id', '=', 'mk.mapel_id')
-                ->whereNull('t.deleted_at')->where('mk.kelas_id', $santri->kelas_id)->where('t.status', 'terbit')
+                ->whereNull('t.deleted_at')->whereIn('mk.kelas_id', $rombel)->where('t.status', 'terbit')
                 ->where('t.tenggat', '>=', now()->subDay())->orderBy('t.tenggat')->limit(10)->get(['t.judul', 't.tenggat', 'm.nama as mapel']),
         ];
     }

@@ -24,6 +24,7 @@
 @import './masuk.css';
 @import '../../keamanan.css';
 @import '../../tur.css';
+@import '../../dua-rombel.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../app/Providers/Filament/**/*';

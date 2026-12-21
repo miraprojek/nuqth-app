@@ -29,6 +29,7 @@ use App\Models\Tiket;
 use App\Models\TiketBalasan;
 use App\Models\UksKunjungan;
 use App\Models\Wali;
+use App\Support\Akademik\AnggotaRombel;
 use App\Support\Masker;
 use BackedEnum;
 use DateTimeInterface;
@@ -91,6 +92,7 @@ final class Format
             'alamat' => $s->alamat, 'asal_sekolah' => $s->asal_sekolah,
             'nik_akhir' => is_string($nik) && strlen($nik) >= 4 ? substr($nik, -4) : null,
             'wali' => $s->wali->map(fn (Wali $w): array => self::wali($w, $kontak))->values()->all(),
+            'rombel' => array_values(array_map(fn (Kelas $k): array => ['id' => $k->id, 'nama' => $k->nama, 'tipe' => $k->tipe_rombel->value, 'unit' => $k->unit->kode], AnggotaRombel::perTipe($s))),
         ];
     }
 
@@ -112,13 +114,14 @@ final class Format
             'id' => $k->id, 'nama' => $k->nama, 'tingkat' => $k->tingkat, 'unit' => self::rujukan($k->unit), 'tahun_ajaran_id' => $k->tahun_ajaran_id,
             'wali_kelas' => $k->waliKelas === null ? null : ['id' => $k->waliKelas->id, 'nama' => (string) $k->waliKelas->user->name],
             'kapasitas' => $k->kapasitas, 'jumlah_santri' => (int) ($k->getAttribute('santri_aktif_count') ?? 0),
+            'tipe_rombel' => $k->tipe_rombel->value, 'program' => $k->program?->value,
         ];
     }
 
     /** @return array<string, mixed> */
     public static function mapel(Mapel $m): array
     {
-        return ['id' => $m->id, 'kode' => $m->kode, 'nama' => $m->nama, 'nama_arab' => $m->nama_arab, 'kelompok' => (string) self::nilai($m->kelompok), 'kkm' => $m->kkm, 'unit' => self::rujukan($m->unit)];
+        return ['id' => $m->id, 'kode' => $m->kode, 'nama' => $m->nama, 'nama_arab' => $m->nama_arab, 'kelompok' => (string) self::nilai($m->kelompok), 'kkm' => $m->kkm, 'unit' => self::rujukan($m->unit), 'rumpun' => $m->rumpun->value, 'bobot_sks' => $m->bobot_sks];
     }
 
     /** @return array<string, mixed> */
@@ -127,6 +130,7 @@ final class Format
         return [
             'id' => $j->id, 'hari' => (string) self::nilai($j->hari), 'kelas' => self::rujukan($j->kelas), 'mapel' => self::rujukan($j->mapelKelas->mapel),
             'jam_ke' => $j->jamPelajaran->urutan, 'mulai' => substr($j->jamPelajaran->mulai, 0, 5), 'selesai' => substr($j->jamPelajaran->selesai, 0, 5), 'ruang' => self::rujukan($j->ruang),
+            'rumpun' => $j->mapelKelas->mapel->rumpun->value, 'tipe_rombel' => $j->kelas->tipe_rombel->value,
         ];
     }
 

@@ -22,6 +22,7 @@ use App\Models\Santri;
 use App\Queries\HariEfektif;
 use App\Queries\IzinBerjalan;
 use App\Queries\KartuSantri;
+use App\Support\Akademik\KonteksRombel;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Enums\Width;
@@ -241,6 +242,7 @@ class AbsenKelas extends Page
         $unitId = $kelas?->unit_id;
 
         return [
+            'konteks' => $kelas === null ? null : KonteksRombel::untukKelas($kelas),
             'santri' => $santri,
             'status' => $status,
             'keterangan' => $keterangan,
