@@ -52,6 +52,6 @@ final class KonteksTutor
             ->where(fn ($m) => $m->where('status', StatusPeserta::Mengerjakan->value)
                 ->where(fn ($w) => $w->whereNull('batas_pada')->orWhere('batas_pada', '>=', now()->subSeconds(KumpulkanUjian::TENGGANG))))
             ->orWhere(fn ($k) => $k->where('status', StatusPeserta::Dikunci->value)
-                ->whereIn('ujian_id', DB::table('ujian')->where('selesai', '>', now())->select('id'))))->exists();
+                ->where(fn ($w) => $w->where('batas_pada', '>', now())->orWhereIn('ujian_id', DB::table('ujian')->where('selesai', '>', now())->select('id')))))->exists();
     }
 }

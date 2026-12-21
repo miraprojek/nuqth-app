@@ -11,6 +11,7 @@ use App\Filament\Resources\JadwalCbt\Pages\CreateJadwalCbt;
 use App\Filament\Resources\JadwalCbt\Pages\EditJadwalCbt;
 use App\Filament\Resources\JadwalCbt\Pages\KelolaJadwalCbt;
 use App\Filament\Resources\JadwalCbt\Pages\ListJadwalCbt;
+use App\Filament\Resources\JadwalCbt\Pages\PantauJadwalCbt;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
 use App\Models\BankSoal;
@@ -174,6 +175,7 @@ class JadwalCbtResource extends Resource
             'create' => CreateJadwalCbt::route('/tambah'),
             'kelola' => KelolaJadwalCbt::route('/{record}'),
             'edit' => EditJadwalCbt::route('/{record}/ubah'),
+            'pantau' => PantauJadwalCbt::route('/{record}/pantau'),
         ];
     }
 }

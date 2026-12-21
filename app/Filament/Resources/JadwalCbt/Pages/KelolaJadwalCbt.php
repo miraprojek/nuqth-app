@@ -18,6 +18,7 @@ use App\Models\Ruang;
 use App\Models\Ujian;
 use App\Models\UjianPengawas;
 use App\Models\UjianPeserta;
+use App\Support\Cbt\AksesPantau;
 use App\Support\Cbt\JendelaSesi;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -86,6 +87,8 @@ class KelolaJadwalCbt extends Page implements HasTable
         $aktif = fn (): bool => $kelola() && $this->ujian()->status === StatusUjian::Terbit;
 
         return [
+            Action::make('pantau')->label('Pantau ujian')->icon(Heroicon::OutlinedEye)->visible(fn (): bool => $this->ujian()->status !== StatusUjian::Draft && AksesPantau::boleh(Aksi::actor(), $this->ujian()))
+                ->url(fn (): string => JadwalCbtResource::getUrl('pantau', ['record' => $this->ujian()])),
             Action::make('aktifkan')->label('Aktifkan')->icon(Heroicon::OutlinedPlayCircle)->visible($draf)->requiresConfirmation()
                 ->modalDescription('Sistem memeriksa bank soal dan bentrok sesi, lalu menyusun peserta dari rombel dan membaginya rata ke tiap sesi.')
                 ->action(fn () => $this->kerjakan(app(UbahStatusJadwal::class), ['status' => 'aktif'])),

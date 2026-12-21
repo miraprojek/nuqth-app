@@ -46,3 +46,10 @@
 .nq-uj-sesi li { display: flex; flex-direction: column; gap: 0.125rem; padding: 0.75rem 1rem; border: 1px solid var(--nuqth-border); border-radius: 0.875rem; }
 .nq-uj-sesi .nq-uj-kini { border-color: var(--nuqth-primary); background: var(--nuqth-primary-soft); }
 .nq-uj-sesi small { color: var(--nuqth-ink-muted); }
+
+/* Pantau ujian: token dibaca dari jauh (dibacakan atau diproyeksikan pengawas). */
+.nq-uj-token .nq-kode { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: 0.18em; color: var(--nuqth-primary); }
+.nq-uj-riwayat { display: grid; margin: 0; padding: 0; list-style: none; }
+.nq-uj-riwayat li { display: flex; gap: 1rem; padding: 0.5rem 0; border-top: 1px solid var(--nuqth-border); }
+.nq-uj-riwayat li:first-child { border-top: 0; }
+.nq-uj-riwayat :is(time, small) { color: var(--nuqth-ink-muted); }
