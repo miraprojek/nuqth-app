@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
  * Waktu sibuk petugas & ruang ujian lintas event (Tahap 12C-2): pengawas tulis (termasuk cadangan), pengawas CBT,
  * penguji lisan, dan pemakaian ruang. Dipakai radar dan pembagi pengawas/penguji agar aturan bentroknya satu.
  *
- * @phpstan-type Sibuk array{orang: string, event_id: int, mulai: Carbon, selesai: Carbon, label: string, penguji: bool}
+ * @phpstan-type Sibuk array{orang: string, event_id: int, mulai: Carbon, selesai: Carbon, label: string, jenis: 'tulis'|'cbt'|'lisan'}
  */
 final class PetugasUjian
 {
@@ -38,7 +38,7 @@ final class PetugasUjian
 
             if ($mulai !== null && $selesai !== null) {
                 $hasil[] = ['orang' => 'p'.$p->pegawai_id, 'event_id' => (int) $p->ujian_event_id, 'mulai' => Carbon::parse($mulai), 'selesai' => Carbon::parse($selesai),
-                    'label' => ($p->ruang ? "mengawas {$p->ruang}" : 'cadangan pengawas')." sesi {$p->sesi_ke} ({$p->event})", 'penguji' => false];
+                    'label' => ($p->ruang ? "mengawas {$p->ruang}" : 'cadangan pengawas')." sesi {$p->sesi_ke} ({$p->event})", 'jenis' => 'tulis'];
             }
         }
 
@@ -51,7 +51,7 @@ final class PetugasUjian
             $awal = Carbon::parse(is_array($sesi) && $sesi !== [] ? min($sesi) : $u->mulai);
             $akhir = is_array($sesi) && $sesi !== [] ? Carbon::parse(max($sesi))->addMinutes((int) $u->durasi_menit + (int) $u->batas_telat_menit)
                 : ($u->selesai !== null ? Carbon::parse($u->selesai) : $awal->copy()->addMinutes((int) $u->durasi_menit));
-            $hasil[] = ['orang' => 'p'.$u->pegawai_id, 'event_id' => (int) $u->ujian_event_id, 'mulai' => $awal, 'selesai' => $akhir, 'label' => "mengawas CBT {$u->judul}", 'penguji' => false];
+            $hasil[] = ['orang' => 'p'.$u->pegawai_id, 'event_id' => (int) $u->ujian_event_id, 'mulai' => $awal, 'selesai' => $akhir, 'label' => "mengawas CBT {$u->judul}", 'jenis' => 'cbt'];
         }
 
         $penguji = DB::table('ujian_lisan_penguji as pg')->join('ujian_lisan_pos as pos', 'pos.id', '=', 'pg.ujian_lisan_pos_id')
@@ -62,10 +62,25 @@ final class PetugasUjian
 
         foreach ($penguji as $g) {
             $hasil[] = ['orang' => $g->pegawai_id !== null ? 'p'.$g->pegawai_id : 's'.$g->santri_id, 'event_id' => (int) $g->ujian_event_id,
-                'mulai' => Carbon::parse($g->mulai), 'selesai' => Carbon::parse($g->selesai), 'label' => "menguji pos {$g->kode}", 'penguji' => true];
+                'mulai' => Carbon::parse($g->mulai), 'selesai' => Carbon::parse($g->selesai), 'label' => "menguji pos {$g->kode}", 'jenis' => 'lisan'];
         }
 
         return $hasil;
+    }
+
+    /**
+     * Kegiatan lain pegawai yang menabrak rentang ini (null = bebas). Tugas pengawas tulis event ini sendiri diabaikan:
+     * yang itu dijaga indeks unik per sesi.
+     */
+    public static function bentrokPegawai(int $pegawaiId, Carbon $mulai, Carbon $selesai, int $eventId): ?string
+    {
+        foreach (self::sibuk($mulai->toDateString(), $selesai->toDateString()) as $s) {
+            if ($s['orang'] === 'p'.$pegawaiId && ($s['event_id'] !== $eventId || $s['jenis'] !== 'tulis') && $s['mulai']->lt($selesai) && $mulai->lt($s['selesai'])) {
+                return $s['label'];
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -99,7 +114,7 @@ final class PetugasUjian
                         continue;
                     }
 
-                    $kode = $a['penguji'] || $b['penguji'] ? 'PENGUJI_DOBEL' : 'PENGAWAS_DOBEL';
+                    $kode = $a['jenis'] === 'lisan' || $b['jenis'] === 'lisan' ? 'PENGUJI_DOBEL' : 'PENGAWAS_DOBEL';
                     $temuan[] = RadarUjian::temuan($kode, 'merah', sprintf('%s %s dan %s pada %s.', $nama($orang), $a['label'], $b['label'], $a['mulai']->translatedFormat('l, d M H.i')));
                 }
             }

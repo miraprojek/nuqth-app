@@ -10,7 +10,10 @@ use App\Filament\Resources\UjianEvent\Pages\CreateUjianEvent;
 use App\Filament\Resources\UjianEvent\Pages\EditUjianEvent;
 use App\Filament\Resources\UjianEvent\Pages\JadwalTulisEvent;
 use App\Filament\Resources\UjianEvent\Pages\KelolaUjianEvent;
+use App\Filament\Resources\UjianEvent\Pages\KursiEvent;
 use App\Filament\Resources\UjianEvent\Pages\ListUjianEvent;
+use App\Filament\Resources\UjianEvent\Pages\NaskahEvent;
+use App\Filament\Resources\UjianEvent\Pages\PengawasEvent;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
 use App\Models\Kelas;
@@ -67,7 +70,7 @@ class UjianEventResource extends Resource
     /** Sub-navigasi record mengikuti moda event lewat canAccess tiap halaman (Tahap 12C-2). */
     public static function getRecordSubNavigation(Page $page): array
     {
-        return $page->generateNavigationItems([KelolaUjianEvent::class, JadwalTulisEvent::class]);
+        return $page->generateNavigationItems([KelolaUjianEvent::class, JadwalTulisEvent::class, KursiEvent::class, PengawasEvent::class, NaskahEvent::class]);
     }
 
     /** @return array<int, string> rombel yang cocok dengan jalur & periode event */
@@ -160,6 +163,9 @@ class UjianEventResource extends Resource
             'edit' => EditUjianEvent::route('/{record}/ubah'),
             'kelola' => KelolaUjianEvent::route('/{record}'),
             'jadwal-tulis' => JadwalTulisEvent::route('/{record}/jadwal-tulis'),
+            'kursi' => KursiEvent::route('/{record}/kursi'),
+            'pengawas' => PengawasEvent::route('/{record}/pengawas'),
+            'naskah' => NaskahEvent::route('/{record}/naskah'),
         ];
     }
 }

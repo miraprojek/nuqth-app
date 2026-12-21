@@ -4,7 +4,9 @@ namespace App\Support\Ujian;
 
 use App\Enums\Kesukaran;
 use App\Models\UjianEvent;
+use App\Models\UjianRuangSesi;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -159,5 +161,36 @@ final class TataTulis
         }
 
         return $hasil;
+    }
+
+    /**
+     * Satuan hari-H (D-149): ruang × sesi yang benar-benar dipakai, yaitu ruang berisi peserta yang rombelnya punya
+     * jadwal di sesi itu. Baris baru dibuat, jam diperbarui, dan baris yang tak lagi dipakai dihapus selama belum ada
+     * berita acara final atau kehadiran pengawas. Hanya dipanggil dari Action (di dalam transaksinya).
+     *
+     * @return Collection<int, UjianRuangSesi>
+     */
+    public static function sinkronRuangSesi(UjianEvent $event): Collection
+    {
+        $perlu = DB::table('ujian_tulis_jadwal as j')->join('ujian_tulis_jadwal_kelas as jk', 'jk.ujian_tulis_jadwal_id', '=', 'j.id')
+            ->join('ujian_event_peserta as p', fn ($q) => $q->on('p.kelas_id', '=', 'jk.kelas_id')->on('p.ujian_event_id', '=', 'j.ujian_event_id'))
+            ->where('j.ujian_event_id', $event->id)->whereNull('j.deleted_at')->whereNotNull('p.ruang_id')
+            ->groupBy('j.tanggal', 'j.sesi_ke', 'p.ruang_id')
+            ->selectRaw('j.tanggal, j.sesi_ke, p.ruang_id, min(j.mulai) as mulai, max(j.selesai) as selesai')->get();
+        $simpan = [];
+
+        foreach ($perlu as $x) {
+            $rs = UjianRuangSesi::query()->updateOrCreate(
+                ['ujian_event_id' => $event->id, 'tanggal' => Carbon::parse($x->tanggal)->toDateString(), 'sesi_ke' => (int) $x->sesi_ke, 'ruang_id' => (int) $x->ruang_id],
+                ['mulai' => $x->mulai, 'selesai' => $x->selesai],
+            );
+            $simpan[] = $rs->id;
+        }
+
+        UjianRuangSesi::query()->where('ujian_event_id', $event->id)->whereNotIn('id', $simpan)->whereNull('ba_final_pada')
+            ->whereDoesntHave('pengawas', fn ($q) => $q->whereNotNull('hadir_pada'))
+            ->whereDoesntHave('amplop')->delete(); // rantai amplop hanya-tambah tak boleh ikut terhapus
+
+        return UjianRuangSesi::query()->where('ujian_event_id', $event->id)->with('ruang')->orderBy('tanggal')->orderBy('sesi_ke')->orderBy('ruang_id')->get();
     }
 }

@@ -7,6 +7,7 @@ use App\Models\Concerns\HasPembuat;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
 
 /**
  * Naskah soal satu jadwal tulis. Berkas di disk privat, dibuka lewat URL bertanda tangan; kunci PG terenkripsi (Tahap 12C-2, D-151).
@@ -71,4 +72,12 @@ class UjianNaskah extends Model
     }
 
     protected $hidden = ['kunci_pg', 'berkas'];
+
+    /** URL unduh bertanda tangan 10 menit untuk versi ke-n (1 = pertama); null bila belum ada berkas. */
+    public function urlUnduh(?int $versi = null): ?string
+    {
+        $versi ??= count($this->berkas ?? []);
+
+        return $versi < 1 ? null : URL::temporarySignedRoute('filament.admin.ujian.naskah', now()->addMinutes(10), ['naskah' => $this->id, 'versi' => $versi]);
+    }
 }

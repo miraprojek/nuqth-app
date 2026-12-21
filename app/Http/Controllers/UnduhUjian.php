@@ -3,17 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Ujian\CatatCetakUjian;
+use App\Actions\Ujian\KirimNaskah;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Agent\Channel;
 use App\Models\UjianEvent;
+use App\Models\UjianNaskah;
 use App\Models\User;
+use App\Support\Ujian\AksesNaskah;
 use App\Support\Ujian\KalenderIcs;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Pusat cetak event ujian tulis & lisan (Tahap 12C-2). Rute di panel admin; setiap unduhan tercatat lewat CatatCetakUjian.
@@ -31,6 +36,21 @@ class UnduhUjian extends Controller
             'Content-Disposition' => 'attachment; filename="'.Str::slug($ujianEvent->nama).'.ics"',
             'Cache-Control' => 'private, no-store',
         ]);
+    }
+
+    /** Berkas naskah soal di disk privat: URL bertanda tangan berumur pendek + hak akses naskah + audit (D-153). */
+    public function naskah(Request $request, UjianNaskah $naskah, int $versi): StreamedResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        abort_unless(AksesNaskah::bolehUnduh(Actor::fromUser($user, Channel::Web), $naskah), 403);
+        $berkas = ($naskah->berkas ?? [])[$versi - 1] ?? abort(404);
+        abort_unless(Storage::disk(KirimNaskah::DISK)->exists($berkas['path']), 404);
+        $ext = pathinfo($berkas['path'], PATHINFO_EXTENSION);
+        $this->catat($request, $naskah->jadwal->event, 'naskah', $ext, ['naskah' => $naskah->id, 'versi' => $versi]);
+
+        return Storage::disk(KirimNaskah::DISK)->download($berkas['path'], Str::slug($naskah->jadwal->mapel->nama.' tingkat '.$naskah->jadwal->tingkat)."-v{$versi}.{$ext}",
+            ['Cache-Control' => 'private, no-store']);
     }
 
     /** @param  array<string, scalar|null>  $rincian */

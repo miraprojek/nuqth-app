@@ -77,9 +77,12 @@ final class AturRuangEvent extends Action
 
         foreach (array_values($input['ruang']) as $i => $r) {
             $jk = ($r['jk_khusus'] ?? null) ?: null;
+            $lama = UjianRuangEvent::query()->where('ujian_event_id', $event->id)->where('ruang_id', (int) $r['ruang_id'])->first();
             UjianRuangEvent::query()->updateOrCreate(
                 ['ujian_event_id' => $event->id, 'ruang_id' => (int) $r['ruang_id']],
-                ['baris' => (int) $r['baris'], 'kolom' => (int) $r['kolom'], 'jk_khusus' => $jk, 'urutan' => $i + 1],
+                // Label hasil Smart Seating tetap "otomatis" selama tidak diubah; label lain dianggap pilihan manual.
+                ['baris' => (int) $r['baris'], 'kolom' => (int) $r['kolom'], 'jk_khusus' => $jk, 'urutan' => $i + 1,
+                    'jk_otomatis' => $jk !== null && $lama?->jk_otomatis && $lama->jk_khusus?->value === $jk],
             );
             $dilepas += $peserta()->where('ruang_id', (int) $r['ruang_id'])
                 ->where(function ($q) use ($r, $jk): void {

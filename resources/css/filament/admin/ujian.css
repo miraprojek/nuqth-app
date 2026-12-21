@@ -132,3 +132,30 @@
 .nq-uj-temuan li { display: grid; gap: 0.25rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--nuqth-border); }
 .nq-uj-temuan li:last-child { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { .nq-uj-kisi td { transition: none; } }
+
+/* Tahap 12C-2 (4/11): denah kursi, pengawas, naskah & amplop. */
+.nq-uj-denah-daftar { display: grid; gap: 1rem; }
+@media (min-width: 1280px) { .nq-uj-denah-daftar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.nq-uj-denah { display: grid; gap: 0.375rem; padding: 0 1rem 1rem; overflow-x: auto; }
+.nq-uj-kursi { display: grid; gap: 0.125rem; min-height: 3.75rem; padding: 0.375rem 0.5rem; border-radius: 0.625rem; text-align: left; font-size: 0.75rem;
+    background: var(--nuqth-surface); box-shadow: inset 0 0 0 1px var(--nuqth-border); transition: box-shadow var(--nq-dur-1) ease, background-color var(--nq-dur-1) ease; }
+.nq-uj-kursi:not(:disabled):hover, .nq-uj-kursi:focus-visible { box-shadow: inset 0 0 0 2px var(--nuqth-primary); }
+.nq-uj-kursi.is-kosong { background: var(--nuqth-surface-2); color: var(--nuqth-ink-muted); }
+.nq-uj-kursi.is-pilih, .nq-uj-belum-kursi button.is-pilih { background: var(--nuqth-primary-soft); box-shadow: inset 0 0 0 2px var(--nuqth-primary); }
+.nq-uj-kursi small { color: var(--nuqth-ink-muted); }
+.nq-uj-kursi-no { font-weight: 600; color: var(--nuqth-ink-muted); }
+.nq-uj-kursi-nama { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nq-uj-belum-kursi { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0 1.25rem 1rem; list-style: none; }
+.nq-uj-belum-kursi button { min-height: 2.75rem; padding: 0.25rem 0.75rem; border-radius: 9999px; background: var(--nuqth-surface-2); font-size: var(--nq-teks-sm); }
+.nq-uj-sesi-blok h3 { margin: 0; padding: 0.75rem 1.25rem 0; font-size: var(--nq-teks-sm); font-weight: 600; }
+.nq-uj-pengawas-baris { grid-template-columns: minmax(7rem, auto) minmax(0, 1fr) auto; align-items: center; }
+@media (min-width: 768px) { .nq-uj-temuan .nq-uj-pengawas-baris { display: grid; gap: 0.75rem; } }
+.nq-uj-nama-daftar { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+.nq-uj-nama-daftar .is-diganti { text-decoration: line-through; color: var(--nuqth-ink-muted); }
+.nq-uj-tabel { width: 100%; border-collapse: collapse; font-size: var(--nq-teks-sm); }
+.nq-uj-tabel th, .nq-uj-tabel td { padding: 0.5rem 1.25rem; text-align: left; border-bottom: 1px solid var(--nuqth-border); vertical-align: top; }
+.nq-uj-tabel th { font-weight: 600; color: var(--nuqth-ink-muted); }
+.nq-uj-tabel .nq-angka { text-align: right; }
+.nq-uj-tabel small { display: block; color: var(--nuqth-ink-muted); }
+.nq-uj-naskah li { gap: 0.375rem; }
+@media (prefers-reduced-motion: reduce) { .nq-uj-kursi { transition: none; } }

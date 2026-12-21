@@ -39,17 +39,18 @@ final class CatatCetakUjian extends Action
         return 'Unduh dokumen ujian';
     }
 
-    public function permission(): string
+    public function permission(): ?string
     {
-        return 'ujian_event.view';
+        return null; // dasar: ujian_event.view; naskah: izin naskah (penyusun tidak memegang ujian_event.view)
     }
 
     public function authorize(Actor $actor, array $input): bool
     {
         $tambahan = self::IZIN[(string) ($input['jenis'] ?? '')] ?? null;
 
-        return parent::authorize($actor, $input)
-            && ($tambahan === null || $actor->can($tambahan))
+        $dasar = ($input['jenis'] ?? null) === 'naskah' ? $actor->can('ujian_naskah.view') || $actor->can('ujian_naskah.susun') : $actor->can('ujian_event.view');
+
+        return ($actor->isSystem() || ($dasar && ($tambahan === null || $actor->can($tambahan))))
             && $this->bolehEvent($actor, self::event($input['ujian_event_id'] ?? null));
     }
 
@@ -58,9 +59,13 @@ final class CatatCetakUjian extends Action
         return [
             'ujian_event_id' => ['required', 'integer', self::eventAda()],
             'jenis' => ['required', 'string', 'max:40', 'regex:/^[a-z0-9-]+$/'],
-            'format' => ['sometimes', Rule::in(['pdf', 'xlsx', 'ics'])],
+            'format' => ['sometimes', Rule::in(['pdf', 'xlsx', 'ics', 'docx'])],
             'rincian' => ['sometimes', 'array'],
-            'rincian.*' => ['nullable', 'scalar'],
+            'rincian.*' => ['nullable', function (string $a, mixed $v, \Closure $gagal): void {
+                if (! is_scalar($v)) {
+                    $gagal('Rincian unduhan tidak sah.');
+                }
+            }],
         ];
     }
 
