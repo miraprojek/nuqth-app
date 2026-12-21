@@ -4,6 +4,7 @@ namespace App\Livewire\Cbt;
 
 use App\Actions\Akademik\Ujian\MasukCbt;
 use App\Agent\ActionRunner;
+use App\Queries\Cbt\UjianSantri;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -11,7 +12,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-/** Layar masuk CBT: NIS + kode akses (kartu peserta) + token dari pengawas. */
+/** Layar masuk CBT: nomor peserta/NIS + kode akses kartu. Token diminta saat mulai; kolom token hanya untuk ujian lama. */
 #[Layout('layouts.cbt')]
 #[Title('Masuk Ujian')]
 final class Masuk extends Component
@@ -40,6 +41,19 @@ final class Masuk extends Component
         }
 
         RateLimiter::hit($kunci, 60);
+        $ids = app(UjianSantri::class)->olehKode($this->nis, $this->kode_akses);
+
+        if ($ids !== []) {
+            RateLimiter::clear($kunci);
+            session()->regenerate();
+            SesiCbt::keluar();
+            SesiCbt::izinkan($ids);
+            $this->redirectRoute('cbt.ruang', count($ids) === 1 ? ['peserta' => $ids[0]] : [], navigate: false);
+
+            return;
+        }
+
+        // Ujian CBT lama (token tetap) masih memakai jalur Fase 4.
 
         try {
             $hasil = app(ActionRunner::class)->run(app(MasukCbt::class), SesiCbt::tamu(), [

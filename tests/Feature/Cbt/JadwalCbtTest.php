@@ -4,8 +4,6 @@ use App\Actions\Akademik\Ujian\TerbitkanUjian;
 use App\Actions\Cbt\BagiSesi;
 use App\Actions\Cbt\DuplikatJadwal;
 use App\Actions\Cbt\HapusJadwal;
-use App\Actions\Cbt\SimpanJadwal;
-use App\Actions\Cbt\SimpanSoalBank;
 use App\Actions\Cbt\TugaskanPengawas;
 use App\Actions\Cbt\UbahStatusJadwal;
 use App\Actions\Ujian\DaftarkanPesertaEvent;
@@ -19,9 +17,6 @@ use App\Filament\Resources\JadwalCbt\Pages\CreateJadwalCbt;
 use App\Filament\Resources\JadwalCbt\Pages\KelolaJadwalCbt;
 use App\Filament\Resources\JadwalCbt\Pages\ListJadwalCbt;
 use App\Filament\Resources\Ujian\Pages\ListUjian;
-use App\Models\BankSoal;
-use App\Models\Kelas;
-use App\Models\Mapel;
 use App\Models\MapelKelas;
 use App\Models\Ruang;
 use App\Models\Ujian;
@@ -32,44 +27,6 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 
-/** Bank berisi $soal butir PG untuk mapel tertentu. */
-function bankIsi(Mapel $mapel, int $soal = 3): BankSoal
-{
-    $bank = BankSoal::query()->create(['unit_id' => $mapel->unit_id, 'mapel_id' => $mapel->id, 'nama' => "Bank {$mapel->kode}"]);
-
-    for ($i = 0; $i < $soal; $i++) {
-        jalankan(SimpanSoalBank::class, Actor::system(), ['bank_soal_id' => $bank->id, 'jenis' => 'pg', 'pertanyaan' => "<p>Soal {$i}</p>", 'opsi_json' => [['k' => 'A', 't' => 'satu'], ['k' => 'B', 't' => 'dua']], 'kunci_json' => 'B']);
-    }
-
-    return $bank;
-}
-
-/** Bank + rombel yang mempelajari mapelnya. @param  list<Kelas>  $kelas */
-function bankUntuk(array $kelas, RumpunMapel $rumpun, string $kode, int $soal = 3): BankSoal
-{
-    $mapel = mapelRumpun($kelas[0]->unit, $rumpun, $kode);
-    array_map(fn (Kelas $k) => MapelKelas::query()->create(['kelas_id' => $k->id, 'mapel_id' => $mapel->id, 'jam_per_minggu' => 2]), $kelas);
-
-    return bankIsi($mapel, $soal);
-}
-
-/** @param  list<Kelas>  $kelas
- * @param  list<string>  $sesi jam pada 2026-12-15 */
-function jadwalUji(BankSoal $bank, array $kelas, array $sesi = ['08:00'], array $ubah = [], ?Actor $actor = null): Ujian
-{
-    $id = jalankan(SimpanJadwal::class, $actor ?? Actor::system(), [
-        'bank_soal_id' => $bank->id, 'judul' => "Ujian {$bank->nama}", 'jenis' => 'uh', 'kelas_ids' => array_map(fn (Kelas $k): int => $k->id, $kelas),
-        'sesi' => array_map(fn (string $j): string => "2026-12-15 {$j}", $sesi), 'durasi_menit' => 60, 'batas_telat_menit' => 15, ...$ubah,
-    ])->data['id'];
-
-    return Ujian::query()->withoutGlobalScopes()->findOrFail($id);
-}
-
-function aktifkan(Ujian $ujian)
-{
-    return jalankan(UbahStatusJadwal::class, Actor::system(), ['ujian_id' => $ujian->id, 'status' => 'aktif']);
-}
-
 it('menolak sesi yang terlalu rapat dan bank kosong, menerima sesi bergiliran', function () {
     hariUji();
     $j = duaJalurUji();
@@ -77,12 +34,12 @@ it('menolak sesi yang terlalu rapat dan bank kosong, menerima sesi bergiliran', 
     $bank = bankUntuk([$j['biasa']], RumpunMapel::KepesantrenanTmi, 'FIQ');
     $kosong = bankUntuk([$j['biasa']], RumpunMapel::KepesantrenanTmi, 'NHW', 0);
 
-    expect(fn () => jadwalUji($bank, [$j['biasa']], ['08:00', '09:00']))->toThrow(ValidationException::class, 'Sesi 2')
-        ->and(fn () => jadwalUji($bank, [$j['biasa']], ['06:00', '07:15', '08:30', '09:45', '11:00', '12:15', '13:30']))->toThrow(ValidationException::class)
-        ->and(fn () => aktifkan(jadwalUji($kosong, [$j['biasa']])))->toThrow(ValidationException::class, 'kosong')
-        ->and(fn () => aktifkan(jadwalUji($bank, [$j['biasa']], ubah: ['jumlah_soal_tampil' => 9])))->toThrow(ValidationException::class, 'melebihi');
+    expect(fn () => jadwalCbt($bank, [$j['biasa']], ['08:00', '09:00']))->toThrow(ValidationException::class, 'Sesi 2')
+        ->and(fn () => jadwalCbt($bank, [$j['biasa']], ['06:00', '07:15', '08:30', '09:45', '11:00', '12:15', '13:30']))->toThrow(ValidationException::class)
+        ->and(fn () => aktifkan(jadwalCbt($kosong, [$j['biasa']])))->toThrow(ValidationException::class, 'kosong')
+        ->and(fn () => aktifkan(jadwalCbt($bank, [$j['biasa']], ubah: ['jumlah_soal_tampil' => 9])))->toThrow(ValidationException::class, 'melebihi');
 
-    $u = jadwalUji($bank, [$j['biasa']], ['09:15', '08:00']);
+    $u = jadwalCbt($bank, [$j['biasa']], ['09:15', '08:00']);
     expect($u->sesi_json)->toBe(['2026-12-15 08:00:00', '2026-12-15 09:15:00'])
         ->and($u->selesai->format('H:i'))->toBe('10:30')
         ->and($u->max_pelanggaran)->toBe(3)
@@ -94,7 +51,7 @@ it('menolak sesi yang terlalu rapat dan bank kosong, menerima sesi bergiliran', 
         ->and(JendelaSesi::keadaan($u, $u->mulai->copy()))->toBe(KeadaanJadwal::Berlangsung)
         ->and(JendelaSesi::keadaan($u, $u->selesai->copy()))->toBe(KeadaanJadwal::Selesai)
         // Jadwal aktif tidak bisa diubah diam-diam, dan Action CBT lama menolak jadwal mesin baru.
-        ->and(fn () => jadwalUji($bank, [$j['biasa']], ubah: ['ujian_id' => $u->id]))->toThrow(ValidationException::class, 'draf')
+        ->and(fn () => jadwalCbt($bank, [$j['biasa']], ubah: ['ujian_id' => $u->id]))->toThrow(ValidationException::class, 'draf')
         ->and(fn () => jalankan(TerbitkanUjian::class, Actor::system(), ['ujian_id' => $u->id]))->toThrow(ValidationException::class);
 });
 
@@ -104,8 +61,8 @@ it('menjaga kemurnian rombel: bank pondok tidak masuk rombel formal', function (
     $bank = bankUntuk([$j['biasa']], RumpunMapel::KepesantrenanTmi, 'FIQ');
     MapelKelas::query()->create(['kelas_id' => $j['formal']->id, 'mapel_id' => $bank->mapel_id, 'jam_per_minggu' => 2]);
 
-    expect(fn () => jadwalUji($bank, [$j['formal']]))->toThrow(ValidationException::class)
-        ->and(fn () => jadwalUji($bank, [$j['intensif']]))->toThrow(ValidationException::class, 'tidak mempelajari');
+    expect(fn () => jadwalCbt($bank, [$j['formal']]))->toThrow(ValidationException::class)
+        ->and(fn () => jadwalCbt($bank, [$j['intensif']]))->toThrow(ValidationException::class, 'tidak mempelajari');
 });
 
 it('bentrok hanya bila sesi tumpang tindih, termasuk lintas rombel yang berbagi santri', function () {
@@ -117,13 +74,13 @@ it('bentrok hanya bila sesi tumpang tindih, termasuk lintas rombel yang berbagi 
     $nahwu = bankUntuk([$j['biasa']], RumpunMapel::KepesantrenanTmi, 'NHW');
     $jaringan = bankUntuk([$j['formal']], RumpunMapel::KejuruanFormal, 'TKJ');
 
-    aktifkan(jadwalUji($fikih, [$j['biasa']], ['08:00', '10:30'])); // 08.00–09.15 dan 10.30–11.45
-    $selang = jadwalUji($nahwu, [$j['biasa']], ['09:15', '11:45']);
-    $formal = jadwalUji($jaringan, [$j['formal']], ['09:00']);
+    aktifkan(jadwalCbt($fikih, [$j['biasa']], ['08:00', '10:30'])); // 08.00–09.15 dan 10.30–11.45
+    $selang = jadwalCbt($nahwu, [$j['biasa']], ['09:15', '11:45']);
+    $formal = jadwalCbt($jaringan, [$j['formal']], ['09:00']);
 
     expect(aktifkan($selang)->isOk())->toBeTrue()
         ->and(fn () => aktifkan($formal))->toThrow(ValidationException::class, 'bentrok')
-        ->and(aktifkan(jadwalUji($jaringan, [$j['formal']], ['13:00']))->isOk())->toBeTrue();
+        ->and(aktifkan(jadwalCbt($jaringan, [$j['formal']], ['13:00']))->isOk())->toBeTrue();
 });
 
 it('membagi sesi rata per ruang tanpa memindahkan yang sudah mulai', function () {
@@ -138,7 +95,7 @@ it('membagi sesi rata per ruang tanpa memindahkan yang sudah mulai', function ()
         santriUji($j['tmi'], $kedua);
     }
 
-    $u = jadwalUji(bankUntuk([$j['biasa'], $kedua], RumpunMapel::KepesantrenanTmi, 'FIQ'), [$j['biasa'], $kedua], ['08:00', '09:15']);
+    $u = jadwalCbt(bankUntuk([$j['biasa'], $kedua], RumpunMapel::KepesantrenanTmi, 'FIQ'), [$j['biasa'], $kedua], ['08:00', '09:15']);
     aktifkan($u);
     $sebar = fn (?int $r): array => UjianPeserta::query()->where('ujian_id', $u->id)->where('ruang_id', $r)->selectRaw('sesi_ke, count(*) n')->groupBy('sesi_ke')->orderBy('sesi_ke')->pluck('n', 'sesi_ke')->all();
     expect($sebar($ruang->id))->toBe([1 => 3, 2 => 2])->and($sebar(null))->toBe([1 => 3, 2 => 2]);
@@ -164,7 +121,7 @@ it('jadwal event mematuhi moda, tanggal, hari Minggu, dan menautkan kartu pesert
         'jalur' => 'pondok_tmi', 'tanggal_mulai' => '2026-12-14', 'tanggal_selesai' => '2026-12-20', 'kelas_ids' => [$j['biasa']->id],
     ])->data['id'];
     [$cbt, $lisan] = [$event('cbt'), $event('lisan')];
-    $buat = fn (array $ubah) => jadwalUji($bank, [$j['biasa']], ubah: ['ujian_event_id' => $cbt, 'jenis' => null, ...$ubah]);
+    $buat = fn (array $ubah) => jadwalCbt($bank, [$j['biasa']], ubah: ['ujian_event_id' => $cbt, 'jenis' => null, ...$ubah]);
 
     expect(fn () => $buat(['ujian_event_id' => $lisan]))->toThrow(ValidationException::class, 'bermoda')
         ->and(fn () => $buat(['sesi' => ['2026-12-22 08:00']]))->toThrow(ValidationException::class, 'di luar tanggal')
@@ -189,7 +146,7 @@ it('pengawas hanya memantau ruang tugasnya, dan hanya pengampu yang mengelola ja
     $kelas->update(['ruang_id' => $a->id]);
     santriUji($unit, $kelas);
     $bank = bankIsi(mapelKelasUji($kelas, $guru)->mapel);
-    $u = jadwalUji($bank, [$kelas], actor: Actor::fromUser($guru->user));
+    $u = jadwalCbt($bank, [$kelas], actor: Actor::fromUser($guru->user));
     aktifkan($u);
     $tugas = fn (array $isi, $oleh = null) => jalankan(TugaskanPengawas::class, $oleh ?? $guru->user, ['ujian_id' => $u->id, 'pengawas' => $isi]);
 
@@ -214,7 +171,7 @@ it('menduplikat sebagai draf dan mengarsipkan hanya draf yang belum dikerjakan',
     hariUji();
     $j = duaJalurUji();
     santriUji($j['tmi'], $j['biasa']);
-    $u = jadwalUji(bankUntuk([$j['biasa']], RumpunMapel::KepesantrenanTmi, 'FIQ'), [$j['biasa']]);
+    $u = jadwalCbt(bankUntuk([$j['biasa']], RumpunMapel::KepesantrenanTmi, 'FIQ'), [$j['biasa']]);
     aktifkan($u);
     $id = jalankan(DuplikatJadwal::class, Actor::system(), ['ujian_id' => $u->id, 'judul' => 'Susulan'])->data['id'];
     $salinan = Ujian::query()->withoutGlobalScopes()->findOrFail($id);

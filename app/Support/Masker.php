@@ -18,7 +18,7 @@ final class Masker
         // Kode akses peserta CBT (Fase 4).
         'kode_akses', 'qr_acak',
         // Bank soal CBT (Tahap 12C-1): kunci jawaban & isi berkas impor/gambar.
-        'kunci_json', 'baris_soal', 'berkas_gambar',
+        'kunci_json', 'baris_soal', 'berkas_gambar', 'resume_key', 'jawaban_peserta',
         // Pembinaan (Fase 5): rincian kesehatan, isi laporan perundungan & identitas pelapor (D-068, D-070).
         'keluhan', 'obat', 'tindakan_medis', 'catatan_medis', 'korban', 'terlapor', 'isi_laporan',
         'pelapor_nama', 'pelapor_kontak', 'tanggapan_laporan',

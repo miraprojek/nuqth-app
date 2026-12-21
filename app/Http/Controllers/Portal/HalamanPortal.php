@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Kelas;
 use App\Models\Rapor;
 use App\Queries\Akademik\JadwalGabungan;
+use App\Queries\Cbt\UjianSantri;
 use App\Queries\Portal\DataPortal;
 use App\Support\Akademik\AnggotaRombel;
 use App\Support\Dokumen\DokumenAkademik;
@@ -37,6 +38,8 @@ final class HalamanPortal extends Controller
         return $this->tampil('portal.beranda', 'portal', [
             'ringkas' => $s === null ? null : $this->data->ringkasan($s),
             'pengumuman' => $this->data->pengumuman($k->user, $s, 3),
+            // Hanya akun santri sendiri yang boleh mengerjakan; wali tidak melihat pintu masuk ujian.
+            'ujian' => $s === null || $k->isWali() ? [] : app(UjianSantri::class)->milik($s->id),
             'akses' => MenuPortal::aksesCepat($k),
             'tawaranTur' => RegistriTur::perluDitawarkan($k->user, 'portal'),
         ]);

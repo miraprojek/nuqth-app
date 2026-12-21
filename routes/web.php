@@ -24,6 +24,7 @@ use App\Http\Controllers\WebhookPembayaran;
 use App\Http\Middleware\AksesPortal;
 use App\Livewire\Cbt\Kerjakan as CbtKerjakan;
 use App\Livewire\Cbt\Masuk as CbtMasuk;
+use App\Livewire\Cbt\Ruang as CbtRuang;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
@@ -135,6 +136,8 @@ Route::get('/verifikasi/{kode}', VerifikasiSkl::class)->middleware('throttle:30,
 // CBT santri (SPEC §6.3, D-060): tanpa akun; NIS + kode akses + token ujian.
 Route::livewire('/cbt', CbtMasuk::class)->name('cbt.masuk');
 Route::livewire('/cbt/ujian', CbtKerjakan::class)->name('cbt.ujian');
+// Mesin CBT baru (Tahap 12C-1, D-146): dari /cbt (kode kartu) atau Portal Santri (akun santri).
+Route::livewire('/cbt/ruang/{peserta?}', CbtRuang::class)->whereNumber('peserta')->name('cbt.ruang');
 
 // Program Pondok Aman & Nyaman (BSAN, D-070): lapor perundungan & survei rasa aman — publik, anonim, throttle.
 Route::get('/lapor-aman', [HalamanAman::class, 'lapor'])->name('bsan.lapor');

@@ -151,6 +151,12 @@ class UjianPeserta extends Model
         return $this->hasMany(UjianKejadian::class)->orderBy('pada');
     }
 
+    /** Perangkat ini pemegang `resume_key` yang berlaku (mesin CBT baru)? */
+    public function perangkatDikenal(?string $kunci): bool
+    {
+        return $this->resume_hash !== null && $kunci !== null && hash_equals($this->resume_hash, hash('sha256', $kunci));
+    }
+
     /** Sisa detik pengerjaan (dibekukan saat dijeda). */
     public function sisaDetik(?Carbon $pada = null): int
     {

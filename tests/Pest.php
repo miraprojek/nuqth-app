@@ -6,6 +6,10 @@ use App\Actions\Absensi\BuatPerangkat;
 use App\Actions\Absensi\CatatPersetujuanData;
 use App\Actions\Absensi\DaftarkanWajah;
 use App\Actions\Action;
+use App\Actions\Cbt\MulaiUjian;
+use App\Actions\Cbt\SimpanJadwal;
+use App\Actions\Cbt\SimpanSoalBank;
+use App\Actions\Cbt\UbahStatusJadwal;
 use App\Actions\Sistem\UbahPengaturan;
 use App\Agent\ActionResult;
 use App\Agent\ActionRunner;
@@ -29,6 +33,7 @@ use App\Integrations\Ai\PenyediaPalsu;
 use App\Mcp\AgentKonteks;
 use App\Models\AgentToken;
 use App\Models\Akun;
+use App\Models\BankSoal;
 use App\Models\Jadwal;
 use App\Models\JamPelajaran;
 use App\Models\Kelas;
@@ -41,8 +46,12 @@ use App\Models\PerangkatAbsen;
 use App\Models\Santri;
 use App\Models\TagihanJenis;
 use App\Models\TahunAjaran;
+use App\Models\Ujian;
+use App\Models\UjianPeserta;
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\Cbt\TokenCbt;
+use App\Support\Cbt\UrutanBeku;
 use App\Support\Peran;
 use Carbon\CarbonImmutable;
 use Database\Seeders\KeuanganBawaanSeeder;
@@ -622,4 +631,99 @@ function slotUji(Kelas $kelas, Mapel $mapel, string $mulai, string $selesai, int
     $mk = MapelKelas::query()->firstOrCreate(['kelas_id' => $kelas->id, 'mapel_id' => $mapel->id], ['pegawai_id' => $guru?->id, 'jam_per_minggu' => 2]);
 
     return Jadwal::query()->create(['kelas_id' => $kelas->id, 'mapel_kelas_id' => $mk->id, 'hari' => $hari, 'jam_pelajaran_id' => $jam->id]);
+}
+
+/* ---------- CBT mesin baru (Tahap 12C-1) ---------- */
+/** Bank berisi $soal butir PG untuk mapel tertentu. */
+function bankIsi(Mapel $mapel, int $soal = 3): BankSoal
+{
+    $bank = BankSoal::query()->create(['unit_id' => $mapel->unit_id, 'mapel_id' => $mapel->id, 'nama' => "Bank {$mapel->kode}"]);
+
+    for ($i = 0; $i < $soal; $i++) {
+        jalankan(SimpanSoalBank::class, Actor::system(), ['bank_soal_id' => $bank->id, 'jenis' => 'pg', 'pertanyaan' => "<p>Soal {$i}</p>", 'opsi_json' => [['k' => 'A', 't' => 'satu'], ['k' => 'B', 't' => 'dua']], 'kunci_json' => 'B']);
+    }
+
+    return $bank;
+}
+
+/** Bank + rombel yang mempelajari mapelnya. @param  list<Kelas>  $kelas */
+function bankUntuk(array $kelas, RumpunMapel $rumpun, string $kode, int $soal = 3): BankSoal
+{
+    $mapel = mapelRumpun($kelas[0]->unit, $rumpun, $kode);
+    array_map(fn (Kelas $k) => MapelKelas::query()->create(['kelas_id' => $k->id, 'mapel_id' => $mapel->id, 'jam_per_minggu' => 2]), $kelas);
+
+    return bankIsi($mapel, $soal);
+}
+
+/** @param  list<Kelas>  $kelas
+ * @param  list<string>  $sesi jam pada 2026-12-15 */
+function jadwalCbt(BankSoal $bank, array $kelas, array $sesi = ['08:00'], array $ubah = [], ?Actor $actor = null): Ujian
+{
+    $id = jalankan(SimpanJadwal::class, $actor ?? Actor::system(), [
+        'bank_soal_id' => $bank->id, 'judul' => "Ujian {$bank->nama}", 'jenis' => 'uh', 'kelas_ids' => array_map(fn (Kelas $k): int => $k->id, $kelas),
+        'sesi' => array_map(fn (string $j): string => "2026-12-15 {$j}", $sesi), 'durasi_menit' => 60, 'batas_telat_menit' => 15, ...$ubah,
+    ])->data['id'];
+
+    return Ujian::query()->withoutGlobalScopes()->findOrFail($id);
+}
+
+function aktifkan(Ujian $ujian)
+{
+    return jalankan(UbahStatusJadwal::class, Actor::system(), ['ujian_id' => $ujian->id, 'status' => 'aktif']);
+}
+
+/** Tambah satu soal untuk tiap tipe; id soal per tipe. Teks "RAHASIA" hanya ada di kunci/rubrik/pembahasan.
+ * @return array{pg: int, pg_kompleks: int, bs: int, menjodohkan: int, esai: int} */
+function soalLima(BankSoal $bank): array
+{
+    $opsi = fn (string ...$t): array => array_map(fn (int $i): array => ['k' => chr(65 + $i), 't' => $t[$i]], array_keys($t));
+    $isi = [
+        'pg' => [$opsi('satu', 'dua', 'tiga', 'empat'), 'C'],
+        'pg_kompleks' => [$opsi('wudhu', 'tayamum', 'tidur', 'makan'), ['A', 'B']],
+        'bs' => [[['k' => '1', 't' => 'Shalat wajib'], ['k' => '2', 't' => 'Riba halal']], ['1' => 'B', '2' => 'S']],
+        'menjodohkan' => [['kiri' => [['k' => '1', 't' => 'كتاب'], ['k' => '2', 't' => 'قلم']], 'kanan' => [['k' => 'a', 't' => 'buku'], ['k' => 'b', 't' => 'pena'], ['k' => 'c', 't' => 'meja']]], ['1' => 'a', '2' => 'b']],
+        'esai' => [null, ['rubrik' => '<p>RAHASIA rubrik</p>', 'kata_kunci' => [['k' => ['rahasiakata', 'niat'], 'b' => 1], ['k' => ['wudhu'], 'b' => 1]]]],
+    ];
+
+    return array_map(fn (string $jenis): int => jalankan(SimpanSoalBank::class, Actor::system(), [
+        'bank_soal_id' => $bank->id, 'jenis' => $jenis, 'pertanyaan' => "<p>Tanya {$jenis}</p>", 'opsi_json' => $isi[$jenis][0], 'kunci_json' => $isi[$jenis][1],
+        'bobot' => 2, 'pembahasan' => '<p>RAHASIA pembahasan</p>',
+    ])->data['id'], array_combine(array_keys($isi), array_keys($isi)));
+}
+
+/** Satu santri, jadwal aktif 15 Des 08.00 (durasi 60, telat 15), jam uji 08.05. @param  array<string, mixed>  $ubah
+ * @return array{ujian: Ujian, peserta: UjianPeserta, santri: Santri, bank: BankSoal, soal: array<string, int>, jalur: array<string, mixed>} */
+function siapUjian(array $ubah = [], array $sesi = ['08:00']): array
+{
+    hariUji('2026-12-14 08:00:00');
+    $j = duaJalurUji();
+    $santri = santriUji($j['tmi'], $j['biasa']);
+    $bank = bankUntuk([$j['biasa']], RumpunMapel::KepesantrenanTmi, 'FIQ', 0);
+    $soal = soalLima($bank);
+    $ujian = jadwalCbt($bank, [$j['biasa']], $sesi, $ubah);
+    aktifkan($ujian);
+    hariUji('2026-12-15 08:05:00');
+
+    return ['ujian' => $ujian->refresh(), 'peserta' => UjianPeserta::query()->where('ujian_id', $ujian->id)->sole(), 'santri' => $santri, 'bank' => $bank, 'soal' => $soal, 'jalur' => $j];
+}
+
+/** Jalankan Action peserta sebagai peserta itu sendiri. @param  array<string, mixed>  $input */
+function sbgPeserta(UjianPeserta $p, string $action, array $input = []): ActionResult
+{
+    return app(ActionRunner::class)->run(app($action), Actor::pesertaUjian($p->id), ['peserta_id' => $p->id, ...$input]);
+}
+
+/** Mulai ujian dengan token yang sedang berlaku; mengembalikan resume_key. */
+function mulaiUjian(UjianPeserta $p): string
+{
+    return sbgPeserta($p, MulaiUjian::class, ['token' => TokenCbt::kini($p->ujian)['token'] ?? null])->data['resume_key'];
+}
+
+/** Jawaban (kunci asli) → kode tampil seperti yang dikirim browser. @param  array<int, mixed>  $jawaban
+ * @return array<int, mixed> */
+function kodeTampil(UjianPeserta $p, array $jawaban): array
+{
+    $butir = array_column($p->refresh()->urutan_soal_json, null, 'id');
+
+    return collect($jawaban)->map(fn (mixed $j, int $id): mixed => UrutanBeku::keBrowser($butir[$id], $j))->all();
 }

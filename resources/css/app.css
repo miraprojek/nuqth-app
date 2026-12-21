@@ -350,3 +350,6 @@ body {
     .nq-p-akses a:active, .nq-p-tombol:active { transform: none; }
     .nq-portal-nav a.nq-sorot, .nq-portal-nav a.nq-sorot:active { transform: translateY(-0.5rem); }
 }
+.nq-p-ujian { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.875rem 0; border-top: 1px solid var(--nuqth-border); }
+.nq-p-ujian:first-of-type { border-top: 0; }
+.nq-p-ujian h3 { font-weight: 700; }
