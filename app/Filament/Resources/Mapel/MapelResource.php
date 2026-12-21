@@ -6,6 +6,7 @@ use App\Actions\Akademik\AturIntegrasiMapel;
 use App\Actions\Akademik\HapusMapel;
 use App\Enums\BahasaPengantar;
 use App\Enums\KelompokMapel;
+use App\Enums\Kesukaran;
 use App\Enums\ModeIntegrasi;
 use App\Enums\RumpunMapel;
 use App\Filament\Resources\Mapel\Pages\CreateMapel;
@@ -72,6 +73,10 @@ class MapelResource extends Resource
                 Select::make('bahasa_pengantar')->label('Bahasa pengantar')->options(BahasaPengantar::class)->default(BahasaPengantar::Indonesia->value)->required(),
                 TextInput::make('kkm')->label('KKM')->numeric()->minValue(0)->maxValue(100)->default(70)->required(),
                 TextInput::make('urutan')->label('Urutan di rapor')->numeric()->minValue(0)->maxValue(999)->default(0),
+                Select::make('kesukaran')->label('Kesukaran ujian')->options(Kesukaran::class)->placeholder('Sedang')
+                    ->helperText('Dipakai penyusun jadwal ujian tulis: mapel berat disebar ke hari berbeda.'),
+                Toggle::make('non_tulis')->label('Tidak diujikan tulis')->default(false)
+                    ->helperText('Mis. praktik atau hafalan. Mapel ini tidak masuk jadwal ujian tulis.'),
             ]),
         ]);
     }

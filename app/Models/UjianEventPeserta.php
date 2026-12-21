@@ -25,6 +25,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $alasan_kelayakan
  * @property int|null $diputuskan_oleh
  * @property Carbon|null $diputuskan_pada
+ * @property int|null $lisan_kelompok_id
+ * @property int|null $lisan_urutan
  * @property-read UjianEvent $event
  * @property-read Santri $santri
  * @property-read Kelas $kelas
@@ -38,7 +40,7 @@ class UjianEventPeserta extends Model
 
     protected $fillable = [
         'ujian_event_id', 'santri_id', 'kelas_id', 'no_peserta', 'qr_acak', 'kode_akses', 'ruang_id', 'kursi',
-        'status_kelayakan', 'alasan_kelayakan', 'diputuskan_oleh', 'diputuskan_pada',
+        'status_kelayakan', 'alasan_kelayakan', 'diputuskan_oleh', 'diputuskan_pada', 'lisan_kelompok_id', 'lisan_urutan',
     ];
 
     protected $hidden = ['kode_akses', 'qr_acak'];
@@ -48,7 +50,7 @@ class UjianEventPeserta extends Model
      */
     protected function casts(): array
     {
-        return ['kode_akses' => 'encrypted', 'kursi' => 'integer', 'status_kelayakan' => StatusKelayakan::class, 'diputuskan_pada' => 'datetime'];
+        return ['kode_akses' => 'encrypted', 'kursi' => 'integer', 'status_kelayakan' => StatusKelayakan::class, 'diputuskan_pada' => 'datetime', 'lisan_urutan' => 'integer'];
     }
 
     /** @return BelongsTo<UjianEvent, $this> */

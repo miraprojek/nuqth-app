@@ -4,6 +4,7 @@ namespace App\Actions\Akademik;
 
 use App\Enums\BahasaPengantar;
 use App\Enums\KelompokMapel;
+use App\Enums\Kesukaran;
 use App\Enums\RumpunMapel;
 use App\Models\BidangStudi;
 use App\Models\Jadwal;
@@ -34,6 +35,8 @@ trait AturanMapel
             'kkm' => ['required', 'integer', 'min:0', 'max:100'],
             'bahasa_pengantar' => ['required', Rule::enum(BahasaPengantar::class)],
             'urutan' => ['sometimes', 'integer', 'min:0', 'max:999'],
+            'kesukaran' => ['sometimes', 'nullable', Rule::enum(Kesukaran::class)],
+            'non_tulis' => ['sometimes', 'boolean'],
         ];
     }
 
