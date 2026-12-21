@@ -62,7 +62,7 @@ final class KirimNilaiUjian extends Action
             throw ValidationException::withMessages(['ujian_id' => 'Ujian ini tidak terhubung ke komponen nilai.']);
         }
 
-        $peserta = UjianPeserta::query()->where('ujian_id', $ujian->id)->where('status', StatusPeserta::Selesai->value)->get();
+        $peserta = UjianPeserta::query()->where('ujian_id', $ujian->id)->whereIn('status', [StatusPeserta::Selesai->value, StatusPeserta::Dikick->value])->get();
 
         if ($peserta->isEmpty()) {
             throw ValidationException::withMessages(['ujian_id' => 'Belum ada peserta yang selesai.']);

@@ -84,9 +84,14 @@
                     <p class="mt-4 text-sm text-ink-muted">Nilai akhir menunggu koreksi jawaban uraian.</p>
                 @elseif ($ujian->tampilkan_nilai && $p->nilai !== null)
                     <p class="mt-5 text-sm text-ink-muted">Nilai</p>
-                    <p class="nq-angka text-5xl font-bold text-primary">{{ rtrim(rtrim(number_format((float) $p->nilai, 2, ',', '.'), '0'), ',') }}</p>
+                    <p class="nq-angka text-5xl font-bold text-primary">{{ \App\Support\Cbt\SkorCbt::tampil($p->nilai) }}</p>
                 @endif
-                <button type="button" wire:click="keluar" class="cbt-tombol mt-6">Keluar</button>
+                <div class="mt-6 flex flex-wrap justify-center gap-3">
+                    @if ($ujian->izinkan_cetak)
+                        <button type="button" wire:click="unduhBukti" class="cbt-tombol" wire:loading.attr="disabled">Unduh bukti selesai</button>
+                    @endif
+                    <button type="button" wire:click="keluar" class="cbt-tombol">Keluar</button>
+                </div>
             </div>
         </main>
         @break

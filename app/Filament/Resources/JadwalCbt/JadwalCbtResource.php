@@ -9,6 +9,7 @@ use App\Enums\StatusEvent;
 use App\Enums\StatusUjian;
 use App\Filament\Resources\JadwalCbt\Pages\CreateJadwalCbt;
 use App\Filament\Resources\JadwalCbt\Pages\EditJadwalCbt;
+use App\Filament\Resources\JadwalCbt\Pages\HasilJadwalCbt;
 use App\Filament\Resources\JadwalCbt\Pages\KelolaJadwalCbt;
 use App\Filament\Resources\JadwalCbt\Pages\ListJadwalCbt;
 use App\Filament\Resources\JadwalCbt\Pages\PantauJadwalCbt;
@@ -176,6 +177,7 @@ class JadwalCbtResource extends Resource
             'kelola' => KelolaJadwalCbt::route('/{record}'),
             'edit' => EditJadwalCbt::route('/{record}/ubah'),
             'pantau' => PantauJadwalCbt::route('/{record}/pantau'),
+            'hasil' => HasilJadwalCbt::route('/{record}/hasil'),
         ];
     }
 }

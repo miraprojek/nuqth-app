@@ -19,6 +19,7 @@ use App\Models\Ujian;
 use App\Models\UjianEvent;
 use App\Models\User;
 use App\Support\Dokumen\DokumenAkademik;
+use App\Support\Dokumen\DokumenCbt;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -67,7 +68,7 @@ class UnduhAkademik extends Controller
         $nama = 'legger-'.Str::slug($kelas->nama).'-s'.$smt->value;
 
         if ($format === 'xlsx') {
-            return response()->download($this->dokumen->leggerExcel($kelas, $smt), $nama.'.xlsx', ['Cache-Control' => 'private, no-store'])->deleteFileAfterSend();
+            return $this->excel($this->dokumen->leggerExcel($kelas, $smt), $nama);
         }
 
         return response($this->dokumen->leggerPdf($kelas, $smt), 200, $this->kepala($nama.'.pdf'));
@@ -100,6 +101,32 @@ class UnduhAkademik extends Controller
         ]));
 
         return response($this->dokumen->kartuEvent($ujianEvent, $hasil->data['peserta_ids']), 200, $this->kepala('kartu-peserta-'.Str::slug($ujianEvent->nama).'.pdf'));
+    }
+
+    /** Rekap nilai satu jadwal CBT (Tahap 12C-1): ?kelas=ID untuk satu rombel. */
+    public function rekapCbt(Request $request, DokumenCbt $cbt, Ujian $ujian, string $format): Response|BinaryFileResponse
+    {
+        abort_unless($ujian->bank_soal_id !== null, 404);
+        $kelas = $request->integer('kelas') ?: null;
+        $this->catat($request, ['jenis' => CatatUnduhAkademik::REKAP_CBT, 'ujian_id' => $ujian->id, 'kelas_id' => $kelas, 'format' => $format]);
+        $nama = 'rekap-cbt-'.Str::slug($ujian->judul);
+
+        return $format === 'xlsx' ? $this->excel($cbt->rekapExcel($ujian, $kelas), $nama) : response($cbt->rekapPdf($ujian, $kelas), 200, $this->kepala($nama.'.pdf'));
+    }
+
+    /** Leger CBT satu rombel: semua CBT di event atau semester yang sama dengan jadwal ini. */
+    public function legerCbt(Request $request, DokumenCbt $cbt, Ujian $ujian, Kelas $kelas, string $format): Response|BinaryFileResponse
+    {
+        abort_unless($ujian->bank_soal_id !== null, 404);
+        $this->catat($request, ['jenis' => CatatUnduhAkademik::LEGER_CBT, 'ujian_id' => $ujian->id, 'kelas_id' => $kelas->id, 'format' => $format]);
+        $nama = 'leger-cbt-'.Str::slug($kelas->nama);
+
+        return $format === 'xlsx' ? $this->excel($cbt->legerExcel($ujian, $kelas), $nama) : response($cbt->legerPdf($ujian, $kelas), 200, $this->kepala($nama.'.pdf'));
+    }
+
+    private function excel(string $path, string $nama): BinaryFileResponse
+    {
+        return response()->download($path, $nama.'.xlsx', ['Cache-Control' => 'private, no-store'])->deleteFileAfterSend();
     }
 
     /** RPP / I'dad Tadris (Tahap 12B). */

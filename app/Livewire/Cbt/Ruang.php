@@ -15,15 +15,18 @@ use App\Models\UjianPeserta;
 use App\Queries\Cbt\PaketSoal;
 use App\Queries\Cbt\UjianSantri;
 use App\Support\Cbt\JendelaSesi;
+use App\Support\Dokumen\DokumenCbt;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Renderless;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Ruang ujian CBT mesin baru (Tahap 12C-1, D-146): pilih ujian → siap (token) → mengerjakan → selesai.
@@ -145,6 +148,15 @@ final class Ruang extends Component
             $this->tahap = 'selesai';
             Cookie::queue(Cookie::forget($this->namaCookie()));
         }
+    }
+
+    /** Bukti selesai (PDF) bila jadwal mengizinkannya; kepemilikan dicek ulang karena sesi bisa berganti. */
+    public function unduhBukti(DokumenCbt $dokumen): StreamedResponse
+    {
+        $p = $this->peserta();
+        abort_unless($p->ujian->izinkan_cetak && in_array($p->status, [StatusPeserta::Selesai, StatusPeserta::Dikick], true) && $this->milikSaya($p), 403);
+
+        return response()->streamDownload(fn () => print ($dokumen->buktiSelesai($p)), 'bukti-ujian-'.Str::slug($p->ujian->judul).'.pdf', ['Content-Type' => 'application/pdf']);
     }
 
     public function keluar(): void

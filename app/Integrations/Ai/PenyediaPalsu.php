@@ -64,6 +64,7 @@ final class PenyediaPalsu implements PenyediaAi
             'bantuan' => $this->bantuan($sistem),
             'pemandu' => $this->pemandu($sistem),
             'tutor' => $this->tutor($pertanyaan),
+            'esai' => $this->esai($sistem),
             default => 'Jawaban contoh dari penyedia palsu: '.Str::limit($pertanyaan, 120),
         };
 
@@ -89,6 +90,14 @@ final class PenyediaPalsu implements PenyediaAi
         }
 
         return 'Maaf, saya belum menemukan menu yang sesuai dengan akses Anda. Coba tanyakan dengan kata lain atau buka Panduan & Contoh.';
+    }
+
+    /** Saran skor esai: selalu tiga perempat skor maksimal. */
+    private function esai(string $sistem): string
+    {
+        $maks = preg_match('/Skor maksimal: ([\d.]+)/', $sistem, $m) === 1 ? (float) $m[1] : 0;
+
+        return (string) json_encode(['skor' => round($maks * 0.75, 2), 'alasan' => 'Gagasan utama sudah tepat, penjelasan masih bisa dilengkapi.']);
     }
 
     private function tutor(string $pertanyaan): string

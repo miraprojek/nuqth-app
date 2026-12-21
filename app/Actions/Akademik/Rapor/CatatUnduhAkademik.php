@@ -14,6 +14,7 @@ use App\Models\Skl;
 use App\Models\Ujian;
 use App\Support\Akademik\AksesNilai;
 use App\Support\AksesKelas;
+use App\Support\Cbt\AksesHasil;
 use Illuminate\Validation\Rule;
 
 /**
@@ -35,6 +36,10 @@ final class CatatUnduhAkademik extends Action
     public const KARTU_UJIAN = 'kartu_ujian';
 
     public const RENCANA_AJAR = 'rencana_ajar';
+
+    public const REKAP_CBT = 'rekap_cbt';
+
+    public const LEGER_CBT = 'leger_cbt';
 
     public function risk(): Risk
     {
@@ -64,6 +69,9 @@ final class CatatUnduhAkademik extends Action
             self::SKL => $actor->can('skl.view') && Skl::query()->whereKey(self::id($input, 'skl_id'))->exists(),
             self::KARTU_UJIAN => $actor->can('ujian.view') && $this->bolehAwasiUjian($actor, Ujian::query()->find(self::id($input, 'ujian_id'))),
             self::RENCANA_AJAR => $actor->can('rencana_ajar.view') && $this->bolehRencana($actor, RencanaAjar::query()->find(self::id($input, 'rencana_ajar_id'))),
+            self::REKAP_CBT => ($ujian = Ujian::query()->find(self::id($input, 'ujian_id'))) !== null && AksesHasil::boleh($actor, $ujian),
+            // Leger memuat nilai semua mapel: hanya kurikulum dan wali kelas rombelnya.
+            self::LEGER_CBT => $actor->can('ujian.view') && ($kelas = Kelas::query()->find(self::id($input, 'kelas_id'))) !== null && AksesNilai::bolehKelas($actor, $kelas),
             default => false,
         };
     }
@@ -78,15 +86,15 @@ final class CatatUnduhAkademik extends Action
     public function rules(array $input): array
     {
         return [
-            'jenis' => ['required', Rule::in([self::RAPOR, self::RAPOR_CETAK, self::LEGGER, self::SKL, self::KARTU_UJIAN, self::RENCANA_AJAR])],
-            'kelas_id' => ['required_if:jenis,'.self::RAPOR.','.self::LEGGER, 'nullable', 'integer'],
+            'jenis' => ['required', Rule::in([self::RAPOR, self::RAPOR_CETAK, self::LEGGER, self::SKL, self::KARTU_UJIAN, self::RENCANA_AJAR, self::REKAP_CBT, self::LEGER_CBT])],
+            'kelas_id' => ['required_if:jenis,'.self::RAPOR.','.self::LEGGER.','.self::LEGER_CBT, 'nullable', 'integer'],
             'semester' => ['nullable', 'integer', 'in:1,2'],
             'santri_ids' => ['nullable', 'array', 'max:60'],
             'santri_ids.*' => ['integer'],
             'format' => ['nullable', Rule::in(['pdf', 'xlsx'])],
             'rapor_cetak_id' => ['required_if:jenis,'.self::RAPOR_CETAK, 'nullable', 'integer'],
             'skl_id' => ['required_if:jenis,'.self::SKL, 'nullable', 'integer'],
-            'ujian_id' => ['required_if:jenis,'.self::KARTU_UJIAN, 'nullable', 'integer'],
+            'ujian_id' => ['required_if:jenis,'.self::KARTU_UJIAN.','.self::REKAP_CBT.','.self::LEGER_CBT, 'nullable', 'integer'],
             'rencana_ajar_id' => ['required_if:jenis,'.self::RENCANA_AJAR, 'nullable', 'integer'],
         ];
     }

@@ -13,3 +13,15 @@
     <li>Dua mapel yang sesinya <strong>selang-seling</strong> tetap diterima.</li>
     <li>Rombel pondok tidak bisa memakai bank mapel umum, dan sebaliknya.</li>
 </ul>
+<h3>Saat ujian berlangsung: Pantau ujian</h3>
+<ul>
+    <li>Bacakan <strong>token</strong> di layar. Token berganti sendiri; token sebelumnya masih diterima satu putaran.</li>
+    <li><strong>Pindai kartu peserta</strong> untuk mencatat hadir. Peserta yang mulai mengerjakan otomatis tercatat hadir.</li>
+    <li>Pengawas hanya melihat ruang tugasnya: kunci, buka, tambah waktu, hapus peringatan, reset login, dan kumpulkan. Hapus sesi khusus admin dan percobaan lama tetap diarsipkan.</li>
+</ul>
+<h3>Setelah ujian: Hasil &amp; koreksi</h3>
+<ol>
+    <li><strong>Koreksi uraian</strong>: baca jawaban, lalu isi skor atau terima saran. Saran kata kunci dan AI tidak pernah menjadi nilai sebelum Anda setujui.</li>
+    <li><strong>Publikasikan nilai</strong> agar terlihat peserta, dan <strong>Kirim ke lembar nilai</strong> bila jadwal terhubung ke komponen nilai.</li>
+    <li><strong>Analisis butir</strong> menandai soal yang perlu direvisi atau diganti. <strong>Unduh</strong> untuk rekap dan leger (PDF/Excel).</li>
+</ol>

@@ -11,6 +11,12 @@ final class SkorCbt
 {
     public const MAKS_ESAI = 5000;
 
+    /** Angka skor/nilai untuk layar: koma desimal, tanpa nol di belakang; kosong = tanda pisah. */
+    public static function tampil(float|string|null $nilai): string
+    {
+        return $nilai === null ? '—' : rtrim(rtrim(number_format((float) $nilai, 2, ',', '.'), '0'), ',');
+    }
+
     /** Skor butir (0 – bobot, 2 desimal); null = esai menunggu guru. */
     public static function skor(JenisSoal $jenis, mixed $kunci, mixed $jawaban, ModeSkor $mode, float $bobot): ?float
     {

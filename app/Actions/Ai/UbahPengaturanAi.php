@@ -20,8 +20,8 @@ use Closure;
 final class UbahPengaturanAi extends Action
 {
     private const KUNCI = [
-        'urutan_penyedia', 'tutor_aktif', 'pemandu_aktif', 'kuota_tutor_harian', 'kuota_pemandu_harian',
-        'kuota_bantuan_harian', 'anggaran_bulanan', 'batas_per_menit',
+        'urutan_penyedia', 'tutor_aktif', 'pemandu_aktif', 'esai_aktif', 'kuota_tutor_harian', 'kuota_pemandu_harian',
+        'kuota_bantuan_harian', 'kuota_esai_harian', 'anggaran_bulanan', 'batas_per_menit',
     ];
 
     public function __construct(private readonly Settings $settings) {}
@@ -67,6 +67,8 @@ final class UbahPengaturanAi extends Action
             }],
             'tutor_aktif' => ['sometimes', 'boolean'],
             'pemandu_aktif' => ['sometimes', 'boolean'],
+            'esai_aktif' => ['sometimes', 'boolean'],
+            'kuota_esai_harian' => ['sometimes', 'integer', 'between:0,2000'],
             'kuota_tutor_harian' => ['sometimes', 'integer', 'between:0,500'],
             'kuota_pemandu_harian' => ['sometimes', 'integer', 'between:0,500'],
             'kuota_bantuan_harian' => ['sometimes', 'integer', 'between:0,500'],
@@ -86,7 +88,7 @@ final class UbahPengaturanAi extends Action
             }
 
             $nilai = match ($k) {
-                'tutor_aktif', 'pemandu_aktif' => (bool) $input[$k],
+                'tutor_aktif', 'pemandu_aktif', 'esai_aktif' => (bool) $input[$k],
                 'urutan_penyedia' => (string) ($input[$k] ?? ''),
                 default => (int) $input[$k],
             };

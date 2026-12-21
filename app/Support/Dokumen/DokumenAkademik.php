@@ -169,7 +169,7 @@ final class DokumenAkademik
     /**
      * @param  array<string, mixed>  $data
      */
-    private function pdf(string $view, array $data, string $orientasi = 'portrait'): string
+    public function pdf(string $view, array $data, string $orientasi = 'portrait'): string
     {
         File::ensureDirectoryExists(storage_path('fonts'));
 
