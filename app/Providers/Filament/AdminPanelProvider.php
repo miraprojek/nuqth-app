@@ -132,6 +132,7 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('akademik/legger/{kelas}/{semester}.{format}', [UnduhAkademik::class, 'legger'])->whereNumber('semester')->name('akademik.legger');
                 Route::get('akademik/skl/{skl}', [UnduhAkademik::class, 'skl'])->name('akademik.skl');
                 Route::get('akademik/ujian/{ujian}/kartu', [UnduhAkademik::class, 'kartuUjian'])->name('akademik.kartu-ujian');
+                Route::get('akademik/rencana-ajar/{rencanaAjar}', [UnduhAkademik::class, 'rencanaAjar'])->whereNumber('rencanaAjar')->name('akademik.rencana-ajar');
                 // Dokumen pembinaan (Fase 5) — tercatat lewat CatatUnduhPembinaan.
                 Route::get('pembinaan/surat-panggilan/{surat}', [UnduhPembinaan::class, 'suratPanggilan'])->whereNumber('surat')->name('pembinaan.surat-panggilan');
                 Route::get('pembinaan/raport-tahfidz/{santri}', [UnduhPembinaan::class, 'raportTahfidz'])->whereNumber('santri')->name('pembinaan.raport-tahfidz');

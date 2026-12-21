@@ -18,6 +18,7 @@ use App\Filament\Pages\Pesan as HalamanPesan;
 use App\Filament\Pages\PusatImpor;
 use App\Filament\Pages\RaporKelas;
 use App\Filament\Pages\Ringkasan;
+use App\Filament\Pages\SilabusTingkat;
 use App\Filament\Resources\AbsensiWajah\AbsensiWajahResource;
 use App\Filament\Resources\Alumni\AlumniResource;
 use App\Filament\Resources\Anggaran\AnggaranResource;
@@ -39,6 +40,8 @@ use App\Filament\Resources\Pembayaran\PembayaranResource;
 use App\Filament\Resources\Pengumuman\PengumumanResource;
 use App\Filament\Resources\PerangkatAbsen\PerangkatAbsenResource;
 use App\Filament\Resources\PerpustakaanPinjam\PerpustakaanPinjamResource;
+use App\Filament\Resources\RencanaAjar\RencanaAjarResource;
+use App\Filament\Resources\Silabus\SilabusResource;
 use App\Filament\Resources\Soal\SoalResource;
 use App\Filament\Resources\Sop\SopResource;
 use App\Filament\Resources\SpmbGelombang\SpmbGelombangResource;
@@ -76,6 +79,9 @@ final class Panduan
         AbsenKelas::class => ['judul' => 'Mengabsen kelas', 'view' => 'panduan.absen-kelas'],
         IzinSantriResource::class => ['judul' => 'Izin keluar/masuk', 'view' => 'panduan.izin-santri'],
         JurnalMengajarResource::class => ['judul' => 'Jurnal mengajar', 'view' => 'panduan.jurnal-mengajar'],
+        SilabusTingkat::class => ['judul' => 'Silabus per tingkat', 'view' => 'panduan.silabus'],
+        SilabusResource::class => ['judul' => 'Silabus per tingkat', 'view' => 'panduan.silabus'],
+        RencanaAjarResource::class => ['judul' => "RPP & I'dad Tadris", 'view' => 'panduan.rencana-ajar'],
         AbsensiWajahResource::class => ['judul' => 'Antrean absen wajah & lokasi', 'view' => 'panduan.antrean-absen-lokasi'],
         PerangkatAbsenResource::class => ['judul' => 'Perangkat absen & kiosk', 'view' => 'panduan.perangkat-absen'],
         KartuRfidResource::class => ['judul' => 'Kartu RFID', 'view' => 'panduan.kartu-rfid'],

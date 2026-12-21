@@ -10,6 +10,7 @@ use App\Enums\Semester;
 use App\Enums\StatusCetak;
 use App\Models\Kelas;
 use App\Models\RaporCetak;
+use App\Models\RencanaAjar;
 use App\Models\Skl;
 use App\Models\Ujian;
 use App\Models\User;
@@ -83,6 +84,14 @@ class UnduhAkademik extends Controller
         abort_if($peserta->isEmpty(), 404, 'Ujian belum diterbitkan.');
 
         return response($this->dokumen->kartuUjian($ujian, $peserta), 200, $this->kepala('kartu-ujian-'.Str::slug($ujian->judul).'.pdf'));
+    }
+
+    /** RPP / I'dad Tadris (Tahap 12B). */
+    public function rencanaAjar(Request $request, RencanaAjar $rencanaAjar): Response
+    {
+        $this->catat($request, ['jenis' => CatatUnduhAkademik::RENCANA_AJAR, 'rencana_ajar_id' => $rencanaAjar->id]);
+
+        return response($this->dokumen->rencanaAjar($rencanaAjar), 200, $this->kepala($rencanaAjar->jenis->value.'-'.Str::slug($rencanaAjar->kelas->nama).'-'.$rencanaAjar->id.'.pdf'));
     }
 
     /** @param  array<string, mixed>  $input */
