@@ -18,6 +18,10 @@ use Illuminate\Support\Carbon;
  * @property bool|null $is_benar
  * @property string|null $skor
  * @property string|null $umpan_balik
+ * @property string|null $skor_maks
+ * @property string|null $skor_saran hanya saran; skor resmi tetap kolom skor
+ * @property string|null $sumber_saran kata_kunci|ai
+ * @property string|null $alasan_saran
  * @property int|null $dikoreksi_oleh
  * @property Carbon|null $dikoreksi_pada
  * @property Carbon $updated_at
@@ -28,7 +32,7 @@ class Jawaban extends Model
 {
     protected $table = 'jawaban';
 
-    protected $fillable = ['ujian_peserta_id', 'soal_id', 'jawaban', 'ragu', 'is_benar', 'skor', 'umpan_balik', 'dikoreksi_oleh', 'dikoreksi_pada'];
+    protected $fillable = ['ujian_peserta_id', 'soal_id', 'jawaban', 'ragu', 'is_benar', 'skor', 'umpan_balik', 'dikoreksi_oleh', 'dikoreksi_pada', 'skor_maks', 'skor_saran', 'sumber_saran', 'alasan_saran'];
 
     /**
      * @return array<string, string>
@@ -41,6 +45,8 @@ class Jawaban extends Model
             'is_benar' => 'boolean',
             'skor' => 'decimal:2',
             'dikoreksi_pada' => 'datetime',
+            'skor_maks' => 'decimal:2',
+            'skor_saran' => 'decimal:2',
         ];
     }
 

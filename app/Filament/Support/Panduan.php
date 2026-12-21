@@ -25,6 +25,7 @@ use App\Filament\Resources\AbsensiWajah\AbsensiWajahResource;
 use App\Filament\Resources\Alumni\AlumniResource;
 use App\Filament\Resources\Anggaran\AnggaranResource;
 use App\Filament\Resources\AsetTetap\AsetTetapResource;
+use App\Filament\Resources\BankSoal\BankSoalResource;
 use App\Filament\Resources\BelProfil\BelProfilResource;
 use App\Filament\Resources\BuktiTransfer\BuktiTransferResource;
 use App\Filament\Resources\DokumenResmi\DokumenResmiResource;
@@ -95,6 +96,7 @@ final class Panduan
         InputNilai::class => ['judul' => 'Input nilai', 'view' => 'panduan.input-nilai'],
         SoalResource::class => ['judul' => 'Bank soal', 'view' => 'panduan.bank-soal'],
         UjianResource::class => ['judul' => 'Ujian & CBT', 'view' => 'panduan.ujian'],
+        BankSoalResource::class => ['judul' => 'Bank soal CBT', 'view' => 'panduan.bank-cbt'],
         UjianEventResource::class => ['judul' => 'Event ujian & kartu peserta', 'view' => 'panduan.event-ujian'],
         UjianJenisResource::class => ['judul' => 'Event ujian & kartu peserta', 'view' => 'panduan.event-ujian'],
         RaporKelas::class => ['judul' => 'Rapor & legger', 'view' => 'panduan.rapor-kelas'],

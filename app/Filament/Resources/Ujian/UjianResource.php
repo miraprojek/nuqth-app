@@ -102,7 +102,7 @@ class UjianResource extends Resource
                 Repeater::make('soal')->label('')
                     ->schema([
                         Select::make('soal_id')->label('Soal dari bank')->required()->searchable()->distinct()
-                            ->options(fn (Get $get): array => Soal::query()->where('mapel_id', (int) $get('../../mapel_id'))->where('is_aktif', true)->latest('id')->limit(500)->get()
+                            ->options(fn (Get $get): array => Soal::query()->whereNull('bank_soal_id')->where('mapel_id', (int) $get('../../mapel_id'))->where('is_aktif', true)->latest('id')->limit(500)->get()
                                 ->mapWithKeys(fn (Soal $s): array => [$s->id => '['.$s->jenis->getLabel().'] '.Str::limit(strip_tags((string) TeksSoal::html($s->pertanyaan)), 90)])->all())
                             ->columnSpan(3),
                         TextInput::make('bobot')->label('Bobot')->numeric()->minValue(1)->maxValue(100)->default(1)->required(),

@@ -85,7 +85,7 @@ trait AturanUjian
 
         $soalIds = array_map(fn (array $s): int => (int) $s['soal_id'], (array) ($input['soal'] ?? []));
 
-        if ($soalIds !== [] && Soal::query()->withoutGlobalScopes()->whereNull('deleted_at')->whereIn('id', $soalIds)->where('unit_id', $mapel->unit_id)->count() !== count($soalIds)) {
+        if ($soalIds !== [] && Soal::query()->withoutGlobalScopes()->whereNull('deleted_at')->whereNull('bank_soal_id')->whereIn('id', $soalIds)->where('unit_id', $mapel->unit_id)->count() !== count($soalIds)) {
             throw ValidationException::withMessages(['soal' => 'Ada soal yang tidak ditemukan di bank soal unit ini.']);
         }
 

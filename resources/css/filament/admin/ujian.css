@@ -15,3 +15,27 @@
 .nq-uj-ruang li { display: grid; grid-template-columns: 1fr auto; gap: 0.375rem 0.75rem; align-items: baseline; }
 .nq-uj-ruang small { color: var(--nuqth-ink-muted); }
 .nq-uj-ruang .nq-progres { grid-column: 1 / -1; }
+
+/* Bank soal: teks campuran Latin–Arab. Arab memakai Amiri (glif jatuh ke font berikutnya), baris longgar untuk harakat. */
+.nq-soal-html { overflow-wrap: anywhere; line-height: 1.7; }
+.nq-soal-html p + p { margin-top: 0.5rem; }
+.nq-soal-html .nq-arab { font-family: var(--nuqth-font-arab); font-size: 1.375em; line-height: 2; }
+.nq-soal-html [dir='rtl'] { text-align: right; }
+.nq-soal-html ul { list-style: disc; padding-inline-start: 1.25rem; }
+.nq-soal-html ol { list-style: decimal; padding-inline-start: 1.5rem; }
+.nq-soal-html table { border-collapse: collapse; margin: 0.5rem 0; }
+.nq-soal-html td, .nq-soal-html th { border: 1px solid var(--nuqth-border); padding: 0.375rem 0.625rem; }
+.nq-soal-gambar { max-width: min(100%, 32rem); height: auto; border-radius: 0.5rem; }
+.nq-teks-soal, .nq-teks-soal .tiptap { font-family: 'Plus Jakarta Sans Variable', var(--nuqth-font-arab), sans-serif; line-height: 2; }
+.nq-teks-soal .tiptap :is(p, li, td, th) { unicode-bidi: plaintext; text-align: start; }
+
+.nq-uj-aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
+.nq-uj-isi { display: flex; flex-direction: column; gap: 0.875rem; padding: 1rem 1.25rem; }
+.nq-uj-opsi { display: flex; flex-direction: column; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
+.nq-uj-opsi > li { display: grid; grid-template-columns: 1.5rem 1fr auto; gap: 0.75rem; align-items: center; padding: 0.5rem 0.75rem; border: 1px solid var(--nuqth-border); border-radius: 0.75rem; }
+.nq-uj-opsi > li.nq-uj-benar { border-color: var(--status-ok); background: var(--status-ok-bg); }
+.nq-uj-opsi > li.nq-uj-pasang { grid-template-columns: 1fr 1.5rem 1fr; }
+.nq-uj-catatan { padding: 0.75rem 1rem; border-radius: 0.75rem; background: var(--nuqth-surface-2); }
+.nq-uj-catatan > b, .nq-uj-catatan > summary { display: block; font-size: var(--nq-teks-sm); font-weight: 700; color: var(--nuqth-ink-muted); cursor: default; }
+.nq-uj-catatan > summary { cursor: pointer; }
+.nq-uj-kata { padding: 0.125rem 0.625rem; border-radius: 9999px; background: var(--nuqth-surface); border: 1px solid var(--nuqth-border); font-family: 'Plus Jakarta Sans Variable', var(--nuqth-font-arab), sans-serif; }

@@ -61,7 +61,7 @@ final class UbahSoal extends Action
 
     public function rules(array $input): array
     {
-        return ['soal_id' => ['required', 'integer', Rule::exists('soal', 'id')->whereNull('deleted_at')], ...$this->aturanSoal()];
+        return ['soal_id' => ['required', 'integer', Rule::exists('soal', 'id')->whereNull('bank_soal_id')->whereNull('deleted_at')], ...$this->aturanSoal()];
     }
 
     public function handle(Actor $actor, array $input): ActionResult

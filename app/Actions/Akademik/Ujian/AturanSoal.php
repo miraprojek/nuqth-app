@@ -19,7 +19,7 @@ trait AturanSoal
     {
         return [
             'mapel_id' => ['required', 'integer', Rule::exists('mapel', 'id')->whereNull('deleted_at')],
-            'jenis' => ['required', Rule::enum(JenisSoal::class)],
+            'jenis' => ['required', Rule::enum(JenisSoal::class)->except([JenisSoal::Bs])],
             'pertanyaan' => ['required', 'string', 'max:10000'],
             'bahasa' => ['sometimes', Rule::enum(BahasaPengantar::class)],
             'bab' => ['nullable', 'string', 'max:100'],
@@ -52,7 +52,7 @@ trait AturanSoal
             JenisSoal::Menjodohkan => count($opsi) < 2 ? 'Menjodohkan butuh minimal 2 pasangan.'
                 : (count(array_filter($opsi, fn (array $o): bool => trim((string) ($o['pasangan'] ?? '')) === '')) > 0 ? 'Setiap pernyataan wajib punya pasangan.' : null),
             JenisSoal::Isian => array_filter((array) ($input['kunci'] ?? []), fn (mixed $k): bool => trim((string) $k) !== '') === [] ? 'Isian wajib punya minimal 1 kunci jawaban.' : null,
-            JenisSoal::Esai => null,
+            JenisSoal::Esai, JenisSoal::Bs => null,
         };
 
         if ($galat !== null) {

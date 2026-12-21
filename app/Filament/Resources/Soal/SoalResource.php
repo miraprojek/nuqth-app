@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Soal;
 
 use App\Actions\Akademik\Ujian\HapusSoal;
+use App\Actions\Cbt\SalinSoalLama;
 use App\Enums\BahasaPengantar;
 use App\Enums\JenisSoal;
 use App\Enums\Kesulitan;
@@ -11,11 +12,13 @@ use App\Filament\Resources\Soal\Pages\EditSoal;
 use App\Filament\Resources\Soal\Pages\ListSoal;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
+use App\Models\BankSoal;
 use App\Models\Mapel;
 use App\Models\Soal;
 use App\Support\Akademik\TeksSoal;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -33,6 +36,8 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\HtmlString;
 use UnitEnum;
 
@@ -48,15 +53,15 @@ class SoalResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Akademik;
 
-    protected static ?string $navigationLabel = 'Bank Soal';
+    protected static ?string $navigationLabel = 'Soal Lama';
 
     protected static ?string $modelLabel = 'soal';
 
-    protected static ?string $pluralModelLabel = 'Bank Soal';
+    protected static ?string $pluralModelLabel = 'Soal Lama';
 
     protected static ?string $slug = 'bank-soal';
 
-    protected static ?int $navigationSort = 22;
+    protected static ?int $navigationSort = 28;
 
     /** @return array<int, string> */
     public static function pilihanMapel(): array
@@ -88,7 +93,7 @@ class SoalResource extends Resource
         return $schema->components([
             Section::make('Soal')->columns(3)->schema([
                 Select::make('mapel_id')->label('Mata pelajaran')->options(fn (): array => self::pilihanMapel())->searchable()->required(),
-                Select::make('jenis')->label('Jenis')->options(JenisSoal::class)->required()->live()->disabledOn('edit'),
+                Select::make('jenis')->label('Jenis')->options(JenisSoal::opsiLama())->required()->live()->disabledOn('edit'),
                 Select::make('kesulitan')->label('Kesulitan')->options(Kesulitan::class)->default(Kesulitan::Sedang->value),
                 Select::make('bahasa')->label('Bahasa')->options(BahasaPengantar::class)->default(BahasaPengantar::Indonesia->value),
                 TextInput::make('bab')->label('Bab / KD')->maxLength(100),
@@ -123,6 +128,12 @@ class SoalResource extends Resource
         ]);
     }
 
+    /** Soal di bank CBT punya layarnya sendiri. */
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->whereNull('bank_soal_id');
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -141,7 +152,7 @@ class SoalResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('mapel_id')->label('Mapel')->options(fn (): array => self::pilihanMapel())->searchable(),
-                SelectFilter::make('jenis')->label('Jenis')->options(JenisSoal::class),
+                SelectFilter::make('jenis')->label('Jenis')->options(JenisSoal::opsiLama()),
                 SelectFilter::make('kesulitan')->label('Kesulitan')->options(Kesulitan::class),
             ])
             ->recordActions([
@@ -154,6 +165,14 @@ class SoalResource extends Resource
                     ->modalDescription('Soal diarsipkan (soft delete); ujian yang sudah memakainya tetap utuh.')
                     ->visible(fn (Soal $record): bool => auth()->user()?->can('delete', $record) ?? false)
                     ->action(fn (Soal $record) => Aksi::jalankanAtauBeritahu(app(HapusSoal::class), ['soal_id' => $record->id])),
+            ])
+            ->toolbarActions([
+                BulkAction::make('salin_ke_bank')->label('Salin ke bank CBT')->icon(Heroicon::OutlinedRectangleStack)->visible(fn (): bool => Aksi::bisa('bank_soal.kelola'))
+                    ->modalDescription('Soal asli tetap ada. Isian singkat menjadi esai berkata kunci.')
+                    ->schema([Select::make('bank_soal_id')->label('Bank tujuan')->required()->searchable()
+                        ->options(fn (): array => BankSoal::query()->whereNull('dikunci_pada')->with('mapel')->orderBy('nama')->get()->mapWithKeys(fn (BankSoal $b): array => [$b->id => "{$b->nama} · {$b->mapel->nama}"])->all())])
+                    ->deselectRecordsAfterCompletion()
+                    ->action(fn (Collection $records, array $data) => Aksi::modal(app(SalinSoalLama::class), ['bank_soal_id' => $data['bank_soal_id'], 'soal_ids' => $records->modelKeys()])),
             ]);
     }
 

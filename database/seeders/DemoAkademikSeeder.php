@@ -352,6 +352,7 @@ class DemoAkademikSeeder extends Seeder
             JenisSoal::Pg => $benar ? $opsi->firstWhere('is_benar', true)?->id : $opsi->where('is_benar', false)->values()->get($acak % max(1, $opsi->where('is_benar', false)->count()))?->id,
             JenisSoal::PgKompleks => $benar ? $opsi->where('is_benar', true)->pluck('id')->values()->all() : [$opsi->first()?->id],
             JenisSoal::Isian => $benar ? 'Buku' : 'meja',
+            JenisSoal::Bs => null, // hanya di bank CBT
             JenisSoal::Esai => $benar ? 'Ilmu mengangkat derajat dan menjadi jalan menuju surga.' : 'Supaya pintar.',
             JenisSoal::Menjodohkan => $opsi->mapWithKeys(fn ($o, $k): array => [$o->id => $benar || $k === 0 ? $o->id : $opsi->get(($k + 1) % $opsi->count())?->id])->all(),
         };
