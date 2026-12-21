@@ -28,6 +28,51 @@
             </x-nq.ringkas-angka>
         </div>
 
+        @if ($agenda->isNotEmpty() || $panitia->isNotEmpty())
+            <div class="nq-uj-dua">
+                @if ($agenda->isNotEmpty())
+                    @php
+                        $awal = $agenda->min('mulai')->copy()->min($event->tanggal_mulai);
+                        $akhir = $agenda->max('selesai')->copy()->max($event->tanggal_selesai);
+                        $rentang = max(1, $awal->diffInDays($akhir) + 1);
+                        $posisi = fn ($t) => round($awal->diffInDays($t) / $rentang * 100, 2);
+                    @endphp
+                    <section class="nq-akd-lembar" aria-label="Timeline persiapan">
+                        <div class="nq-akd-bilah"><strong>Timeline persiapan</strong><span class="nq-ringkas-ket">{{ $awal->translatedFormat('d M') }} – {{ $akhir->translatedFormat('d M Y') }}</span></div>
+                        <ol class="nq-uj-gantt">
+                            @foreach ($agenda as $a)
+                                @php $telat = $a->progres < 100 && $a->selesai->lt(today()); @endphp
+                                <li>
+                                    <span class="nq-uj-gantt-judul"><strong>{{ $a->judul }}</strong> <small>{{ $a->mulai->translatedFormat('d M') }}–{{ $a->selesai->translatedFormat('d M') }}{{ $a->pic ? ' · '.$a->pic->nama() : '' }}</small></span>
+                                    <span class="nq-uj-gantt-lajur" aria-hidden="true">
+                                        <span @class(['nq-uj-gantt-batang', 'is-telat' => $telat, 'is-beres' => $a->progres >= 100]) style="left: {{ $posisi($a->mulai) }}%; width: {{ max(2, $posisi($a->selesai->copy()->addDay()) - $posisi($a->mulai)) }}%"><i style="width: {{ $a->progres }}%"></i></span>
+                                    </span>
+                                    @if ($a->progres >= 100)
+                                        <x-nq.status jenis="ok">Selesai</x-nq.status>
+                                    @elseif ($telat)
+                                        <x-nq.status jenis="danger">Terlambat <span class="nq-angka">{{ $a->progres }}%</span></x-nq.status>
+                                    @else
+                                        <x-nq.status jenis="info"><span class="nq-angka">{{ $a->progres }}%</span></x-nq.status>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ol>
+                    </section>
+                @endif
+
+                @if ($panitia->isNotEmpty())
+                    <section class="nq-akd-lembar" aria-label="Panitia">
+                        <div class="nq-akd-bilah"><strong>Panitia</strong><span class="nq-ringkas-ket"><span class="nq-angka">{{ $panitia->count() }}</span> orang</span></div>
+                        <ul class="nq-uj-panitia">
+                            @foreach ($panitia as $p)
+                                <li><span><strong>{{ $p->pegawai->nama() }}</strong> <small>{{ $p->seksi }}</small></span><span>{{ $p->jabatan }}</span></li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+            </div>
+        @endif
+
         @if ($ruang->isNotEmpty())
             <section class="nq-akd-lembar" aria-label="Ruang event">
                 <div class="nq-akd-bilah"><strong>Ruang</strong><span class="nq-ringkas-ket">Terisi / kapasitas</span></div>
