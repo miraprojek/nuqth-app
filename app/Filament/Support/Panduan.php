@@ -23,6 +23,7 @@ use App\Filament\Pages\PusatImpor;
 use App\Filament\Pages\RaporKelas;
 use App\Filament\Pages\Ringkasan;
 use App\Filament\Pages\SilabusTingkat;
+use App\Filament\Pages\TranskripNilai;
 use App\Filament\Resources\AbsensiWajah\AbsensiWajahResource;
 use App\Filament\Resources\Alumni\AlumniResource;
 use App\Filament\Resources\Anggaran\AnggaranResource;
@@ -127,6 +128,7 @@ final class Panduan
         NaskahSaya::class => ['judul' => 'Naskah saya', 'view' => 'panduan.naskah-saya'],
         UjianEventResource::class => ['judul' => 'Event ujian & kartu peserta', 'view' => 'panduan.event-ujian'],
         UjianJenisResource::class => ['judul' => 'Event ujian & kartu peserta', 'view' => 'panduan.event-ujian'],
+        TranskripNilai::class => ['judul' => 'Transkrip nilai', 'view' => 'panduan.transkrip-nilai'],
         RaporKelas::class => ['judul' => 'Rapor & legger', 'view' => 'panduan.rapor-kelas'],
         AnalitikHasilBelajar::class => ['judul' => 'Analitik hasil belajar & profil', 'view' => 'panduan.analitik-hasil-belajar'],
         GaleriPondokResource::class => ['judul' => 'Galeri Pondok (foto publik)', 'view' => 'panduan.galeri-pondok'],

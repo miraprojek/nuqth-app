@@ -19,11 +19,13 @@ use App\Models\Kelas;
 use App\Models\RaporCetak;
 use App\Models\RencanaAjar;
 use App\Models\Skl;
+use App\Models\Transkrip;
 use App\Models\Ujian;
 use App\Models\UjianEvent;
 use App\Models\User;
 use App\Support\Dokumen\DokumenAkademik;
 use App\Support\Dokumen\DokumenCbt;
+use App\Support\Dokumen\DokumenKelulusan;
 use App\Support\Dokumen\DokumenRapor;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
@@ -118,6 +120,13 @@ class UnduhAkademik extends Controller
         }
 
         return response($this->dokumen->leggerPdf($kelas, $smt), 200, $this->kepala($nama.'.pdf'));
+    }
+
+    public function transkrip(Request $request, Transkrip $transkrip, DokumenKelulusan $pdf): Response
+    {
+        $this->catat($request, ['jenis' => CatatUnduhAkademik::TRANSKRIP, 'transkrip_id' => $transkrip->id]);
+
+        return response($pdf->transkrip($transkrip), 200, $this->kepala('transkrip-'.Str::slug(str_replace('/', '-', $transkrip->nomor)).'.pdf'));
     }
 
     public function skl(Request $request, Skl $skl): Response

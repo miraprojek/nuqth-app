@@ -313,7 +313,7 @@ final class DataRaporPondok
      * @param  array<string, mixed>  $baris  baris rekap DataRapor
      * @return array<string, mixed>
      */
-    private function santri(?Santri $s, array $baris, Kelas $kelas): array
+    public function santri(?Santri $s, array $baris, Kelas $kelas): array
     {
         $wali = $s->wali ?? collect();
         $ortu = fn (HubunganWali $h): ?string => $wali->first(fn ($w): bool => $w->pivot?->hubungan === $h->value || $w->hubungan === $h)?->nama;
@@ -341,7 +341,7 @@ final class DataRaporPondok
     }
 
     /** @return array<string, mixed> */
-    private function lembaga(?Unit $unit, PengaturanRapor $pengaturan): array
+    public function lembaga(?Unit $unit, PengaturanRapor $pengaturan): array
     {
         $identitas = $unit->identitas ?? [];
         $kop = $unit === null ? null : KopLembaga::untuk($unit);
