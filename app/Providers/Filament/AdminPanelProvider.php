@@ -132,7 +132,7 @@ class AdminPanelProvider extends PanelProvider
                 // Dokumen akademik (Fase 4) — setiap unduhan tercatat di audit (CatatUnduhAkademik).
                 Route::get('akademik/rapor-cetak/{raporCetak}', [UnduhAkademik::class, 'raporCetak'])->name('akademik.rapor-cetak');
                 Route::get('akademik/rapor/{kelas}/{semester}', [UnduhAkademik::class, 'rapor'])->whereNumber('semester')->name('akademik.rapor');
-                Route::get('akademik/rapor-pondok/{kelas}/{semester}', [UnduhAkademik::class, 'raporPondok'])->whereNumber('semester')->name('akademik.rapor-pondok');
+                Route::get('akademik/rapor-dokumen/{kelas}/{semester}', [UnduhAkademik::class, 'raporDokumen'])->whereNumber('semester')->name('akademik.rapor-dokumen');
                 Route::get('akademik/legger/{kelas}/{semester}.{format}', [UnduhAkademik::class, 'legger'])->whereNumber('semester')->name('akademik.legger');
                 Route::get('akademik/skl/{skl}', [UnduhAkademik::class, 'skl'])->name('akademik.skl');
                 Route::get('akademik/ujian/{ujian}/kartu', [UnduhAkademik::class, 'kartuUjian'])->name('akademik.kartu-ujian');

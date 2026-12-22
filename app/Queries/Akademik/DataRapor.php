@@ -206,6 +206,7 @@ final class DataRapor
         foreach ($rekap['mapel'] as $m) {
             $n = $baris['nilai'][$m['mapel_kelas_id']] ?? null;
             $mapel[] = [
+                'mapel_id' => $m['mapel_id'],
                 'nama' => $m['nama'],
                 'nama_arab' => $m['nama_arab'],
                 'nama_inggris' => $m['nama_inggris'] ?? null,

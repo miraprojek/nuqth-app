@@ -10,6 +10,7 @@ use App\Enums\JenisDokumenVerifikasi;
 use App\Enums\Semester;
 use App\Enums\TipeRombel;
 use App\Models\Kelas;
+use App\Queries\Rapor\DataRaporFormal;
 use App\Queries\Rapor\DataRaporPondok;
 use App\Support\Akademik\AksesNilai;
 use App\Support\Verifikasi\VerifikasiDokumenService;
@@ -17,8 +18,9 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Cetak Buku Rapor Pondok TMI (Tahap 12D-1): menyusun data per santri dan menerbitkan kode verifikasi
- * R. (rapor), ASTS., KHS. lewat mesin QR terpadu (D-164). PDF dirender pemanggil dari `data.buku`.
+ * Cetak rapor 2 versi (Tahap 12D-1): Buku Rapor Pondok TMI (rombel pondok_tmi) atau Rapor Umum Kurikulum Merdeka
+ * (rombel formal). Menyusun data per santri dan menerbitkan kode verifikasi R. (rapor), ASTS., KHS. lewat mesin QR
+ * terpadu (D-164). PDF dirender pemanggil dari `data.buku` sesuai `data.versi`.
  * Diaudit sebagai unduhan berisi data pribadi. R1.
  */
 final class CetakDokumenRapor extends Action
@@ -27,8 +29,12 @@ final class CetakDokumenRapor extends Action
 
     public const BUKU = ['sampul', 'lembaga', 'identitas', 'pas-id', 'pas-ar', 'pas-en'];
 
+    /** Rapor Umum Kurikulum Merdeka (rombel formal SMP/SMA/SMK). */
+    public const BAGIAN_FORMAL = ['sampul', 'identitas-sekolah', 'identitas-peserta', 'hasil-belajar'];
+
     public function __construct(
         private readonly DataRaporPondok $data,
+        private readonly DataRaporFormal $formal,
         private readonly VerifikasiDokumenService $layanan,
     ) {}
 
@@ -58,7 +64,7 @@ final class CetakDokumenRapor extends Action
             'kelas_id' => ['required', 'integer', Rule::exists('kelas', 'id')->whereNull('deleted_at')],
             'semester' => ['required', Rule::enum(Semester::class)],
             'bagian' => ['required', 'array', 'min:1'],
-            'bagian.*' => ['string', Rule::in(self::BAGIAN)],
+            'bagian.*' => ['string', Rule::in(array_unique([...self::BAGIAN, ...self::BAGIAN_FORMAL]))],
             'santri_ids' => ['nullable', 'array', 'max:200'],
             'santri_ids.*' => ['integer'],
         ];
@@ -68,14 +74,18 @@ final class CetakDokumenRapor extends Action
     {
         $kelas = Kelas::query()->withoutGlobalScopes()->findOrFail((int) $input['kelas_id']);
 
-        if ($kelas->tipe_rombel !== TipeRombel::PondokTmi) {
-            throw ValidationException::withMessages(['kelas_id' => 'Buku Rapor Pondok hanya untuk rombel Pondok TMI. Rombel formal memakai Rapor Kurikulum Merdeka.']);
+        $pondok = $kelas->tipe_rombel === TipeRombel::PondokTmi;
+        $semester = Semester::from((int) $input['semester']);
+        $bagian = array_values(array_intersect($pondok ? self::BAGIAN : self::BAGIAN_FORMAL, $input['bagian']));
+
+        if ($bagian === []) {
+            throw ValidationException::withMessages(['bagian' => $pondok
+                ? 'Bagian ini tidak ada di Buku Rapor Pondok TMI.'
+                : 'Rombel formal memakai Rapor Kurikulum Merdeka (sampul, identitas sekolah, identitas peserta, hasil belajar); Buku Rapor Pondok hanya untuk rombel Pondok TMI.']);
         }
 
-        $semester = Semester::from((int) $input['semester']);
-        $bagian = array_values(array_intersect(self::BAGIAN, $input['bagian']));
         $ids = isset($input['santri_ids']) ? array_map('intval', $input['santri_ids']) : null;
-        $buku = $this->data->kelas($kelas, $semester, $ids);
+        $buku = $pondok ? $this->data->kelas($kelas, $semester, $ids) : $this->formal->kelas($kelas, $semester, $ids);
 
         if ($buku === []) {
             throw ValidationException::withMessages(['santri_ids' => 'Tidak ada santri di rombel ini untuk dicetak.']);
@@ -86,14 +96,14 @@ final class CetakDokumenRapor extends Action
 
         foreach ($buku as $i => $b) {
             $buku[$i]['qr'] = [
-                'rapor' => $this->terbit($actor, JenisDokumenVerifikasi::RaporPondok, $kelas, $b, $periode, $ts, self::payloadRapor($b)),
+                'rapor' => $this->terbit($actor, $pondok ? JenisDokumenVerifikasi::RaporPondok : JenisDokumenVerifikasi::RaporFormal, $kelas, $b, $periode, $ts, self::payloadRapor($b)),
                 'asts' => in_array('asts', $bagian, true) ? $this->terbit($actor, JenisDokumenVerifikasi::Asts, $kelas, $b, $periode, $ts, self::payloadAsts($b), false) : null,
                 'khs' => in_array('khs', $bagian, true) ? $this->terbit($actor, JenisDokumenVerifikasi::Khs, $kelas, $b, $periode, $ts, self::payloadKhs($b)) : null,
             ];
         }
 
         return ActionResult::ok(
-            data: ['buku' => $buku, 'bagian' => $bagian, 'kelas' => $kelas->nama, 'semester' => $semester->value],
+            data: ['versi' => $pondok ? 'pondok' : 'formal', 'buku' => $buku, 'bagian' => $bagian, 'kelas' => $kelas->nama, 'semester' => $semester->value],
             message: 'Dokumen rapor siap diunduh.',
         );
     }
@@ -107,18 +117,18 @@ final class CetakDokumenRapor extends Action
     {
         $dok = $this->layanan->terbitkan([
             'jenis' => $jenis,
-            'jalur' => TipeRombel::PondokTmi,
+            'jalur' => $kelas->tipe_rombel,
             'unit_id' => $kelas->unit_id,
             'subjek_type' => 'santri',
             'subjek_id' => (int) $b['santri_id'],
             'periode_label' => $periode,
             'tahun_semester' => $ts,
-            'nomor_dokumen' => $jenis === JenisDokumenVerifikasi::RaporPondok ? $b['nomor'] : null,
+            'nomor_dokumen' => in_array($jenis, [JenisDokumenVerifikasi::RaporPondok, JenisDokumenVerifikasi::RaporFormal], true) ? $b['nomor'] : null,
             'final' => $final ?? (bool) $b['final'],
             'payload' => $payload,
             'metadata' => [
-                'lembaga' => $b['lembaga']['nama'],
-                'pemilik' => VerifikasiDokumenService::samarkanNama((string) $b['santri']['nama']),
+                'lembaga' => $b['lembaga']['nama'] ?? $b['sekolah']['nama'],
+                'pemilik' => VerifikasiDokumenService::samarkanNama((string) ($b['santri']['nama'] ?? $b['peserta']['nama'])),
                 'kelas' => $kelas->nama,
             ],
         ], $actor->userId);
@@ -135,8 +145,8 @@ final class CetakDokumenRapor extends Action
     private static function payloadRapor(array $b): array
     {
         return [
-            'santri' => $b['santri']['nis'], 'kelas' => $b['kelas']['nama'], 'ta' => $b['tahun_ajaran'], 'semester' => $b['semester'],
-            'nilai' => self::nilai($b['grup']), 'rata' => $b['rata'], 'jumlah' => $b['jumlah'], 'nomor' => $b['nomor'],
+            'santri' => $b['santri']['nis'] ?? $b['peserta']['nis'], 'kelas' => $b['kelas']['nama'], 'ta' => $b['tahun_ajaran'], 'semester' => $b['semester'],
+            'nilai' => self::nilai($b['grup']), 'rata' => $b['rata'], 'jumlah' => $b['jumlah'] ?? null, 'nomor' => $b['nomor'],
             'kehadiran' => $b['kehadiran'], 'final' => $b['final'],
         ];
     }

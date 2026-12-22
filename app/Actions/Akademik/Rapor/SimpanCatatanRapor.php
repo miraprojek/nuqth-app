@@ -21,7 +21,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Wali kelas mengisi sikap & catatan rapor satu santri (membuat draf rapor bila belum ada). R1.
- * Tahap 12D-1: kepribadian (A–E) & catatan Arab/Inggris Buku Rapor Pondok — hanya diubah bila kuncinya dikirim.
+ * Tahap 12D-1: kepribadian (A–E) & catatan Arab/Inggris Buku Rapor Pondok; capaian kompetensi per mapel, kokurikuler (P5)
+ * & PKL Rapor Kurikulum Merdeka — masing-masing hanya diubah bila kuncinya dikirim.
  */
 final class SimpanCatatanRapor extends Action
 {
@@ -66,6 +67,17 @@ final class SimpanCatatanRapor extends Action
             'catatan_bahasa' => ['sometimes', 'nullable', 'array'],
             'catatan_bahasa.ar' => ['nullable', 'string', 'max:1000'],
             'catatan_bahasa.en' => ['nullable', 'string', 'max:1000'],
+            'capaian' => ['sometimes', 'nullable', 'array'],
+            'capaian.*' => ['nullable', 'string', 'max:600'],
+            'kokurikuler' => ['sometimes', 'nullable', 'array', 'max:10'],
+            'kokurikuler.*.judul' => ['required', 'string', 'max:150'],
+            'kokurikuler.*.tema' => ['nullable', 'string', 'max:100'],
+            'kokurikuler.*.deskripsi' => ['nullable', 'string', 'max:600'],
+            'pkl' => ['sometimes', 'nullable', 'array', 'max:10'],
+            'pkl.*.mitra' => ['required', 'string', 'max:150'],
+            'pkl.*.lokasi' => ['nullable', 'string', 'max:200'],
+            'pkl.*.bulan' => ['nullable', 'integer', 'min:0', 'max:24'],
+            'pkl.*.keterangan' => ['nullable', 'string', 'max:600'],
         ];
     }
 
@@ -110,6 +122,16 @@ final class SimpanCatatanRapor extends Action
 
         if (array_key_exists('catatan_bahasa', $input)) {
             $isi['catatan_bahasa'] = array_filter(array_intersect_key((array) $input['catatan_bahasa'], ['ar' => 1, 'en' => 1]), fn (mixed $v): bool => filled($v)) ?: null;
+        }
+
+        if (array_key_exists('capaian', $input)) {
+            $isi['capaian'] = array_filter((array) $input['capaian'], fn (mixed $v): bool => filled($v)) ?: null;
+        }
+
+        foreach (['kokurikuler' => ['judul', 'tema', 'deskripsi'], 'pkl' => ['mitra', 'lokasi', 'bulan', 'keterangan']] as $kunci => $kolom) {
+            if (array_key_exists($kunci, $input)) {
+                $isi[$kunci] = array_values(array_map(fn (array $r): array => array_intersect_key($r, array_flip($kolom)), (array) $input[$kunci])) ?: null;
+            }
         }
 
         [$before, $after] = $this->ubahModel($rapor, $isi);

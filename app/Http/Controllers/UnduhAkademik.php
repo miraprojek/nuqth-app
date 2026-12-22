@@ -12,6 +12,7 @@ use App\Agent\Actor;
 use App\Agent\Channel;
 use App\Enums\Semester;
 use App\Enums\StatusCetak;
+use App\Enums\TipeRombel;
 use App\Models\Kelas;
 use App\Models\RaporCetak;
 use App\Models\RencanaAjar;
@@ -64,20 +65,22 @@ class UnduhAkademik extends Controller
     }
 
     /**
-     * Buku Rapor Pondok TMI (Tahap 12D-1): ?bagian=sampul,pas-id,khs (bawaan buku penuh) & ?santri=ID.
+     * Rapor 2 versi (Tahap 12D-1): Buku Rapor Pondok TMI atau Rapor Kurikulum Merdeka sesuai tipe rombel; ?bagian=… & ?santri=ID.
      * Menerbitkan kode verifikasi R./ASTS./KHS. lewat CetakDokumenRapor (R1, diaudit).
      */
-    public function raporPondok(Request $request, Kelas $kelas, int $semester): Response
+    public function raporDokumen(Request $request, Kelas $kelas, int $semester): Response
     {
         $smt = Semester::tryFrom($semester) ?? abort(404);
         $santri = $request->integer('santri') ?: null;
-        $bagian = array_values(array_filter(explode(',', (string) $request->query('bagian', implode(',', CetakDokumenRapor::BUKU)))));
+        $bawaan = $kelas->tipe_rombel === TipeRombel::PondokTmi ? CetakDokumenRapor::BUKU : CetakDokumenRapor::BAGIAN_FORMAL;
+        $bagian = array_values(array_filter(explode(',', (string) $request->query('bagian', implode(',', $bawaan)))));
         $hasil = $this->jalankan($request, app(CetakDokumenRapor::class), [
             'kelas_id' => $kelas->id, 'semester' => $smt->value, 'bagian' => $bagian, 'santri_ids' => $santri === null ? null : [$santri],
         ]);
 
-        return response($this->rapor->pondok($hasil->data['buku'], $hasil->data['bagian']), 200,
-            $this->kepala('rapor-pondok-'.Str::slug($kelas->nama).'-s'.$smt->value.($santri ? '-'.$santri : '').'.pdf'));
+        $pdf = $hasil->data['versi'] === 'pondok' ? $this->rapor->pondok($hasil->data['buku'], $hasil->data['bagian']) : $this->rapor->formal($hasil->data['buku'], $hasil->data['bagian']);
+
+        return response($pdf, 200, $this->kepala('rapor-'.$hasil->data['versi'].'-'.Str::slug($kelas->nama).'-s'.$smt->value.($santri ? '-'.$santri : '').'.pdf'));
     }
 
     public function legger(Request $request, Kelas $kelas, int $semester, string $format): Response|BinaryFileResponse

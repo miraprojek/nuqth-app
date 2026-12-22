@@ -117,7 +117,7 @@ it('menolak rombel formal dan pengguna tanpa izin cetak; unduhan admin diaudit',
     expect(fn () => jalankan(CetakDokumenRapor::class, Actor::system(), ['kelas_id' => $k['j']['formal']->id, 'semester' => 1, 'bagian' => ['pas-id']]))
         ->toThrow(ValidationException::class, 'hanya untuk rombel Pondok TMI');
 
-    $url = route('filament.admin.akademik.rapor-pondok', ['kelas' => $k['j']['biasa']->id, 'semester' => 1, 'bagian' => 'pas-id,khs', 'santri' => $k['santri'][0]->id]);
+    $url = route('filament.admin.akademik.rapor-dokumen', ['kelas' => $k['j']['biasa']->id, 'semester' => 1, 'bagian' => 'pas-id,khs', 'santri' => $k['santri'][0]->id]);
     $this->actingAs(pengguna('santri'))->get($url)->assertForbidden();
 
     $r = $this->actingAs(admin())->get($url);

@@ -18,4 +18,13 @@ final class DokumenRapor
     {
         return $this->pdf->pdf('dokumen.rapor-pondok.buku', ['buku' => $buku, 'bagian' => $bagian]);
     }
+
+    /**
+     * @param  list<array<string, mixed>>  $buku
+     * @param  list<string>  $bagian
+     */
+    public function formal(array $buku, array $bagian): string
+    {
+        return $this->pdf->pdf('dokumen.rapor-formal.buku', ['buku' => $buku, 'bagian' => $bagian]);
+    }
 }
