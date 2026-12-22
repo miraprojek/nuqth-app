@@ -42,6 +42,7 @@ final class DataTranskrip
      */
     public function untuk(Santri $santri, Unit $unit, TipeRombel $jalur, ?CarbonInterface $lulus = null): ?array
     {
+        $santri->loadMissing('wali'); // dibaca DataRaporPondok::santri(); pemanggil boleh mengirim santri dari daftar
         [$semester, $terakhir] = $this->semester($santri, $unit, $jalur);
 
         if ($terakhir === null) {

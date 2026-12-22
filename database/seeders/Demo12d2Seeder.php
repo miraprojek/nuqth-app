@@ -130,6 +130,7 @@ class Demo12d2Seeder extends Seeder
             ->where('is_kokurikuler', false)->get()->sortBy(fn (Mapel $m): string => sprintf('%03d-%03d-%05d', $m->bidangStudi->urutan ?? 999, $m->urutan ?? 0, $m->id))->values();
         $akhir = array_key_last($tahun);
         $pondok = $program !== null;
+        $kelas = null;
 
         foreach ($tahun as $t => $tingkat) {
             $ta = TahunAjaran::query()->withoutGlobalScopes()->firstOrCreate(['unit_id' => $unit->id, 'nama' => $t.'/'.($t + 1)],
@@ -172,7 +173,7 @@ class Demo12d2Seeder extends Seeder
             }
         }
 
-        if (! $pondok) {
+        if (! $pondok && $kelas !== null) {
             $this->ujianSekolah($santri, $kelas, $mapel->all(), $dasar);
         }
     }

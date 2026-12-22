@@ -7,10 +7,12 @@ use App\Agent\Actor;
 use App\Enums\ProgramTmi;
 use App\Enums\RumpunMapel;
 use App\Enums\StatusDokumenVerifikasi;
+use App\Enums\StatusSantri;
 use App\Filament\Pages\TranskripNilai;
 use App\Models\AuditLog;
 use App\Models\DokumenVerifikasi;
 use App\Models\Kelas;
+use App\Models\KelasSantri;
 use App\Models\MapelKelas;
 use App\Models\NilaiUjianSekolah;
 use App\Models\Rapor;
@@ -160,4 +162,15 @@ it('membatasi transkrip menurut izin dan unit, serta mencatat unduhan', function
     $this->get($url)->assertNotFound();
     masukSebagai(pengguna('ustadz', [$smp]));
     $this->get($url)->assertForbidden();
+});
+
+it('membuka transkrip santri dari rombel yang berisi beberapa santri', function () {
+    $tmi = unit('TMI', 'tmi');
+    $mapel = [mapelRumpun($tmi, RumpunMapel::KepesantrenanTmi, 'NHW')];
+    $s = lulusanUji($tmi, [2025 => 6], $mapel, ProgramTmi::Intensif);
+    lulusanUji($tmi, [2025 => 6], $mapel, ProgramTmi::Intensif, santriUji($tmi, null, ['nama' => 'Zaid', 'status' => StatusSantri::Lulus]));
+    masukSebagai(pengguna('admin_unit', [$tmi]));
+
+    Livewire::withQueryParams(['jalur' => 'pondok_tmi', 'kelas' => KelasSantri::query()->where('santri_id', $s->id)->value('kelas_id'), 'santri' => $s->id])
+        ->test(TranskripNilai::class)->assertOk()->assertSee('Zaid')->assertSee('Rata-rata kumulatif');
 });
