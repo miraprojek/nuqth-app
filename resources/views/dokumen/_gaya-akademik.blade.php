@@ -2,6 +2,8 @@
 <style>
     @font-face { font-family: "Amiri"; font-weight: normal; src: url("{{ $fontArab['regular'] }}") format("truetype"); }
     @font-face { font-family: "Amiri"; font-weight: bold; src: url("{{ $fontArab['bold'] }}") format("truetype"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: normal; src: url("{{ str_replace('\\', '/', resource_path('fonts/JetBrainsMono-Regular.ttf')) }}") format("truetype"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: bold; src: url("{{ str_replace('\\', '/', resource_path('fonts/JetBrainsMono-Bold.ttf')) }}") format("truetype"); }
     @page { margin: 14mm 15mm 14mm; }
     body { font-family: "DejaVu Sans", sans-serif; font-size: 9pt; color: #161A19; line-height: 1.4; }
     .kop { width: 100%; border-bottom: 2px solid #0B5D4B; padding-bottom: 2.5mm; margin-bottom: 4mm; }
@@ -34,6 +36,12 @@
     .ttd td { width: 50%; text-align: center; vertical-align: top; }
     .ttd .ruang { height: 18mm; }
     .draf { position: fixed; top: 95mm; left: 0; right: 0; text-align: center; font-size: 60pt; color: #B91C1C; opacity: .12; font-weight: bold; letter-spacing: 8pt; }
+    /* QR verifikasi dokumen (Tahap 12D-1, D-164) */
+    table.qr-verif { border-collapse: collapse; border: 1px solid #DDE5E1; }
+    table.qr-verif td { padding: 1.5mm 2mm; vertical-align: middle; }
+    table.qr-verif img { width: 22mm; height: 22mm; }
+    .qr-kode { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 7.5pt; font-weight: bold; color: #161A19; }
+    .qr-teks { font-size: 7pt; color: #5A6863; line-height: 1.35; }
     .halaman { page-break-after: always; }
     .halaman:last-child { page-break-after: auto; }
 </style>

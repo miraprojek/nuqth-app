@@ -289,6 +289,15 @@ return [
             'label' => 'E-Ijazah / SKL Digital',
             'aksi' => ['view' => 'Lihat SKL', 'terbitkan' => 'Terbitkan SKL', 'cabut' => 'Cabut SKL'],
         ],
+        // Tahap 12D-1 — QR verifikasi dokumen terpadu & analitik hasil belajar (D-164).
+        'verifikasi_dokumen' => [
+            'label' => 'Verifikasi Dokumen (QR)',
+            'aksi' => ['view' => 'Lihat daftar kode verifikasi dokumen', 'cabut' => 'Cabut kode verifikasi dokumen'],
+        ],
+        'analitik' => [
+            'label' => 'Analitik Hasil Belajar & Profil Perkembangan',
+            'aksi' => ['view' => 'Lihat analitik hasil belajar & profil perkembangan', 'cetak' => 'Cetak laporan analitik & profil PDF'],
+        ],
         // Fase 5 — Pembinaan. Cakupan tambahan: pembimbing halaqah, musyrif kamar, pembina ekskul (D-066).
         'tahfidz' => [
             'label' => 'Tahfidz, BTQ & Halaqah',
@@ -570,7 +579,7 @@ return [
                 'jadwal.*', 'ruang.*', 'impor.*', 'mutasi.*', 'kenaikan_kelas.*',
                 'absensi.*', 'izin_santri.*', 'jurnal.view', 'silabus.*', 'rencana_ajar.view', 'rencana_ajar.setujui', 'capaian_kurikulum.view', 'piket.*', 'keamanan_kelas.*', 'absensi_pegawai.*',
                 'absensi_wajah.*', 'rfid.*', 'perangkat.*', 'kedatangan.*', 'persetujuan_data.*',
-                'komponen_nilai.*', 'nilai.view', 'bank_soal.view', 'ujian.view', 'ujian_event.*', 'ujian_naskah.view', 'ujian_naskah.telaah', 'ujian_naskah.gandakan', 'ujian_lisan.*', 'cbt.hapus_sesi', 'tugas.view', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.*',
+                'komponen_nilai.*', 'nilai.view', 'bank_soal.view', 'ujian.view', 'ujian_event.*', 'ujian_naskah.view', 'ujian_naskah.telaah', 'ujian_naskah.gandakan', 'ujian_lisan.*', 'cbt.hapus_sesi', 'tugas.view', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.*', 'verifikasi_dokumen.*', 'analitik.*',
                 'tahfidz.*', 'asrama.*', 'bk.view', 'bk.kategori', 'uks.view', 'kesiswaan.*', 'ekskul.*',
                 'tagihan.view', 'pembayaran.view',
                 'cuti.view', 'cuti.ajukan', 'cuti.kelola',
@@ -587,7 +596,7 @@ return [
             'izin' => ['*.view', 'unit.akses_semua', 'rencana_ajar.setujui', 'absensi_wajah.mandiri', 'absensi_wajah.putuskan', 'bk.kirim',
                 'keuangan.laporan', 'keuangan.persetujuan', 'keuangan.tutup_buku_setujui', 'pembatalan.setujui', 'anggaran.sahkan', 'cuti.setujui',
                 'surat.disposisi', 'rapat.kelola', 'pengumuman.publish', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
-                'kinerja.verifikasi', 'kinerja.supervisi', 'kinerja.pkg', 'mutu.kelola', 'mutu.akreditasi', 'mutu.evaluasi', 'mutu.analitik',
+                'kinerja.verifikasi', 'kinerja.supervisi', 'kinerja.pkg', 'mutu.kelola', 'mutu.akreditasi', 'mutu.evaluasi', 'mutu.analitik', 'verifikasi_dokumen.cabut', 'analitik.cetak',
                 'cms.terbit', 'spmb.tetapkan', 'agent.setujui', 'ai.pantau', 'ai_tutor.lihat_riwayat'],
         ],
         'wakil_kurikulum' => [
@@ -596,7 +605,7 @@ return [
             'istimewa' => true,
             'izin' => ['unit.view', 'tahun_ajaran.view', 'kalender.*', 'santri.view', 'pegawai.view', 'kelas.*', 'mapel.*', 'jadwal.*', 'ruang.view', 'kenaikan_kelas.run',
                 'absensi.view', 'absensi.koreksi', 'jurnal.*', 'silabus.*', 'rencana_ajar.*', 'capaian_kurikulum.view', 'piket.*', 'keamanan_kelas.view', 'absensi_pegawai.view', 'absensi_wajah.mandiri',
-                'komponen_nilai.*', 'nilai.*', 'bank_soal.*', 'ujian.*', 'ujian_event.*', 'ujian_naskah.*', 'ujian_lisan.*', 'tugas.*', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.view', 'skl.terbitkan',
+                'komponen_nilai.*', 'nilai.*', 'bank_soal.*', 'ujian.*', 'ujian_event.*', 'ujian_naskah.*', 'ujian_lisan.*', 'tugas.*', 'rapor.view', 'rapor.terbitkan', 'rapor.cetak', 'skl.view', 'skl.terbitkan', 'verifikasi_dokumen.view', 'analitik.*',
                 'tahfidz.view', 'tahfidz.target', 'tahfidz.btq', 'tahfidz.cetak', 'ekskul.view', 'cuti.ajukan', 'pengumuman.view', 'pengumuman.create', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
                 'kinerja.view', 'kinerja.mandiri', 'kinerja.verifikasi', 'kinerja.supervisi', 'mutu.view', 'mutu.analitik'],
         ],
@@ -642,7 +651,7 @@ return [
                 'absensi.view', 'absensi.catat_harian', 'absensi.catat_sesi', 'jurnal.view', 'jurnal.isi', 'silabus.view', 'rencana_ajar.view', 'rencana_ajar.buat', 'capaian_kurikulum.view',
                 'izin_santri.view', 'izin_santri.create', 'piket.view', 'keamanan_kelas.lapor', 'absensi_wajah.mandiri',
                 'nilai.input', 'nilai.finalkan', 'nilai.remedial', 'bank_soal.*', 'ujian.view', 'ujian.kelola', 'ujian.awasi', 'ujian.koreksi', 'ujian_naskah.susun', 'tugas.*',
-                'rapor.view', 'rapor.wali_kelas', 'rapor.cetak',
+                'rapor.view', 'rapor.wali_kelas', 'rapor.cetak', 'analitik.view', 'analitik.cetak',
                 'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'tahfidz.cetak', 'bk.view', 'bk.catat', 'kesiswaan.view', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi', 'cuti.ajukan',
                 'pesan.grup', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
                 'kinerja.mandiri', 'ai_tutor.lihat_riwayat'],

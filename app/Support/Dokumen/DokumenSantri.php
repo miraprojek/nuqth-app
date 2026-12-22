@@ -105,9 +105,9 @@ final class DokumenSantri
     }
 
     /** QR sebagai data URI SVG (dompdf merender SVG lewat php-svg-lib). */
-    public function qr(string $isi): string
+    public function qr(string $isi, int $ukuran = 160, int $tepi = 1): string
     {
-        $svg = (new Writer(new ImageRenderer(new RendererStyle(160, 1), new SvgImageBackEnd)))->writeString($isi);
+        $svg = (new Writer(new ImageRenderer(new RendererStyle($ukuran, $tepi), new SvgImageBackEnd)))->writeString($isi);
 
         return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }

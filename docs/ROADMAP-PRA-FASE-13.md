@@ -10,7 +10,8 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 | **12B** (Revisi) | Sistem **Dua Rombel Murni Terintegrasi** + Modul Kurikulum | SELESAI (2026-12-21) |
 | **12C-1** | Fondasi Event Ujian & Kartu Peserta QR + Upgrade Sistem CBT | SELESAI (2026-12-21) |
 | **12C-2** | Ujian Tulis (Tahriri) & Ujian Lisan (Syafahi) | SELESAI (2026-12-22) |
-| **12D** | Rapor 2 Versi, KHS, Transkrip, Ijazah + Data Alumni & Tracer Study | BELUM |
+| **12D-1** | Mesin QR Verifikasi Dokumen, Rapor 2 Versi (Pondok TMI 3 bahasa & Umum Kurikulum Merdeka), ASTS, KHS berbobot, Analitik Lembaga & Profil Perkembangan | SEDANG DIKERJAKAN |
+| **12D-2** | Transkrip 2 Versi, Ijazah Pondok/Umum + Clearance & Data Alumni | BELUM |
 | **12E** | Analisis Kecerdasan Majemuk, IQ, EQ, dan SQ | BELUM |
 | **12F** | Koperasi Profesional | BELUM |
 | **12G** | Struktur Organisasi, SOP, Tupoksi + Sistem Surat Menyurat | BELUM |
@@ -39,9 +40,15 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 - Bersama: pembagian tugas, estimasi honor & draf RAB (tanpa jurnal), sinkron nilai gabungan (R2), pusat cetak, notifikasi tugas & tenggat naskah.
 - Keputusan: D-149…D-163. Diserahkan: OMR/pindai LJK, service worker offline penuh, tool MCP ujian (Fase 13), penomoran SK & surat tugas (12G), pembayaran honor (Keuangan).
 
-## 12D · Rapor 2 Versi, KHS, Transkrip, Ijazah + Alumni
-- Rapor Pondok/TMI & Rapor Umum, KHS, Transkrip.
-- Ijazah: Umum (unggah) & Pondok (PDF otomatis) dengan clearance syarat bebas tunggakan.
+## 12D-1 · Mesin QR Dokumen, Rapor 2 Versi, ASTS, KHS & Analitik
+- Mesin verifikasi dokumen terpadu (`dokumen_verifikasi`, kode `R.`/`ASTS.`/`KHS.`/`ANL.`/`PRF.`, siap `T.`/`IJZ.`), halaman publik `/verifikasi/dokumen/{kode}` tanpa data pribadi, pencabutan R2 teraudit.
+- Rapor Pondok TMI (sampul, data lembaga, identitas, PAS Indonesia/Arab/Inggris), ASTS, KHS berbobot (PH + NK + ASTS + ASAS) — Nilai Akhir KHS = angka rapor pondok.
+- Rapor Umum Kurikulum Merdeka SMP/SMA/SMK (capaian kompetensi, kokurikuler P5, ekstrakurikuler, PKL).
+- Laporan Analitik Lembaga & Profil Perkembangan per santri (jalur Formal & Pondok) + EWS, unduhan aman di Portal Wali/Santri.
+
+## 12D-2 · Transkrip, Ijazah + Alumni
+- Transkrip 2 versi (Pondok & Umum) dengan QR `T.`.
+- Ijazah: Umum (unggah) & Pondok (PDF otomatis, QR `IJZ.`) dengan clearance syarat bebas tunggakan.
 - Data Alumni & Tracer Study.
 
 ## 12E · Kecerdasan Majemuk, IQ, EQ, SQ
