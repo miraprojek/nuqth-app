@@ -27,6 +27,14 @@ final class Telepon
         };
     }
 
+    /** Tampilan di dokumen cetak: 6281234567890 → 081234567890; nomor lain (mis. telepon kantor) apa adanya. */
+    public static function tampil(?string $nomor): ?string
+    {
+        $nomor = trim((string) $nomor);
+
+        return $nomor === '' ? null : (string) preg_replace('/^\+?62(?=\d{8,})/', '0', $nomor);
+    }
+
     /**
      * Untuk prepare() Action: kosong → null, berisi angka → dinormalisasi,
      * selain itu dikembalikan apa adanya agar validasi menolaknya.
