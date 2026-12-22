@@ -10,7 +10,13 @@ use App\Actions\Cbt\MulaiUjian;
 use App\Actions\Cbt\SimpanJadwal;
 use App\Actions\Cbt\SimpanSoalBank;
 use App\Actions\Cbt\UbahStatusJadwal;
+use App\Actions\Lisan\AturUjianLisan;
+use App\Actions\Lisan\SimpanPenguji;
+use App\Actions\Lisan\SimpanPosLisan;
 use App\Actions\Lisan\SimpanTemplateLisan;
+use App\Actions\Lisan\SusunKelompok;
+use App\Actions\Lisan\SusunPengujiOtomatis;
+use App\Actions\Lisan\SusunRotasi;
 use App\Actions\Sistem\UbahPengaturan;
 use App\Actions\Ujian\AturRuangEvent;
 use App\Actions\Ujian\DaftarkanPesertaEvent;
@@ -55,6 +61,9 @@ use App\Models\TagihanJenis;
 use App\Models\TahunAjaran;
 use App\Models\Ujian;
 use App\Models\UjianEvent;
+use App\Models\UjianLisanGiliran;
+use App\Models\UjianLisanMajelis;
+use App\Models\UjianLisanPos;
 use App\Models\UjianPeserta;
 use App\Models\UjianTulisJadwal;
 use App\Models\Unit;
@@ -833,4 +842,33 @@ function lisanUji(): array
         'predikat' => [['min' => 0, 'nama' => 'Kurang'], ['min' => 7, 'nama' => 'Baik']]])->data['id'];
 
     return ['j' => $j, 'event' => $event, 'mapel' => $mapel, 'tpl' => $tpl];
+}
+
+/** Event lisan berlangsung hari ini: pos A-01 (putra) dan A-02 (putri), satu putaran, penguji terisi + santri senior. */
+function lisanJalanUji(): array
+{
+    $s = lisanUji();
+    $e = $s['event']->id;
+    $sys = Actor::system();
+    jalankan(AturUjianLisan::class, $sys, ['ujian_event_id' => $e, 'hari' => ['2026-12-14'], 'jeda_menit' => 2, 'slot' => [['mulai' => '07:30', 'selesai' => '11:00']]]);
+    foreach (['L', 'P'] as $jk) {
+        jalankan(SimpanPosLisan::class, $sys, ['ujian_event_id' => $e, 'mapel_id' => $s['mapel']['QRN']->id, 'jk' => $jk,
+            'maks_penguji' => 2, 'menit' => 10, 'per_giliran' => 1, 'ujian_lisan_template_id' => $s['tpl']]);
+    }
+    jalankan(SusunKelompok::class, $sys, ['ujian_event_id' => $e, 'ukuran' => 5]);
+    jalankan(SusunRotasi::class, $sys, ['ujian_event_id' => $e]);
+    jalankan(SusunPengujiOtomatis::class, $sys, ['ujian_event_id' => $e]);
+
+    $posA = UjianLisanPos::query()->where('kode', 'A-01')->firstOrFail();
+    $senior = santriUji($s['j']['tmi'], null, ['jk' => 'L', 'nama' => 'Senior Penguji']);
+    $akunSenior = pengguna('santri', [$s['j']['tmi']], ['name' => 'Senior Penguji']);
+    $senior->forceFill(['user_id' => $akunSenior->id])->save();
+    jalankan(SimpanPenguji::class, $sys, ['ujian_event_id' => $e, 'ujian_lisan_pos_id' => $posA->id, 'tanggal' => '2026-12-14', 'peran' => 'anggota', 'santri_id' => $senior->id]);
+    $s['event']->forceFill(['status' => 'berlangsung'])->save();
+
+    $majelis = UjianLisanMajelis::query()->where('ujian_lisan_pos_id', $posA->id)->firstOrFail();
+    $ketua = User::query()->where('name', 'Ustadz Quran')->firstOrFail();
+
+    return [...$s, 'posA' => $posA, 'majelis' => $majelis, 'ketua' => $ketua, 'senior' => $akunSenior,
+        'giliran' => UjianLisanGiliran::query()->where('ujian_lisan_majelis_id', $majelis->id)->with('peserta.santri')->orderBy('posisi')->get()];
 }

@@ -13,6 +13,7 @@ use App\Models\UjianNaskah;
 use App\Models\UjianRuangSesi;
 use App\Models\User;
 use App\Support\AksesUnit;
+use App\Support\Dokumen\DokumenUjian;
 use App\Support\Ujian\AksesNaskah;
 use App\Support\Ujian\KalenderIcs;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -37,6 +38,25 @@ class UnduhUjian extends Controller
         return response(KalenderIcs::untuk($ujianEvent), 200, [
             'Content-Type' => 'text/calendar; charset=utf-8',
             'Content-Disposition' => 'attachment; filename="'.Str::slug($ujianEvent->nama).'.ics"',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    /** Pusat cetak (D-162): katalog DokumenUjian; rincian opsional kelas_id, tanggal, majelis_id, per_halaman. */
+    public function cetak(Request $request, UjianEvent $ujianEvent, string $jenis, string $format): Response
+    {
+        abort_unless(isset(DokumenUjian::katalog($ujianEvent)[$jenis]), 404);
+        $rincian = array_filter([
+            'kelas_id' => $request->integer('kelas_id') ?: null, 'majelis_id' => $request->integer('majelis_id') ?: null,
+            'per_halaman' => $request->integer('per_halaman') ?: null,
+            'tanggal' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->query('tanggal')) ? (string) $request->query('tanggal') : null,
+        ], fn (mixed $v): bool => $v !== null);
+        $this->catat($request, $ujianEvent, $jenis, $format, $rincian);
+        $dok = app(DokumenUjian::class)->buat($ujianEvent, $jenis, $format, $rincian);
+
+        return response($dok['isi'], 200, [
+            'Content-Type' => $dok['mime'],
+            'Content-Disposition' => ($format === 'pdf' ? 'inline' : 'attachment').'; filename="'.$dok['nama'].'"',
             'Cache-Control' => 'private, no-store',
         ]);
     }

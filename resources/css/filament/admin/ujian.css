@@ -186,3 +186,8 @@
 /* Persiapan lisan: anggota kelompok & nama penguji (Tahap 12C-2, D-157). */
 .nq-uj-anggota { display: grid; gap: 0.25rem; margin: 0.5rem 0 0; padding-left: 1.25rem; font-size: var(--nq-teks-sm); }
 .nq-uj-orang { display: inline-flex; align-items: center; gap: 0.25rem; margin: 0 0.5rem 0.25rem 0; }
+
+/* Pusat cetak: penyaring rincian (Tahap 12C-2, D-162). */
+.nq-uj-saring { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding: 0.75rem 1.25rem 1rem; font-size: var(--nq-teks-sm); }
+.nq-uj-saring label { display: grid; gap: 0.25rem; font-weight: 600; }
+.nq-uj-saring select { min-height: 2.5rem; padding: 0 0.75rem; border-radius: var(--nuqth-radius-control, 0.5rem); border: 1px solid var(--nuqth-border); background: var(--nuqth-surface); font-weight: 400; }

@@ -27,6 +27,8 @@ final class CatatCetakUjian extends Action
         'kartu-lisan' => 'ujian_event.kartu',
         'leger' => 'nilai.view',
         'rekap-nilai' => 'nilai.view',
+        'rekap-lisan' => 'ujian_lisan.view',
+        'blangko-penilaian' => 'ujian_lisan.view',
     ];
 
     public function risk(): Risk
