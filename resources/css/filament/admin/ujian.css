@@ -182,3 +182,7 @@
 .nq-uj-histo li.is-bawah .nq-uj-histo-batang { background: var(--status-warn); }
 .nq-uj-histo small { color: var(--nuqth-ink-muted); }
 @media (prefers-reduced-motion: reduce) { .nq-uj-histo-batang { transition: none; } }
+
+/* Persiapan lisan: anggota kelompok & nama penguji (Tahap 12C-2, D-157). */
+.nq-uj-anggota { display: grid; gap: 0.25rem; margin: 0.5rem 0 0; padding-left: 1.25rem; font-size: var(--nq-teks-sm); }
+.nq-uj-orang { display: inline-flex; align-items: center; gap: 0.25rem; margin: 0 0.5rem 0.25rem 0; }
