@@ -9,11 +9,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * Nilai Ujian Sekolah per santri × mapel (Tahap 12D-2). `nilai` null = tidak diujikan.
+ * Nilai ujian akhir per santri × mapel (Tahap 12D-2): jalur `formal` = Ujian Sekolah, `pondok_tmi` = Ujian Niha'i (D-186). `nilai` null = tidak diujikan.
  *
  * @property int $id
  * @property int $santri_id
  * @property int $unit_id
+ * @property string $jalur
  * @property int $mapel_id
  * @property int $tahun_ajaran_id
  * @property string|null $nilai
@@ -27,7 +28,7 @@ class NilaiUjianSekolah extends Model
 
     protected $table = 'nilai_ujian_sekolah';
 
-    protected $fillable = ['santri_id', 'unit_id', 'mapel_id', 'tahun_ajaran_id', 'nilai', 'sumber', 'ujian_event_id'];
+    protected $fillable = ['santri_id', 'unit_id', 'jalur', 'mapel_id', 'tahun_ajaran_id', 'nilai', 'sumber', 'ujian_event_id'];
 
     /** @return array<string, string> */
     protected function casts(): array

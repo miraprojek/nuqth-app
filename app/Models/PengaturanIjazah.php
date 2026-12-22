@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ModeNihai;
 use App\Enums\SyaratIjazah;
 use App\Models\Concerns\HasPembuat;
 use App\Models\Concerns\TerikatUnit;
@@ -24,8 +25,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $redaksi_mengajar
  * @property string|null $kode_serial
  * @property int $bobot_rapor
+ * @property ModeNihai $mode_nihai
+ * @property int $bobot_rapor_nihai
  * @property int $skala_hasil
  * @property list<string>|null $syarat
+ * @property bool $wajib_nihai
+ * @property bool $wajib_praktik
  * @property string|null $direktur_nama
  * @property string|null $kepala_nama
  */
@@ -35,16 +40,19 @@ class PengaturanIjazah extends Model
 
     protected $table = 'pengaturan_ijazah';
 
-    public const KOLOM = ['nomor_sk', 'nspp', 'nama_arab', 'nama_latin', 'lokasi_arab', 'kota_arab', 'redaksi_mengajar', 'kode_serial', 'bobot_rapor', 'skala_hasil', 'syarat', 'direktur_nama', 'kepala_nama'];
+    public const KOLOM = ['nomor_sk', 'nspp', 'nama_arab', 'nama_latin', 'lokasi_arab', 'kota_arab', 'redaksi_mengajar', 'kode_serial', 'bobot_rapor', 'mode_nihai', 'bobot_rapor_nihai', 'skala_hasil', 'syarat', 'wajib_nihai', 'wajib_praktik', 'direktur_nama', 'kepala_nama'];
 
     protected $fillable = ['unit_id', 'ornamen_path', ...self::KOLOM];
 
-    protected $attributes = ['bobot_rapor' => 60, 'skala_hasil' => 10];
+    protected $attributes = ['bobot_rapor' => 60, 'mode_nihai' => 'kolom', 'bobot_rapor_nihai' => 60, 'skala_hasil' => 10, 'wajib_nihai' => false, 'wajib_praktik' => false];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['bobot_rapor' => 'integer', 'skala_hasil' => 'integer', 'syarat' => 'array'];
+        return [
+            'bobot_rapor' => 'integer', 'mode_nihai' => ModeNihai::class, 'bobot_rapor_nihai' => 'integer', 'skala_hasil' => 'integer',
+            'syarat' => 'array', 'wajib_nihai' => 'boolean', 'wajib_praktik' => 'boolean',
+        ];
     }
 
     /** @return BelongsTo<Unit, $this> */

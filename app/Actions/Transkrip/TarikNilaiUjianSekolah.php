@@ -7,16 +7,16 @@ use App\Actions\Concerns\CakupanUnit;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
-use App\Enums\TipeRombel;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
 use App\Models\NilaiUjianSekolah;
 use App\Models\UjianEvent;
 use App\Models\UjianNilaiGabungan;
+use App\Queries\Transkrip\NilaiKelasAkhir;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-/** Mengisi awal Nilai Ujian Sekolah satu rombel dari nilai gabungan event ujian (Tahap 12D-2). Isian manual TU tidak ditimpa. R1. */
+/** Mengisi awal Nilai Ujian Sekolah atau Niha'i satu rombel dari nilai gabungan event ujian (Tahap 12D-2, D-186). Isian manual TU/panitia tidak ditimpa. R1. */
 final class TarikNilaiUjianSekolah extends Action
 {
     use CakupanUnit;
@@ -28,7 +28,7 @@ final class TarikNilaiUjianSekolah extends Action
 
     public function title(): string
     {
-        return 'Tarik nilai ujian sekolah dari event ujian';
+        return 'Tarik nilai ujian sekolah / niha\'i dari event ujian';
     }
 
     public function permission(): string
@@ -45,7 +45,7 @@ final class TarikNilaiUjianSekolah extends Action
     public function rules(array $input): array
     {
         return [
-            'kelas_id' => ['required', 'integer', Rule::exists('kelas', 'id')->where('tipe_rombel', TipeRombel::Formal->value)->whereNull('deleted_at')],
+            'kelas_id' => ['required', 'integer', Rule::exists('kelas', 'id')->where(NilaiKelasAkhir::rombel(...))->whereNull('deleted_at')],
             'ujian_event_id' => ['required', 'integer', Rule::exists('ujian_event', 'id')->whereNull('deleted_at')],
         ];
     }
@@ -64,7 +64,7 @@ final class TarikNilaiUjianSekolah extends Action
         $isi = $dilewati = 0;
 
         foreach ($sumber as $n) {
-            $baris = NilaiUjianSekolah::query()->withoutGlobalScopes()->firstOrNew(['santri_id' => $n->santri_id, 'mapel_id' => $n->mapelKelas->mapel_id, 'tahun_ajaran_id' => $kelas->tahun_ajaran_id]);
+            $baris = NilaiUjianSekolah::query()->withoutGlobalScopes()->firstOrNew(['santri_id' => $n->santri_id, 'mapel_id' => $n->mapelKelas->mapel_id, 'tahun_ajaran_id' => $kelas->tahun_ajaran_id, 'jalur' => $kelas->tipe_rombel->value]);
 
             if ($baris->exists && $baris->sumber === 'manual') {
                 $dilewati++;
