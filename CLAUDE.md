@@ -70,6 +70,7 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - Semua PDF resmi mengikuti `docs/STANDAR-PDF.md`: kerangka `dokumen/_layout-*`, komponen `<x-pdf.*>`, dan palet cetak SPEC §15A. Jangan membuat bingkai, kop, atau strip QR sendiri.
 - Dokumen ber-QR baru: `periode_label` WAJIB memuat jalur/unit, supaya dokumen Pondok dan Formal satu santri tidak saling menandai DIGANTI (D-180).
 - Isi transkrip lewat `DataTranskrip`, isi ijazah lewat `DataIjazah` + `RedaksiIjazah` (L/P); keduanya dibekukan di `data` saat terbit. Syarat ijazah hanya lewat `PeriksaClearance`, dihitung ulang saat terbit.
+- Nilai Niha'i & Ujian Praktik kelas akhir hanya dibaca lewat `NilaiKelasAkhir` (D-186, D-187). `nilai_ujian_sekolah` WAJIB difilter `jalur`; komponen praktik diubah lewat `id`, tidak dihapus.
 - Ornamen contoh hanya untuk pratinjau; penerbitan resmi wajib ornamen unggahan lembaga. Scan dan ornamen di disk `local` lewat `BerkasPrivat`, dikirim `UnduhIjazah::kirim()` (`private, no-store`) dan diaudit.
 - `alumni.angkatan` = tahun lulus, `alumni.angkatan_ke` = nomor angkatan. Alumni boleh tanpa `santri_id`: di Portal pakai `KonteksPortal::alumni()`, jangan menganggap `santri()` selalu ada. Halaman Portal baru untuk alumni didaftarkan di `AksesPortal::RUTE_ALUMNI`.
 - Menjalankan beberapa proses tes sekaligus di luar `--parallel` WAJIB memberi `TEST_TOKEN` dan basis data berbeda; tanpa itu `Storage::fake` saling menghapus.

@@ -1,6 +1,9 @@
 <?php
 
+use App\Actions\Ijazah\SimpanPengaturanIjazah;
+use App\Actions\Transkrip\SimpanNilaiUjianPraktik;
 use App\Actions\Transkrip\SimpanNilaiUjianSekolah;
+use App\Actions\Transkrip\TarikNilaiUjianPraktik;
 use App\Actions\Transkrip\TarikNilaiUjianSekolah;
 use App\Actions\Transkrip\TerbitkanTranskrip;
 use App\Agent\Actor;
@@ -13,13 +16,19 @@ use App\Models\AuditLog;
 use App\Models\DokumenVerifikasi;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
+use App\Models\Mapel;
 use App\Models\MapelKelas;
+use App\Models\NilaiUjianPraktik;
 use App\Models\NilaiUjianSekolah;
 use App\Models\Rapor;
 use App\Models\Transkrip;
+use App\Models\UjianLisanGiliran;
 use App\Models\UjianNilaiGabungan;
+use App\Support\Akademik\BidangPondok;
+use App\Support\Bahasa\SkalaPredikat;
 use App\Support\Dokumen\DokumenKelulusan;
 use App\Support\Transkrip\HitungTranskrip;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 
@@ -173,4 +182,97 @@ it('membuka transkrip santri dari rombel yang berisi beberapa santri', function 
 
     Livewire::withQueryParams(['jalur' => 'pondok_tmi', 'kelas' => KelasSantri::query()->where('santri_id', $s->id)->value('kelas_id'), 'santri' => $s->id])
         ->test(TranskripNilai::class)->assertOk()->assertSee('Zaid')->assertSee('Rata-rata kumulatif');
+});
+
+/* Ujian Niha'i & Ujian Praktik kelas akhir (D-186, D-187). */
+
+it('menghitung Niha\'i dan praktik di transkrip Pondok tanpa mengubah transkrip yang tidak memakainya', function () {
+    $tmi = unit('TMI', 'tmi');
+    $mapel = array_map(fn (string $n, int $i): Mapel => mapelRumpun($tmi, RumpunMapel::KepesantrenanTmi, "M{$i}", ['nama' => $n]), $nama = array_slice(array_keys(BidangPondok::MAPEL), 0, 28), array_keys($nama));
+    $s = lulusanUji($tmi, [2020 => 1, 2021 => 2, 2022 => 3, 2023 => 4, 2024 => 5, 2025 => 6], $mapel, ProgramTmi::Biasa, null, fn (): float => 80.0);
+    $kelas = kelasAkhirUji($s, $mapel);
+    [$polos] = terbitTranskrip($s->id, $tmi->id, 'pondok_tmi');
+    expect($polos->data)->not->toHaveKeys(['praktik', 'rekap', 'bobot_rapor_nihai'])->and($polos->data['grup'][0]['mapel'][0])->not->toHaveKey('nihai');
+
+    $k = komponenPraktikUji($tmi, ['AMT' => [], 'KHT' => ['masuk_kumulatif' => false], 'KTI' => [], 'IBA' => ['aktif' => false]]);
+    jalankan(SimpanNilaiUjianSekolah::class, Actor::system(), ['kelas_id' => $kelas->id, 'mapel_id' => $mapel[0]->id, 'nilai' => [['santri_id' => $s->id, 'nilai' => 90]]]);
+    jalankan(SimpanNilaiUjianPraktik::class, Actor::system(), ['kelas_id' => $kelas->id, 'nilai' => [
+        ['santri_id' => $s->id, 'komponen_id' => $k['AMT'], 'nilai' => 95, 'catatan' => 'Baik sekali'], ['santri_id' => $s->id, 'komponen_id' => $k['KHT'], 'nilai' => 60],
+    ]]);
+
+    [$t, $pdf] = terbitTranskrip($s->id, $tmi->id, 'pondok_tmi');
+    $m = $t->data['grup'][0]['mapel'];
+    $harap = [84.0, ...array_fill(0, 27, 80.0), 95.0]; // 60% × 80 + 40% × 90; KHT dan KTI (belum diuji) tidak ikut
+    expect((float) $m[0]['rata'])->toBe(80.0)->and((float) $m[0]['nihai'])->toBe(90.0)->and((float) $m[0]['akhir'])->toBe(84.0)
+        ->and($m[1]['nihai'])->toBeNull()->and((float) $m[1]['akhir'])->toBe(80.0)
+        ->and((float) $t->data['rata'])->toBe(round(array_sum($harap) / 29, 2))->and((float) $t->data['ipk'])->toBe(SkalaPredikat::ips($harap))
+        ->and((float) $t->data['rekap']['akhir'])->toBe(80.14)
+        ->and(array_column($t->data['praktik'], 'kode'))->toBe(['AMT', 'KHT', 'KTI'])->and($t->data['praktik'][0]['predikat']['en'])->toBe('Excellent')
+        ->and($t->data['praktik'][2]['nilai'])->toBeNull()
+        ->and($t->verifikasi->kode)->not->toBe($polos->verifikasi->kode)->and(halamanPdf($pdf))->toBe(2);
+
+    // 100% Niha'i.
+    jalankan(SimpanPengaturanIjazah::class, Actor::system(), ['unit_id' => $tmi->id, 'bobot_rapor_nihai' => 0]);
+    [$t] = terbitTranskrip($s->id, $tmi->id, 'pondok_tmi');
+    expect((float) $t->data['grup'][0]['mapel'][0]['akhir'])->toBe(90.0);
+
+    // Mengisi semester akhir: menggantikan nilai semester 12, tanpa kolom terpisah.
+    jalankan(SimpanPengaturanIjazah::class, Actor::system(), ['unit_id' => $tmi->id, 'mode_nihai' => 'semester_akhir']);
+    [$t] = terbitTranskrip($s->id, $tmi->id, 'pondok_tmi');
+    $m = $t->data['grup'][0]['mapel'][0];
+    expect((float) $m['nilai'][12])->toBe(90.0)->and((float) $m['rata'])->toBe(80.83)->and($m)->not->toHaveKey('nihai')->and($t->data['semester_terisi'])->toBe(12);
+});
+
+it('mengisi semester 6 Int Sem II dari Niha\'i walau rapornya belum final', function () {
+    $tmi = unit('TMI', 'tmi');
+    $mapel = [mapelRumpun($tmi, RumpunMapel::KepesantrenanTmi, 'NHW')];
+    $s = lulusanUji($tmi, [2023 => 1, 2024 => 3, 2025 => 6], $mapel, ProgramTmi::Intensif, null, fn (): float => 80.0);
+    $kelas = kelasAkhirUji($s, $mapel);
+    Rapor::query()->where('kelas_id', $kelas->id)->where('semester', 2)->update(['status' => 'draft']);
+    jalankan(SimpanPengaturanIjazah::class, Actor::system(), ['unit_id' => $tmi->id, 'mode_nihai' => 'semester_akhir']);
+    jalankan(SimpanNilaiUjianSekolah::class, Actor::system(), ['kelas_id' => $kelas->id, 'mapel_id' => $mapel[0]->id, 'nilai' => [['santri_id' => $s->id, 'nilai' => 92]]]);
+    [$t, $pdf] = terbitTranskrip($s->id, $tmi->id, 'pondok_tmi');
+
+    expect((float) $t->data['grup'][0]['mapel'][0]['nilai'][6])->toBe(92.0)->and($t->data['semester_terisi'])->toBe(6)
+        ->and((float) $t->data['rata'])->toBe(82.0)->and(halamanPdf($pdf))->toBe(1);
+});
+
+it('menarik praktik dari majelis lisan final tanpa menimpa isian manual, dan menolak rombel bukan kelas akhir', function () {
+    $u = lisanJalanUji();
+    $kelas = $u['j']['biasa'];
+    $k = komponenPraktikUji($u['j']['tmi'], ['FTK' => []]);
+    $isi = ['kelas_id' => $kelas->id, 'komponen_id' => $k['FTK'], 'ujian_event_id' => $u['event']->id, 'mapel_id' => $u['mapel']['QRN']->id];
+    $santri = $u['giliran']->pluck('peserta.santri_id')->all();
+    expect(fn () => jalankan(TarikNilaiUjianPraktik::class, Actor::system(), $isi))->toThrow(ValidationException::class)
+        ->and(fn () => jalankan(SimpanNilaiUjianSekolah::class, Actor::system(), ['kelas_id' => $kelas->id, 'mapel_id' => $isi['mapel_id'], 'nilai' => [['santri_id' => $santri[0], 'nilai' => 80]]]))->toThrow(ValidationException::class);
+
+    $kelas->forceFill(['tingkat' => 6])->save();
+    expect(fn () => jalankan(TarikNilaiUjianPraktik::class, Actor::system(), $isi))->toThrow(ValidationException::class, 'belum punya nilai final');
+    $u['giliran']->each(fn (UjianLisanGiliran $g) => $g->forceFill(['nilai' => 77])->save());
+    $u['majelis']->forceFill(['final_pada' => now()])->save();
+    jalankan(SimpanNilaiUjianPraktik::class, Actor::system(), ['kelas_id' => $kelas->id, 'nilai' => [['santri_id' => $santri[0], 'komponen_id' => $k['FTK'], 'nilai' => 95]]]);
+
+    expect(jalankan(TarikNilaiUjianPraktik::class, Actor::system(), $isi)->data)->toBe(['diisi' => count($santri) - 1, 'dilewati' => 1])
+        ->and(NilaiUjianPraktik::query()->where('santri_id', $santri[0])->sole()->nilai)->toBe('95.00')
+        ->and(NilaiUjianPraktik::query()->where('santri_id', $santri[1])->sole()->only(['nilai', 'sumber']))->toBe(['nilai' => '77.00', 'sumber' => 'event']);
+});
+
+it('mengisi Niha\'i dan praktik dari layar sesuai izin dan unit', function () {
+    $tmi = unit('TMI', 'tmi');
+    $mapel = [mapelRumpun($tmi, RumpunMapel::KepesantrenanTmi, 'NHW')];
+    $s = lulusanUji($tmi, [2025 => 6], $mapel, ProgramTmi::Biasa);
+    $kelas = kelasAkhirUji($s, $mapel);
+    $k = komponenPraktikUji($tmi, ['AMT' => []]);
+    masukSebagai(pengguna('admin_unit', [$tmi]));
+
+    Livewire::withQueryParams(['jalur' => 'pondok_tmi', 'kelas' => $kelas->id])->test(TranskripNilai::class)
+        ->call('pilihTab', 'us')->set('mapelId', $mapel[0]->id)->assertSee("Nilai Ujian Niha'i")->set("us.{$s->id}", '87,5')->call('simpanUs')
+        ->call('pilihTab', 'praktik')->assertSee('Praktik AMT')->set("praktik.{$s->id}.{$k['AMT']}.nilai", '88,25')->set("praktik.{$s->id}.{$k['AMT']}.catatan", 'Lancar')->call('simpanPraktik')
+        ->assertSet("praktik.{$s->id}.{$k['AMT']}.nilai", '88,25')
+        ->call('pilihTab', 'transkrip')->set('santriId', $s->id)->assertSee('Ujian praktik')->assertSee('88,25');
+    expect(NilaiUjianSekolah::query()->sole()->only(['jalur', 'nilai']))->toBe(['jalur' => 'pondok_tmi', 'nilai' => '87.50'])
+        ->and(NilaiUjianPraktik::query()->sole()->only(['nilai', 'catatan', 'sumber']))->toBe(['nilai' => '88.25', 'catatan' => 'Lancar', 'sumber' => 'manual']);
+
+    expect(fn () => jalankan(SimpanNilaiUjianPraktik::class, pengguna('admin_unit', [unit('SMK', 'smk')]), ['kelas_id' => $kelas->id, 'nilai' => [['santri_id' => $s->id, 'komponen_id' => $k['AMT'], 'nilai' => 10]]]))
+        ->toThrow(AuthorizationException::class);
 });

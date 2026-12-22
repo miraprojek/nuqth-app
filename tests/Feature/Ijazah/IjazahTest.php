@@ -8,6 +8,8 @@ use App\Actions\Ijazah\SimpanPengaturanIjazah;
 use App\Actions\Ijazah\VerifikasiAkademikIjazah;
 use App\Actions\Ijazah\VerifikasiIjazahUmum;
 use App\Actions\Ijazah\VerifikasiKeuanganIjazah;
+use App\Actions\Transkrip\SimpanNilaiUjianPraktik;
+use App\Actions\Transkrip\SimpanNilaiUjianSekolah;
 use App\Agent\Actor;
 use App\Enums\Dana;
 use App\Enums\JenisKelamin;
@@ -24,11 +26,14 @@ use App\Models\AlumniBerkas;
 use App\Models\AuditLog;
 use App\Models\Ijazah;
 use App\Models\IjazahPengajuan;
+use App\Models\KomponenUjianPraktik;
+use App\Models\Mapel;
 use App\Models\PengaturanIjazah;
 use App\Models\Santri;
 use App\Models\Tagihan;
 use App\Models\Unit;
 use App\Queries\Ijazah\DataIjazah;
+use App\Queries\Ijazah\PeriksaClearance;
 use App\Support\Dokumen\ArabPdf;
 use App\Support\Dokumen\DokumenKelulusan;
 use App\Support\Ijazah\OrnamenIjazah;
@@ -226,4 +231,74 @@ it('membuka layar pengajuan, pengaturan, dan arsip sesuai izin', function () {
     Livewire::test(ManageArsipIjazah::class)->assertOk()->assertSee('Arsipkan ijazah umum');
 
     $this->actingAs(pengguna('admin_unit', [unit('SMK', 'smk')]))->get(route('filament.admin.ijazah.pratinjau', ['pengajuan' => $p->id]))->assertForbidden();
+});
+
+/* Ujian Niha'i & Ujian Praktik (D-186, D-187). */
+
+it('menahan ijazah sampai Niha\'i dan praktik wajib tuntas, lalu memakai kumulatif baru', function () {
+    $tmi = unit('TMI', 'tmi');
+    lembagaSiap($tmi);
+    $s = calonIjazah($tmi);
+    $mapel = Mapel::query()->where('unit_id', $tmi->id)->firstOrFail();
+    $kelas = kelasAkhirUji($s, [$mapel]);
+    $k = komponenPraktikUji($tmi, ['AMT' => [], 'KHT' => ['wajib_lulus' => false]]);
+    $p = ajukanUji($s);
+    $akademik = fn (): array => app(PeriksaClearance::class)->untuk($s, $tmi)['akademik'];
+    $atur = fn (array $a) => jalankan(SimpanPengaturanIjazah::class, Actor::system(), ['unit_id' => $tmi->id, ...$a]);
+    $praktik = fn (mixed $n) => jalankan(SimpanNilaiUjianPraktik::class, Actor::system(), ['kelas_id' => $kelas->id, 'nilai' => [['santri_id' => $s->id, 'komponen_id' => $k['AMT'], 'nilai' => $n]]]);
+    $nihai = fn (mixed $n) => jalankan(SimpanNilaiUjianSekolah::class, Actor::system(), ['kelas_id' => $kelas->id, 'mapel_id' => $mapel->id, 'nilai' => [['santri_id' => $s->id, 'nilai' => $n]]]);
+
+    expect($akademik()['terpenuhi'])->toBeTrue(); // bawaan: tidak diperiksa
+
+    $atur(['wajib_praktik' => true]);
+    expect($akademik()['rincian'])->toBe(['Praktik Praktik AMT: belum ada nilai.'])
+        ->and(fn () => jalankan(VerifikasiAkademikIjazah::class, Actor::system(), ['pengajuan_id' => $p->id, ...ARAB_UJI]))->toThrow(ValidationException::class);
+    $praktik(69.5);
+    expect($akademik()['rincian'])->toBe(['Praktik Praktik AMT: 69,50 di bawah KKM 70.']);
+    $praktik(96);
+    expect($akademik()['terpenuhi'])->toBeTrue();
+
+    $atur(['wajib_nihai' => true]);
+    expect($akademik()['rincian'])->toBe(["Nilai Ujian Niha'i belum diisi."]);
+    $nihai($mapel->kkm - 1);
+    expect($akademik()['terpenuhi'])->toBeFalse();
+    $nihai(86);
+    expect($akademik()['terpenuhi'])->toBeTrue();
+
+    jalankan(VerifikasiKeuanganIjazah::class, Actor::system(), ['pengajuan_id' => $p->id]);
+    jalankan(VerifikasiAkademikIjazah::class, Actor::system(), ['pengajuan_id' => $p->id, ...ARAB_UJI]);
+    jalankan(SetujuiTerbitkanIjazah::class, Actor::system(), ['pengajuan_id' => $p->id]);
+    expect(Ijazah::query()->withoutGlobalScopes()->sole()->data['hasil'])->toBe('٩٫١'); // (86 + 96) / 2 = 91
+});
+
+it('menahan santri yang belum bernilai Niha\'i pada mapel yang diujikan di rombelnya', function () {
+    $tmi = unit('TMI', 'tmi');
+    $s = calonIjazah($tmi);
+    $mapel = Mapel::query()->where('unit_id', $tmi->id)->firstOrFail();
+    $teman = lulusanUji($tmi, [2025 => 6], [$mapel], ProgramTmi::Intensif, santriUji($tmi, null, ['nama' => 'Zaid']));
+    $kelas = kelasAkhirUji($s, [$mapel]);
+    jalankan(SimpanPengaturanIjazah::class, Actor::system(), ['unit_id' => $tmi->id, 'wajib_nihai' => true]);
+    jalankan(SimpanNilaiUjianSekolah::class, Actor::system(), ['kelas_id' => $kelas->id, 'mapel_id' => $mapel->id, 'nilai' => [['santri_id' => $teman->id, 'nilai' => 90]]]);
+
+    expect(app(PeriksaClearance::class)->untuk($s, $tmi)['akademik']['rincian'])->toBe(["Niha'i {$mapel->nama}: belum ada nilai."]);
+});
+
+it('memperbarui komponen praktik lewat id tanpa membuat duplikat', function () {
+    $tmi = unit('TMI', 'tmi');
+    $k = komponenPraktikUji($tmi, ['AMT' => [], 'KHT' => []]);
+    $this->actingAs(pengguna('admin_unit', [$tmi]));
+
+    $layar = Livewire::test(PengaturanIjazahPage::class);
+    $baris = $layar->get('data.komponen');
+    [$satu, $dua] = array_keys($baris);
+    // Bertukar kode, ganti nama & KKM, nonaktifkan, dan balik urutan sekaligus.
+    $baris[$satu] = [...$baris[$satu], 'kode' => 'KHT', 'nama_id' => 'Khithabah', 'kkm' => 75];
+    $baris[$dua] = [...$baris[$dua], 'kode' => 'AMT', 'aktif' => false];
+    $layar->set('data.komponen', [$dua => $baris[$dua], $satu => $baris[$satu]])->call('simpan')->assertHasNoErrors();
+
+    expect(KomponenUjianPraktik::query()->count())->toBe(2)
+        ->and(KomponenUjianPraktik::query()->findOrFail($k['AMT'])->only(['kode', 'nama_id', 'kkm', 'urutan', 'aktif']))->toBe(['kode' => 'KHT', 'nama_id' => 'Khithabah', 'kkm' => 75, 'urutan' => 2, 'aktif' => true])
+        ->and(KomponenUjianPraktik::query()->findOrFail($k['KHT'])->only(['kode', 'urutan', 'aktif']))->toBe(['kode' => 'AMT', 'urutan' => 1, 'aktif' => false])
+        // Baris tanpa id dengan kode terpakai ditolak, bukan digandakan.
+        ->and(fn () => komponenPraktikUji($tmi, ['AMT' => []]))->toThrow(ValidationException::class);
 });
