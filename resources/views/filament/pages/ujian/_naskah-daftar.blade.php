@@ -28,6 +28,9 @@
                 @if ($status->bisaDikirim() && \App\Support\Ujian\AksesNaskah::bolehSusun(\App\Filament\Support\Aksi::actor(), $j))
                     <button type="button" wire:click="mountAction('kirimNaskah', { jadwal: {{ $j->id }} })">Kirim berkas</button>
                 @endif
+                @if ($tampilEvent && $j->mulai->isPast() && \App\Filament\Support\Aksi::bisa('ujian.koreksi'))
+                    <a href="{{ \App\Filament\Resources\UjianEvent\Pages\NilaiEvent::getUrl(['record' => $j->ujian_event_id, 'jadwal' => $j->id]) }}" wire:navigate>Nilai</a>
+                @endif
                 @if (! $tampilEvent && \App\Filament\Support\Aksi::bisa('ujian_event.kelola'))
                     <button type="button" wire:click="mountAction('aturNaskah', { jadwal: {{ $j->id }} })">Atur</button>
                 @endif

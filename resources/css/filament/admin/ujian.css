@@ -174,3 +174,11 @@
 .nq-uj-ubin-rincian { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; }
 .nq-uj-ubin-rincian li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
 @media (prefers-reduced-motion: reduce) { .nq-uj-pil-hari button { transition: none; } }
+
+/* Nilai ujian tulis: histogram 10 kelas (Tahap 12C-2, D-156). Batang di bawah KKM diberi warna amber + judul teks. */
+.nq-uj-histo { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-items: end; gap: 0.375rem; height: 11rem; margin: 0; padding: 0.75rem 1rem 1rem; list-style: none; }
+.nq-uj-histo li { display: grid; grid-template-rows: 1fr auto auto; height: 100%; text-align: center; font-size: var(--nq-teks-xs); }
+.nq-uj-histo-batang { align-self: end; height: var(--t); min-height: 2px; border-radius: 0.375rem 0.375rem 0 0; background: var(--nuqth-primary); transition: height var(--nq-dur-3) ease; }
+.nq-uj-histo li.is-bawah .nq-uj-histo-batang { background: var(--status-warn); }
+.nq-uj-histo small { color: var(--nuqth-ink-muted); }
+@media (prefers-reduced-motion: reduce) { .nq-uj-histo-batang { transition: none; } }
