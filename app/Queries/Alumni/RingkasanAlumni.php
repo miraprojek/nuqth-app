@@ -19,7 +19,7 @@ final class RingkasanAlumni
     public function hitung(Builder $q, string $kolom): array
     {
         $kelompok = fn (string $k, int $batas): array => (clone $q)->whereNotNull($k)->toBase()->selectRaw("{$k} as k, count(*) as n")->groupBy($k)
-            ->when($k === $kolom, fn ($w) => $w->orderByDesc($k), fn ($w) => $w->orderByDesc('n'))->limit($batas)->pluck('n', 'k')->map(intval(...))->all();
+            ->when($k === $kolom, fn ($w) => $w->orderByDesc($k), fn ($w) => $w->orderByDesc('n'))->limit($batas)->pluck('n', 'k')->map(fn ($n): int => (int) $n)->all();
 
         return [
             'total' => (clone $q)->count(),

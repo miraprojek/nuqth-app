@@ -14,6 +14,7 @@ use App\Models\AiPemakaian;
 use App\Models\AiTutorPesan;
 use App\Models\AiTutorSesi;
 use App\Models\Akun;
+use App\Models\Alumni;
 use App\Models\AuditLog;
 use App\Models\Berita;
 use App\Models\BidangStudi;
@@ -25,6 +26,7 @@ use App\Models\GajiKomponen;
 use App\Models\GaleriFoto;
 use App\Models\GaleriPondok;
 use App\Models\Halaqah;
+use App\Models\IjazahPengajuan;
 use App\Models\Jadwal;
 use App\Models\JurnalMengajar;
 use App\Models\KalenderEvent;
@@ -77,6 +79,7 @@ use App\Queries\Ujian\RadarUjian;
 use App\Support\Peran;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\Demo12d1Seeder;
+use Database\Seeders\Demo12d2Seeder;
 use Database\Seeders\DemoUjianSeeder;
 use Database\Seeders\KurikulumTmiSeeder;
 use Database\Seeders\ProductionSeeder;
@@ -139,9 +142,9 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
         ->and(User::role('super_admin')->count())->toBe(1);
 
     // Fase 2: data master demo.
-    expect(Kelas::query()->count())->toBe(32) // 18 + 8 rombel dua jalur (Tahap 12B) + 6 kelas riwayat TA lampau (Tahap 12D-1)
-        ->and(Santri::query()->count())->toBe(577) // 540 + 1 pendaftar SPMB yang sudah daftar ulang (Fase 10) + 36 santri dua rombel (Tahap 12B)
-        ->and(Wali::query()->count())->toBe(759) // + wali pendaftar SPMB + wali demo portal + 36 wali santri dua rombel + 21 ayah pelengkap rapor (D-177)
+    expect(Kelas::query()->count())->toBe(47) // 18 + 8 rombel dua jalur (Tahap 12B) + 6 kelas riwayat TA lampau (Tahap 12D-1) + 15 rombel riwayat lulusan (Tahap 12D-2)
+        ->and(Santri::query()->count())->toBe(581) // 540 + 1 pendaftar SPMB yang sudah daftar ulang (Fase 10) + 36 santri dua rombel (Tahap 12B) + 4 lulusan (Tahap 12D-2)
+        ->and(Wali::query()->count())->toBe(763) // 4 ayah lulusan (Tahap 12D-2) + wali pendaftar SPMB + wali demo portal + 36 wali santri dua rombel + 21 ayah pelengkap rapor (D-177)
         ->and(Pegawai::query()->where('jenis', 'ustadz')->count())->toBe(46) // 45 + akun musyrif@ (Fase 5)
         ->and(KelasSantri::query()->where('status', 'aktif')->count())->toBe(614) // 540 + 36 santri baru + 38 rombel kedua; santri hasil SPMB belum ditempatkan
         ->and(Jadwal::query()->count())->toBeGreaterThan(0)
@@ -157,6 +160,16 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
     $this->seed(Demo12d1Seeder::class);
     expect($hitung())->toBe($sebelum)
         ->and($santriInt->fresh()->only(['nama_arab', 'asal_sekolah']))->toBe(['nama_arab' => 'اسم من المستخدم', 'asal_sekolah' => 'Isian pengguna']);
+
+    // Tahap 12D-2: transkrip & ijazah ber-QR, empat keadaan pengajuan, alumni lama tanpa santri_id.
+    $hitungIjazah = fn (): array => array_map(fn (string $t): int => DB::table($t)->count(), ['transkrip', 'ijazah', 'ijazah_pengajuan', 'alumni', 'alumni_berkas', 'tracer_study', 'nilai_ujian_sekolah', 'tagihan', 'dokumen_verifikasi']);
+    $sebelum = $hitungIjazah();
+    expect(array_slice($sebelum, 0, 6))->toBe([10, 2, 4, 24, 3, 2])
+        ->and(IjazahPengajuan::query()->withoutGlobalScopes()->pluck('status')->countBy(fn ($s) => $s->value)->all())->toEqual(['terbit' => 1, 'terverifikasi' => 1, 'diajukan' => 2])
+        ->and(Alumni::query()->whereNull('angkatan_ke')->count())->toBe(0)
+        ->and(Alumni::query()->whereHas('user', fn ($q) => $q->where('email', 'alumni@nuqth.test'))->sole()->santri_id)->toBeNull();
+    $this->seed(Demo12d2Seeder::class);
+    expect($hitungIjazah())->toBe($sebelum);
 
     // Tahap 12B: rombel murni dua jalur, X TKJ 1 dihuni santri 4 TMI A (10), 1 Int A (8), dan siswa formal murni (6).
     $isi = ['X TKJ 1' => 24, 'XI TKJ 1' => 6, 'XII TKJ 1' => 6, '7C' => 8, '4 TMI A' => 10, '1 Int A' => 8, '3 Int A' => 6, '6 Int A' => 6];
@@ -232,7 +245,7 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
 
     // Fase 6: keuangan inti (tetap sekali walau seeder dua kali; seluruh buku seimbang).
     $lalu = now()->subMonthNoOverflow();
-    expect(Tagihan::query()->withoutGlobalScopes()->count())->toBe(720) // 180 santri TMI × (SPP + makan) × 2 bulan
+    expect(Tagihan::query()->withoutGlobalScopes()->count())->toBe(723) // 180 santri TMI × (SPP + makan) × 2 bulan + 3 tunggakan lulusan (Tahap 12D-2)
         ->and(Tagihan::query()->withoutGlobalScopes()->where('status', 'lunas')->count())->toBeGreaterThan(100)
         ->and(Tagihan::query()->withoutGlobalScopes()->where('periode', $lalu->format('Y-m'))->where('status', 'belum')->count())->toBeGreaterThan(0)
         ->and(Pembayaran::query()->withoutGlobalScopes()->whereNotNull('jurnal_id')->count())->toBeGreaterThan(150)

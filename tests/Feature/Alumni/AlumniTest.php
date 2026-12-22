@@ -208,11 +208,11 @@ it('menampilkan transkrip di brankas santri dan wali, dan menolak akun lain', fu
 });
 
 it('menyaring dasbor dan direktori menurut Angkatan ke- atau tahun lulus', function () {
-    alumniLama();
+    alumniLama(['kota' => 'Surabaya', 'kegiatan' => 'bekerja']);
     alumniLama(['nama' => 'Angkatan Dua', 'angkatan' => 1999, 'angkatan_ke' => 2, 'no_induk' => '0200', 'jalur' => [['jalur' => 'formal', 'unit' => 'SMP', 'tahun' => 1999]]]);
     $this->actingAs(admin());
 
-    Livewire::test(DasborAlumni::class)->assertSee('Angkatan 1')->assertSee('Angkatan 2')->set('nilai', '1')->assertSee('Hasan Basri')->assertDontSee('Angkatan Dua')
+    Livewire::test(DasborAlumni::class)->assertSee('Surabaya')->assertSee('Angkatan 1')->assertSee('Angkatan 2')->set('nilai', '1')->assertSee('Hasan Basri')->assertDontSee('Angkatan Dua')
         ->set('kelompok', 'angkatan')->assertSet('nilai', '')->assertSee('Lulus 1999')->set('jalur', 'formal')->assertSee('Angkatan Dua')->assertDontSee('Hasan Basri');
     Livewire::test(ManageAlumni::class)->assertCanSeeTableRecords(Alumni::query()->get())->filterTable('angkatan_ke', 2)->assertCanNotSeeTableRecords(Alumni::query()->where('angkatan_ke', 1)->get())
         ->callAction(TestAction::make('tambah')->table(), ['nama' => 'Baru Manual', 'angkatan' => 1997, 'angkatan_ke' => 1, 'no_induk' => '0300'])->assertHasNoActionErrors()

@@ -2,6 +2,19 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Alumni\KonversiAlumni;
+use App\Actions\Alumni\SimpanBerkasAlumni;
+use App\Actions\Alumni\SimpanRiwayatTracer;
+use App\Actions\Ijazah\AjukanIjazah;
+use App\Actions\Ijazah\ArsipkanIjazahUmum;
+use App\Actions\Ijazah\BeriDispensasiIjazah;
+use App\Actions\Ijazah\SetujuiTerbitkanIjazah;
+use App\Actions\Ijazah\SimpanPengaturanIjazah;
+use App\Actions\Ijazah\VerifikasiAkademikIjazah;
+use App\Actions\Ijazah\VerifikasiIjazahUmum;
+use App\Actions\Ijazah\VerifikasiKeuanganIjazah;
+use App\Actions\Keuangan\TerbitkanTagihanMassal;
+use App\Actions\Komunikasi\Alumni\SimpanAlumni;
 use App\Actions\Transkrip\SimpanNilaiUjianSekolah;
 use App\Actions\Transkrip\TerbitkanTranskrip;
 use App\Agent\ActionResult;
@@ -15,26 +28,37 @@ use App\Enums\ProgramTmi;
 use App\Enums\Semester;
 use App\Enums\StatusKelasSantri;
 use App\Enums\StatusSantri;
+use App\Enums\SyaratIjazah;
 use App\Enums\TipeRombel;
+use App\Models\Alumni;
+use App\Models\IjazahPengajuan;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
 use App\Models\Mapel;
 use App\Models\MapelKelas;
+use App\Models\PengaturanIjazah;
 use App\Models\PengaturanRapor;
 use App\Models\Rapor;
 use App\Models\Santri;
+use App\Models\TagihanJenis;
 use App\Models\TahunAjaran;
 use App\Models\Transkrip;
 use App\Models\Unit;
+use App\Models\User;
 use App\Models\Wali;
+use App\Support\Dokumen\BerkasPrivat;
+use App\Support\Ijazah\OrnamenIjazah;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
  * Data demo Tahap 12D-2: empat lulusan (Biasa 12 semester & Intensif 6 semester, putra dan putri, lengkap SMP/SMK dan nilai
- * ujian sekolah) dengan transkrip ber-QR. Idempoten: santri bernomor induk demo yang sudah ada tidak disentuh lagi.
+ * ujian sekolah) dengan transkrip ber-QR; empat pengajuan ijazah (terbit, siap terbit, berdispensasi, tertahan tunggakan); alumni lama
+ * Angkatan 1 tanpa data santri dengan scan, akun Portal (alumni@nuqth.test), dan riwayat tracer. Idempoten: santri bernomor induk demo yang sudah ada tidak disentuh lagi.
  */
 class Demo12d2Seeder extends Seeder
 {
@@ -57,6 +81,9 @@ class Demo12d2Seeder extends Seeder
         DB::transaction(function (): void {
             $this->lulusan();
             $this->transkrip();
+            $this->pengaturan();
+            $this->pengajuan();
+            $this->alumni();
         });
     }
 
@@ -176,6 +203,129 @@ class Demo12d2Seeder extends Seeder
                     $this->jalankan(TerbitkanTranskrip::class, ['santri_id' => $s->id, 'unit_id' => $unit->id, 'jalur' => $jalur->value, 'tanggal_lulus' => $lulus ?? self::LULUS]);
                 }
             }
+        }
+    }
+
+    /** Ornamen contoh dipasang sebagai ornamen lembaga demo, lewat jalur unggah yang sama dengan pengguna. */
+    private function pengaturan(): void
+    {
+        $tmi = $this->unit('TMI');
+
+        if (PengaturanIjazah::untukUnit($tmi->id)->ornamen_path !== null) {
+            return;
+        }
+
+        $unggah = OrnamenIjazah::UNGGAHAN.'/demo-ornamen.jpg';
+        Storage::disk('local')->put($unggah, (string) file_get_contents(resource_path('images/ijazah/ornamen-contoh.jpg')));
+        $this->jalankan(SimpanPengaturanIjazah::class, [
+            'unit_id' => $tmi->id, 'ornamen_unggah' => $unggah, 'nomor_sk' => '04/SKL/PP-DN/VI/2026', 'nspp' => '510035020001', 'nama_arab' => 'معهد دار النقط الإسلامي',
+            'lokasi_arab' => 'ملارك بونوروغو جاوى الشرقية', 'kota_arab' => 'بونوروغو', 'kode_serial' => 'PPDN/04/RG',
+            'direktur_nama' => 'كياهي الحاج أحمد فوزي', 'kepala_nama' => 'الأستاذ محمد رضوان',
+        ]);
+    }
+
+    private function pengajuan(): void
+    {
+        $tmi = $this->unit('TMI');
+        $santri = Santri::query()->withoutGlobalScopes()->whereIn('nis', array_keys(self::LULUSAN))->get()->keyBy('nis');
+
+        foreach (array_keys(self::LULUSAN) as $i => $nis) {
+            $s = $santri[$nis];
+
+            if (IjazahPengajuan::query()->withoutGlobalScopes()->where('santri_id', $s->id)->exists()) {
+                continue;
+            }
+
+            if ($i >= 2) {
+                $this->tunggakan($s, $tmi, $i === 2 ? ['2026-05', '2026-06'] : ['2026-06']);
+            }
+
+            $id = $this->jalankan(AjukanIjazah::class, ['santri_id' => $s->id, 'catatan' => 'Data demo.'])->data['pengajuan_id'];
+
+            if ($i === 3) {
+                continue; // tertahan tunggakan, menunggu bendahara
+            }
+
+            if ($i === 2) {
+                $this->jalankan(BeriDispensasiIjazah::class, ['pengajuan_id' => $id, 'syarat' => SyaratIjazah::Tunggakan->value, 'alasan' => 'Orang tua menyepakati cicilan tiga bulan dengan bendahara (contoh).']);
+            }
+
+            $this->jalankan(VerifikasiKeuanganIjazah::class, ['pengajuan_id' => $id]);
+
+            if ($i < 2) {
+                $this->jalankan(VerifikasiAkademikIjazah::class, ['pengajuan_id' => $id, 'nama_ayah_arab' => self::LULUSAN[$nis][6], 'tempat_lahir_arab' => self::LULUSAN[$nis][8]]);
+            }
+
+            if ($i === 0) {
+                $this->jalankan(SetujuiTerbitkanIjazah::class, ['pengajuan_id' => $id]);
+            }
+        }
+    }
+
+    /**
+     * Tagihan lewat Action resmi supaya jurnalnya seimbang. Penagihan hanya menerima santri aktif, jadi statusnya dipinjam sebentar.
+     *
+     * @param  list<string>  $periode
+     */
+    private function tunggakan(Santri $s, Unit $tmi, array $periode): void
+    {
+        $spp = TagihanJenis::query()->withoutGlobalScopes()->where('unit_id', $tmi->id)->where('kode', 'SPP')->firstOrFail();
+        $s->forceFill(['status' => StatusSantri::Aktif])->save();
+
+        foreach ($periode as $p) {
+            $this->jalankan(TerbitkanTagihanMassal::class, ['unit_id' => $tmi->id, 'tagihan_jenis_id' => $spp->id, 'periode' => $p, 'santri_ids' => [$s->id]]);
+        }
+
+        $s->forceFill(['status' => StatusSantri::Lulus])->save();
+    }
+
+    private function alumni(): void
+    {
+        $this->jalankan(KonversiAlumni::class, ['santri_ids' => Santri::query()->withoutGlobalScopes()->whereIn('nis', array_keys(self::LULUSAN))->pluck('id')->all()]);
+
+        if (Alumni::query()->where('no_induk', '0001')->doesntExist()) {
+            $akun = User::query()->where('email', 'alumni@nuqth.test')->first();
+            $tmi = $this->unit('TMI');
+
+            foreach ([
+                ['Ahmad Zaki', 2004, 'bekerja', 'Kementerian Agama', 'Surabaya'], ['Syamsul Arifin', 2004, 'mengabdi', 'Pondok cabang', 'Ngawi'], ['Imam Ghazali', 2004, 'wirausaha', 'Percetakan kitab', 'Kediri'],
+                ['Nur Kholis', 2005, 'bekerja', 'MA Al-Ikhlas', 'Madiun'], ['Lukman Hakim', 2005, 'wirausaha', 'Konveksi seragam', 'Solo'], ['Siti Maryam', 2010, 'mengabdi', 'TPQ An-Nur', 'Ponorogo'],
+                ['Hilyah Aulia', 2010, 'bekerja', 'RSUD dr. Harjono', 'Ponorogo'], ['Fathur Rahman', 2015, 'kuliah', 'Universitas Islam Madinah', 'Madinah'],
+            ] as $i => [$nama, $lulus, $kegiatan, $instansi, $kota]) {
+                $id = $this->jalankan(SimpanAlumni::class, [
+                    'nama' => $nama, 'angkatan' => $lulus, 'angkatan_ke' => $lulus - 2003, 'nama_angkatan' => [2004 => 'Al-Fatih', 2005 => 'Ibnu Sina', 2010 => 'Az-Zahra', 2015 => 'Badar'][$lulus],
+                    'no_induk' => sprintf('%04d', $i + 1), 'unit_id' => $tmi->id, 'tahun_masuk' => $lulus - 6, 'jenis_kelamin' => in_array($i, [5, 6], true) ? 'P' : 'L',
+                    'kegiatan' => $kegiatan, 'instansi' => $instansi, 'kota' => $kota, ...($i === 0 && $akun !== null ? ['user_id' => $akun->id, 'email' => $akun->email] : []),
+                ])->data['id'];
+
+                if ($i === 0) {
+                    $this->alumniPertama($id);
+                }
+            }
+        }
+
+        // Alumni demo fase lama belum punya nomor angkatan; angkatan pertama lulus 2004.
+        Alumni::query()->whereNull('angkatan_ke')->update(['angkatan_ke' => DB::raw('angkatan - 2003')]);
+    }
+
+    /** Alumni Angkatan 1 tanpa santri_id: scan TMI, ijazah umum terverifikasi, dan riwayat tracer. */
+    private function alumniPertama(int $id): void
+    {
+        $scan = function (string $judul): string {
+            $path = BerkasPrivat::FOLDER.'/demo-'.Str::slug($judul).'.pdf';
+            Storage::disk('local')->put($path, Pdf::loadHTML('<h1 style="font-family: sans-serif; text-align: center; margin-top: 90mm">CONTOH SCAN<br>'.e($judul).'</h1>')->setPaper('a4')->output());
+
+            return $path;
+        };
+
+        $this->jalankan(SimpanBerkasAlumni::class, ['alumni_id' => $id, 'jenis' => 'ijazah', 'judul' => 'Ijazah TMI 2004', 'berkas_path' => $scan('Ijazah TMI 2004'), 'nama_asli' => 'ijazah-tmi-2004.pdf']);
+        $this->jalankan(SimpanBerkasAlumni::class, ['alumni_id' => $id, 'jenis' => 'transkrip', 'judul' => 'Transkrip TMI 2004', 'berkas_path' => $scan('Transkrip TMI 2004'), 'nama_asli' => 'transkrip-tmi-2004.pdf']);
+        $umum = ['serial_no' => 'DN-05/D-SMP/2001/0147', 'tanggal_lulus' => '2001-06-16'];
+        $ijazah = $this->jalankan(ArsipkanIjazahUmum::class, ['alumni_id' => $id, 'unit_id' => $this->unit('SMP')->id, ...$umum, 'berkas_path' => $scan('Ijazah SMP 2001'), 'nama_asli' => 'ijazah-smp-2001.pdf'])->data['ijazah_id'];
+        $this->jalankan(VerifikasiIjazahUmum::class, ['ijazah_id' => $ijazah, ...$umum]);
+
+        foreach ([['kuliah', 'IAIN Sunan Ampel', 'Pendidikan Bahasa Arab', '2004-09-01', '2008-08-30'], ['bekerja', 'Kementerian Agama', 'Penyuluh agama', '2009-01-05', null]] as [$k, $instansi, $bidang, $mulai, $selesai]) {
+            $this->jalankan(SimpanRiwayatTracer::class, ['alumni_id' => $id, 'kegiatan' => $k, 'instansi' => $instansi, 'bidang' => $bidang, 'kota' => 'Surabaya', 'mulai' => $mulai, 'selesai' => $selesai]);
         }
     }
 

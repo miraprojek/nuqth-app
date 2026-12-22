@@ -144,7 +144,7 @@
 .nq-an-aksi { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 
 /* Tahap 12D-2 — tahap pengajuan ijazah: nomor + teks, bukan warna saja. */
-.nq-tahap { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); margin: .25rem 0 1rem; padding: 0; list-style: none; }
+.nq-tahap { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); margin: 0; padding: 1rem 1.125rem; list-style: none; }
 .nq-tahap-butir { display: flex; gap: .625rem; align-items: center; }
 .nq-tahap-butir strong, .nq-tahap-butir small { display: block; }
 .nq-tahap-butir small { color: var(--nuqth-ink-muted); font-size: .75rem; }

@@ -63,7 +63,7 @@
 .nq-bidang-rinci dd { font-size: 0.8125rem; color: var(--nuqth-ink); margin: 0; }
 
 /* Kartu angka utama */
-.nq-kpi { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.75rem; }
+.nq-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.75rem; }
 .nq-kpi-kartu {
     display: flex; flex-direction: column; gap: 0.25rem;
     background: var(--nuqth-surface); border-radius: var(--nuqth-radius-card); box-shadow: var(--nq-elev-1); padding: 1rem 1.125rem;

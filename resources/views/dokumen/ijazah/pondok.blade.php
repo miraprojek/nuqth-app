@@ -31,13 +31,13 @@
 @if ($i['nomor_sk'])<div class="b latin" style="top: 21mm; left: 31mm; width: 150mm; text-align: left; font-size: 10.5pt">Nomor SK: {{ $i['nomor_sk'] }}</div>@endif
 <div class="b" style="top: 27mm; font-size: 21pt">{{ $ar('بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ') }}</div>
 <div class="b" style="top: 38mm; font-size: 17pt; font-weight: bold">{{ $ar($i['program_arab']) }}</div>
-<div class="b" style="top: 46.5mm; font-size: 24pt; font-weight: bold; color: #0B5D4B">{{ $ar($i['pondok_arab']) }}</div>
-@if ($i['lokasi_arab'])<div class="b" style="top: 57mm; font-size: 12pt">{{ $ar($i['lokasi_arab']) }}</div>@endif
-<div class="b latin" style="top: 64mm; font-size: 11pt">{{ $i['program_latin'] }}</div>
-<div class="b latin" style="top: 69mm; font-size: 13pt">{{ $i['pondok_latin'] }}</div>
-@if ($i['nspp'])<div class="b latin" style="top: 74.6mm; font-size: 11pt">NSPP : {{ $i['nspp'] }}</div>@endif
-<div class="b latin" style="top: 79.4mm; font-size: 10pt">{{ $i['lokasi_latin'] }}</div>
-<div class="b" style="top: 84mm; font-size: 40pt; font-weight: bold">{{ $ar('الشَّهَادَةُ') }}</div>
+<div class="b" style="top: 45.3mm; font-size: 24pt; font-weight: bold; color: #0B5D4B">{{ $ar($i['pondok_arab']) }}</div>
+@if ($i['lokasi_arab'])<div class="b" style="top: 57.4mm; font-size: 12pt">{{ $ar($i['lokasi_arab']) }}</div>@endif
+<div class="b latin" style="top: 65mm; font-size: 11pt">{{ $i['program_latin'] }}</div>
+<div class="b latin" style="top: 69.6mm; font-size: 13pt">{{ $i['pondok_latin'] }}</div>
+@if ($i['nspp'])<div class="b latin" style="top: 75mm; font-size: 11pt">NSPP : {{ $i['nspp'] }}</div>@endif
+<div class="b latin" style="top: 79.6mm; font-size: 10pt">{{ $i['lokasi_latin'] }}</div>
+<div class="b" style="top: 84.4mm; font-size: 40pt; font-weight: bold">{{ $ar('الشَّهَادَةُ') }}</div>
 
 @foreach ([[107, $r['penerima'], $i['nama'].' '.$r['anak'].' '.$i['nama_ayah'], true], [117, 'دفتر القيد', $i['qaid'], false], [127, $r['lahir'], $i['lahir'], false]] as [$y, $label, $nilai, $tebal])
     <div class="kolom" style="top: {{ $y }}mm; left: 142mm; width: 40mm">{{ $ar($label) }}</div>
