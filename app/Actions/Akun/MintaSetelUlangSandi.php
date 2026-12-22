@@ -7,6 +7,7 @@ use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
 use App\Models\TautanSandi;
+use App\Models\User;
 use App\Notifications\Akun\TautanSetelUlangSandi;
 use App\Support\Auth\GerbangMasuk;
 use App\Support\Auth\PenentuIdentitas;
@@ -62,6 +63,14 @@ final class MintaSetelUlangSandi extends Action
             return ActionResult::ok(message: self::PESAN, after: ['terkirim' => false]);
         }
 
+        $tautan = self::kirimTautan($user);
+
+        return ActionResult::ok(message: self::PESAN, subject: $tautan, after: ['terkirim' => true]);
+    }
+
+    /** Tautan sekali pakai baru (yang lama hangus), dikirim setelah transaksi selesai. */
+    public static function kirimTautan(User $user): TautanSandi
+    {
         TautanSandi::query()->where('user_id', $user->id)->where('tujuan', 'lupa_sandi')->whereNull('dipakai_pada')->update(['dipakai_pada' => now()]);
 
         $token = Str::random(48);
@@ -74,6 +83,6 @@ final class MintaSetelUlangSandi extends Action
 
         DB::afterCommit(fn () => $user->notifyNow(new TautanSetelUlangSandi(route('sandi.atur', $token))));
 
-        return ActionResult::ok(message: self::PESAN, subject: $tautan, after: ['terkirim' => true]);
+        return $tautan;
     }
 }

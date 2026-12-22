@@ -75,7 +75,7 @@ class Alumni extends Model
     /** @return BelongsTo<Unit, $this> */
     public function unit(): BelongsTo
     {
-        return $this->belongsTo(Unit::class);
+        return $this->belongsTo(Unit::class)->withoutGlobalScopes(['unit']); // pemilik di Portal tidak bertugas di unit
     }
 
     /** @return HasMany<TracerStudy, $this> */

@@ -7,13 +7,13 @@
         <h1 id="judul-profil" class="nq-p-judul">Profil</h1>
         <dl class="nq-p-profil">
             <div><dt>Nama</dt><dd>{{ $konteks->user->name }}</dd></div>
-            <div><dt>Peran</dt><dd>{{ $konteks->isWali() ? istilah('wali') : istilah('santri') }}</dd></div>
+            <div><dt>Peran</dt><dd>{{ match ($konteks->peran()) { 'wali' => istilah('wali'), 'alumni' => 'Alumni', default => istilah('santri') } }}</dd></div>
             <div><dt>Email</dt><dd>{{ $konteks->user->email }}</dd></div>
             <div><dt>Nomor HP</dt><dd class="nq-angka">{{ \App\Support\Masker::phone($konteks->user->phone) ?? '—' }}</dd></div>
         </dl>
     </section>
 
-    @if ($santriDilihat)
+    @if ($santriDilihat && ! $konteks->isAlumni())
         <section class="nq-portal-kartu" aria-labelledby="judul-rombel">
             <h2 id="judul-rombel" class="nq-p-judul">Rombel {{ $santriDilihat->nama }}</h2>
             <x-nq.identitas-rombel :rombel="$rombel" style="margin-top:.75rem" />

@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Actions\Action;
+use App\Actions\Alumni\ArsipkanRiwayatTracer;
+use App\Actions\Alumni\SimpanRiwayatTracer;
 use App\Actions\Komunikasi\Bantuan\AjukanTiket;
+use App\Actions\Portal\AjukanIjazahPortal;
 use App\Actions\Portal\AjukanIzinPulangWali;
 use App\Actions\Portal\KonfirmasiTransferWali;
 use App\Actions\Portal\PerbaruiProfilPortal;
@@ -76,6 +79,29 @@ final class AksiPortal extends Controller
             ...$request->only(['kategori', 'judul', 'isi']),
             'unit_id' => $s?->unit_id,
         ], route('portal.pesan').'#tiket');
+    }
+
+    public function ijazah(Request $request): RedirectResponse
+    {
+        $s = $this->konteks()->santri();
+        abort_if($s === null, 404);
+
+        return $this->jalankan($request, app(AjukanIjazahPortal::class), ['santri_id' => $s->id, ...$request->only(['catatan'])], route('portal.ijazah'));
+    }
+
+    public function tracer(Request $request): RedirectResponse
+    {
+        $a = $this->konteks()->alumni();
+        abort_if($a === null, 404);
+
+        return $this->jalankan($request, app(SimpanRiwayatTracer::class), [
+            ...array_filter($request->only(['riwayat_id', 'kegiatan', 'instansi', 'bidang', 'kota', 'mulai', 'selesai']), filled(...)), 'alumni_id' => $a->id,
+        ], route('portal.tracer').'#riwayat');
+    }
+
+    public function arsipTracer(Request $request, int $riwayat): RedirectResponse
+    {
+        return $this->jalankan($request, app(ArsipkanRiwayatTracer::class), ['riwayat_id' => $riwayat], route('portal.tracer').'#riwayat');
     }
 
     public function profil(Request $request): RedirectResponse

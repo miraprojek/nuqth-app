@@ -63,7 +63,7 @@ final class AjukanIjazah extends Action
     {
         $santri = Santri::query()->withoutGlobalScopes()->lockForUpdate()->findOrFail($santriId);
         $lulus = KelasSantri::query()->where('santri_id', $santri->id)->where('tipe_rombel', TipeRombel::PondokTmi->value)->where('status', StatusKelasSantri::Lulus->value)
-            ->with(['kelas' => fn ($q) => $q->withoutGlobalScopes()->with('unit')])->latest('selesai')->first();
+            ->with(['kelas' => fn ($q) => $q->withoutGlobalScopes()->with(['unit' => fn ($u) => $u->withoutGlobalScopes()])])->latest('selesai')->first();
         $unit = $lulus?->kelas->unit;
 
         if ($unit === null || $unit->jenjang !== Jenjang::Tmi) {

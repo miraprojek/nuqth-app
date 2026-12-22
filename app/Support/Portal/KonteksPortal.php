@@ -3,6 +3,7 @@
 namespace App\Support\Portal;
 
 use App\Enums\StatusSantri;
+use App\Models\Alumni;
 use App\Models\Santri;
 use App\Models\User;
 use App\Models\Wali;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Konteks Portal Santri & Wali (SPEC §11; D-118): siapa pengguna portal dan santri mana yang sedang dilihat.
+ * Alumni (D-185) boleh tanpa data santri; `santri()` mereka null dan berkasnya dicari lewat `alumni()`.
  * Santri hanya dirinya; wali hanya anak yang terhubung di `santri_wali`. Pilihan anak (`?anak=`) selalu
  * divalidasi terhadap daftar itu — isolasi data antar-keluarga ditegakkan di sini dan di setiap Action portal.
  */
@@ -23,16 +25,36 @@ final class KonteksPortal
 
     private ?Santri $aktif = null;
 
+    private ?string $peran = null;
+
+    private ?Alumni $alumni = null;
+
     public function __construct(public readonly User $user) {}
 
     public function peran(): string
     {
-        return $this->user->hasRole('wali_santri') ? 'wali' : 'santri';
+        return $this->peran ??= match (true) {
+            $this->user->hasRole('wali_santri') => 'wali',
+            // Lulusan satu jalur yang masih mondok tetap memakai tampilan santri.
+            $this->user->hasRole('alumni') && ! Santri::query()->withoutGlobalScopes()->whereNull('deleted_at')->where('user_id', $this->user->id)->whereHas('rombelAktif')->exists() => 'alumni',
+            default => 'santri',
+        };
     }
 
     public function isWali(): bool
     {
         return $this->peran() === 'wali';
+    }
+
+    public function isAlumni(): bool
+    {
+        return $this->peran() === 'alumni';
+    }
+
+    /** Data alumni milik akun ini sendiri; juga terisi untuk wali yang dulu santri. */
+    public function alumni(): ?Alumni
+    {
+        return $this->alumni ??= Alumni::query()->where('user_id', $this->user->id)->first();
     }
 
     public function wali(): ?Wali

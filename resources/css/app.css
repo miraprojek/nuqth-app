@@ -203,6 +203,7 @@ body {
 .nq-p-kepala-bagian { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
 .nq-p-tautan { color: var(--nuqth-primary); font-size: 0.875rem; font-weight: 700; text-decoration: none; min-height: var(--nq-touch); display: inline-flex; align-items: center; }
 .nq-p-redup { display: block; color: var(--nuqth-ink-muted); font-size: 0.8125rem; line-height: 1.5; }
+.nq-p-ket { overflow-wrap: anywhere; } /* nomor seri & kode QR panjang di HP */
 .nq-p-catatan { margin-top: 0.75rem; font-size: 0.875rem; color: var(--nuqth-ink); }
 .nq-p-total { font-size: 1.25rem; font-weight: 800; color: var(--nuqth-ink); }
 .nq-p-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

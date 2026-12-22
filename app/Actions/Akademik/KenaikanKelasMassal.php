@@ -3,6 +3,7 @@
 namespace App\Actions\Akademik;
 
 use App\Actions\Action;
+use App\Actions\Alumni\KonversiAlumni;
 use App\Actions\Concerns\CakupanUnit;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
@@ -35,7 +36,7 @@ final class KenaikanKelasMassal extends Action
 
     public const AKSI = ['naik', 'tinggal', 'lulus'];
 
-    public function __construct(private readonly BentrokJadwal $bentrok) {}
+    public function __construct(private readonly BentrokJadwal $bentrok, private readonly KonversiAlumni $alumni) {}
 
     public function risk(): Risk
     {
@@ -154,6 +155,7 @@ final class KenaikanKelasMassal extends Action
                     AnggotaRombel::segarkanUtama($row->santri);
                 } else {
                     $row->santri->update(['status' => StatusSantri::Lulus, 'tanggal_keluar' => $tanggal, 'kelas_id' => null]);
+                    $this->alumni->konversi($row->santri);
                 }
 
                 continue;

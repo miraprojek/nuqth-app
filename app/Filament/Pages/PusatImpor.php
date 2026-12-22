@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Actions\Impor\ImporAlumni;
 use App\Actions\Impor\ImporPegawai;
 use App\Actions\Impor\ImporSantri;
 use App\Actions\Impor\ImporWali;
@@ -198,6 +199,7 @@ class PusatImpor extends Page
             JenisImpor::Santri => app(ImporSantri::class),
             JenisImpor::Wali => app(ImporWali::class),
             JenisImpor::Pegawai => app(ImporPegawai::class),
+            JenisImpor::Alumni => app(ImporAlumni::class),
         };
 
         $hasil = $this->runAction($action, [

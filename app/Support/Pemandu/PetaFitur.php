@@ -23,15 +23,18 @@ final class PetaFitur
 {
     /** Menu portal: [rute, judul, ringkasan, zona peran (wali|santri|semua)]. */
     private const PORTAL = [
-        ['portal', 'Beranda portal', 'Ringkasan kehadiran, hafalan, tagihan, dan pengumuman terbaru.', 'semua'],
-        ['portal.kehadiran', 'Kehadiran & izin pulang', 'Rekap hadir/sakit/izin/alpa harian dan formulir pengajuan izin pulang.', 'semua'],
-        ['portal.hafalan', 'Hafalan', 'Peta capaian hafalan Al-Qur’an, setoran terakhir, dan target.', 'semua'],
-        ['portal.nilai', 'Nilai & rapor', 'Nilai per mata pelajaran dan unduhan rapor yang sudah terbit.', 'semua'],
+        ['portal', 'Beranda portal', 'Ringkasan kehadiran, hafalan, tagihan, dan pengumuman terbaru.', 'wali|santri|alumni'],
+        ['portal.kehadiran', 'Kehadiran & izin pulang', 'Rekap hadir/sakit/izin/alpa harian dan formulir pengajuan izin pulang.', 'wali|santri'],
+        ['portal.hafalan', 'Hafalan', 'Peta capaian hafalan Al-Qur’an, setoran terakhir, dan target.', 'wali|santri'],
+        ['portal.nilai', 'Nilai & rapor', 'Nilai per mata pelajaran dan unduhan rapor yang sudah terbit.', 'wali|santri'],
         ['portal.tagihan', 'Tagihan & konfirmasi transfer', 'Daftar tagihan, riwayat pembayaran, dan unggah bukti transfer.', 'wali'],
-        ['portal.pesan', 'Pesan, pengumuman & tiket bantuan', 'Pesan dari wali kelas, pengumuman pondok, dan formulir tiket bantuan.', 'semua'],
+        ['portal.pesan', 'Pesan, pengumuman & tiket bantuan', 'Pesan dari wali kelas, pengumuman pondok, dan formulir tiket bantuan.', 'wali|santri|alumni'],
         ['portal.jadwal', 'Jadwal & tugas', 'Jadwal pelajaran mingguan dan tugas yang harus dikumpulkan.', 'santri'],
         ['portal.tutor', 'AI Tutor', 'Teman belajar: tanya materi, latihan kilat, dan uji hafalan, dengan pengawasan ustadz.', 'santri'],
-        ['portal.profil', 'Profil & kata sandi', 'Perbarui nomor HP, surel, kata sandi, dan keluar dari portal.', 'semua'],
+        ['portal.berkas', 'Brankas berkas digital', 'Unduh rapor, transkrip, ijazah, dan scan berkas yang sudah terbit.', 'wali|santri|alumni'],
+        ['portal.ijazah', 'Ijazah', 'Ajukan ijazah pondok dan pantau syarat serta statusnya.', 'wali|santri|alumni'],
+        ['portal.tracer', 'Tracer alumni', 'Catat riwayat kuliah, kerja, usaha, atau pengabdian.', 'alumni'],
+        ['portal.profil', 'Profil & kata sandi', 'Perbarui nomor HP, surel, kata sandi, dan keluar dari portal.', 'wali|santri|alumni'],
     ];
 
     /** @return list<array{kunci: string, judul: string, url: string, grup: string, ringkasan: string}> */
@@ -117,11 +120,11 @@ final class PetaFitur
     /** @return list<array{kunci: string, judul: string, url: string, grup: string, ringkasan: string}> */
     private static function portal(User $user): array
     {
-        $wali = (app()->bound(KonteksPortal::class) ? app(KonteksPortal::class) : new KonteksPortal($user))->isWali();
+        $peran = (app()->bound(KonteksPortal::class) ? app(KonteksPortal::class) : new KonteksPortal($user))->peran();
         $hasil = [];
 
         foreach (self::PORTAL as [$rute, $judul, $ringkas, $untuk]) {
-            if ($untuk === 'semua' || ($untuk === 'wali') === $wali) {
+            if (in_array($peran, explode('|', $untuk), true)) {
                 $hasil[] = ['kunci' => str_replace('.', '_', $rute), 'judul' => $judul, 'url' => route($rute), 'grup' => 'Portal', 'ringkasan' => $ringkas];
             }
         }

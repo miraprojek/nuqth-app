@@ -84,7 +84,15 @@ Route::middleware(AksesPortal::class)->prefix('portal')->group(function (): void
     Route::get('/hafalan', [HalamanPortal::class, 'hafalan'])->name('portal.hafalan');
     Route::get('/nilai', [HalamanPortal::class, 'nilai'])->name('portal.nilai');
     Route::get('/rapor/{rapor}', [HalamanPortal::class, 'rapor'])->whereNumber('rapor')->name('portal.rapor');
-    Route::get('/dokumen/{jenis}/{id}', [HalamanPortal::class, 'dokumen'])->whereIn('jenis', ['rapor', 'asts', 'khs', 'profil'])->whereNumber('id')->middleware('throttle:20,1')->name('portal.dokumen');
+    Route::get('/dokumen/{jenis}/{id}', [HalamanPortal::class, 'dokumen'])->whereIn('jenis', ['rapor', 'asts', 'khs', 'profil', 'transkrip', 'ijazah', 'ijazah-umum'])->whereNumber('id')->middleware('throttle:20,1')->name('portal.dokumen');
+    // Tahap 12D-2: brankas berkas, ijazah, dan tracer alumni.
+    Route::get('/berkas', [HalamanPortal::class, 'berkas'])->name('portal.berkas');
+    Route::get('/berkas/{berkas}', [HalamanPortal::class, 'unduhBerkas'])->whereNumber('berkas')->middleware('throttle:20,1')->name('portal.berkas.unduh');
+    Route::get('/ijazah', [HalamanPortal::class, 'ijazah'])->name('portal.ijazah');
+    Route::post('/ijazah', [AksiPortal::class, 'ijazah'])->middleware('throttle:6,10')->name('portal.ijazah.ajukan');
+    Route::get('/tracer', [HalamanPortal::class, 'tracer'])->name('portal.tracer');
+    Route::post('/tracer', [AksiPortal::class, 'tracer'])->middleware('throttle:20,10')->name('portal.tracer.simpan');
+    Route::post('/tracer/{riwayat}/arsip', [AksiPortal::class, 'arsipTracer'])->whereNumber('riwayat')->middleware('throttle:20,10')->name('portal.tracer.arsip');
     Route::get('/tagihan', [HalamanPortal::class, 'tagihan'])->name('portal.tagihan');
     Route::post('/transfer', [AksiPortal::class, 'transfer'])->middleware('throttle:6,10')->name('portal.transfer');
     Route::get('/pesan', [HalamanPortal::class, 'pesan'])->name('portal.pesan');

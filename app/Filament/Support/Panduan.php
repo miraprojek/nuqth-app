@@ -8,6 +8,7 @@ use App\Filament\Pages\Agent\AntreanPersetujuanAgent;
 use App\Filament\Pages\Agent\PemakaianAi;
 use App\Filament\Pages\AnalitikHasilBelajar;
 use App\Filament\Pages\CapaianKurikulum;
+use App\Filament\Pages\DasborAlumni;
 use App\Filament\Pages\InputNilai;
 use App\Filament\Pages\IsiJurnal;
 use App\Filament\Pages\Keuangan\KasirKoperasi;
@@ -167,6 +168,7 @@ final class Panduan
         BelProfilResource::class => ['judul' => 'Bel digital', 'view' => 'panduan.sarpras-bel'],
         EvotingResource::class => ['judul' => 'E-voting rahasia', 'view' => 'panduan.layanan-evoting'],
         NotifikasiJenisResource::class => ['judul' => 'Pengaturan notifikasi', 'view' => 'panduan.sistem-notifikasi'],
+        DasborAlumni::class => ['judul' => 'Alumni & tracer study', 'view' => 'panduan.layanan-alumni'],
         AlumniResource::class => ['judul' => 'Alumni & tracer study', 'view' => 'panduan.layanan-alumni'],
         // Fase 9 — Dasbor & Mutu
         Ringkasan::class => ['judul' => 'Ringkasan & lampu kerja', 'view' => 'panduan.dasbor-ringkasan'],

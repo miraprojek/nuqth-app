@@ -3,6 +3,7 @@
 namespace App\Actions\Ijazah;
 
 use App\Actions\Action;
+use App\Actions\Alumni\KonversiAlumni;
 use App\Actions\Ijazah\Concerns\MemeriksaPengajuan;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
@@ -24,7 +25,7 @@ final class SetujuiTerbitkanIjazah extends Action
 {
     use MemeriksaPengajuan;
 
-    public function __construct(private readonly DataIjazah $data, private readonly VerifikasiDokumenService $layanan) {}
+    public function __construct(private readonly DataIjazah $data, private readonly VerifikasiDokumenService $layanan, private readonly KonversiAlumni $alumni) {}
 
     public function risk(): Risk
     {
@@ -92,6 +93,7 @@ final class SetujuiTerbitkanIjazah extends Action
         ]);
         $sebelum = ['status' => $p->status->value];
         $p->fill(['status' => StatusPengajuanIjazah::Terbit, 'disetujui_oleh' => $actor->userId, 'disetujui_pada' => now(), 'ijazah_id' => $ijazah->id])->save();
+        $this->alumni->konversi($santri);
 
         return ActionResult::ok(
             data: ['ijazah_id' => $ijazah->id, 'serial_no' => $serial, 'kode' => $dok->kode], subject: $p, before: $sebelum,

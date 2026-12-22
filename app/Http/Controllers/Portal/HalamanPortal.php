@@ -2,22 +2,39 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Actions\Akademik\Rapor\CatatUnduhAkademik;
 use App\Actions\Analitik\CetakProfilPerkembangan;
+use App\Actions\Ijazah\CatatUnduhIjazah;
 use App\Actions\Komunikasi\Bantuan\AjukanTiket;
 use App\Actions\Portal\KonfirmasiTransferWali;
 use App\Actions\Rapor\CetakDokumenRapor;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
+use App\Enums\JenisIjazah;
+use App\Enums\KegiatanAlumni;
+use App\Enums\StatusDokumenVerifikasi;
+use App\Enums\StatusKelasSantri;
 use App\Enums\StatusRapor;
 use App\Enums\TipeRombel;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\UnduhIjazah;
+use App\Models\AlumniBerkas;
+use App\Models\AlumniInfo;
+use App\Models\Ijazah;
+use App\Models\IjazahClearance;
+use App\Models\IjazahPengajuan;
 use App\Models\Kelas;
+use App\Models\KelasSantri;
 use App\Models\Rapor;
+use App\Models\Transkrip;
 use App\Queries\Akademik\JadwalGabungan;
+use App\Queries\Alumni\BrankasBerkas;
 use App\Queries\Cbt\UjianSantri;
+use App\Queries\Ijazah\PeriksaClearance;
 use App\Queries\Portal\DataPortal;
 use App\Support\Akademik\AnggotaRombel;
 use App\Support\Dokumen\DokumenAkademik;
+use App\Support\Dokumen\DokumenKelulusan;
 use App\Support\Dokumen\DokumenRapor;
 use App\Support\Portal\KonteksPortal;
 use App\Support\Portal\MenuPortal;
@@ -34,12 +51,22 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class HalamanPortal extends Controller
 {
-    public function __construct(private readonly DataPortal $data) {}
+    public function __construct(private readonly DataPortal $data, private readonly BrankasBerkas $brankas) {}
 
     public function beranda(): View
     {
         $k = $this->konteks();
         $s = $k->santri();
+
+        if ($k->isAlumni()) {
+            return $this->tampil('portal.alumni', 'portal', [
+                'alumni' => $k->alumni()?->loadCount('riwayat')->load('unit'),
+                'ijazah' => $this->brankas->ijazah($s, $k->alumni())->with(['unit', 'verifikasi'])->get(),
+                'pengumuman' => $this->data->pengumuman($k->user, $s, 3),
+                'info' => AlumniInfo::query()->where('terbit', true)->where(fn ($q) => $q->whereNull('batas_waktu')->orWhere('batas_waktu', '>=', today()))->latest('id')->limit(5)->get(),
+                'tawaranTur' => RegistriTur::perluDitawarkan($k->user, 'portal'),
+            ]);
+        }
 
         return $this->tampil('portal.beranda', 'portal', [
             'ringkas' => $s === null ? null : $this->data->ringkasan($s),
@@ -92,8 +119,12 @@ final class HalamanPortal extends Controller
     }
 
     /** Dokumen ber-QR Tahap 12D-1: rapor (buku), asts, khs (pondok), profil. Milik santri lain → 403; belum terbit → 404. */
-    public function dokumen(string $jenis, int $id, ActionRunner $runner, DokumenRapor $pdf): Response
+    public function dokumen(string $jenis, int $id, ActionRunner $runner, DokumenRapor $pdf, DokumenKelulusan $kelulusan): Response
     {
+        if (in_array($jenis, ['transkrip', 'ijazah', 'ijazah-umum'], true)) {
+            return $this->dokumenKelulusan($jenis, $id, $runner, $kelulusan);
+        }
+
         $s = $this->konteks()->santri();
         // Tanpa global scope unit (akun portal bukan staf unit); kepemilikan dicek di baris berikut.
         $rapor = Rapor::query()->withoutGlobalScopes()->findOrFail($id);
@@ -126,6 +157,86 @@ final class HalamanPortal extends Controller
             'Content-Disposition' => 'inline; filename="'.$jenis.'-'.Str::slug($s->nama).'-s'.$rapor->semester->value.'.pdf"',
             'Cache-Control' => 'private, no-store',
         ]);
+    }
+
+    public function berkas(): View
+    {
+        $k = $this->konteks();
+
+        return $this->tampil('portal.berkas', 'portal.berkas', [
+            'brankas' => $this->brankas->untuk($k->santri(), $k->isWali() ? null : $k->alumni()),
+            // Wali yang dulu santri pondok ini: berkasnya sendiri dipisah dari berkas ananda.
+            'milikSaya' => $k->isWali() && $k->alumni() !== null ? $this->brankas->untuk(null, $k->alumni()) : [],
+        ]);
+    }
+
+    public function unduhBerkas(int $berkas, ActionRunner $runner): Response
+    {
+        $k = $this->konteks();
+        $b = AlumniBerkas::query()->findOrFail($berkas);
+        abort_unless(($b->santri_id !== null && $b->santri_id === $k->santri()?->id) || ($b->alumni_id !== null && $b->alumni_id === $k->alumni()?->id), 403);
+        // Scan ijazah umum hanya keluar lewat arsipnya, setelah diverifikasi TU.
+        abort_unless($this->brankas->berkas($k->santri(), $k->alumni())->whereKey($b->id)->exists(), 404);
+        $runner->run(app(CatatUnduhIjazah::class), Actor::system(), ['jenis' => 'berkas', 'id' => $b->id]);
+
+        return UnduhIjazah::kirimBerkas($b);
+    }
+
+    /** Transkrip, ijazah pondok, dan ijazah umum: milik orang lain → 403; belum terbit atau dicabut → 404. */
+    private function dokumenKelulusan(string $jenis, int $id, ActionRunner $runner, DokumenKelulusan $pdf): Response
+    {
+        $k = $this->konteks();
+        $d = $jenis === 'transkrip' ? Transkrip::query()->withoutGlobalScopes()->whereNull('deleted_at')->with('verifikasi')->findOrFail($id)
+            : Ijazah::query()->withoutGlobalScopes()->whereNull('deleted_at')->where('jenis', $jenis === 'ijazah' ? JenisIjazah::Pondok->value : JenisIjazah::Umum->value)->with(['verifikasi', 'berkas'])->findOrFail($id);
+        abort_unless(($d->santri_id !== null && $d->santri_id === $k->santri()?->id) || ($d instanceof Ijazah && $d->alumni_id !== null && $d->alumni_id === $k->alumni()?->id), 403);
+        abort_if($d->dokumen_verifikasi_id === null || $d->verifikasi->status === StatusDokumenVerifikasi::Dicabut, 404);
+
+        if ($d instanceof Transkrip) {
+            $runner->run(app(CatatUnduhAkademik::class), Actor::system(), ['jenis' => CatatUnduhAkademik::TRANSKRIP, 'transkrip_id' => $d->id]);
+
+            return UnduhIjazah::kirim($pdf->transkrip($d), 'application/pdf', 'transkrip-'.$d->id.'.pdf');
+        }
+
+        $runner->run(app(CatatUnduhIjazah::class), Actor::system(), ['jenis' => 'ijazah', 'id' => $d->id]);
+
+        if ($d->jenis === JenisIjazah::Pondok) {
+            return UnduhIjazah::kirim($pdf->ijazah($d), 'application/pdf', 'ijazah-'.$d->id.'.pdf');
+        }
+
+        abort_if($d->berkas === null, 404);
+
+        return UnduhIjazah::kirimBerkas($d->berkas);
+    }
+
+    public function ijazah(PeriksaClearance $periksa): View
+    {
+        $k = $this->konteks();
+        $s = $k->santri();
+        $p = $s === null ? null : IjazahPengajuan::query()->withoutGlobalScopes()->whereNull('deleted_at')->where('santri_id', $s->id)->with(['santri', 'unit', 'clearance'])->latest('id')->first();
+        $syarat = [];
+
+        if ($p !== null && $p->status->berjalan()) {
+            foreach ($periksa->untuk($p->santri, $p->unit, $p->data_arab) as $kode => $h) {
+                $c = ($p->clearance->first(fn (IjazahClearance $c): bool => $c->syarat->value === $kode) ?? new IjazahClearance(['syarat' => $kode]))->fill($h);
+                $syarat[] = ['label' => $c->syarat->getLabel(), 'lolos' => $c->lolos(), 'rincian' => $c->lolos() ? [] : array_slice($h['rincian'], 0, 3)];
+            }
+        }
+
+        $ijazah = $this->brankas->ijazah($s, $k->isWali() ? null : $k->alumni())->with(['unit', 'verifikasi'])->get();
+
+        return $this->tampil('portal.ijazah', 'portal.ijazah', [
+            'pengajuan' => $p, 'syarat' => $syarat, 'ijazah' => $ijazah,
+            'bolehAjukan' => $s !== null && ! ($p?->status->berjalan() ?? false) && $ijazah->where('jenis', JenisIjazah::Pondok)->isEmpty()
+                && KelasSantri::query()->where('santri_id', $s->id)->where('tipe_rombel', TipeRombel::PondokTmi->value)->where('status', StatusKelasSantri::Lulus->value)->exists(),
+        ]);
+    }
+
+    public function tracer(): View
+    {
+        $a = $this->konteks()->alumni();
+        abort_if($a === null, 404);
+
+        return $this->tampil('portal.tracer', 'portal.tracer', ['riwayat' => $a->riwayat()->get(), 'kegiatan' => KegiatanAlumni::cases()]);
     }
 
     public function tagihan(): View
