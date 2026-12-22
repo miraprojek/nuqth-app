@@ -2,6 +2,8 @@
 
 namespace App\Support\Analitik;
 
+use App\Support\Format\AngkaId;
+
 /**
  * Peringatan dini (EWS, Tahap 12D-1, murni). Alasan: rata-rata turun ≥ X poin dari semester sebelumnya, ≥ Y mapel
  * di bawah KKM, alpa ≥ Z hari. Merah = turun + ≥ 1 alasan lain; Kuning = ≥ 1 alasan; Hijau = tanpa alasan.
@@ -19,7 +21,7 @@ final class HitungEws
         $jatuh = $turun !== null && $turun >= $aturan['turun'];
 
         if ($jatuh) {
-            $alasan[] = "Rata-rata turun {$turun} poin";
+            $alasan[] = 'Rata-rata turun '.AngkaId::nilai($turun).' poin';
         }
 
         if ($mapelBawah >= $aturan['mapel_bawah']) {

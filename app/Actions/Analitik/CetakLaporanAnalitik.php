@@ -13,8 +13,10 @@ use App\Models\Kelas;
 use App\Models\TahunAjaran;
 use App\Models\Unit;
 use App\Queries\Analitik\AnalitikHasilBelajar;
+use App\Queries\Rapor\DataRaporPondok;
 use App\Support\Akademik\AksesNilai;
 use App\Support\AksesUnit;
+use App\Support\Dokumen\KopLembaga;
 use App\Support\Verifikasi\VerifikasiDokumenService;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -96,8 +98,12 @@ final class CetakLaporanAnalitik extends Action
             'metadata' => ['lembaga' => $unit->nama, 'cakupan' => $cakupan],
         ], $actor->userId);
 
+        $kop = KopLembaga::untuk($unit);
+
         return ActionResult::ok(
             data: [
+                'kop' => $kop, 'tanggal' => DataRaporPondok::tanggal(now(), $kop['kota'])['id'],
+                'seluruh' => $kelasId === null,
                 'laporan' => $laporan, 'lembaga' => $unit->nama, 'jalur' => $jalur->value, 'cakupan' => $cakupan,
                 'tahun_ajaran' => $ta->nama, 'semester' => $semester->value, 'qr' => ['kode' => $dok->kode, 'url' => $dok->url()],
             ],

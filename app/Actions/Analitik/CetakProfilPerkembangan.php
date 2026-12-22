@@ -9,8 +9,11 @@ use App\Agent\Risk;
 use App\Enums\JenisDokumenVerifikasi;
 use App\Enums\Semester;
 use App\Models\Kelas;
+use App\Models\Pegawai;
 use App\Queries\Analitik\ProfilPerkembangan;
+use App\Queries\Rapor\DataRaporPondok;
 use App\Support\Akademik\AksesNilai;
+use App\Support\Dokumen\KopLembaga;
 use App\Support\Verifikasi\VerifikasiDokumenService;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -83,8 +86,12 @@ final class CetakProfilPerkembangan extends Action
             $profil[$i]['qr'] = ['kode' => $dok->kode, 'url' => $dok->url()];
         }
 
+        $kop = KopLembaga::untuk($kelas->unit);
+        $wali = Pegawai::query()->withoutGlobalScopes()->with('user')->find($kelas->wali_kelas_id);
+
         return ActionResult::ok(
-            data: ['profil' => $profil, 'lembaga' => $kelas->unit->nama, 'kelas' => $kelas->nama, 'tahun_ajaran' => $kelas->tahunAjaran->nama, 'semester' => $semester->value],
+            data: ['kop' => $kop, 'tanggal' => DataRaporPondok::tanggal(now(), $kop['kota'])['id'], 'wali_kelas' => ['nama' => $wali?->user?->name, 'niy' => $wali?->niy],
+                'profil' => $profil, 'lembaga' => $kelas->unit->nama, 'kelas' => $kelas->nama, 'tahun_ajaran' => $kelas->tahunAjaran->nama, 'semester' => $semester->value],
             message: 'Profil perkembangan siap diunduh.',
         );
     }

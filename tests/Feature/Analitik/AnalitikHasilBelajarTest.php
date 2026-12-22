@@ -66,6 +66,17 @@ it('menghitung KPI, tren lintas semester, EWS & 5 besar dari nilai berjalan + ra
         ->and($L['sementara'])->toBeTrue();
 });
 
+it('populasi KPI, histogram, dan EWS sama; santri tanpa nilai hanya jadi catatan', function () {
+    $u = analitikUji();
+    santriUji($u['j']['tmi'], $u['kelas'], ['nama' => 'Citra']);
+    $L = app(DataAnalitik::class)->hitung(TipeRombel::PondokTmi, $u['j']['tmi']->id, $u['kelas']->tahun_ajaran_id, Semester::Ganjil);
+
+    expect($L['kpi']['santri'])->toBe(2)
+        ->and($L['kpi']['belum_bernilai'])->toBe(1)
+        ->and(count($L['distribusi']))->toBe(2)
+        ->and(array_sum($L['kpi']['ews']))->toBe(2);
+});
+
 it('mencetak laporan ANL. & profil PRF. ber-QR tanpa membocorkan nilai ke metadata publik', function () {
     $u = analitikUji();
     $anl = jalankan(CetakLaporanAnalitik::class, Actor::system(), ['jalur' => 'pondok_tmi', 'unit_id' => $u['j']['tmi']->id, 'tahun_ajaran_id' => $u['kelas']->tahun_ajaran_id, 'semester' => 1])->data;
@@ -84,8 +95,9 @@ it('mencetak laporan ANL. & profil PRF. ber-QR tanpa membocorkan nilai ke metada
     $html = view('dokumen.analitik.laporan', [...$anl, 'pondok' => [], 'fontArab' => FontArab::berkas()])->render().view('dokumen.analitik.profil', [...$prf, 'pondok' => [], 'fontArab' => FontArab::berkas()])->render();
     expect($html)->toContain($anl['qr']['kode'], $prf['profil'][0]['qr']['kode'], 'DATA SEMENTARA', '▲ Merah')
         ->and(substr_count($html, 'class="qr-verif"'))->toBe(3)
-        ->and($pdf->analitik($anl))->toStartWith('%PDF')
-        ->and($pdf->profil($prf))->toStartWith('%PDF');
+        ->and($html)->toContain('nilai mapel ≥ KKM', 'Wali Kelas', 'Orang Tua / Wali')
+        ->and(halamanPdf($pdf->analitik($anl)))->toBe(2)
+        ->and(halamanPdf($pdf->profil($prf)))->toBe(2);
 });
 
 it('membatasi cakupan: wali kelas hanya rombelnya, unduhan admin diaudit no-store, halaman tampil', function () {
