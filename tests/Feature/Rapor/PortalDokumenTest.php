@@ -49,7 +49,7 @@ it('Rapor Kelas: grup Dokumen ber-QR untuk rombel pondok berisi Buku 3 bahasa, A
     $this->actingAs(admin());
 
     Livewire::test(RaporKelas::class, ['kelasId' => $k['j']['biasa']->id])
-        ->assertOk()->assertSee('Dokumen ber-QR')->assertSee('Buku Rapor Pondok (ID·AR·EN)')->assertSee('KHS berbobot')
+        ->assertOk()->assertSee('Dokumen ber-QR')->assertSee('Buku Rapor ID·AR·EN')->assertSee('KHS berbobot')
         ->assertSee(route('filament.admin.akademik.rapor-dokumen', ['kelas' => $k['j']['biasa']->id, 'semester' => 1, 'bagian' => 'khs']), false);
 
     Livewire::test(RaporKelas::class, ['kelasId' => $k['j']['formal']->id])

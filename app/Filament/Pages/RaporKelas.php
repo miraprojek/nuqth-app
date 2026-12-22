@@ -171,7 +171,7 @@ class RaporKelas extends Page
         $boleh = fn (string $izin): bool => auth()->user()?->can($izin) ?? false;
 
         return ActionGroup::make([
-            Action::make('bukuRapor')->label(fn (): string => $this->pondok() ? 'Buku Rapor Pondok (ID·AR·EN)' : 'Rapor Kurikulum Merdeka')->icon(Heroicon::OutlinedBookOpen)
+            Action::make('bukuRapor')->label(fn (): string => $this->pondok() ? 'Buku Rapor ID·AR·EN' : 'Rapor Kurikulum Merdeka')->icon(Heroicon::OutlinedBookOpen)
                 ->url(fn (): string => $url(), shouldOpenInNewTab: true),
             Action::make('asts')->label('Laporan ASTS')->icon(Heroicon::OutlinedDocumentChartBar)->visible(fn (): bool => $this->pondok())
                 ->url(fn (): string => $url('asts'), shouldOpenInNewTab: true),

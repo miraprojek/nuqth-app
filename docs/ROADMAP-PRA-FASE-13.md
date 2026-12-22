@@ -10,7 +10,7 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 | **12B** (Revisi) | Sistem **Dua Rombel Murni Terintegrasi** + Modul Kurikulum | SELESAI (2026-12-21) |
 | **12C-1** | Fondasi Event Ujian & Kartu Peserta QR + Upgrade Sistem CBT | SELESAI (2026-12-21) |
 | **12C-2** | Ujian Tulis (Tahriri) & Ujian Lisan (Syafahi) | SELESAI (2026-12-22) |
-| **12D-1** | Mesin QR Verifikasi Dokumen, Rapor 2 Versi (Pondok TMI 3 bahasa & Umum Kurikulum Merdeka), ASTS, KHS berbobot, Analitik Lembaga & Profil Perkembangan | SEDANG DIKERJAKAN |
+| **12D-1** | Mesin QR Verifikasi Dokumen, Rapor 2 Versi (Pondok TMI 3 bahasa & Umum Kurikulum Merdeka), ASTS, KHS berbobot, Analitik Lembaga & Profil Perkembangan | SELESAI (2026-12-22) |
 | **12D-2** | Transkrip 2 Versi, Ijazah Pondok/Umum + Clearance & Data Alumni | BELUM |
 | **12E** | Analisis Kecerdasan Majemuk, IQ, EQ, dan SQ | BELUM |
 | **12F** | Koperasi Profesional | BELUM |
@@ -45,6 +45,7 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 - Rapor Pondok TMI (sampul, data lembaga, identitas, PAS Indonesia/Arab/Inggris), ASTS, KHS berbobot (PH + NK + ASTS + ASAS) — Nilai Akhir KHS = angka rapor pondok.
 - Rapor Umum Kurikulum Merdeka SMP/SMA/SMK (capaian kompetensi, kokurikuler P5, ekstrakurikuler, PKL).
 - Laporan Analitik Lembaga & Profil Perkembangan per santri (jalur Formal & Pondok) + EWS, unduhan aman di Portal Wali/Santri.
+- Keputusan: D-164…D-171. Diserahkan ke 12D-2: transkrip (`T.`) & ijazah (`IJZ.`) memakai mesin QR yang sama; tool MCP rapor/analitik ke Fase 13.
 
 ## 12D-2 · Transkrip, Ijazah + Alumni
 - Transkrip 2 versi (Pondok & Umum) dengan QR `T.`.

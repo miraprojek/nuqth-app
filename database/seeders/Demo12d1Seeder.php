@@ -21,6 +21,7 @@ use App\Enums\TipeRombel;
 use App\Models\DokumenVerifikasi;
 use App\Models\Kelas;
 use App\Models\MapelKelas;
+use App\Models\Pegawai;
 use App\Models\Rapor;
 use App\Models\Santri;
 use App\Models\TahunAjaran;
@@ -66,6 +67,13 @@ class Demo12d1Seeder extends Seeder
 
         $pondok = $this->kelasAktif('TMI', '3A');
         $formal = $this->kelasAktif('SMK', '11A');
+
+        // Wali kelas 3A & 11A: peran wali_kelas + sandi demo, agar analitik & rapor rombelnya bisa dicoba (akun tanpa wajib 2FA).
+        foreach ([$pondok, $formal] as $kelas) {
+            $akun = Pegawai::query()->withoutGlobalScopes()->find($kelas->wali_kelas_id)?->user;
+            $akun?->assignRole('wali_kelas');
+            $akun?->forceFill(['password' => (string) config('nuqth.demo.admin_password'), 'wajib_ganti_sandi' => false])->save();
+        }
 
         foreach ([$pondok, $formal] as $kelas) {
             $this->isiNilaiDanFinalkan($kelas);

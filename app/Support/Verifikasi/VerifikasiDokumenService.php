@@ -55,7 +55,11 @@ final class VerifikasiDokumenService
         return $badan.'.'.$this->segel($badan);
     }
 
-    /** SHA-256 atas JSON kanonik (kunci diurutkan rekursif) — urutan kunci tidak mengubah sidik. */
+    /**
+     * SHA-256 atas JSON kanonik (kunci diurutkan rekursif) — urutan kunci tidak mengubah sidik.
+     *
+     * @param  array<mixed>  $payload
+     */
     public function sidik(array $payload): string
     {
         return hash('sha256', (string) json_encode(self::kanonik($payload), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION));

@@ -24,7 +24,7 @@ final class VerifikasiDokumen extends Controller
             default => 'valid',
         };
 
-        $pengganti = $status === 'diganti' ? $dok?->penggantinya : null;
+        $pengganti = $status === 'diganti' ? $dok->penggantinya : null;
 
         /** @var View $view */
         $view = view('public.verifikasi-dokumen', [

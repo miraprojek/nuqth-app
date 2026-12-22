@@ -49,7 +49,7 @@ final class DataRapor
             ->where('kelas_id', $kelas->id)
             ->with(['mapel' => fn ($query) => $query->withoutGlobalScopes()->with(['bidangStudi' => fn ($q) => $q->withoutGlobalScopes()]), 'pengampu' => fn ($query) => $query->withoutGlobalScopes()->with('user')])
             ->get()
-            ->sortBy(fn (MapelKelas $mk): string => sprintf('%s-%03d-%03d-%s', $mk->mapel->kelompok->value === 'diniyah' ? '0' : '1', $mk->mapel->bidangStudi?->urutan ?? 0, $mk->mapel->urutan ?? 0, $mk->mapel->nama))
+            ->sortBy(fn (MapelKelas $mk): string => sprintf('%s-%03d-%03d-%s', $mk->mapel->kelompok->value === 'diniyah' ? '0' : '1', $mk->mapel->bidangStudi->urutan ?? 0, $mk->mapel->urutan ?? 0, $mk->mapel->nama))
             ->values();
 
         $mapel = [];

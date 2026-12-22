@@ -137,7 +137,7 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
         ->and(User::role('super_admin')->count())->toBe(1);
 
     // Fase 2: data master demo.
-    expect(Kelas::query()->count())->toBe(26) // 18 + 8 rombel dua jalur (Tahap 12B)
+    expect(Kelas::query()->count())->toBe(29) // 18 + 8 rombel dua jalur (Tahap 12B) + 3 kelas riwayat TA lampau (Tahap 12D-1)
         ->and(Santri::query()->count())->toBe(577) // 540 + 1 pendaftar SPMB yang sudah daftar ulang (Fase 10) + 36 santri dua rombel (Tahap 12B)
         ->and(Wali::query()->count())->toBe(738) // + wali pendaftar SPMB + wali demo portal + 36 wali santri dua rombel
         ->and(Pegawai::query()->where('jenis', 'ustadz')->count())->toBe(46) // 45 + akun musyrif@ (Fase 5)
@@ -149,7 +149,8 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
     // Tahap 12B: rombel murni dua jalur, X TKJ 1 dihuni santri 4 TMI A (10), 1 Int A (8), dan siswa formal murni (6).
     $isi = ['X TKJ 1' => 24, 'XI TKJ 1' => 6, 'XII TKJ 1' => 6, '7C' => 8, '4 TMI A' => 10, '1 Int A' => 8, '3 Int A' => 6, '6 Int A' => 6];
 
-    foreach (Kelas::query()->get() as $kelas) {
+    // Kelas riwayat TA lampau (Tahap 12D-1) tidak punya anggota aktif.
+    foreach (Kelas::query()->whereHas('tahunAjaran', fn ($q) => $q->where('is_aktif', true))->get() as $kelas) {
         expect($kelas->jumlahAnggotaAktif())->toBe($isi[$kelas->nama] ?? 30);
     }
 

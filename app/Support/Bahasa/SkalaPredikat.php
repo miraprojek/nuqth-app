@@ -36,7 +36,7 @@ final class SkalaPredikat
 
         return [
             'huruf' => $huruf,
-            'id' => $skala['id'] ?? (string) ($baris['label'] ?? $huruf),
+            'id' => $skala['id'] ?? (string) $baris['label'],
             'ar' => $skala['ar'] ?? (string) ($baris['label_arab'] ?? ''),
             'en' => $skala['en'] ?? $huruf,
             'poin' => $skala['poin'] ?? 0.0,
@@ -44,7 +44,12 @@ final class SkalaPredikat
         ];
     }
 
-    /** IPK semester = rata-rata poin, 2 desimal (contoh rapor: 2,52). @param list<float|null> $nilai */
+    /**
+     * IPK semester = rata-rata poin, 2 desimal (contoh rapor: 2,52).
+     *
+     * @param  list<float|null>  $nilai
+     * @param  list<array<string, mixed>>|null  $tabel
+     */
     public static function ips(array $nilai, ?array $tabel = null): ?float
     {
         $poin = array_values(array_filter(array_map(fn (?float $n): ?float => self::untuk($n, $tabel)['poin'] ?? null, $nilai), fn (?float $p): bool => $p !== null));
