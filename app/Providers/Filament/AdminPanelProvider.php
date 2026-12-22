@@ -133,6 +133,8 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('akademik/rapor-cetak/{raporCetak}', [UnduhAkademik::class, 'raporCetak'])->name('akademik.rapor-cetak');
                 Route::get('akademik/rapor/{kelas}/{semester}', [UnduhAkademik::class, 'rapor'])->whereNumber('semester')->name('akademik.rapor');
                 Route::get('akademik/rapor-dokumen/{kelas}/{semester}', [UnduhAkademik::class, 'raporDokumen'])->whereNumber('semester')->name('akademik.rapor-dokumen');
+                Route::get('akademik/analitik/unduh', [UnduhAkademik::class, 'analitik'])->name('akademik.analitik');
+                Route::get('akademik/profil-perkembangan/{kelas}/{semester}', [UnduhAkademik::class, 'profil'])->whereNumber('semester')->name('akademik.profil');
                 Route::get('akademik/legger/{kelas}/{semester}.{format}', [UnduhAkademik::class, 'legger'])->whereNumber('semester')->name('akademik.legger');
                 Route::get('akademik/skl/{skl}', [UnduhAkademik::class, 'skl'])->name('akademik.skl');
                 Route::get('akademik/ujian/{ujian}/kartu', [UnduhAkademik::class, 'kartuUjian'])->name('akademik.kartu-ujian');

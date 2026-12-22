@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Actions\Action;
 use App\Actions\Akademik\Rapor\CatatUnduhAkademik;
+use App\Actions\Analitik\CetakLaporanAnalitik;
+use App\Actions\Analitik\CetakProfilPerkembangan;
 use App\Actions\Rapor\CetakDokumenRapor;
 use App\Actions\Ujian\CatatCetakKartu;
 use App\Agent\ActionResult;
@@ -62,6 +64,27 @@ class UnduhAkademik extends Controller
 
         return response($this->dokumen->raporKelas($kelas, $smt, $santri === null ? null : [$santri]), 200,
             $this->kepala('rapor-'.Str::slug($kelas->nama).'-s'.$smt->value.($santri ? '-'.$santri : '').'.pdf'));
+    }
+
+    /** Laporan Analitik Hasil Belajar (QR ANL.): ?jalur=&unit=&ta=&semester=[&kelas=]. */
+    public function analitik(Request $request): Response
+    {
+        $hasil = $this->jalankan($request, app(CetakLaporanAnalitik::class), [
+            'jalur' => (string) $request->query('jalur'), 'unit_id' => $request->integer('unit'), 'tahun_ajaran_id' => $request->integer('ta'),
+            'semester' => $request->integer('semester'), 'kelas_id' => $request->integer('kelas') ?: null,
+        ]);
+
+        return response($this->rapor->analitik($hasil->data), 200, $this->kepala('analitik-'.Str::slug($hasil->data['cakupan']).'-s'.$hasil->data['semester'].'.pdf'));
+    }
+
+    /** Profil Perkembangan (QR PRF.) satu santri (?santri=ID) atau seluruh rombel. */
+    public function profil(Request $request, Kelas $kelas, int $semester): Response
+    {
+        $smt = Semester::tryFrom($semester) ?? abort(404);
+        $santri = $request->integer('santri') ?: null;
+        $hasil = $this->jalankan($request, app(CetakProfilPerkembangan::class), ['kelas_id' => $kelas->id, 'semester' => $smt->value, 'santri_ids' => $santri === null ? null : [$santri]]);
+
+        return response($this->rapor->profil($hasil->data), 200, $this->kepala('profil-'.Str::slug($kelas->nama).'-s'.$smt->value.($santri ? '-'.$santri : '').'.pdf'));
     }
 
     /**

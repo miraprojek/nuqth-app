@@ -27,4 +27,16 @@ final class DokumenRapor
     {
         return $this->pdf->pdf('dokumen.rapor-formal.buku', ['buku' => $buku, 'bagian' => $bagian]);
     }
+
+    /** @param array<string, mixed> $data hasil CetakLaporanAnalitik */
+    public function analitik(array $data): string
+    {
+        return $this->pdf->pdf('dokumen.analitik.laporan', $data);
+    }
+
+    /** @param array<string, mixed> $data hasil CetakProfilPerkembangan */
+    public function profil(array $data): string
+    {
+        return $this->pdf->pdf('dokumen.analitik.profil', $data);
+    }
 }
