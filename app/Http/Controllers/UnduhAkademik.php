@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Action;
 use App\Actions\Akademik\Rapor\CatatUnduhAkademik;
+use App\Actions\Rapor\CetakDokumenRapor;
 use App\Actions\Ujian\CatatCetakKartu;
 use App\Agent\ActionResult;
 use App\Agent\ActionRunner;
@@ -20,6 +21,7 @@ use App\Models\UjianEvent;
 use App\Models\User;
 use App\Support\Dokumen\DokumenAkademik;
 use App\Support\Dokumen\DokumenCbt;
+use App\Support\Dokumen\DokumenRapor;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -38,6 +40,7 @@ class UnduhAkademik extends Controller
     public function __construct(
         private readonly ActionRunner $runner,
         private readonly DokumenAkademik $dokumen,
+        private readonly DokumenRapor $rapor,
     ) {}
 
     /** Hasil cetak rapor 1 kelas dari antrean. */
@@ -58,6 +61,23 @@ class UnduhAkademik extends Controller
 
         return response($this->dokumen->raporKelas($kelas, $smt, $santri === null ? null : [$santri]), 200,
             $this->kepala('rapor-'.Str::slug($kelas->nama).'-s'.$smt->value.($santri ? '-'.$santri : '').'.pdf'));
+    }
+
+    /**
+     * Buku Rapor Pondok TMI (Tahap 12D-1): ?bagian=sampul,pas-id,khs (bawaan buku penuh) & ?santri=ID.
+     * Menerbitkan kode verifikasi R./ASTS./KHS. lewat CetakDokumenRapor (R1, diaudit).
+     */
+    public function raporPondok(Request $request, Kelas $kelas, int $semester): Response
+    {
+        $smt = Semester::tryFrom($semester) ?? abort(404);
+        $santri = $request->integer('santri') ?: null;
+        $bagian = array_values(array_filter(explode(',', (string) $request->query('bagian', implode(',', CetakDokumenRapor::BUKU)))));
+        $hasil = $this->jalankan($request, app(CetakDokumenRapor::class), [
+            'kelas_id' => $kelas->id, 'semester' => $smt->value, 'bagian' => $bagian, 'santri_ids' => $santri === null ? null : [$santri],
+        ]);
+
+        return response($this->rapor->pondok($hasil->data['buku'], $hasil->data['bagian']), 200,
+            $this->kepala('rapor-pondok-'.Str::slug($kelas->nama).'-s'.$smt->value.($santri ? '-'.$santri : '').'.pdf'));
     }
 
     public function legger(Request $request, Kelas $kelas, int $semester, string $format): Response|BinaryFileResponse

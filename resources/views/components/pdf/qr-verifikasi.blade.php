@@ -18,7 +18,7 @@
         <td @if ($bahasa === 'ar') style="text-align: right" @endif>
             <div class="qr-kode" dir="ltr">{{ $kode }}</div>
             @if ($bahasa === 'ar')
-                <div class="ar-kecil" lang="ar">{{ \App\Support\Dokumen\ArabPdf::tampil($panduan['ar'], 48) }}</div>
+                <div class="ar-kecil" lang="ar">{{ \App\Support\Dokumen\ArabPdf::tampil($panduan['ar'], $lebar ? 30 : 48) }}</div>
             @else
                 <div class="qr-teks">{{ $panduan[$bahasa] ?? $panduan['id'] }}</div>
             @endif

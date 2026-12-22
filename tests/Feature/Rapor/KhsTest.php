@@ -1,7 +1,6 @@
 <?php
 
 use App\Actions\Akademik\Nilai\FinalkanNilai;
-use App\Actions\Akademik\Nilai\SimpanNilai;
 use App\Actions\Lisan\AturUjianLisan;
 use App\Actions\Lisan\FinalkanMajelis;
 use App\Actions\Lisan\KoreksiNilaiLisan;
@@ -41,38 +40,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Validation\ValidationException;
 
 /* Tahap 12D-1 (3/8): KHS berbobot rombel pondok = angka rapor; gerbang audit nilai Syafahi 12C-2 (D-166, D-167). */
-
-function komponenBawaan(int $unitId): array
-{
-    foreach (KomponenNilai::BAWAAN as $i => $k) {
-        KomponenNilai::query()->firstOrCreate(['unit_id' => $unitId, 'kode' => $k['kode']], [...$k, 'urutan' => $i + 1, 'is_aktif' => true]);
-    }
-
-    return KomponenNilai::query()->where('unit_id', $unitId)->pluck('id', 'kode')->map(fn ($id): int => (int) $id)->all();
-}
-
-/** Rombel pondok berisi dua santri + satu mapel kepesantrenan. */
-function khsKelas(): array
-{
-    hariUji();
-    $j = duaJalurUji();
-    $s = [santriUji($j['tmi'], $j['biasa'], ['nama' => 'Ahmad']), santriUji($j['tmi'], $j['biasa'], ['nama' => 'Budi'])];
-    $mapel = mapelRumpun($j['tmi'], RumpunMapel::KepesantrenanTmi, 'IML', ['nama' => "Al-Imla'"]);
-    $mk = MapelKelas::query()->create(['kelas_id' => $j['biasa']->id, 'mapel_id' => $mapel->id, 'jam_per_minggu' => 2]);
-
-    return ['j' => $j, 'santri' => $s, 'mk' => $mk, 'komponen' => komponenBawaan($j['tmi']->id)];
-}
-
-function isiKhs(array $k, int $santri, array $angka): void
-{
-    $entri = [];
-
-    foreach ($angka as $kode => $n) {
-        $entri[] = ['santri_id' => $k['santri'][$santri]->id, 'komponen_nilai_id' => $k['komponen'][$kode], 'angka' => $n];
-    }
-
-    jalankan(SimpanNilai::class, Actor::system(), ['mapel_kelas_id' => $k['mk']->id, 'semester' => 1, 'entri' => $entri]);
-}
 
 it('menghitung contoh KHS Al-Imla\' = 71,9 dengan sumbangan per komponen', function () {
     $h = HitungKhs::akhir(['ph' => 70, 'nk' => 90, 'asts' => 67, 'asas' => 72], HitungKhs::BOBOT_BAWAAN);

@@ -6,6 +6,7 @@ use App\Actions\Absensi\BuatPerangkat;
 use App\Actions\Absensi\CatatPersetujuanData;
 use App\Actions\Absensi\DaftarkanWajah;
 use App\Actions\Action;
+use App\Actions\Akademik\Nilai\SimpanNilai;
 use App\Actions\Cbt\MulaiUjian;
 use App\Actions\Cbt\SimpanJadwal;
 use App\Actions\Cbt\SimpanSoalBank;
@@ -871,4 +872,43 @@ function lisanJalanUji(): array
 
     return [...$s, 'posA' => $posA, 'majelis' => $majelis, 'ketua' => $ketua, 'senior' => $akunSenior,
         'giliran' => UjianLisanGiliran::query()->where('ujian_lisan_majelis_id', $majelis->id)->with('peserta.santri')->orderBy('posisi')->get()];
+}
+
+/*
+|--------------------------------------------------------------------------
+| KHS & Rapor Pondok (Tahap 12D-1)
+|--------------------------------------------------------------------------
+*/
+
+/** Komponen nilai bawaan unit (kode => id). */
+function komponenBawaan(int $unitId): array
+{
+    foreach (KomponenNilai::BAWAAN as $i => $k) {
+        KomponenNilai::query()->firstOrCreate(['unit_id' => $unitId, 'kode' => $k['kode']], [...$k, 'urutan' => $i + 1, 'is_aktif' => true]);
+    }
+
+    return KomponenNilai::query()->where('unit_id', $unitId)->pluck('id', 'kode')->map(fn ($id): int => (int) $id)->all();
+}
+
+/** Rombel pondok berisi dua santri + satu mapel kepesantrenan. */
+function khsKelas(): array
+{
+    hariUji();
+    $j = duaJalurUji();
+    $s = [santriUji($j['tmi'], $j['biasa'], ['nama' => 'Ahmad']), santriUji($j['tmi'], $j['biasa'], ['nama' => 'Budi'])];
+    $mapel = mapelRumpun($j['tmi'], RumpunMapel::KepesantrenanTmi, 'IML', ['nama' => "Al-Imla'"]);
+    $mk = MapelKelas::query()->create(['kelas_id' => $j['biasa']->id, 'mapel_id' => $mapel->id, 'jam_per_minggu' => 2]);
+
+    return ['j' => $j, 'santri' => $s, 'mk' => $mk, 'komponen' => komponenBawaan($j['tmi']->id)];
+}
+
+function isiKhs(array $k, int $santri, array $angka): void
+{
+    $entri = [];
+
+    foreach ($angka as $kode => $n) {
+        $entri[] = ['santri_id' => $k['santri'][$santri]->id, 'komponen_nilai_id' => $k['komponen'][$kode], 'angka' => $n];
+    }
+
+    jalankan(SimpanNilai::class, Actor::system(), ['mapel_kelas_id' => $k['mk']->id, 'semester' => 1, 'entri' => $entri]);
 }
