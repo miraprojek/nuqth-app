@@ -581,3 +581,11 @@ Yang dianalisis hanya santri yang sudah punya nilai pada semester itu. KPI, hist
 
 ### D-177 · Pelengkap data demo
 `Demo12d1Seeder::lengkapi()` idempoten dan hanya mengisi kolom kosong, sehingga aman dijalankan pada basis data demo yang sudah ada (`php artisan db:seed --class=Demo12d1Seeder`). Alamat demo lama diganti hanya bila isinya masih persis data bawaan seeder. Riwayat semester ditambahkan untuk 8A (Sem 1–2) dan 9A (Sem 1–4); rombel tingkat pertama tetap satu titik tren karena memang belum punya semester sebelumnya.
+
+## Tahap 12D-2 (2026-12-22): standar PDF, transkrip, ijazah + clearance, alumni
+
+### D-178 · Standar Desain PDF Resmi
+Semua dokumen resmi memakai kerangka `dokumen/_layout-*` dan komponen `<x-pdf.*>`; aturan lengkap di `docs/STANDAR-PDF.md`. Kepala tabel menjadi `#0B5D4B` teks putih (sebelumnya `#EBF3F0`, D-172), bingkai garis ganda menggantikan bingkai sampul, dan strip QR berlencana `TERVERIFIKASI DIGITAL` tanpa URL tercetak (menggantikan aturan alamat situs di D-172).
+
+### D-179 · Indeks semester program Intensif
+Rombel Intensif bertingkat 1, 3, dan 6. `IndeksSemester` kini memakai urutan tahun dari `ProgramTmi::tingkat()`, bukan angka tingkat: 1 Int = Sem 1–2, 3 Int = Sem 3–4, 6 Int = Sem 5–6. Sebelumnya 3 Int terbaca Sem 5–6 dan 6 Int hilang dari analitik.

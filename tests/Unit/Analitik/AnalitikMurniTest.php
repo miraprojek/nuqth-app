@@ -17,7 +17,9 @@ it('memetakan indeks semester per jalur & program', function () {
         ->and(IndeksSemester::dari(TipeRombel::Formal, Jenjang::Sma, 10, 1))->toBe(1)
         ->and(IndeksSemester::dari(TipeRombel::Formal, Jenjang::Smp, 10, 1))->toBeNull()
         ->and(IndeksSemester::dari(TipeRombel::PondokTmi, Jenjang::Tmi, 6, 2, ProgramTmi::Biasa))->toBe(12)
-        ->and(IndeksSemester::dari(TipeRombel::PondokTmi, Jenjang::Tmi, 3, 2, ProgramTmi::Intensif))->toBe(6)
+        ->and(IndeksSemester::dari(TipeRombel::PondokTmi, Jenjang::Tmi, 1, 1, ProgramTmi::Intensif))->toBe(1)
+        ->and(IndeksSemester::dari(TipeRombel::PondokTmi, Jenjang::Tmi, 3, 2, ProgramTmi::Intensif))->toBe(4)
+        ->and(IndeksSemester::dari(TipeRombel::PondokTmi, Jenjang::Tmi, 6, 2, ProgramTmi::Intensif))->toBe(6)
         ->and(IndeksSemester::dari(TipeRombel::PondokTmi, Jenjang::Tmi, 4, 1, ProgramTmi::Intensif))->toBeNull()
         ->and(IndeksSemester::maks(TipeRombel::PondokTmi))->toBe(12)
         ->and(IndeksSemester::maks(TipeRombel::Formal))->toBe(6);

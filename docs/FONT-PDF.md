@@ -1,5 +1,7 @@
 # Font PDF (dompdf)
 
+Tata letak, warna, dan strip QR: lihat [Standar Desain PDF Resmi](STANDAR-PDF.md).
+
 Dokumen PDF dibuat dengan `barryvdh/laravel-dompdf`. Huruf Arab dibentuk aplikasi (`App\Support\Dokumen\ArabPdf`) karena
 dompdf tidak membentuk sendiri; teks Arab panjang wajib dipecah `ArabPdf::tampil($teks, $maks)`.
 

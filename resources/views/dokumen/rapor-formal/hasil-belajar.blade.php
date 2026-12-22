@@ -31,7 +31,7 @@
 @endforeach
 
 @if ($b['kokurikuler'] !== [])
-    <div class="sub-rf">Kokurikuler</div>
+    <div class="bar">Kokurikuler</div>
     <table class="nilai">
         @foreach ($b['kokurikuler'] as $p)
             <tr><td style="width: 55mm"><b>{{ $p['judul'] ?? '–' }}</b>@if (! empty($p['tema']))<br><span class="kecil">Tema: {{ $p['tema'] }}</span>@endif</td><td class="capaian">{{ $p['deskripsi'] ?? '–' }}</td></tr>
@@ -39,7 +39,7 @@
     </table>
 @endif
 
-<div class="sub-rf">Ekstrakurikuler</div>
+<div class="bar">Ekstrakurikuler</div>
 <table class="nilai">
     <thead><tr><th style="width: 6mm">No</th><th style="width: 42mm">Kegiatan</th><th style="width: 26mm">Predikat</th><th>Keterangan</th></tr></thead>
     @forelse ($b['ekskul'] as $i => $e)
@@ -50,7 +50,7 @@
 </table>
 
 @if ($b['smk'])
-    <div class="sub-rf">Praktik Kerja Lapangan</div>
+    <div class="bar">Praktik Kerja Lapangan</div>
     <table class="nilai">
         <thead><tr><th style="width: 6mm">No</th><th style="width: 42mm">Mitra DU/DI</th><th style="width: 36mm">Lokasi</th><th class="nw" style="width: 21mm">Lama (bulan)</th><th>Keterangan</th></tr></thead>
         @forelse ($b['pkl'] as $i => $p)

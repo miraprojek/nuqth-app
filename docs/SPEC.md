@@ -1085,7 +1085,7 @@ Konfigurasi `AdminPanelProvider.php` (skala warna di `App\Filament\Support\Palet
 
 Meta `theme-color`: `#07120F` (kiosk, layar bel, buku tamu, publik) · `#0B5D4B` (portal, CBT).
 
-**Palet cetak PDF dompdf (D-115).** Template `resources/views/dokumen/**` memakai HEX literal (dompdf tidak menjamin `var()`), hanya dari daftar ini: tinta `#161A19` · teks kecil `#5A6863` · kop/judul/garis tebal `#0B5D4B` · garis aksen kop tipis `#C9A227` (tanpa teks putih) · garis tabel `#DDE5E1` · kepala/kelompok tabel `#F3F5F4` · sorot lembut `#E3F1EC` · juz penuh `#22C55E` bertinta `#0E1A16` + ✓ · status `#166534`/`#B91C1C`/`#1E40AF` · `#FFFFFF` · tabel rapor/KHS/analitik 12D-1 (D-172): kepala `#EBF3F0`, zebra `#F8FAF9`, garis `#CBD5D1`. Latar putih, nominal `tabular-nums`, cap BATAL/DRAF/DICABUT `#B91C1C` transparan. Dijaga oleh `tests/Feature/Desain/SesiBTest.php`.
+**Palet cetak PDF dompdf (D-115).** Template `resources/views/dokumen/**` memakai HEX literal (dompdf tidak menjamin `var()`), hanya dari daftar ini: tinta `#161A19` · teks kecil `#5A6863` · kop/judul/garis tebal `#0B5D4B` · garis aksen kop tipis `#C9A227` (tanpa teks putih) · garis tabel `#DDE5E1` · kepala/kelompok tabel `#F3F5F4` · sorot lembut `#E3F1EC` · juz penuh `#22C55E` bertinta `#0E1A16` + ✓ · status `#166534`/`#B91C1C`/`#1E40AF` · `#FFFFFF` · tabel rapor/KHS/analitik 12D-1 (D-172): baris kelompok `#EBF3F0`, zebra `#F8FAF9`, garis `#CBD5D1` · kepala tabel & bar seksi `#0B5D4B` teks putih (D-178, `docs/STANDAR-PDF.md`). Latar putih, nominal `tabular-nums`, cap BATAL/DRAF/DICABUT `#B91C1C` transparan. Dijaga oleh `tests/Feature/Desain/SesiBTest.php`.
 
 ### 15A.8 Strategi Animasi Mikro, Interaktivitas & Hierarki Visual
 
