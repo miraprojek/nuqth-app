@@ -176,10 +176,7 @@ final class DokumenAkademik
         return Pdf::loadView($view, [
             ...$data,
             'pondok' => $this->pondok(),
-            'fontArab' => [
-                'regular' => str_replace('\\', '/', resource_path('fonts/Amiri-Arabic-Regular.ttf')),
-                'bold' => str_replace('\\', '/', resource_path('fonts/Amiri-Arabic-Bold.ttf')),
-            ],
+            'fontArab' => FontArab::berkas(),
         ])->setPaper('a4', $orientasi)->output();
     }
 

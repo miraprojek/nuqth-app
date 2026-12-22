@@ -230,10 +230,13 @@ return [
     |
     | bentuk_arab: bentuk huruf & urutan visual Arab dikerjakan aplikasi (wajib untuk dompdf).
     | Set false bila memakai mesin PDF berbasis peramban (Browsershot) yang membentuk sendiri.
+    | font_arab_dir: lokasi Traditional Arabic (Tahap 12D-1, D-165), lihat docs/FONT-PDF.md.
     |
     */
     'pdf' => [
         'bentuk_arab' => env('NUQTH_PDF_BENTUK_ARAB', true),
+        // Folder berisi trado.ttf & tradbd.ttf (Traditional Arabic, tidak dibundel). Kosong → C:/Windows/Fonts, storage/app/fonts, lalu Amiri.
+        'font_arab_dir' => env('NUQTH_FONT_ARAB_DIR'),
     ],
 
     /*
