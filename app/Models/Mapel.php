@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $kode
  * @property string $nama
  * @property string|null $nama_arab
+ * @property string|null $nama_inggris
  * @property KelompokMapel $kelompok
  * @property RumpunMapel $rumpun
  * @property bool $is_kokurikuler
@@ -41,7 +42,7 @@ class Mapel extends Model
 
     public const KOLOM = ['unit_id', 'kode', 'nama', 'nama_arab', 'kelompok', 'rumpun', 'is_kokurikuler', 'bidang_studi_id', 'bobot_sks', 'kkm', 'bahasa_pengantar', 'urutan', 'kesukaran', 'non_tulis'];
 
-    protected $fillable = self::KOLOM;
+    protected $fillable = [...self::KOLOM, 'nama_inggris'];
 
     /**
      * @return array<string, string>

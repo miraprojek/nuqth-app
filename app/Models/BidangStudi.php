@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $kode
  * @property string $nama
  * @property string|null $nama_arab
+ * @property string|null $nama_inggris
  * @property TipeRombel $jalur
  * @property string|null $fase
  * @property int|null $sks_biasa
@@ -29,7 +30,7 @@ class BidangStudi extends Model
 
     public const KOLOM = ['kode', 'nama', 'nama_arab', 'jalur', 'fase', 'sks_biasa', 'sks_intensif', 'urutan'];
 
-    protected $fillable = self::KOLOM;
+    protected $fillable = [...self::KOLOM, 'nama_inggris'];
 
     /** @return array<string, string> */
     protected function casts(): array

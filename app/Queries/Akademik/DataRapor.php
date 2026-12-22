@@ -27,8 +27,10 @@ use Illuminate\Support\Facades\DB;
  * formal tiap santri pada tahun ajaran setara, di bagian terpisah dengan rata-rata sendiri; rata-rata dan
  * peringkat pondok tetap dari mapel pondok saja.
  *
- * @phpstan-type MapelRapor array{mapel_kelas_id: int, kode: string, nama: string, nama_arab: string|null, kelompok: string, kkm: int, final: bool, pengampu: string|null}
- * @phpstan-type NilaiRapor array{nilai: float|null, predikat: string|null, predikat_label: string|null, predikat_arab: string|null, tuntas: bool|null, deskripsi: string|null}
+ * @phpstan-import-type Khs from LembarNilai
+ *
+ * @phpstan-type MapelRapor array{mapel_kelas_id: int, mapel_id: int, kode: string, nama: string, nama_arab: string|null, nama_inggris: string|null, kelompok: string, bidang: array{nama: string, nama_arab: string|null, nama_inggris: string|null, urutan: int}|null, kkm: int, final: bool, pengampu: string|null}
+ * @phpstan-type NilaiRapor array{nilai: float|null, predikat: string|null, predikat_label: string|null, predikat_arab: string|null, tuntas: bool|null, deskripsi: string|null, khs?: Khs|null}
  * @phpstan-type UmumRapor array{mapel_id: int, nama: string, nama_arab: string|null, rombel: string, kkm: int, final: bool, nilai: float|null, predikat: string|null, predikat_label: string|null, predikat_arab: string|null, tuntas: bool|null, deskripsi: string|null}
  * @phpstan-type SantriRapor array{santri_id: int, nis: string, nisn: string|null, nama: string, nilai: array<int, NilaiRapor>, jumlah: float, rata: float|null, peringkat: int|null, tuntas_semua: bool, kehadiran: array{sakit: int, izin: int, alpa: int}, umum: list<UmumRapor>, rata_umum: float|null}
  * @phpstan-type Rekap array{kelas: Kelas, semester: Semester, tahun_ajaran: TahunAjaran, pengaturan: PengaturanRapor, mapel: list<MapelRapor>, santri: list<SantriRapor>, semua_final: bool}
@@ -45,9 +47,9 @@ final class DataRapor
 
         $daftarMk = MapelKelas::query()->withoutGlobalScopes()
             ->where('kelas_id', $kelas->id)
-            ->with(['mapel' => fn ($query) => $query->withoutGlobalScopes(), 'pengampu' => fn ($query) => $query->withoutGlobalScopes()->with('user')])
+            ->with(['mapel' => fn ($query) => $query->withoutGlobalScopes()->with(['bidangStudi' => fn ($q) => $q->withoutGlobalScopes()]), 'pengampu' => fn ($query) => $query->withoutGlobalScopes()->with('user')])
             ->get()
-            ->sortBy(fn (MapelKelas $mk): string => sprintf('%s-%03d-%s', $mk->mapel->kelompok->value === 'diniyah' ? '0' : '1', $mk->mapel->urutan ?? 0, $mk->mapel->nama))
+            ->sortBy(fn (MapelKelas $mk): string => sprintf('%s-%03d-%03d-%s', $mk->mapel->kelompok->value === 'diniyah' ? '0' : '1', $mk->mapel->bidangStudi?->urutan ?? 0, $mk->mapel->urutan ?? 0, $mk->mapel->nama))
             ->values();
 
         $mapel = [];
@@ -97,7 +99,7 @@ final class DataRapor
                             $terkait[] = $u['final'];
                             $santri[$id]['nilai'][$mk->id] = [
                                 'nilai' => $u['nilai'], 'predikat' => $u['predikat'], 'predikat_label' => $u['predikat_label'],
-                                'predikat_arab' => $u['predikat_arab'], 'tuntas' => $u['tuntas'], 'deskripsi' => $u['deskripsi'],
+                                'predikat_arab' => $u['predikat_arab'], 'tuntas' => $u['tuntas'], 'deskripsi' => $u['deskripsi'], 'khs' => null,
                             ];
                         }
                     }
@@ -111,10 +113,13 @@ final class DataRapor
 
             $mapel[] = [
                 'mapel_kelas_id' => $mk->id,
+                'mapel_id' => $mk->mapel_id,
                 'kode' => $mk->mapel->kode,
                 'nama' => $mk->mapel->nama,
                 'nama_arab' => $mk->mapel->nama_arab,
+                'nama_inggris' => $mk->mapel->nama_inggris,
                 'kelompok' => $mk->mapel->kelompok->value,
+                'bidang' => $mk->mapel->bidangStudi === null ? null : ['nama' => $mk->mapel->bidangStudi->nama, 'nama_arab' => $mk->mapel->bidangStudi->nama_arab, 'nama_inggris' => $mk->mapel->bidangStudi->nama_inggris, 'urutan' => $mk->mapel->bidangStudi->urutan],
                 'kkm' => $lembar['kkm'],
                 'final' => $lembar['final'],
                 'pengampu' => $mk->pengampu?->user?->name,
@@ -203,9 +208,12 @@ final class DataRapor
             $mapel[] = [
                 'nama' => $m['nama'],
                 'nama_arab' => $m['nama_arab'],
+                'nama_inggris' => $m['nama_inggris'] ?? null,
                 'kelompok' => $m['kelompok'],
+                'bidang' => $m['bidang'] ?? null,
                 'kkm' => $m['kkm'],
                 'nilai' => $n['nilai'] ?? null,
+                'khs' => $n['khs'] ?? null,
                 'predikat' => $n['predikat'] ?? null,
                 'predikat_label' => $n['predikat_label'] ?? null,
                 'predikat_arab' => $n['predikat_arab'] ?? null,
@@ -291,6 +299,7 @@ final class DataRapor
             'predikat_arab' => $predikat['label_arab'] ?? null,
             'tuntas' => $b['tuntas'],
             'deskripsi' => $b['deskripsi'],
+            'khs' => $b['khs'] ?? null,
         ];
     }
 

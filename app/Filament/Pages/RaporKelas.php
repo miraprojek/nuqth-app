@@ -7,6 +7,7 @@ use App\Actions\Akademik\Rapor\CetakRaporKelas;
 use App\Actions\Akademik\Rapor\FinalkanRapor;
 use App\Actions\Akademik\Rapor\SimpanCatatanRapor;
 use App\Actions\Akademik\Rapor\TerbitkanRapor;
+use App\Actions\Rapor\AturPengaturanKhs;
 use App\Enums\BahasaPengantar;
 use App\Enums\PredikatSikap;
 use App\Enums\Semester;
@@ -16,11 +17,13 @@ use App\Enums\TemplateRapor;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
 use App\Models\Kelas;
+use App\Models\KomponenNilai;
 use App\Models\PengaturanRapor;
 use App\Models\Rapor;
 use App\Models\RaporCetak;
 use App\Queries\Akademik\DataRapor;
 use App\Support\Akademik\AksesNilai;
+use App\Support\Akademik\HitungKhs;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -146,6 +149,7 @@ class RaporKelas extends Page
             ])->label('Unduh')->icon(Heroicon::OutlinedArrowDownTray)->button()->color('gray')
                 ->visible(fn (): bool => $this->kelas() !== null && $boleh('rapor.cetak')),
             $this->pengaturanAction(),
+            $this->khsAction(),
         ];
     }
 
@@ -196,6 +200,41 @@ class RaporKelas extends Page
                 Aksi::jalankanAtauBeritahu(app(AturPengaturanRapor::class), [...Aksi::polos($data), 'unit_id' => $this->kelas()?->unit_id,
                     'angka_arab' => (bool) ($data['angka_arab'] ?? false), 'tampilkan_peringkat' => (bool) ($data['tampilkan_peringkat'] ?? false),
                     'predikat' => array_values($data['predikat'] ?? [])]);
+            });
+    }
+
+    /** Bobot & pemetaan KHS rombel pondok + ambang EWS (Tahap 12D-1, D-166/D-168). */
+    private function khsAction(): Action
+    {
+        $kolom = fn (string $k): Select => Select::make("khs_pemetaan.{$k}")->label('Komponen '.HitungKhs::SINGKAT[$k])->multiple()
+            ->options(fn (): array => KomponenNilai::query()->where('unit_id', $this->kelas()?->unit_id)->where('is_aktif', true)->orderBy('urutan')->pluck('nama', 'kode')->all());
+
+        return Action::make('khs')
+            ->label('Bobot KHS & EWS')
+            ->icon(Heroicon::OutlinedCalculator)
+            ->color('gray')
+            ->visible(fn (): bool => $this->kelas() !== null && (auth()->user()?->can('komponen_nilai.kelola') ?? false))
+            ->modalWidth('3xl')
+            ->modalDescription('Rombel Pondok TMI: Nilai Akhir KHS = PH×b1 + NK×b2 + ASTS×b3 + ASAS×b4 dan menjadi angka rapor. NK kosong = otomatis dari absensi harian (alpa mengurangi).')
+            ->fillForm(function (): array {
+                $p = PengaturanRapor::untukUnit((int) $this->kelas()?->unit_id);
+
+                return ['khs_bobot' => $p->khsBobot(), 'khs_pemetaan' => $p->khsPemetaan(), 'ews_aturan' => $p->ewsAturan(), 'nama_inggris_lembaga' => $p->nama_inggris_lembaga];
+            })
+            ->schema([
+                Grid::make(4)->schema(array_map(fn (string $k): TextInput => TextInput::make("khs_bobot.{$k}")->label('Bobot '.HitungKhs::SINGKAT[$k].' (%)')
+                    ->numeric()->integer()->minValue(0)->maxValue(100)->required(), HitungKhs::KOLOM)),
+                Grid::make(2)->schema(array_map($kolom, HitungKhs::KOLOM)),
+                Grid::make(3)->schema([
+                    TextInput::make('ews_aturan.turun')->label('EWS: turun ≥ (poin)')->numeric()->integer()->minValue(1)->maxValue(50)->required(),
+                    TextInput::make('ews_aturan.mapel_bawah')->label('EWS: mapel < KKM ≥')->numeric()->integer()->minValue(1)->maxValue(30)->required(),
+                    TextInput::make('ews_aturan.alpa')->label('EWS: alpa ≥ (hari)')->numeric()->integer()->minValue(1)->maxValue(60)->required(),
+                ]),
+                TextInput::make('nama_inggris_lembaga')->label('Nama lembaga (Inggris)')->maxLength(150),
+            ])
+            ->action(function (array $data): void {
+                $pemetaan = array_map(fn ($v): array => array_values((array) $v), array_replace(array_fill_keys(HitungKhs::KOLOM, []), $data['khs_pemetaan'] ?? []));
+                Aksi::jalankanAtauBeritahu(app(AturPengaturanKhs::class), [...$data, 'khs_pemetaan' => $pemetaan, 'unit_id' => $this->kelas()?->unit_id]);
             });
     }
 

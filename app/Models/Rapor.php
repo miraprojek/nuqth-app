@@ -30,6 +30,12 @@ use Illuminate\Support\Carbon;
  * @property string|null $sikap
  * @property string|null $catatan_wali_kelas
  * @property array<string, mixed>|null $data
+ * @property array<string, string|null>|null $kepribadian
+ * @property array<string, string|null>|null $catatan_bahasa
+ * @property array<string, string>|null $capaian
+ * @property list<array<string, string|null>>|null $kokurikuler
+ * @property list<array<string, string|int|null>>|null $pkl
+ * @property Carbon|null $asts_diterbitkan_pada
  * @property string|null $pdf_path
  * @property Carbon|null $difinalkan_pada
  * @property Carbon|null $diterbitkan_pada
@@ -48,6 +54,7 @@ class Rapor extends Model
         'santri_id', 'kelas_id', 'unit_id', 'tahun_ajaran_id', 'semester', 'template', 'status', 'nomor',
         'predikat_sikap', 'sikap', 'catatan_wali_kelas', 'data', 'pdf_path',
         'difinalkan_oleh', 'difinalkan_pada', 'diterbitkan_oleh', 'diterbitkan_pada',
+        'kepribadian', 'catatan_bahasa', 'capaian', 'kokurikuler', 'pkl', 'asts_diterbitkan_pada',
     ];
 
     /**
@@ -61,6 +68,12 @@ class Rapor extends Model
             'status' => StatusRapor::class,
             'predikat_sikap' => PredikatSikap::class,
             'data' => 'array',
+            'kepribadian' => 'array',
+            'catatan_bahasa' => 'array',
+            'capaian' => 'array',
+            'kokurikuler' => 'array',
+            'pkl' => 'array',
+            'asts_diterbitkan_pada' => 'datetime',
             'difinalkan_pada' => 'datetime',
             'diterbitkan_pada' => 'datetime',
         ];

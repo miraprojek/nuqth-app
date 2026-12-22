@@ -31,7 +31,8 @@ enum JenisUjian: string implements HasLabel
             self::Uh, self::Kuis => 'harian',
             self::Pts => 'pts',
             self::Pas => 'pas',
-            self::Lisan => 'praktik',
+            // Syafahi di pondok = ujian akhir semester (dibaca kolom ASAS KHS); `praktik` tidak berlaku untuk mapel diniyah (D-167).
+            self::Lisan => 'pas',
         };
     }
 }

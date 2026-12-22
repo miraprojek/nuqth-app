@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property StatusPenilaian $status
  * @property int|null $kkm
  * @property array<string, mixed>|null $bobot
+ * @property array{bobot: array<string, int>, pemetaan: array<string, list<string>>}|null $khs
  * @property int|null $difinalkan_oleh
  * @property Carbon|null $difinalkan_pada
  * @property string|null $alasan_buka
@@ -31,7 +32,7 @@ class Penilaian extends Model
 
     protected $table = 'penilaian';
 
-    protected $fillable = ['mapel_kelas_id', 'tahun_ajaran_id', 'semester', 'status', 'kkm', 'bobot', 'difinalkan_oleh', 'difinalkan_pada', 'alasan_buka'];
+    protected $fillable = ['mapel_kelas_id', 'tahun_ajaran_id', 'semester', 'status', 'kkm', 'bobot', 'khs', 'difinalkan_oleh', 'difinalkan_pada', 'alasan_buka'];
 
     /**
      * @return array<string, string>
@@ -43,6 +44,7 @@ class Penilaian extends Model
             'status' => StatusPenilaian::class,
             'kkm' => 'integer',
             'bobot' => 'array',
+            'khs' => 'array',
             'difinalkan_pada' => 'datetime',
         ];
     }

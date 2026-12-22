@@ -99,6 +99,8 @@ final class FinalkanNilai extends Action
             'status' => StatusPenilaian::Final,
             'kkm' => $lembar['kkm'],
             'bobot' => $bobot,
+            // Rombel pondok: bekukan bobot & pemetaan KHS (D-166).
+            'khs' => $lembar['khs'] === null ? null : ['bobot' => $lembar['khs']['bobot'], 'pemetaan' => $lembar['khs']['pemetaan']],
             'difinalkan_oleh' => $actor->userId,
             'difinalkan_pada' => now(),
             'alasan_buka' => null,

@@ -26,7 +26,7 @@ use Illuminate\Validation\ValidationException;
  * disimpan di `pengaturan.gabung`; nilai ditulis lewat PenulisNilai sehingga lembar/rapor final tetap ditolak (mapel
  * itu dilewati dengan peringatan). Peserta "belum lengkap" tidak dikirim. Salinan disimpan di ujian_nilai_gabungan. R2.
  *
- * Input: ujian_event_id, bobot {tulis, lisan, cbt}, komponen_nilai_id, mapel_kelas_id[]? (kosong = semua).
+ * Input: ujian_event_id, bobot {tulis, lisan, cbt}, komponen_nilai_id? (kosong = menurut jenis event, D-167), mapel_kelas_id[]? (kosong = semua).
  */
 final class SinkronNilaiGabungan extends Action
 {
@@ -62,7 +62,7 @@ final class SinkronNilaiGabungan extends Action
             'bobot.tulis' => ['required', 'integer', 'min:0', 'max:100'],
             'bobot.lisan' => ['required', 'integer', 'min:0', 'max:100'],
             'bobot.cbt' => ['required', 'integer', 'min:0', 'max:100'],
-            'komponen_nilai_id' => ['required', 'integer', Rule::exists('komponen_nilai', 'id')],
+            'komponen_nilai_id' => ['nullable', 'integer', Rule::exists('komponen_nilai', 'id')],
             'mapel_kelas_id' => ['sometimes', 'array'],
             'mapel_kelas_id.*' => ['integer'],
         ];
@@ -71,7 +71,8 @@ final class SinkronNilaiGabungan extends Action
     public function handle(Actor $actor, array $input): ActionResult
     {
         $event = self::event($input['ujian_event_id']) ?? throw ValidationException::withMessages(['ujian_event_id' => 'Event tidak ditemukan.']);
-        $komponen = KomponenNilai::query()->withoutGlobalScopes()->find($input['komponen_nilai_id']);
+        $komponenId = $input['komponen_nilai_id'] ?? GabunganNilai::komponenTujuan($event);
+        $komponen = $komponenId === null ? null : KomponenNilai::query()->withoutGlobalScopes()->find($komponenId);
 
         if ($komponen === null || $komponen->unit_id !== $event->unit_id) {
             throw ValidationException::withMessages(['komponen_nilai_id' => 'Komponen nilai bukan milik unit event.']);

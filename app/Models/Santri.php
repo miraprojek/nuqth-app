@@ -34,6 +34,9 @@ use Illuminate\Support\Str;
  * @property string|null $nik_hash
  * @property string $nama
  * @property string|null $nama_panggilan
+ * @property string|null $nama_arab
+ * @property string|null $agama
+ * @property string|null $status_keluarga
  * @property JenisKelamin $jk
  * @property string|null $tempat_lahir
  * @property Carbon|null $tanggal_lahir
@@ -69,7 +72,7 @@ class Santri extends Model
 
     protected $fillable = [
         ...self::KOLOM, 'uuid', 'user_id', 'nik', 'status', 'tanggal_keluar', 'kelas_id',
-        'kode_unik_bayar', 'catatan_kesehatan_terbatas',
+        'kode_unik_bayar', 'catatan_kesehatan_terbatas', 'nama_arab', 'agama', 'status_keluarga',
     ];
 
     protected $hidden = ['nik', 'nik_hash', 'catatan_kesehatan_terbatas'];

@@ -73,6 +73,11 @@ final class PenulisNilai
             if (! in_array((int) $e['komponen_nilai_id'], $komponen, true)) {
                 $kesalahan["entri.{$i}.komponen_nilai_id"] = 'Komponen tidak berlaku untuk mapel ini.';
             }
+
+            // Skala nilai mutlak 0–100 untuk semua jalur tulis (grid, impor, sinkron ujian) — mis. ASAS 101 ditolak (D-166).
+            if ($e['angka'] !== null && $e['angka'] !== '' && (! is_numeric($e['angka']) || (float) $e['angka'] < 0 || (float) $e['angka'] > 100)) {
+                $kesalahan["entri.{$i}.angka"] = 'Nilai harus angka 0–100.';
+            }
         }
 
         if ($kesalahan !== []) {

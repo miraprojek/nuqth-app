@@ -112,6 +112,12 @@ final class DokumenSantri
         return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
 
+    /** Pas foto santri (disk privat) sebagai data URI; null bila belum ada. */
+    public function fotoSantri(?string $path): ?string
+    {
+        return $this->gambar($path, 'local');
+    }
+
     /** Gambar di disk publik (mis. logo pondok) sebagai data URI. */
     public function gambarPublik(string $path): ?string
     {
