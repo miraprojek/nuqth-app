@@ -2,9 +2,14 @@
 
 namespace App\Queries\Ujian;
 
+use App\Enums\PeranPenguji;
 use App\Enums\StatusEvent;
+use App\Models\Santri;
+use App\Models\UjianLisanMajelis;
+use App\Models\UjianLisanPenguji;
 use App\Models\UjianRuangSesi;
 use App\Models\UjianSesiPengawas;
+use App\Models\User;
 use Illuminate\Support\Carbon;
 
 /**
@@ -34,5 +39,32 @@ final class TugasSaya
                 'ruang_sesi_id' => $t->ujian_ruang_sesi_id, 'hadir' => $t->hadir_pada !== null, 'cadangan' => $t->ujian_ruang_sesi_id === null,
             ];
         })->values()->all();
+    }
+
+    /**
+     * Majelis lisan tempat pengguna menjadi penguji (pegawai atau santri senior), mulai kemarin.
+     *
+     * @return list<array{id: int, event: string, tanggal: Carbon, sesi: int, mulai: Carbon, selesai: Carbon, pos: string, mapel: string, kelompok: string, ketua: bool, final: bool}>
+     */
+    public static function penguji(User $user): array
+    {
+        $pegawai = $user->pegawai?->id;
+        $santri = Santri::query()->withoutGlobalScopes()->where('user_id', $user->id)->value('id');
+
+        if ($pegawai === null && $santri === null) {
+            return [];
+        }
+
+        $tugas = UjianLisanPenguji::query()->whereDate('tanggal', '>=', Carbon::yesterday())
+            ->where(fn ($q) => $q->when($pegawai !== null, fn ($w) => $w->orWhere('pegawai_id', $pegawai))->when($santri !== null, fn ($w) => $w->orWhere('santri_id', $santri)))
+            ->get();
+
+        return $tugas->flatMap(fn (UjianLisanPenguji $u) => UjianLisanMajelis::query()->where('ujian_lisan_pos_id', $u->ujian_lisan_pos_id)->whereDate('tanggal', $u->tanggal)
+            ->whereHas('event', fn ($q) => $q->whereNotIn('status', [StatusEvent::Selesai->value, StatusEvent::Arsip->value, StatusEvent::Draft->value]))
+            ->with(['event:id,nama', 'pos.mapel:id,nama', 'kelompok:id,nama'])->get()
+            ->map(fn (UjianLisanMajelis $m): array => ['id' => $m->id, 'event' => $m->event->nama, 'tanggal' => $m->tanggal, 'sesi' => $m->sesi_ke, 'mulai' => $m->mulai,
+                'selesai' => $m->selesai, 'pos' => $m->pos->kode, 'mapel' => $m->pos->mapel->nama, 'kelompok' => $m->kelompok->nama,
+                'ketua' => $u->peran === PeranPenguji::Ketua, 'final' => $m->final_pada !== null]))
+            ->sortBy(fn (array $m): string => $m['mulai']->format('YmdHi'))->values()->all();
     }
 }

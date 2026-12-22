@@ -68,3 +68,7 @@
 @media (prefers-reduced-motion: reduce) {
     .tgs-kabar, .tgs-pilih button, .tgs-blok > summary::after { animation: none; transition: none; }
 }
+
+/* Mode Penguji (Tahap 12C-2, D-158): pilihan skala bisa 3–10 angka. */
+.tgs-skala { grid-template-columns: repeat(auto-fit, minmax(2.75rem, 1fr)); }
+.tgs-skala .nq-angka { font-size: 1rem; }

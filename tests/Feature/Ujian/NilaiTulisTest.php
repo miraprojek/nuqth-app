@@ -17,11 +17,8 @@ use App\Models\UjianTulisHasil;
 use App\Queries\Ujian\LegerTulis;
 use App\Queries\Ujian\StatistikTulis;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
-use OpenSpout\Common\Entity\Row;
-use OpenSpout\Writer\XLSX\Writer;
 
 /* Tahap 12C-2 (6/11): nilai ujian tulis, impor, kunci, statistik, analisis butir, leger. */
 
@@ -34,22 +31,6 @@ function nilaiUji(): array
 }
 
 /** @param  list<list<mixed>>  $baris */
-function xlsxUji(array $baris): string
-{
-    $path = ImporNilaiTulis::SEMENTARA.'/uji-'.uniqid().'.xlsx';
-    Storage::disk(ImporNilaiTulis::DISK)->makeDirectory(ImporNilaiTulis::SEMENTARA);
-    $w = new Writer;
-    $w->openToFile(Storage::disk(ImporNilaiTulis::DISK)->path($path));
-
-    foreach ($baris as $b) {
-        $w->addRow(Row::fromValues($b));
-    }
-
-    $w->close();
-
-    return $path;
-}
-
 it('menyimpan nilai, menolak alpa tanpa susulan dan orang luar, lalu mengunci dan membuka kunci dengan alasan', function () {
     [$s, $p] = nilaiUji();
     $jadwal = $s['jadwal'];

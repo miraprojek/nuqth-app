@@ -19,6 +19,7 @@ use App\Http\Controllers\Portal\MasukPortal;
 use App\Http\Controllers\Publik\PortalPublik;
 use App\Http\Controllers\Publik\SpmbPublik;
 use App\Http\Controllers\TugasUjian\AntreanPengawas;
+use App\Http\Controllers\Ujian\LayarRuangTunggu;
 use App\Http\Controllers\VerifikasiSkl;
 use App\Http\Controllers\VerifikasiUjian;
 use App\Http\Controllers\WebhookPembayaran;
@@ -29,6 +30,7 @@ use App\Livewire\Cbt\Masuk as CbtMasuk;
 use App\Livewire\Cbt\Ruang as CbtRuang;
 use App\Livewire\TugasUjian\Daftar as TugasUjianDaftar;
 use App\Livewire\TugasUjian\ModePengawas;
+use App\Livewire\TugasUjian\ModePenguji;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
@@ -147,8 +149,13 @@ Route::livewire('/cbt/ruang/{peserta?}', CbtRuang::class)->whereNumber('peserta'
 Route::middleware(AksesTugasUjian::class)->prefix('tugas-ujian')->name('tugas-ujian.')->group(function (): void {
     Route::livewire('/', TugasUjianDaftar::class)->name('daftar');
     Route::livewire('/ruang/{ruangSesi}', ModePengawas::class)->whereNumber('ruangSesi')->name('ruang');
+    Route::livewire('/majelis/{majelis}', ModePenguji::class)->whereNumber('majelis')->name('majelis');
     Route::post('/ruang/{ruangSesi}/antrean', AntreanPengawas::class)->whereNumber('ruangSesi')->middleware('throttle:60,1')->name('antrean');
 });
+
+// Layar Ruang Tunggu ujian lisan (Tahap 12C-2, D-158): publik lewat token acak, tanpa data pribadi.
+Route::get('/layar/lisan/{token}', [LayarRuangTunggu::class, 'halaman'])->middleware('throttle:30,1')->name('layar.lisan');
+Route::get('/layar/lisan/{token}/data', [LayarRuangTunggu::class, 'data'])->middleware('throttle:30,1')->name('layar.lisan.data');
 
 // Program Pondok Aman & Nyaman (BSAN, D-070): lapor perundungan & survei rasa aman — publik, anonim, throttle.
 Route::get('/lapor-aman', [HalamanAman::class, 'lapor'])->name('bsan.lapor');

@@ -25,11 +25,13 @@ final class Daftar extends Component
 
     public function render(): View
     {
-        $pegawai = auth()->user()?->pegawai;
+        $user = auth()->user();
+        $pegawai = $user?->pegawai;
 
         return view('livewire.tugas-ujian.daftar', [
             'pengawas' => $pegawai ? TugasSaya::pengawas($pegawai->id) : [],
-            'nama' => auth()->user()?->name,
+            'penguji' => $user ? TugasSaya::penguji($user) : [],
+            'nama' => $user?->name,
         ]);
     }
 }

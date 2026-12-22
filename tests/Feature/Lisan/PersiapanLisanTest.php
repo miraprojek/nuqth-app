@@ -4,17 +4,14 @@ use App\Actions\Lisan\AturUjianLisan;
 use App\Actions\Lisan\PindahKelompok;
 use App\Actions\Lisan\SimpanPenguji;
 use App\Actions\Lisan\SimpanPosLisan;
-use App\Actions\Lisan\SimpanTemplateLisan;
 use App\Actions\Lisan\SusunKelompok;
 use App\Actions\Lisan\SusunPengujiOtomatis;
 use App\Actions\Lisan\SusunRotasi;
-use App\Actions\Ujian\DaftarkanPesertaEvent;
 use App\Agent\Actor;
 use App\Enums\PeranPenguji;
 use App\Enums\RumpunMapel;
 use App\Enums\StatusGiliran;
 use App\Filament\Resources\UjianEvent\Pages\PersiapanLisanEvent;
-use App\Models\MapelKelas;
 use App\Models\Ruang;
 use App\Models\UjianEventPeserta;
 use App\Models\UjianLisanGiliran;
@@ -29,33 +26,6 @@ use Livewire\Livewire;
 /* Tahap 12C-2 (7/11): persiapan ujian lisan — pengaturan, template, pos, kelompok, rotasi, penguji. */
 
 afterEach(fn () => Carbon::setTestNow());
-
-/** Event lisan: 3 putra + 2 putri di rombel biasa TMI, dua mata uji berpengampu, template 2 aspek. */
-function lisanUji(): array
-{
-    hariUji();
-    $j = duaJalurUji();
-    foreach (['L', 'L', 'L', 'P', 'P'] as $jk) {
-        santriUji($j['tmi'], $j['biasa'], ['jk' => $jk]);
-    }
-
-    $event = eventTulisUji($j, ['moda_utama' => 'lisan', 'nama' => 'Syafahi Ganjil']);
-    $mapel = [];
-    foreach (['QRN' => 'Ustadz Quran', 'NHW' => 'Ustadzah Nahwu'] as $kode => $nama) {
-        $m = mapelRumpun($j['tmi'], RumpunMapel::KepesantrenanTmi, $kode);
-        $u = ustadzUji($j['tmi'], $nama);
-        $u->update(['jk' => $kode === 'NHW' ? 'P' : 'L']);
-        MapelKelas::query()->create(['kelas_id' => $j['biasa']->id, 'mapel_id' => $m->id, 'pegawai_id' => $u->id, 'jam_per_minggu' => 2]);
-        $mapel[$kode] = $m;
-    }
-
-    jalankan(DaftarkanPesertaEvent::class, Actor::system(), ['ujian_event_id' => $event->id]);
-    $tpl = jalankan(SimpanTemplateLisan::class, Actor::system(), ['unit_id' => $j['tmi']->id, 'nama' => 'Syafahi Quran', 'bahasa' => 'ar', 'skala_min' => 3, 'skala_maks' => 8,
-        'aspek' => [['kode' => 'lancar', 'nama' => 'Kelancaran', 'nama_arab' => 'الطلاقة'], ['kode' => 'tajwid', 'nama' => 'Tajwid']],
-        'predikat' => [['min' => 0, 'nama' => 'Kurang'], ['min' => 7, 'nama' => 'Baik']]])->data['id'];
-
-    return ['j' => $j, 'event' => $event, 'mapel' => $mapel, 'tpl' => $tpl];
-}
 
 it('menyusun persiapan lisan: pengaturan, pos berkode, kelompok merata, rotasi Latin square, dan penguji', function () {
     $s = lisanUji();

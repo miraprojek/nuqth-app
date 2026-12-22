@@ -11,6 +11,18 @@
         <p class="tgs-kabar" role="status"><x-nq.status :jenis="$kabar['jenis']">{{ $kabar['teks'] }}</x-nq.status></p>
     @endif
 
+    @foreach ($penguji as $m)
+        <article class="cbt-kartu tgs-tugas" wire:key="majelis-{{ $m['id'] }}">
+            <div class="tgs-tugas-kepala">
+                <strong>{{ $m['pos'] }} · {{ $m['mapel'] }}</strong>
+                @if ($m['final'])<x-nq.status jenis="ok">Final</x-nq.status>@else<x-nq.status jenis="info">{{ $m['ketua'] ? 'Ketua penguji' : 'Penguji' }}</x-nq.status>@endif
+            </div>
+            <p class="tgs-redup">{{ $m['event'] }} · {{ $m['kelompok'] }}</p>
+            <p class="nq-angka">{{ $m['tanggal']->translatedFormat('l, d F') }} · Sesi {{ $m['sesi'] }} · {{ $m['mulai']->format('H.i') }}–{{ $m['selesai']->format('H.i') }}</p>
+            <div class="tgs-aksi"><a href="{{ route('tugas-ujian.majelis', $m['id']) }}" class="cbt-tombol cbt-tombol-utama">Buka Mode Penguji</a></div>
+        </article>
+    @endforeach
+
     @forelse ($pengawas as $t)
         <article class="cbt-kartu tgs-tugas" wire:key="tugas-{{ $t['id'] }}">
             <div class="tgs-tugas-kepala">
@@ -33,6 +45,8 @@
             </div>
         </article>
     @empty
+        @if ($penguji === [])
         <x-nq.empty-state ikon="centang" judul="Tidak ada tugas ujian">Penugasan pengawas dan penguji akan muncul di sini.</x-nq.empty-state>
+        @endif
     @endforelse
 </main>

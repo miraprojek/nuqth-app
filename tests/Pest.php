@@ -10,9 +10,11 @@ use App\Actions\Cbt\MulaiUjian;
 use App\Actions\Cbt\SimpanJadwal;
 use App\Actions\Cbt\SimpanSoalBank;
 use App\Actions\Cbt\UbahStatusJadwal;
+use App\Actions\Lisan\SimpanTemplateLisan;
 use App\Actions\Sistem\UbahPengaturan;
 use App\Actions\Ujian\AturRuangEvent;
 use App\Actions\Ujian\DaftarkanPesertaEvent;
+use App\Actions\Ujian\ImporNilaiTulis;
 use App\Actions\Ujian\SimpanEvent;
 use App\Actions\Ujian\SimpanJadwalTulis;
 use App\Agent\ActionResult;
@@ -67,7 +69,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Mcp\Server\Testing\TestResponse as McpTestResponse;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Writer\XLSX\Writer;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
@@ -784,4 +789,48 @@ function eventSiapUji(array $jk = ['L', 'P', 'L', 'P'], bool $pisah = true): arr
     $id = jalankan(SimpanJadwalTulis::class, Actor::system(), ['ujian_event_id' => $event->id, 'mapel_id' => $mapel->id, 'tingkat' => 4, 'tanggal' => '2026-12-15', 'sesi_ke' => 1])->data['id'];
 
     return ['j' => $j, 'event' => $event, 'ruang' => $ruang, 'jadwal' => UjianTulisJadwal::query()->findOrFail($id), 'pengampu' => $pengampu];
+}
+
+/** Berkas .xlsx sementara di disk impor nilai (Tahap 12C-2). */
+function xlsxUji(array $baris): string
+{
+    $path = ImporNilaiTulis::SEMENTARA.'/uji-'.uniqid().'.xlsx';
+    Storage::disk(ImporNilaiTulis::DISK)->makeDirectory(ImporNilaiTulis::SEMENTARA);
+    $w = new Writer;
+    $w->openToFile(Storage::disk(ImporNilaiTulis::DISK)->path($path));
+
+    foreach ($baris as $b) {
+        $w->addRow(Row::fromValues($b));
+    }
+
+    $w->close();
+
+    return $path;
+}
+
+/** Event lisan: 3 putra + 2 putri di rombel biasa TMI, dua mata uji berpengampu, template 2 aspek. */
+function lisanUji(): array
+{
+    hariUji();
+    $j = duaJalurUji();
+    foreach (['L', 'L', 'L', 'P', 'P'] as $jk) {
+        santriUji($j['tmi'], $j['biasa'], ['jk' => $jk]);
+    }
+
+    $event = eventTulisUji($j, ['moda_utama' => 'lisan', 'nama' => 'Syafahi Ganjil']);
+    $mapel = [];
+    foreach (['QRN' => 'Ustadz Quran', 'NHW' => 'Ustadzah Nahwu'] as $kode => $nama) {
+        $m = mapelRumpun($j['tmi'], RumpunMapel::KepesantrenanTmi, $kode);
+        $u = ustadzUji($j['tmi'], $nama);
+        $u->update(['jk' => $kode === 'NHW' ? 'P' : 'L']);
+        MapelKelas::query()->create(['kelas_id' => $j['biasa']->id, 'mapel_id' => $m->id, 'pegawai_id' => $u->id, 'jam_per_minggu' => 2]);
+        $mapel[$kode] = $m;
+    }
+
+    jalankan(DaftarkanPesertaEvent::class, Actor::system(), ['ujian_event_id' => $event->id]);
+    $tpl = jalankan(SimpanTemplateLisan::class, Actor::system(), ['unit_id' => $j['tmi']->id, 'nama' => 'Syafahi Quran', 'bahasa' => 'ar', 'skala_min' => 3, 'skala_maks' => 8,
+        'aspek' => [['kode' => 'lancar', 'nama' => 'Kelancaran', 'nama_arab' => 'الطلاقة'], ['kode' => 'tajwid', 'nama' => 'Tajwid']],
+        'predikat' => [['min' => 0, 'nama' => 'Kurang'], ['min' => 7, 'nama' => 'Baik']]])->data['id'];
+
+    return ['j' => $j, 'event' => $event, 'mapel' => $mapel, 'tpl' => $tpl];
 }

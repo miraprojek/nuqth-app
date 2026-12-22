@@ -15,6 +15,7 @@ use App\Filament\Resources\UjianEvent\Pages\KursiEvent;
 use App\Filament\Resources\UjianEvent\Pages\ListUjianEvent;
 use App\Filament\Resources\UjianEvent\Pages\NaskahEvent;
 use App\Filament\Resources\UjianEvent\Pages\NilaiEvent;
+use App\Filament\Resources\UjianEvent\Pages\PelaksanaanLisanEvent;
 use App\Filament\Resources\UjianEvent\Pages\PengawasEvent;
 use App\Filament\Resources\UjianEvent\Pages\PersiapanLisanEvent;
 use App\Filament\Support\Aksi;
@@ -73,7 +74,7 @@ class UjianEventResource extends Resource
     /** Sub-navigasi record mengikuti moda event lewat canAccess tiap halaman (Tahap 12C-2). */
     public static function getRecordSubNavigation(Page $page): array
     {
-        return $page->generateNavigationItems([KelolaUjianEvent::class, JadwalTulisEvent::class, KursiEvent::class, PengawasEvent::class, NaskahEvent::class, HariHEvent::class, NilaiEvent::class, PersiapanLisanEvent::class]);
+        return $page->generateNavigationItems([KelolaUjianEvent::class, JadwalTulisEvent::class, KursiEvent::class, PengawasEvent::class, NaskahEvent::class, HariHEvent::class, NilaiEvent::class, PersiapanLisanEvent::class, PelaksanaanLisanEvent::class]);
     }
 
     /** @return array<int, string> rombel yang cocok dengan jalur & periode event */
@@ -172,6 +173,7 @@ class UjianEventResource extends Resource
             'hari-h' => HariHEvent::route('/{record}/hari-h'),
             'nilai' => NilaiEvent::route('/{record}/nilai'),
             'persiapan-lisan' => PersiapanLisanEvent::route('/{record}/persiapan-lisan'),
+            'pelaksanaan-lisan' => PelaksanaanLisanEvent::route('/{record}/pelaksanaan-lisan'),
         ];
     }
 }

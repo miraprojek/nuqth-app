@@ -111,7 +111,7 @@ final class HalamanPortal extends Controller
         $s = $this->konteks()->santri();
         $jalur = JadwalGabungan::filter($request->query('jalur'));
 
-        return $this->tampil('portal.jadwal', 'portal.jadwal', $s === null ? ['jadwal' => [], 'tugas' => collect(), 'duaRombel' => false, 'jalur' => $jalur] : $this->data->jadwal($s, $jalur));
+        return $this->tampil('portal.jadwal', 'portal.jadwal', $s === null ? ['jadwal' => [], 'tugas' => collect(), 'duaRombel' => false, 'jalur' => $jalur, 'ujian' => ['tulis' => [], 'lisan' => []]] : $this->data->jadwal($s, $jalur));
     }
 
     public function profil(): View

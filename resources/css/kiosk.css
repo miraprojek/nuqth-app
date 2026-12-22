@@ -475,3 +475,17 @@ body.nq-k { overflow: hidden; }
     .nq-bel-ticker-isi { white-space: normal; }
     .nq-bel-ticker-isi span { padding-left: 0; }
 }
+
+/* ---------- Layar Ruang Tunggu ujian lisan (Tahap 12C-2, D-158) ---------- */
+.nq-ll { overflow-y: auto; }
+.nq-ll-jam { position: relative; font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 800; }
+.nq-ll-kosong { padding: 2rem; font-size: 1.25rem; color: var(--nuqth-ink-muted); }
+.nq-ll-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; margin: 0; padding: 1rem clamp(1rem, 3vw, 2rem) 2rem; list-style: none; }
+.nq-ll-pos { padding: 1.25rem; border-radius: 1.25rem; background: var(--nuqth-surface); box-shadow: inset 0 0 0 1px var(--nuqth-border); }
+.nq-ll-pos p { margin: 0.25rem 0 0; }
+.nq-ll-pos-kepala { display: flex; gap: 0.5rem; align-items: baseline; font-size: 1.125rem; }
+.nq-ll-pos-kepala .nq-kode { font-size: 1.5rem; }
+.nq-ll-kelompok { font-weight: 700; color: var(--nuqth-ink-muted); }
+.nq-ll-ket { font-size: 1rem; color: var(--nuqth-ink-muted); }
+.nq-ll-ket:empty, .nq-ll-nomor:empty { display: none; }
+.nq-ll-nomor { font-size: clamp(3rem, 8vw, 5rem); font-weight: 800; line-height: 1; color: var(--nuqth-ink); }
