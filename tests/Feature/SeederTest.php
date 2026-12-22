@@ -76,9 +76,11 @@ use App\Models\Yayasan;
 use App\Queries\Ujian\RadarUjian;
 use App\Support\Peran;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\Demo12d1Seeder;
 use Database\Seeders\DemoUjianSeeder;
 use Database\Seeders\KurikulumTmiSeeder;
 use Database\Seeders\ProductionSeeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -137,14 +139,24 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
         ->and(User::role('super_admin')->count())->toBe(1);
 
     // Fase 2: data master demo.
-    expect(Kelas::query()->count())->toBe(29) // 18 + 8 rombel dua jalur (Tahap 12B) + 3 kelas riwayat TA lampau (Tahap 12D-1)
+    expect(Kelas::query()->count())->toBe(32) // 18 + 8 rombel dua jalur (Tahap 12B) + 6 kelas riwayat TA lampau (Tahap 12D-1)
         ->and(Santri::query()->count())->toBe(577) // 540 + 1 pendaftar SPMB yang sudah daftar ulang (Fase 10) + 36 santri dua rombel (Tahap 12B)
-        ->and(Wali::query()->count())->toBe(738) // + wali pendaftar SPMB + wali demo portal + 36 wali santri dua rombel
+        ->and(Wali::query()->count())->toBe(759) // + wali pendaftar SPMB + wali demo portal + 36 wali santri dua rombel + 21 ayah pelengkap rapor (D-177)
         ->and(Pegawai::query()->where('jenis', 'ustadz')->count())->toBe(46) // 45 + akun musyrif@ (Fase 5)
         ->and(KelasSantri::query()->where('status', 'aktif')->count())->toBe(614) // 540 + 36 santri baru + 38 rombel kedua; santri hasil SPMB belum ditempatkan
         ->and(Jadwal::query()->count())->toBeGreaterThan(0)
         ->and(Wali::query()->has('santri', '>', 1)->count())->toBeGreaterThan(0)
         ->and(Pegawai::query()->whereHas('user', fn ($query) => $query->where('email', 'wali-kelas@nuqth.test'))->sole()->kelasPerwalian()->exists())->toBeTrue();
+
+    // Pelengkap demo 12D-1 (D-177): dijalankan lagi tidak menambah baris dan tidak menimpa isian pengguna.
+    $hitung = fn (): array => array_map(fn (string $t): int => DB::table($t)->count(), ['santri', 'wali', 'kelas', 'rapor', 'nilai', 'ekskul_anggota', 'dokumen_verifikasi']);
+    $santriInt = Santri::query()->whereHas('kelas', fn ($q) => $q->where('nama', '1 Int A'))->firstOrFail();
+    expect($santriInt->foto)->not->toBeNull();
+    $santriInt->forceFill(['nama_arab' => 'اسم من المستخدم', 'asal_sekolah' => 'Isian pengguna'])->save();
+    $sebelum = $hitung();
+    $this->seed(Demo12d1Seeder::class);
+    expect($hitung())->toBe($sebelum)
+        ->and($santriInt->fresh()->only(['nama_arab', 'asal_sekolah']))->toBe(['nama_arab' => 'اسم من المستخدم', 'asal_sekolah' => 'Isian pengguna']);
 
     // Tahap 12B: rombel murni dua jalur, X TKJ 1 dihuni santri 4 TMI A (10), 1 Int A (8), dan siswa formal murni (6).
     $isi = ['X TKJ 1' => 24, 'XI TKJ 1' => 6, 'XII TKJ 1' => 6, '7C' => 8, '4 TMI A' => 10, '1 Int A' => 8, '3 Int A' => 6, '6 Int A' => 6];

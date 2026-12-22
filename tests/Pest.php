@@ -912,3 +912,9 @@ function isiKhs(array $k, int $santri, array $angka): void
 
     jalankan(SimpanNilai::class, Actor::system(), ['mapel_kelas_id' => $k['mk']->id, 'semester' => 1, 'entri' => $entri]);
 }
+
+/** Jumlah halaman berkas PDF hasil DomPDF. */
+function halamanPdf(string $pdf): int
+{
+    return (int) preg_match_all('#/Type /Page\b#', $pdf);
+}

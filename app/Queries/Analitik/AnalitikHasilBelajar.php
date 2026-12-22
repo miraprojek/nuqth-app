@@ -6,17 +6,27 @@ use App\Enums\Semester;
 use App\Enums\TipeRombel;
 use App\Models\Kelas;
 use App\Models\PengaturanRapor;
+use App\Support\Akademik\BidangPondok;
 use App\Support\Analitik\HitungEws;
 use Illuminate\Support\Collection;
 
 /**
  * Laporan Analitik Hasil Belajar lembaga (Tahap 12D-1), jalur Formal & Pondok: 4 KPI, tren per semester (kohort),
  * sebaran rata-rata santri + KKM, radar rumpun, tabel per mapel, daftar EWS, dan 5 besar. `sementara` = masih ada
- * nilai yang belum final.
+ * nilai yang belum final. Populasi semua angka = santri yang sudah punya nilai; sisanya hanya dihitung di kpi.belum_bernilai (D-176).
  */
 final class AnalitikHasilBelajar
 {
-    public const RUMPUN = ['umum' => 'Umum', 'kejuruan' => 'Kejuruan', 'diniyah' => 'Keagamaan', 'muatan_lokal' => 'Muatan Lokal'];
+    public const RUMPUN = ['umum' => 'Umum', 'kejuruan' => 'Kejuruan', 'diniyah' => 'Agama & Budi Pekerti', 'muatan_lokal' => 'Muatan Lokal'];
+
+    /** Rumpun mapel formal dari nama mapel (urutan menentukan: "Sejarah Indonesia" = Sosial, bukan Bahasa). */
+    private const RUMPUN_FORMAL = [
+        'Agama & Budi Pekerti' => '/agama|budi pekerti|qur|hadi[ts]|fi[qk]ih|a[qk]idah|akhlak/i',
+        'Sosial' => '/sosial|sejarah|geografi|ekonomi|sosiologi|antropologi|pancasila|kewarganegaraan|\bips\b/i',
+        'Sains' => '/matematika|pengetahuan alam|fisika|kimia|biologi|informatika|\bipas?\b/i',
+        'Seni & PJOK' => '/\bseni\b|pjok|jasmani|olahraga|prakarya/i',
+        'Bahasa' => '/bahasa|sastra|english/i',
+    ];
 
     public function __construct(private readonly RekapSemester $rekap) {}
 
@@ -47,6 +57,8 @@ final class AnalitikHasilBelajar
             }
         }
 
+        $semua = count($santri);
+        $santri = array_filter($santri, fn (array $s): bool => $s['rata'] !== null);
         $riwayat = $this->rekap->riwayat(array_keys($santri), $jalur);
         $mapel = [];
         $rumpun = [];
@@ -77,17 +89,22 @@ final class AnalitikHasilBelajar
         }
         unset($s);
 
-        $rata = array_values(array_filter(array_column($santri, 'rata'), fn (?float $v): bool => $v !== null));
+        $rata = array_values(array_map(fn (array $s): float => (float) $s['rata'], $santri));
         $ews = array_count_values(array_map(fn (array $s): string => $s['ews']['status'], $santri)) + ['merah' => 0, 'kuning' => 0, 'hijau' => 0];
         $kkm = $mapel === [] ? null : self::modus(array_column($mapel, 'kkm'));
         $urut = $santri;
-        usort($urut, fn (array $a, array $b): int => ($b['rata'] ?? -1) <=> ($a['rata'] ?? -1));
+        usort($urut, fn (array $a, array $b): int => $b['rata'] <=> $a['rata']);
+        // Peringatan dini: paling berat dulu (merah sebelum kuning, lalu rata-rata terendah).
+        $dini = array_filter(array_reverse($urut), fn (array $s): bool => $s['ews']['status'] !== 'hijau');
+        usort($dini, fn (array $a, array $b): int => ($b['ews']['status'] === 'merah') <=> ($a['ews']['status'] === 'merah'));
 
         return [
             'sementara' => $sementara,
             'rombel' => $rombel->pluck('nama')->all(),
             'kpi' => [
                 'santri' => count($santri),
+                'belum_bernilai' => $semua - count($santri),
+                'rombel' => count(array_unique(array_column($santri, 'kelas'))),
                 'rata' => self::rata($rata),
                 'tuntas_persen' => $sel === 0 ? null : round($tuntas * 100 / $sel, 1),
                 'ews' => ['merah' => $ews['merah'], 'kuning' => $ews['kuning'], 'hijau' => $ews['hijau']],
@@ -101,19 +118,29 @@ final class AnalitikHasilBelajar
                 'tuntas_persen' => round(count(array_filter($m['nilai'], fn (float $v): bool => $v >= $m['kkm'])) * 100 / count($m['nilai']), 1),
                 'bawah' => count(array_filter($m['nilai'], fn (float $v): bool => $v < $m['kkm'])),
             ], array_keys($mapel), array_values($mapel)),
-            'ews' => array_values(array_map(fn (array $s): array => [
+            'ews' => array_map(fn (array $s): array => [
                 'santri_id' => $s['santri_id'], 'nama' => $s['nama'], 'kelas' => $s['kelas'], 'rata' => $s['rata'], 'status' => $s['ews']['status'], 'alasan' => $s['ews']['alasan'],
-            ], array_filter($urut, fn (array $s): bool => $s['ews']['status'] !== 'hijau'))),
-            'top' => array_map(fn (array $s): array => ['nama' => $s['nama'], 'kelas' => $s['kelas'], 'rata' => $s['rata']], array_slice(array_values(array_filter($urut, fn (array $s): bool => $s['rata'] !== null)), 0, 5)),
+            ], $dini),
+            'top' => array_map(fn (array $s): array => ['nama' => $s['nama'], 'kelas' => $s['kelas'], 'rata' => $s['rata']], array_slice($urut, 0, 5)),
         ];
     }
 
     /** @param array<string, mixed> $m */
     public static function rumpun(TipeRombel $jalur, array $m): string
     {
-        return $jalur === TipeRombel::PondokTmi && filled($m['bidang']['nama'] ?? null)
-            ? (string) $m['bidang']['nama']
-            : (self::RUMPUN[$m['kelompok'] ?? 'umum'] ?? 'Umum');
+        $kelompok = $m['kelompok'] ?? 'umum';
+
+        if ($jalur === TipeRombel::PondokTmi) {
+            return BidangPondok::nama($m) ?? (self::RUMPUN[$kelompok] ?? 'Umum');
+        }
+
+        foreach ($kelompok === 'kejuruan' ? [] : self::RUMPUN_FORMAL as $rumpun => $pola) {
+            if (preg_match($pola, (string) $m['nama']) === 1) {
+                return $rumpun;
+            }
+        }
+
+        return self::RUMPUN[$kelompok] ?? 'Umum';
     }
 
     /** @param list<float> $v */
@@ -140,7 +167,7 @@ final class AnalitikHasilBelajar
                 }
             }
 
-            if ($s['indeks'] !== null && $s['rata'] !== null) {
+            if ($s['indeks'] !== null) {
                 $per[$s['indeks']][] = (float) $s['rata'];
             }
         }

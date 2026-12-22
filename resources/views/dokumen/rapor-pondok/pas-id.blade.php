@@ -1,62 +1,80 @@
 {{-- Laporan Hasil Belajar Santri — Penilaian Akhir Semester (Indonesia). Angka = Nilai Akhir KHS (D-166). --}}
-@php($P = fn (?array $p): string => $p === null ? '–' : $p['huruf'].' ('.$p['id'].')')
+@php
+    use App\Queries\Rapor\DataRaporPondok as D;
+    $P = fn (?array $p): string => $p === null ? '–' : $p['huruf'].' ('.$p['id'].')';
+    $bagianGrup = D::halaman($b['grup']);
+@endphp
 @include('dokumen.rapor-pondok._kop')
 <div class="judul">LAPORAN HASIL BELAJAR SANTRI</div>
 <div class="subjudul">Penilaian Akhir Semester</div>
 @include('dokumen.rapor-pondok._kepala-id')
-<table class="nilai">
-    <thead>
-    <tr><th style="width: 8mm">No</th><th>Mata Pelajaran</th><th style="width: 13mm">KKM</th><th style="width: 15mm">Angka</th><th style="width: 46mm">Huruf</th><th style="width: 32mm">Predikat</th></tr>
-    </thead>
-    <tbody>
-    @foreach ($b['grup'] as $g)
-        @if ($g['id'])
-            <tr class="grup"><td colspan="6">{{ $g['kode'] }}. {{ mb_strtoupper($g['id']) }}</td></tr>
+@foreach ($bagianGrup as $h => $grup)
+    @if ($h > 0) <div style="page-break-before: always"></div><div class="kecil">Lanjutan nilai: {{ $b['santri']['nama'] }} · {{ $b['kelas']['nama'] }}</div> @endif
+    <table class="nilai">
+        <thead>
+        <tr><th style="width: 6mm">No</th><th>Mata Pelajaran</th><th style="width: 8mm">KKM</th><th style="width: 11mm">Angka</th><th style="width: 52mm">Huruf</th><th style="width: 27mm">Predikat</th></tr>
+        </thead>
+        <tbody>
+        @foreach ($grup as $g)
+            @if ($g['id'])
+                <tr class="grup"><td colspan="6">{{ $g['kode'] }}. {{ mb_strtoupper($g['id']) }}</td></tr>
+            @endif
+            @foreach ($g['mapel'] as $m)
+                <tr @if ($m['no'] % 2 === 0) class="zebra" @endif>
+                    <td class="n">{{ $m['no'] }}</td><td>{{ $m['nama'] }}</td><td class="n">{{ $m['kkm'] }}</td>
+                    <td class="n @if ($m['merah']) merah @endif">{{ $m['teks'] }}</td>
+                    <td class="miring">{{ $m['terbilang'] ?: '–' }}</td><td class="n">{{ $P($m['predikat']) }}</td>
+                </tr>
+            @endforeach
+        @endforeach
+        @if ($loop->last)
+            <tr class="rekap"><td colspan="3">Jumlah Nilai</td><td class="n">{{ D::teks($b['jumlah']) }}</td><td colspan="2">{{ $b['peringkat'] ? 'Peringkat '.$b['peringkat'].' dari '.$b['jumlah_santri'].' santri' : '' }}</td></tr>
+            <tr class="rekap"><td colspan="3">Rata-rata</td><td class="n">{{ D::teks($b['rata']) }}</td><td></td><td class="n">{{ $P($b['predikat_rata']) }}</td></tr>
         @endif
-        @foreach ($g['mapel'] as $m)
-            <tr>
-                <td class="n">{{ $m['no'] }}</td><td>{{ $m['nama'] }}</td><td class="n">{{ $m['kkm'] }}</td>
-                <td class="n @if ($m['merah']) merah @endif">{{ $m['teks'] }}</td>
-                <td class="miring">{{ $m['terbilang'] }}</td><td>{{ $P($m['predikat']) }}</td>
+        </tbody>
+    </table>
+@endforeach
+@if ($b['umum'] !== [])
+    <table class="nilai umum" style="margin-top: 2mm; font-size: 7.6pt">
+        <thead>
+        <tr><th colspan="6" style="text-align: left">MATA PELAJARAN UMUM (dari rombel formal, baca-saja)</th></tr>
+        <tr><th style="width: 7mm">No</th><th>Mata Pelajaran</th><th style="width: 11mm">KKM</th><th style="width: 14mm">Nilai</th><th style="width: 34mm">Predikat</th><th style="width: 28mm">Sumber</th></tr>
+        </thead>
+        <tbody>
+        @foreach ($b['umum'] as $i => $u)
+            <tr @if ($i % 2) class="zebra" @endif>
+                <td class="n">{{ $i + 1 }}</td><td>{{ $u['nama'] }}</td><td class="n">{{ $u['kkm'] }}</td>
+                <td class="n @if ($u['nilai'] !== null && $u['nilai'] < $u['kkm']) merah @endif">{{ D::teks($u['nilai']) }}</td>
+                <td class="n">{{ $u['predikat'] ? $u['predikat'].' ('.$u['predikat_label'].')' : '–' }}</td><td class="n">{{ $u['rombel'] ?? 'Rombel formal' }}</td>
             </tr>
         @endforeach
-    @endforeach
-    <tr class="rekap"><td colspan="3">Jumlah Nilai</td><td class="n">{{ \App\Queries\Rapor\DataRaporPondok::teks($b['jumlah']) }}</td><td colspan="2"></td></tr>
-    <tr class="rekap"><td colspan="3">Rata-rata</td><td class="n">{{ \App\Queries\Rapor\DataRaporPondok::teks($b['rata']) }}</td><td colspan="2">{{ $b['predikat_rata']['id'] ?? '' }}</td></tr>
-    @if ($b['peringkat'])
-        <tr class="rekap"><td colspan="3">Peringkat</td><td class="n">{{ $b['peringkat'] }} dari {{ $b['jumlah_santri'] }}</td><td colspan="2"></td></tr>
-    @endif
-    </tbody>
-</table>
-@if ($b['umum'] !== [])
-    <table class="nilai" style="margin-top: 2.5mm">
-        <tr class="grup"><td colspan="4">MATA PELAJARAN UMUM (dari rombel formal, baca-saja)</td></tr>
-        @foreach ($b['umum'] as $u)
-            <tr><td>{{ $u['nama'] }}</td><td class="n" style="width: 13mm">{{ $u['kkm'] }}</td>
-                <td class="n @if ($u['nilai'] !== null && $u['nilai'] < $u['kkm']) merah @endif" style="width: 15mm">{{ \App\Queries\Rapor\DataRaporPondok::teks($u['nilai']) }}</td>
-                <td style="width: 32mm">{{ $u['predikat'] ? $u['predikat'].' ('.$u['predikat_label'].')' : '–' }}</td></tr>
-        @endforeach
+        </tbody>
     </table>
 @endif
 <table class="dua">
     <tr>
         <td>
-            <table class="kotak" style="width: 100%">
-                <tr><th colspan="2">Ketidakhadiran</th></tr>
-                <tr><td>Sakit</td><td style="width: 22mm">{{ $b['kehadiran']['sakit'] }} hari</td></tr>
-                <tr><td>Izin</td><td>{{ $b['kehadiran']['izin'] }} hari</td></tr>
-                <tr><td>Tanpa Keterangan</td><td>{{ $b['kehadiran']['alpa'] }} hari</td></tr>
+            <table class="kotak">
+                <tr><th colspan="3">Ketidakhadiran</th></tr>
+                <tr><td class="n">Sakit: {{ $b['kehadiran']['sakit'] }} hari</td><td class="n">Izin: {{ $b['kehadiran']['izin'] }} hari</td><td class="n">Alpa: {{ $b['kehadiran']['alpa'] }} hari</td></tr>
+            </table>
+            <table class="kotak" style="margin-top: 1.5mm">
+                <tr><th>Catatan Wali Kelas</th></tr>
+                <tr><td class="tulis">{{ $b['catatan']['id'] }}</td></tr>
             </table>
         </td>
         <td>
-            <table class="kotak" style="width: 100%">
-                <tr><th colspan="2">Kepribadian</th></tr>
-                @foreach ($b['kepribadian'] as $k)
-                    <tr><td>{{ $k['id'] }}</td><td style="width: 32mm">{{ $k['nilai_id'] ?? '–' }}</td></tr>
+            <table class="kotak">
+                <tr><th colspan="4">Kepribadian</th></tr>
+                @foreach (array_chunk($b['kepribadian'], 2) as $pasang)
+                    <tr>@foreach ($pasang as $k)<td>{{ $k['id'] }}</td><td class="n">{{ $k['nilai_id'] ?? '–' }}</td>@endforeach</tr>
                 @endforeach
+            </table>
+            <table class="kotak" style="margin-top: 1.5mm">
+                <tr><th>Tanggapan Orang Tua / Wali</th></tr>
+                <tr><td class="tulis"></td></tr>
             </table>
         </td>
     </tr>
 </table>
-<div class="catatan"><div class="h">Catatan Wali Kelas</div><div class="isi">{{ $b['catatan']['id'] }}</div></div>
 @include('dokumen.rapor-pondok._ttd', ['bahasa' => 'id', 'qr' => $b['qr']['rapor']])

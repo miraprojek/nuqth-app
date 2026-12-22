@@ -13,6 +13,7 @@ use App\Models\DokumenVerifikasi;
 use App\Models\Mapel;
 use App\Models\MapelKelas;
 use App\Models\Rapor;
+use App\Queries\Rapor\DataRaporPondok;
 use App\Support\Dokumen\DokumenRapor;
 use App\Support\Dokumen\FontArab;
 use Illuminate\Validation\ValidationException;
@@ -92,11 +93,25 @@ it('merender seluruh bagian buku (ID/AR/EN, ASTS, KHS) menjadi PDF ber-QR', func
     expect($html)->toContain('BUKU LAPORAN', 'DATA LEMBAGA', 'IDENTITAS SANTRI', 'LAPORAN HASIL BELAJAR SANTRI', 'STUDENT ACADEMIC REPORT',
         'Semester GPA (4.00 scale)', 'ASESMEN SUMATIF TENGAH SEMESTER', 'KARTU HASIL STUDI (KHS)', 'Cara menghitung nilai akhir',
         $b['qr']['rapor']['kode'], $b['qr']['asts']['kode'], $b['qr']['khs']['kode'], 'Arabic Dictation', 'A. BAHASA ARAB', 'DRAF')
-        ->and(substr_count($html, 'class="qr-verif"'))->toBe(8);
+        ->and(substr_count($html, 'class="qr-verif"'))->toBe(5) // PAS ID/AR/EN, ASTS, KHS; sampul & identitas tanpa QR
+        ->and($html)->not->toContain('NIY. NIY', 'localhost');
 
     $pdf = app(DokumenRapor::class)->pondok($data['buku'], $data['bagian']);
-    expect($pdf)->toStartWith('%PDF');
+    expect($pdf)->toStartWith('%PDF')->and(halamanPdf($pdf))->toBe(8);
 });
+
+it('≤ 20 mapel satu halaman per bagian; 21–29 mapel dua halaman berimbang dengan satu QR', function (int $jumlah, int $halaman) {
+    $b = cetakBuku(bukuUji())['buku'][0];
+    $contoh = $b['grup'][0]['mapel'][0];
+    $b['grup'] = [[...$b['grup'][0], 'mapel' => array_map(fn (int $no): array => [...$contoh, 'no' => $no], range(1, $jumlah))]];
+
+    foreach (['pas-id', 'pas-ar', 'pas-en', 'khs'] as $bagian) {
+        expect(halamanPdf(app(DokumenRapor::class)->pondok([$b], [$bagian])))->toBe($halaman, "{$bagian} {$jumlah} mapel");
+    }
+
+    $baris = array_map(fn (array $grup): int => array_sum(array_map(fn (array $g): int => count($g['mapel']), $grup)), DataRaporPondok::halaman($b['grup']));
+    expect($baris)->toHaveCount($halaman)->and(array_sum($baris))->toBe($jumlah)->and(min($baris))->toBeGreaterThanOrEqual(8);
+})->with([[20, 1], [21, 2], [29, 2]]);
 
 it('kode verifikasi idempoten; nilai berubah → kode baru dan yang lama DIGANTI', function () {
     $k = bukuUji();

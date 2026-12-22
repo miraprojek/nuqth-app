@@ -1,6 +1,8 @@
 @php
     use App\Support\Grafik\GrafikSvg as G;
-    $f = fn (?float $v): string => $v === null ? '–' : rtrim(rtrim(number_format($v, 2, ',', '.'), '0'), ',');
+    use App\Support\Format\AngkaId;
+    $f = fn (?float $v): string => AngkaId::nilai($v);
+    $kkm = fn (?float $v): string => AngkaId::nilai($v, $v !== null && floor($v) != $v ? 2 : 0);
     $st = ['merah' => ['danger', 'Merah'], 'kuning' => ['warn', 'Kuning'], 'hijau' => ['ok', 'Hijau']];
 @endphp
 <x-filament-panels::page>
@@ -50,9 +52,9 @@
             @php $L = $laporan; $K = $L['kpi']; @endphp
             <p><span class="nq-an-lencana" data-final="{{ $L['sementara'] ? 0 : 1 }}">{{ $L['sementara'] ? '▲ Data sementara — masih ada nilai belum final' : '✓ Data final' }}</span></p>
             <section class="nq-kpi" data-testid="analitik-kpi">
-                <div class="nq-kpi-kartu"><span class="nq-kpi-label">Santri dianalisis</span><strong class="nq-kpi-angka nq-angka">{{ $K['santri'] }}</strong></div>
+                <div class="nq-kpi-kartu"><span class="nq-kpi-label">Santri dianalisis</span><strong class="nq-kpi-angka nq-angka">{{ $K['santri'] }}</strong>@if ($K['belum_bernilai'] > 0)<span class="nq-kpi-label">{{ $K['belum_bernilai'] }} santri belum punya nilai, tidak dihitung</span>@endif</div>
                 <div class="nq-kpi-kartu"><span class="nq-kpi-label">Rata-rata nilai</span><strong class="nq-kpi-angka nq-angka">{{ $f($K['rata']) }}</strong></div>
-                <div class="nq-kpi-kartu"><span class="nq-kpi-label">Ketuntasan</span><strong class="nq-kpi-angka nq-angka">{{ $f($K['tuntas_persen']) }}%</strong></div>
+                <div class="nq-kpi-kartu"><span class="nq-kpi-label">Ketuntasan</span><strong class="nq-kpi-angka nq-angka">{{ AngkaId::persen($K['tuntas_persen']) }}</strong><span class="nq-kpi-label">nilai mapel ≥ KKM</span></div>
                 <div class="nq-kpi-kartu"><span class="nq-kpi-label">Peringatan dini</span><strong class="nq-kpi-angka nq-angka">{{ $K['ews']['merah'] + $K['ews']['kuning'] }}</strong>
                     <span class="nq-kpi-label">✕ {{ $K['ews']['merah'] }} merah · ▲ {{ $K['ews']['kuning'] }} kuning</span></div>
             </section>
@@ -71,10 +73,10 @@
                         <tbody>
                             @foreach ($L['mapel'] as $m)
                                 <tr>
-                                    <td>{{ $m['nama'] }}</td><td class="nq-angka text-end">{{ $f($m['kkm']) }}</td>
+                                    <td>{{ $m['nama'] }}</td><td class="nq-angka text-end">{{ $kkm($m['kkm']) }}</td>
                                     <td class="nq-angka text-end">@if ($m['rata'] !== null && $m['rata'] < $m['kkm'])<x-nq.status jenis="danger">{{ $f($m['rata']) }}</x-nq.status>@else{{ $f($m['rata']) }}@endif</td>
                                     <td class="nq-angka text-end">{{ $f($m['min']) }}</td><td class="nq-angka text-end">{{ $f($m['maks']) }}</td>
-                                    <td class="nq-angka text-end">{{ $f($m['tuntas_persen']) }}%</td><td class="nq-angka text-end">{{ $m['bawah'] }}</td>
+                                    <td class="nq-angka text-end">{{ AngkaId::persen($m['tuntas_persen']) }}</td><td class="nq-angka text-end">{{ $m['bawah'] }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -88,7 +90,7 @@
                         <x-nq.status jenis="ok">Tidak ada santri berstatus merah/kuning</x-nq.status>
                     @else
                         <div class="nq-tabel-ctn"><table class="nq-tabel">
-                            <thead><tr><th>Santri</th><th>Rombel</th><th class="text-end">Rata</th><th>Status</th><th>Alasan</th></tr></thead>
+                            <thead><tr><th>Santri</th><th>Rombel</th><th class="text-end">Rata</th><th>Status</th><th style="min-width: 14rem">Alasan</th></tr></thead>
                             <tbody>
                                 @foreach ($L['ews'] as $e)
                                     <tr><td>{{ $e['nama'] }}</td><td>{{ $e['kelas'] }}</td><td class="nq-angka text-end">{{ $f($e['rata']) }}</td>
@@ -135,8 +137,8 @@
                         @php $P = $profil; @endphp
                         <section class="nq-kpi">
                             <div class="nq-kpi-kartu"><span class="nq-kpi-label">Rata-rata terakhir</span><strong class="nq-kpi-angka nq-angka">{{ $f($P['kpi']['rata']) }}</strong></div>
-                            <div class="nq-kpi-kartu"><span class="nq-kpi-label">Perubahan</span><strong class="nq-kpi-angka nq-angka">{{ $P['kpi']['perubahan'] === null ? '–' : (($P['kpi']['perubahan'] > 0 ? '▲ +' : ($P['kpi']['perubahan'] < 0 ? '▼ ' : '')).$f($P['kpi']['perubahan'])) }}</strong></div>
-                            <div class="nq-kpi-kartu"><span class="nq-kpi-label">Ketuntasan mapel</span><strong class="nq-kpi-angka nq-angka">{{ $f($P['kpi']['tuntas_persen']) }}%</strong></div>
+                            <div class="nq-kpi-kartu"><span class="nq-kpi-label">Perubahan</span><strong class="nq-kpi-angka nq-angka">{{ $P['kpi']['perubahan'] === null ? '—' : (($P['kpi']['perubahan'] > 0 ? '▲ +' : ($P['kpi']['perubahan'] < 0 ? '▼ ' : '')).$f($P['kpi']['perubahan'])) }}</strong>@if (count($P['semester']) < 2)<span class="nq-kpi-label">Semester pertama</span>@endif</div>
+                            <div class="nq-kpi-kartu"><span class="nq-kpi-label">Ketuntasan mapel</span><strong class="nq-kpi-angka nq-angka">{{ AngkaId::persen($P['kpi']['tuntas_persen']) }}</strong></div>
                             <div class="nq-kpi-kartu"><span class="nq-kpi-label">Status EWS</span><x-nq.status :jenis="$st[$P['kpi']['ews']][0]">{{ $st[$P['kpi']['ews']][1] }}</x-nq.status><span class="nq-kpi-label">{{ $P['kpi']['alpa'] }} hari alpa</span></div>
                         </section>
                         <div class="nq-an-grid">
@@ -147,7 +149,7 @@
                             <thead><tr><th>Mapel</th><th class="text-end">KKM</th>@foreach ($P['tabel']['kolom'] as $k)<th class="text-end">{{ $k }}</th>@endforeach</tr></thead>
                             <tbody>
                                 @foreach ($P['tabel']['baris'] as $b)
-                                    <tr><td>{{ $b['nama'] }}</td><td class="nq-angka text-end">{{ $f($b['kkm']) }}</td>
+                                    <tr><td>{{ $b['nama'] }}</td><td class="nq-angka text-end">{{ $kkm($b['kkm']) }}</td>
                                         @foreach ($b['nilai'] as $v)<td class="nq-angka text-end">@if ($v !== null && $v < $b['kkm'])<x-nq.status jenis="danger">{{ $f($v) }}</x-nq.status>@else{{ $f($v) }}@endif</td>@endforeach</tr>
                                 @endforeach
                             </tbody>

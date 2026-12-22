@@ -26,6 +26,17 @@
 
 ## Log sesi
 
+### 2026-12-22 — Perbaikan cetak 12D-1 (audit visual 6 PDF sampel)
+**Selesai** di branch `fase-12d-1-rapor-khs-analitik`. PR #14 sudah lebih dulu di-merge, jadi perbaikan ini masuk lewat PR baru. **Test**: `php artisan test --parallel`: 1138 lulus, 1 gagal (`SesiBTest`: palet cetak belum memuat tiga warna tabel baru). Palet dan SPEC diperbarui, lalu berkas tes itu dijalankan ulang: 15/15 lulus. Suite penuh tidak diulang. Pint, Larastan, dan `composer audit` bersih.
+- **Halaman**: rapor pondok 6 hal./santri (1 Int A 80 → 48), rapor formal 4 hal./siswa (10A 180 → 120), KHS 1 hal./santri (16 → 8), analitik formal 4 → 2, analitik 1A 2, profil 1. Sampai 20 mapel satu halaman per bagian; 21–29 mapel dua halaman berimbang.
+- **Kerangka** (D-172): QR satu kali di kaki dokumen yang diverifikasi, kop dan monogram bersama, blok tanda tangan + QR tidak terpotong, angka selalu berkoma.
+- **Pas foto** (D-173): `FotoSantriPdf` (GD, putar EXIF, potong 3:4) dengan bingkai cadangan; siap dipakai 12D-2.
+- **Isi** (D-174, D-175): grup bidang pondok 3 bahasa, teks Arab RTL diperbaiki, capaian formal dari materi silabus.
+- **Analitik** (D-176): KPI, histogram, dan EWS satu populasi (hanya santri bernilai); radar ≥ 3 rumpun; sumbu batang mulai 50; tren satu titik terbaca.
+- **Demo** (D-177): `Demo12d1Seeder` melengkapi basis data demo lama tanpa `migrate:fresh`.
+
+**Batas**: capaian silabus hanya pendekatan karena nilai belum dicatat per materi. Tren 1A, 7A/7B, dan 10A satu titik karena memang semester pertama. "Seluruh rombel formal" mencakup satu unit. PDF diperiksa di layar, belum dicetak di kertas.
+
 ### 2026-12-22 — Tahap 12D-1 Mesin QR dokumen, rapor 2 versi, KHS & analitik
 **Selesai** (branch `fase-12d-1-rapor-khs-analitik` dari `main` `038bf43`, 8 commit lokal, belum di-push). **Test**: `php artisan test --parallel` → 1104 lulus + 1 gagal (`SeederTest`: jumlah kelas 26 → 29 karena kelas riwayat demo; diperbarui, dijalankan ulang 5/5 lulus) — total **1105** (sebelumnya 1041). Baru: `tests/Feature/Verifikasi/*`, `tests/Unit/Bahasa/*` (termasuk `VerifikasiDokumenTest`), `tests/Feature/Rapor/*` (KHS, Rapor Pondok, Rapor Formal, Portal Dokumen), `tests/Feature/Analitik/*`, `tests/Unit/Analitik/*`.
 - Mesin QR: tabel `dokumen_verifikasi`, kode HMAC tanpa NISN, halaman publik `/verifikasi/dokumen/{kode}` tanpa data pribadi, cabut R2 beralasan.

@@ -10,6 +10,8 @@ use App\Models\Ekskul;
 use App\Models\EkskulAnggota;
 use App\Models\MapelKelas;
 use App\Models\Rapor;
+use App\Models\Silabus;
+use App\Models\SilabusButir;
 use App\Support\Dokumen\DokumenRapor;
 use App\Support\Dokumen\FontArab;
 use Illuminate\Validation\ValidationException;
@@ -75,8 +77,26 @@ it('menyusun rapor SMK per kelompok Kurikulum Merdeka dengan capaian, P5, ekskul
     expect($html)->toContain('HASIL BELAJAR PESERTA DIDIK', 'Program Keahlian', 'Teknik Komputer dan Jaringan', 'IDENTITAS SEKOLAH', 'Pakansari',
         'IDENTITAS PESERTA DIDIK', 'Anak Kandung', 'Capaian Kompetensi', 'Kokurikuler', 'Bazar Produk Kreatif Siswa', 'Praktik Kerja Lapangan',
         'Tanggapan Orang Tua/Wali Peserta Didik', $b['qr']['rapor']['kode'])
-        ->and(substr_count($html, 'class="qr-verif"'))->toBe(4)
-        ->and(app(DokumenRapor::class)->formal($data['buku'], $data['bagian']))->toStartWith('%PDF');
+        ->and(substr_count($html, 'class="qr-verif"'))->toBe(1)
+        ->and(halamanPdf(app(DokumenRapor::class)->formal($data['buku'], $data['bagian'])))->toBe(4);
+});
+
+it('capaian memakai materi silabus: yang dikuasai dan yang perlu dikuatkan; isian wali kelas tetap utama', function () {
+    $r = raporSmkUji();
+    $ta = $r['kelas']->tahunAjaran->nama;
+
+    foreach (['PAI', 'KK'] as $kode) {
+        $silabus = Silabus::query()->create(['unit_id' => $r['j']['smk']->id, 'mapel_id' => $r['mk'][$kode]->mapel_id, 'tahun_ajaran' => $ta, 'jalur' => 'formal', 'tingkat' => $r['kelas']->tingkat, 'tingkat_akhir' => $r['kelas']->tingkat]);
+
+        foreach (['Topologi jaringan', 'HTML dasar'] as $i => $materi) {
+            SilabusButir::query()->create(['silabus_id' => $silabus->id, 'urutan' => $i + 1, 'materi' => $materi]);
+        }
+    }
+
+    $grup = jalankan(CetakDokumenRapor::class, Actor::system(), ['kelas_id' => $r['kelas']->id, 'semester' => 1, 'bagian' => ['hasil-belajar']])->data['buku'][0]['grup'];
+
+    expect($grup[0]['mapel'][0]['capaian'])->toStartWith('Menunjukkan penguasaan yang sangat baik dalam memahami')
+        ->and($grup[1]['mapel'][0]['capaian'])->toBe('Perlu peningkatan pada materi HTML dasar; mulai memahami materi topologi jaringan.');
 });
 
 it('rapor SMP tanpa PKL & program keahlian; bagian pondok ditolak untuk rombel formal; unduhan admin lewat rute dokumen', function () {

@@ -2,6 +2,8 @@
 
 namespace App\Support\Grafik;
 
+use App\Support\Format\AngkaId;
+
 /**
  * Grafik SVG statis murni PHP (Tahap 12D-1): garis, batang mendatar, radar, distribusi. Dipakai inline di dasbor
  * dan sebagai data URI di PDF (DomPDF). Warna token D-110; batang di bawah KKM merah + label angka (bukan warna saja).
@@ -35,7 +37,7 @@ final class GrafikSvg
         $lebar = $w - $kiri - $kanan;
         $tinggi = $h - $atas - $bawah;
         $n = max(count($label), 1);
-        $x = fn (int $i): float => $kiri + ($n === 1 ? $lebar / 2 : $lebar * $i / ($n - 1));
+        $x = fn (int $i): float => $kiri + ($n === 1 ? $lebar / 2 : 18 + ($lebar - 36) * $i / ($n - 1));
         $y = fn (float $v): float => $atas + $tinggi * (1 - $v / self::MAKS);
         $isi = self::kisi($kiri, $atas, $lebar, $tinggi, $y);
 
@@ -45,16 +47,20 @@ final class GrafikSvg
 
         if ($kkm !== null) {
             $isi .= sprintf('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="%s" stroke-width="1.2" stroke-dasharray="5 3"/>', $kiri, $y($kkm), $kiri + $lebar, $y($kkm), self::MERAH)
-                .self::teks($kiri + 3, $y($kkm) + 10, 'KKM '.self::angka($kkm), 8, 'start', self::MERAH);
+                .self::teks($kiri + 3, $y($kkm) + 10, self::kkm($kkm), 8, 'start', self::MERAH);
         }
+
+        // Satu periode saja: titik tiap seri digeser mendatar dan semuanya berlabel, supaya tidak saling menutupi.
+        $satu = $n === 1 && count($seri) > 1;
 
         foreach ($seri as $k => $s) {
             $warna = $s['warna'] ?? self::warna($k);
+            $geser = $satu ? ($k - (count($seri) - 1) / 2) * 90 : 0;
             $titik = [];
 
             foreach ($s['nilai'] as $i => $v) {
                 if ($v !== null) {
-                    $titik[] = [$x($i), $y($v), $v];
+                    $titik[] = [$x($i) + $geser, $y($v), $v];
                 }
             }
 
@@ -64,7 +70,7 @@ final class GrafikSvg
 
             foreach ($titik as $t) {
                 $isi .= sprintf('<circle cx="%.1f" cy="%.1f" r="3.2" fill="%s"/>', $t[0], $t[1], $warna)
-                    .($k === 0 ? self::teks($t[0], $t[1] - 6, self::angka($t[2]), 8, 'middle', $warna) : '');
+                    .($k === 0 || $satu ? self::teks($t[0], $t[1] - 7, self::angka($t[2]), 8, 'middle', $k === 0 ? $warna : self::TEKS) : '');
             }
         }
 
@@ -78,25 +84,41 @@ final class GrafikSvg
      */
     public static function batang(array $data, int $w = 520): string
     {
-        [$kiri, $baris] = [150, 18];
-        $lebar = $w - $kiri - 40;
+        [$kiri, $atas, $baris] = [150, 18, 18];
+        $lebar = $w - $kiri - 52;
+        $tinggi = max(count($data), 1) * $baris;
+        $ada = array_filter(array_column($data, 'nilai'), fn (?float $v): bool => $v !== null);
+        // Sumbu mulai 50 (atau puluhan di bawah nilai terendah) agar selisih antarmapel terbaca.
+        $awal = $ada === [] ? 50 : (int) min(50, floor(min($ada) / 10) * 10);
+        $x = fn (float $v): float => $kiri + $lebar * ($v - $awal) / (self::MAKS - $awal);
         $isi = '';
 
-        foreach ($data as $i => $d) {
-            $y = 6 + $i * $baris;
-            $v = $d['nilai'] ?? 0.0;
-            $kkm = $d['kkm'] ?? null;
-            $merah = $kkm !== null && $d['nilai'] !== null && $v < $kkm;
-            $isi .= self::teks($kiri - 6, $y + 11, mb_strimwidth($d['label'], 0, 28, '…'), 9, 'end')
-                .sprintf('<rect x="%d" y="%d" width="%.1f" height="12" rx="2" fill="%s"/>', $kiri, $y + 2, $lebar * $v / self::MAKS, $merah ? self::MERAH : self::ZAMRUD)
-                .self::teks($kiri + $lebar * $v / self::MAKS + 4, $y + 11, $d['nilai'] === null ? '–' : self::angka($v).($merah ? ' ▼' : ''), 8.5, 'start', $merah ? self::MERAH : self::TEKS);
+        for ($v = $awal; $v <= self::MAKS; $v += 10) {
+            $isi .= sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="0.7"/>', $x($v), $atas, $x($v), $atas + $tinggi, self::GARIS)
+                .self::teks($x($v), $atas + $tinggi + 11, (string) $v, 8, 'middle', self::REDUP);
+        }
 
-            if ($kkm !== null) {
-                $isi .= sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="1" stroke-dasharray="2 2"/>', $kiri + $lebar * $kkm / self::MAKS, $y, $kiri + $lebar * $kkm / self::MAKS, $y + 16, self::REDUP);
+        foreach ($data as $i => $d) {
+            $y = $atas + $i * $baris;
+            $v = $d['nilai'];
+            $kkm = $d['kkm'] ?? null;
+            $merah = $kkm !== null && $v !== null && $v < $kkm;
+            $isi .= self::teks($kiri - 6, $y + 12, mb_strimwidth($d['label'], 0, 28, '…'), 9, 'end')
+                .($v === null ? '' : sprintf('<rect x="%d" y="%d" width="%.1f" height="12" fill="%s"/>', $kiri, $y + 3, $x($v) - $kiri, $merah ? self::MERAH : self::ZAMRUD))
+                .self::teks(($v === null ? $kiri : $x($v)) + 4, $y + 12, $v === null ? '–' : self::angka($v).($merah ? ' ▼' : ''), 8.5, 'start', $merah ? self::MERAH : self::TEKS);
+
+            if ($kkm !== null && $kkm >= $awal) {
+                $isi .= sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="1.2" stroke-dasharray="3 2"/>', $x($kkm), $y, $x($kkm), $y + $baris, self::KUNINGAN);
             }
         }
 
-        return self::svg($w, max(count($data), 1) * $baris + 12, $isi);
+        $kkm = array_values(array_unique(array_filter(array_column($data, 'kkm'), fn (?float $v): bool => $v !== null)));
+
+        if ($kkm !== []) {
+            $isi .= self::teks($x(max($awal, min($kkm))), $atas - 5, count($kkm) === 1 ? self::kkm($kkm[0]) : 'KKM per mapel', 8, 'middle', self::REDUP);
+        }
+
+        return self::svg($w, $atas + $tinggi + 18, $isi);
     }
 
     /**
@@ -113,9 +135,12 @@ final class GrafikSvg
             return self::svg($ukuran, 40, self::teks($ukuran / 2, 24, 'Butuh ≥ 3 rumpun untuk radar.', 9, 'middle', self::REDUP));
         }
 
+        // Kanvas lebih lebar dari tinggi supaya label sumbu kiri/kanan tidak terpotong.
+        $w = $ukuran + 110;
         $c = $ukuran / 2;
-        $r = $c - 56;
-        $titik = fn (int $i, float $v): array => [$c + $r * $v / self::MAKS * sin(2 * M_PI * $i / $n), $c - $r * $v / self::MAKS * cos(2 * M_PI * $i / $n)];
+        $cx = $w / 2;
+        $r = $c - 30;
+        $titik = fn (int $i, float $v): array => [$cx + $r * $v / self::MAKS * sin(2 * M_PI * $i / $n), $c - $r * $v / self::MAKS * cos(2 * M_PI * $i / $n)];
         $isi = '';
 
         foreach ([25, 50, 75, 100] as $cincin) {
@@ -124,9 +149,16 @@ final class GrafikSvg
 
         foreach ($sumbu as $i => $s) {
             [$x, $y] = $titik($i, 100);
-            [$lx, $ly] = $titik($i, 122);
-            $isi .= sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="0.8"/>', $c, $c, $x, $y, self::GARIS)
-                .self::teks($lx, $ly + 3, mb_strimwidth($s, 0, 18, '…'), 8, abs($lx - $c) < 4 ? 'middle' : ($lx > $c ? 'start' : 'end'));
+            [$lx, $ly] = $titik($i, 108);
+            $isi .= sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="0.8"/>', $cx, $c, $x, $y, self::GARIS);
+
+            // Label paling banyak dua baris; label atas naik agar tidak menimpa jaring.
+            $potong = explode("\n", wordwrap($s, 14, "\n"), 2);
+            $ly += $ly < $c - $r ? 3 - 10 * (count($potong) - 1) : 3;
+
+            foreach ($potong as $j => $p) {
+                $isi .= self::teks($lx, $ly + 10 * $j, mb_strimwidth(str_replace("\n", ' ', $p), 0, 18, '…'), 8, abs($lx - $cx) < 4 ? 'middle' : ($lx > $cx ? 'start' : 'end'));
+            }
         }
 
         foreach ($seri as $k => $s) {
@@ -134,7 +166,7 @@ final class GrafikSvg
             $isi .= sprintf('<polygon fill="%s" fill-opacity="0.18" stroke="%s" stroke-width="1.8" points="%s"/>', $warna, $warna, implode(' ', array_map(fn (int $i): string => vsprintf('%.1f,%.1f', $titik($i, (float) ($s['nilai'][$i] ?? 0))), range(0, $n - 1))));
         }
 
-        return self::svg($ukuran, $ukuran + 16, $isi.self::legenda($seri, 8, $ukuran + 8));
+        return self::svg($w, $ukuran + 16, $isi.self::legenda($seri, 8, $ukuran + 8));
     }
 
     /**
@@ -144,7 +176,7 @@ final class GrafikSvg
      */
     public static function distribusi(array $nilai, ?float $kkm = null, int $w = 520, int $h = 200): string
     {
-        [$kiri, $atas, $bawah] = [28, 14, 30];
+        [$kiri, $atas, $bawah] = [28, 24, 30];
         $wadah = array_fill(0, 10, 0);
 
         foreach ($nilai as $v) {
@@ -160,15 +192,15 @@ final class GrafikSvg
             $x = $kiri + $i * $lebar;
             $t = $tinggi * $jml / $puncak;
             $bawahKkm = $kkm !== null && ($i + 1) * 10 <= $kkm;
-            $isi .= sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s"/>', $x + 2, $atas + $tinggi - $t, $lebar - 4, $t, $bawahKkm ? self::MERAH : self::ZAMRUD)
-                .($jml > 0 ? self::teks($x + $lebar / 2, $atas + $tinggi - $t - 3, (string) $jml, 8.5, 'middle') : '')
+            $isi .= ($jml === 0 ? '' : sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s"/>', $x + 2, $atas + $tinggi - $t, $lebar - 4, $t, $bawahKkm ? self::MERAH : self::ZAMRUD)
+                .self::teks($x + $lebar / 2, $atas + $tinggi - $t - 3, (string) $jml, 8.5, 'middle'))
                 .self::teks($x + $lebar / 2, $h - $bawah + 13, ($i * 10).'–'.($i === 9 ? 100 : $i * 10 + 9), 7.5, 'middle', self::REDUP);
         }
 
         if ($kkm !== null) {
             $xk = $kiri + $lebar * $kkm / 10;
-            $isi .= sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="1.4" stroke-dasharray="5 3"/>', $xk, $atas - 4, $xk, $atas + $tinggi, self::MERAH)
-                .self::teks($xk + 3, $atas + 4, 'KKM '.self::angka($kkm), 8, 'start', self::MERAH);
+            $isi .= sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="1.4" stroke-dasharray="5 3"/>', $xk, $atas - 12, $xk, $atas + $tinggi, self::MERAH)
+                .self::teks($xk + 3, $atas - 12, self::kkm($kkm), 8, 'start', self::MERAH);
         }
 
         return self::svg($w, $h, $isi);
@@ -223,6 +255,11 @@ final class GrafikSvg
 
     private static function angka(float $v): string
     {
-        return rtrim(rtrim(number_format($v, 2, '.', ''), '0'), '.');
+        return AngkaId::nilai($v);
+    }
+
+    private static function kkm(float $v): string
+    {
+        return 'KKM '.AngkaId::nilai($v, floor($v) === $v ? 0 : 2);
     }
 }

@@ -17,3 +17,8 @@ it('mempertahankan masukan tidak valid agar validasi menolaknya', function () {
         ->and(Telepon::untukValidasi(null))->toBeNull()
         ->and(Telepon::untukValidasi('0812 3456 7890'))->toMatch(Telepon::POLA);
 });
+
+it('menampilkan nomor 62 dengan awalan 0', function () {
+    expect(Telepon::tampil('6281234567890'))->toBe('081234567890')
+        ->and(Telepon::tampil('(0352) 000000'))->toBe('(0352) 000000');
+});

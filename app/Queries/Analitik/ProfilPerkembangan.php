@@ -84,6 +84,8 @@ final class ProfilPerkembangan
 
         $akhir = $baris === [] ? null : $baris[array_key_last($baris)];
         $kolom = array_column($baris, 'indeks');
+        // Ketuntasan hanya dari mapel yang sudah dinilai, sama seperti laporan lembaga.
+        $dinilai = array_filter($akhir['mapel'] ?? [], fn (array $m): bool => $m['nilai'] !== null);
         $radar = $akhir === null ? ['sumbu' => [], 'santri' => [], 'kelas' => []] : $this->radar($kelas, $akhir);
 
         return [
@@ -100,8 +102,8 @@ final class ProfilPerkembangan
                 'rata' => $akhir['rata'] ?? null,
                 'perubahan' => $akhir !== null && count($baris) > 1 && $akhir['rata'] !== null && $baris[count($baris) - 2]['rata'] !== null
                     ? round($akhir['rata'] - $baris[count($baris) - 2]['rata'], 2) : null,
-                'tuntas_persen' => $akhir === null || $akhir['mapel'] === [] ? null
-                    : round(count(array_filter($akhir['mapel'], fn (array $m): bool => $m['nilai'] !== null && $m['nilai'] >= $m['kkm'])) * 100 / count($akhir['mapel']), 1),
+                'tuntas_persen' => $dinilai === [] ? null
+                    : round(count(array_filter($dinilai, fn (array $m): bool => $m['nilai'] >= $m['kkm'])) * 100 / count($dinilai), 1),
                 'alpa' => array_sum(array_column($baris, 'alpa')),
                 'ews' => $akhir['ews']['status'] ?? 'hijau',
             ],
