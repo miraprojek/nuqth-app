@@ -13,29 +13,29 @@
     table.identitas td.t { width: 3mm; }
     table.nilai { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
     table.nilai th, table.nilai td { border: 1px solid #161A19; padding: 1mm 1.4mm; vertical-align: middle; }
-    table.nilai th { background: #E4ECE8; text-align: center; }
-    table.nilai tr.grup td { background: #F4ECD6; font-weight: bold; }
+    table.nilai th { background: #E3F1EC; text-align: center; }
+    table.nilai tr.grup td { background: #F3F5F4; font-weight: bold; }
     table.nilai tr.rekap td { background: #F3F5F4; font-weight: bold; }
     table.nilai td.n { text-align: center; font-variant-numeric: tabular-nums; }
     .merah { color: #B91C1C; font-weight: bold; }
     .miring { font-style: italic; font-size: 8pt; }
     table.daftar { width: 100%; border-collapse: collapse; }
-    table.daftar td { padding: 2mm 1.5mm; border-bottom: 1px dashed #8A9691; vertical-align: top; }
+    table.daftar td { padding: 2mm 1.5mm; border-bottom: 1px dashed #5A6863; vertical-align: top; }
     table.daftar td.no { width: 9mm; }
     table.daftar td.l { width: 62mm; }
     table.daftar td.t { width: 4mm; }
     table.kotak { border-collapse: collapse; font-size: 8.5pt; }
     table.kotak th, table.kotak td { border: 1px solid #161A19; padding: 1mm 1.6mm; }
-    table.kotak th { background: #E4ECE8; text-align: left; }
+    table.kotak th { background: #E3F1EC; text-align: left; }
     table.dua { width: 100%; border-collapse: collapse; margin-top: 2.5mm; }
     table.dua > tbody > tr > td { width: 50%; vertical-align: top; padding: 0 1mm; }
     .catatan { border: 1px solid #161A19; margin-top: 2.5mm; }
-    .catatan .h { background: #E4ECE8; font-weight: bold; padding: 1mm 1.6mm; border-bottom: 1px solid #161A19; }
+    .catatan .h { background: #E3F1EC; font-weight: bold; padding: 1mm 1.6mm; border-bottom: 1px solid #161A19; }
     .catatan .isi { padding: 1.6mm; min-height: 12mm; }
     .rumus { border: 1px solid #0B5D4B; margin-top: 2.5mm; }
     .rumus .h { background: #0B5D4B; color: #FFFFFF; font-weight: bold; padding: 1.4mm 2mm; }
-    .rumus .besar { text-align: center; font-size: 11.5pt; font-weight: bold; padding: 2mm 0; border-bottom: 1px dashed #8A9691; margin: 0 2mm; }
-    .rumus .contoh { background: #F4ECD6; margin: 1.5mm 2mm; padding: 1.2mm 2mm; }
+    .rumus .besar { text-align: center; font-size: 11.5pt; font-weight: bold; padding: 2mm 0; border-bottom: 1px dashed #5A6863; margin: 0 2mm; }
+    .rumus .contoh { background: #F3F5F4; margin: 1.5mm 2mm; padding: 1.2mm 2mm; }
     .rumus .ket { padding: 0 2mm 1.6mm; font-size: 7.5pt; color: #5A6863; }
     table.ttd-rp { width: 100%; margin-top: 4mm; }
     table.ttd-rp td { width: 50%; text-align: center; vertical-align: top; }

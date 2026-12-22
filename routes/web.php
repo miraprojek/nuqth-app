@@ -84,6 +84,7 @@ Route::middleware(AksesPortal::class)->prefix('portal')->group(function (): void
     Route::get('/hafalan', [HalamanPortal::class, 'hafalan'])->name('portal.hafalan');
     Route::get('/nilai', [HalamanPortal::class, 'nilai'])->name('portal.nilai');
     Route::get('/rapor/{rapor}', [HalamanPortal::class, 'rapor'])->whereNumber('rapor')->name('portal.rapor');
+    Route::get('/dokumen/{jenis}/{id}', [HalamanPortal::class, 'dokumen'])->whereIn('jenis', ['rapor', 'asts', 'khs', 'profil'])->whereNumber('id')->middleware('throttle:20,1')->name('portal.dokumen');
     Route::get('/tagihan', [HalamanPortal::class, 'tagihan'])->name('portal.tagihan');
     Route::post('/transfer', [AksiPortal::class, 'transfer'])->middleware('throttle:6,10')->name('portal.transfer');
     Route::get('/pesan', [HalamanPortal::class, 'pesan'])->name('portal.pesan');

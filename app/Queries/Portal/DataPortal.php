@@ -90,9 +90,11 @@ final class DataPortal
 
         return [
             'mapel' => $mapel,
-            'rapor' => DB::table('rapor as r')->join('tahun_ajaran as ta', 'ta.id', '=', 'r.tahun_ajaran_id')
-                ->whereNull('r.deleted_at')->where('r.santri_id', $santri->id)->where('r.status', 'terbit')
-                ->orderByDesc('r.diterbitkan_pada')->get(['r.id', 'r.nomor', 'r.semester', 'r.diterbitkan_pada', 'ta.nama as tahun_ajaran']),
+            // Rapor terbit + ASTS yang sudah diterbitkan (Tahap 12D-1); tipe rombel menentukan dokumen ber-QR yang tersedia.
+            'rapor' => DB::table('rapor as r')->join('tahun_ajaran as ta', 'ta.id', '=', 'r.tahun_ajaran_id')->join('kelas as k', 'k.id', '=', 'r.kelas_id')
+                ->whereNull('r.deleted_at')->where('r.santri_id', $santri->id)->where(fn ($q) => $q->where('r.status', 'terbit')->orWhereNotNull('r.asts_diterbitkan_pada'))
+                ->orderByDesc('ta.nama')->orderByDesc('r.semester')
+                ->get(['r.id', 'r.nomor', 'r.semester', 'r.status', 'r.diterbitkan_pada', 'r.asts_diterbitkan_pada', 'ta.nama as tahun_ajaran', 'k.tipe_rombel']),
         ];
     }
 

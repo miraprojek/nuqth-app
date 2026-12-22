@@ -6,6 +6,7 @@ use App\Filament\Pages\AbsenKelas;
 use App\Filament\Pages\AbsenSaya;
 use App\Filament\Pages\Agent\AntreanPersetujuanAgent;
 use App\Filament\Pages\Agent\PemakaianAi;
+use App\Filament\Pages\AnalitikHasilBelajar;
 use App\Filament\Pages\CapaianKurikulum;
 use App\Filament\Pages\InputNilai;
 use App\Filament\Pages\IsiJurnal;
@@ -127,6 +128,7 @@ final class Panduan
         UjianEventResource::class => ['judul' => 'Event ujian & kartu peserta', 'view' => 'panduan.event-ujian'],
         UjianJenisResource::class => ['judul' => 'Event ujian & kartu peserta', 'view' => 'panduan.event-ujian'],
         RaporKelas::class => ['judul' => 'Rapor & legger', 'view' => 'panduan.rapor-kelas'],
+        AnalitikHasilBelajar::class => ['judul' => 'Analitik hasil belajar & profil', 'view' => 'panduan.analitik-hasil-belajar'],
         GaleriPondokResource::class => ['judul' => 'Galeri Pondok (foto publik)', 'view' => 'panduan.galeri-pondok'],
         SpmbPendaftarResource::class => ['judul' => 'SPMB online', 'view' => 'panduan.spmb'],
         SpmbGelombangResource::class => ['judul' => 'SPMB online', 'view' => 'panduan.spmb'],

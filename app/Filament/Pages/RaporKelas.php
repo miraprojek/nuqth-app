@@ -8,20 +8,25 @@ use App\Actions\Akademik\Rapor\FinalkanRapor;
 use App\Actions\Akademik\Rapor\SimpanCatatanRapor;
 use App\Actions\Akademik\Rapor\TerbitkanRapor;
 use App\Actions\Rapor\AturPengaturanKhs;
+use App\Actions\Rapor\TerbitkanAsts;
 use App\Enums\BahasaPengantar;
+use App\Enums\Jenjang;
 use App\Enums\PredikatSikap;
 use App\Enums\Semester;
 use App\Enums\StatusCetak;
 use App\Enums\StatusRapor;
 use App\Enums\TemplateRapor;
+use App\Enums\TipeRombel;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
 use App\Models\Kelas;
 use App\Models\KomponenNilai;
+use App\Models\MapelKelas;
 use App\Models\PengaturanRapor;
 use App\Models\Rapor;
 use App\Models\RaporCetak;
 use App\Queries\Akademik\DataRapor;
+use App\Queries\Rapor\DataRaporPondok;
 use App\Support\Akademik\AksesNilai;
 use App\Support\Akademik\HitungKhs;
 use BackedEnum;
@@ -97,7 +102,7 @@ class RaporKelas extends Page
             return null;
         }
 
-        $kelas = Kelas::query()->with('tahunAjaran')->find($this->kelasId);
+        $kelas = Kelas::query()->with(['tahunAjaran', 'unit'])->find($this->kelasId);
 
         return $kelas !== null && AksesNilai::bolehKelas(Aksi::actor(), $kelas) ? $kelas : null;
     }
@@ -148,9 +153,39 @@ class RaporKelas extends Page
                     ->url(fn (): string => route('filament.admin.akademik.rapor', ['kelas' => $this->kelasId, 'semester' => $this->semester]), shouldOpenInNewTab: true),
             ])->label('Unduh')->icon(Heroicon::OutlinedArrowDownTray)->button()->color('gray')
                 ->visible(fn (): bool => $this->kelas() !== null && $boleh('rapor.cetak')),
+            $this->dokumenAction(),
             $this->pengaturanAction(),
             $this->khsAction(),
         ];
+    }
+
+    private function pondok(): bool
+    {
+        return $this->kelas()?->tipe_rombel === TipeRombel::PondokTmi;
+    }
+
+    /** Dokumen Tahap 12D-1 ber-QR: Buku Rapor Pondok (ID/AR/EN) / Rapor Kurikulum Merdeka, ASTS & KHS, analitik. */
+    private function dokumenAction(): ActionGroup
+    {
+        $url = fn (?string $bagian = null): string => route('filament.admin.akademik.rapor-dokumen', array_filter(['kelas' => $this->kelasId, 'semester' => $this->semester, 'bagian' => $bagian]));
+        $boleh = fn (string $izin): bool => auth()->user()?->can($izin) ?? false;
+
+        return ActionGroup::make([
+            Action::make('bukuRapor')->label(fn (): string => $this->pondok() ? 'Buku Rapor Pondok (ID·AR·EN)' : 'Rapor Kurikulum Merdeka')->icon(Heroicon::OutlinedBookOpen)
+                ->url(fn (): string => $url(), shouldOpenInNewTab: true),
+            Action::make('asts')->label('Laporan ASTS')->icon(Heroicon::OutlinedDocumentChartBar)->visible(fn (): bool => $this->pondok())
+                ->url(fn (): string => $url('asts'), shouldOpenInNewTab: true),
+            Action::make('khsPdf')->label('KHS berbobot')->icon(Heroicon::OutlinedCalculator)->visible(fn (): bool => $this->pondok())
+                ->url(fn (): string => $url('khs'), shouldOpenInNewTab: true),
+            Action::make('terbitkanAsts')->label('Terbitkan ASTS ke portal')->icon(Heroicon::OutlinedPaperAirplane)
+                ->visible(fn (): bool => $this->pondok() && $boleh('rapor.asts_terbitkan'))
+                ->requiresConfirmation()->modalDescription('Laporan ASTS rombel ini bisa diunduh wali & santri di portal. Rapor yang sudah terbit tidak diubah.')
+                ->action(fn () => Aksi::jalankanAtauBeritahu(app(TerbitkanAsts::class), $this->dasar())),
+            Action::make('analitik')->label('Analitik & profil rombel')->icon(Heroicon::OutlinedPresentationChartLine)->visible(fn (): bool => $boleh('analitik.view'))
+                ->url(fn (): string => AnalitikHasilBelajar::getUrl(['jalur' => $this->kelas()?->tipe_rombel->value, 'kelas' => $this->kelasId, 'smt' => $this->semester])),
+        ])->label('Dokumen ber-QR')->icon(Heroicon::OutlinedQrCode)->button()->color('gray')
+            ->extraAttributes(['data-nq-tur' => 'rapor-dokumen'])
+            ->visible(fn (): bool => $this->kelas() !== null && $boleh('rapor.cetak'));
     }
 
     private function pengaturanAction(): Action
@@ -248,12 +283,31 @@ class RaporKelas extends Page
             ->fillForm(function (array $arguments): array {
                 $r = Rapor::query()->where('kelas_id', $this->kelasId)->where('semester', $this->semester)->where('santri_id', (int) ($arguments['santri'] ?? 0))->first();
 
-                return ['predikat_sikap' => $r?->predikat_sikap?->value, 'sikap' => $r?->sikap, 'catatan_wali_kelas' => $r?->catatan_wali_kelas];
+                return ['predikat_sikap' => $r?->predikat_sikap?->value, 'sikap' => $r?->sikap, 'catatan_wali_kelas' => $r?->catatan_wali_kelas,
+                    'kepribadian' => $r->kepribadian ?? [], 'catatan_bahasa' => $r->catatan_bahasa ?? [], 'capaian' => $r->capaian ?? [],
+                    'kokurikuler' => $r->kokurikuler ?? [], 'pkl' => $r->pkl ?? []];
             })
             ->schema([
                 Select::make('predikat_sikap')->label('Predikat sikap')->options(PredikatSikap::class),
                 Textarea::make('sikap')->label('Deskripsi sikap')->rows(2)->maxLength(500),
                 Textarea::make('catatan_wali_kelas')->label('Catatan wali kelas')->rows(4)->maxLength(1000),
+                // Buku Rapor Pondok TMI: kepribadian A–E & catatan Arab/Inggris.
+                Grid::make(4)->visible(fn (): bool => $this->pondok())->schema(array_map(fn (string $k, array $l): Select => Select::make("kepribadian.{$k}")->label($l['id'])
+                    ->options(array_combine(['A', 'B', 'C', 'D', 'E'], ['A', 'B', 'C', 'D', 'E'])), array_keys(DataRaporPondok::KEPRIBADIAN), DataRaporPondok::KEPRIBADIAN)),
+                Textarea::make('catatan_bahasa.ar')->label('Catatan (Arab)')->rows(3)->maxLength(1000)->visible(fn (): bool => $this->pondok())
+                    ->extraInputAttributes(['dir' => 'rtl', 'lang' => 'ar', 'class' => 'nq-arab-besar']),
+                Textarea::make('catatan_bahasa.en')->label('Catatan (Inggris)')->rows(3)->maxLength(1000)->visible(fn (): bool => $this->pondok()),
+                // Rapor Kurikulum Merdeka: capaian kompetensi per mapel, kokurikuler & PKL (SMK).
+                Grid::make(1)->visible(fn (): bool => ! $this->pondok())->schema(fn (): array => MapelKelas::query()->where('kelas_id', $this->kelasId)->with('mapel')->get()
+                    ->map(fn (MapelKelas $mk): Textarea => Textarea::make('capaian.'.$mk->mapel_id)->label('Capaian — '.$mk->mapel->nama)->rows(2)->maxLength(600)
+                        ->placeholder('Kosong = dari deskripsi nilai / kalimat otomatis'))->all()),
+                Repeater::make('kokurikuler')->label('Kokurikuler')->visible(fn (): bool => ! $this->pondok())->maxItems(10)->defaultItems(0)
+                    ->schema([TextInput::make('judul')->label('Judul')->required()->maxLength(150), TextInput::make('tema')->label('Tema')->maxLength(100),
+                        Textarea::make('deskripsi')->label('Deskripsi')->rows(2)->maxLength(600)])->columns(2),
+                Repeater::make('pkl')->label('Praktik Kerja Lapangan')->maxItems(10)->defaultItems(0)
+                    ->visible(fn (): bool => ! $this->pondok() && $this->kelas()?->unit?->jenjang === Jenjang::Smk)
+                    ->schema([TextInput::make('mitra')->label('Mitra DU/DI')->required()->maxLength(150), TextInput::make('lokasi')->label('Lokasi')->maxLength(200),
+                        TextInput::make('bulan')->label('Lamanya (bulan)')->numeric()->integer()->minValue(0)->maxValue(24), Textarea::make('keterangan')->label('Keterangan')->rows(2)->maxLength(600)])->columns(2),
             ])
             ->action(function (array $data, array $arguments): void {
                 Aksi::jalankanAtauBeritahu(app(SimpanCatatanRapor::class), [
@@ -262,6 +316,7 @@ class RaporKelas extends Page
                     'predikat_sikap' => $data['predikat_sikap'] instanceof BackedEnum ? $data['predikat_sikap']->value : ($data['predikat_sikap'] ?: null),
                     'sikap' => $data['sikap'] ?: null,
                     'catatan_wali_kelas' => $data['catatan_wali_kelas'] ?: null,
+                    ...array_intersect_key($data, array_flip($this->pondok() ? ['kepribadian', 'catatan_bahasa'] : ['capaian', 'kokurikuler', 'pkl'])),
                 ]);
             });
     }
