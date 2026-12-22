@@ -561,3 +561,23 @@ Indeks semester per jalur (`IndeksSemester`): Formal SMP/MTs kelas 7–9 dan SMA
 
 ### D-171 · Unduhan dokumen ber-QR di Portal
 `GET /portal/dokumen/{jenis}/{id}` (`rapor`, `asts`, `khs`, `profil`; throttle 20/menit, `private, no-store`). Rapor diambil tanpa global scope unit (akun portal bukan staf unit) lalu kepemilikan dicek terhadap `KonteksPortal`: milik santri lain **403**, periode belum terbit **404** (ASTS cukup `asts_diterbitkan_pada` dari `TerbitkanAsts`), KHS/ASTS hanya rombel pondok. Dokumen dibuat lewat Action yang sama dengan admin atas nama sistem — izin cetak staf tidak diberikan ke akun portal — sehingga kode verifikasi dan audit tetap tercatat.
+
+## Perbaikan cetak 12D-1 (2026-12-22, audit visual 6 PDF sampel)
+
+### D-172 · Kerangka cetak: satu QR per dokumen, kop bersama, format angka
+Palet cetak D-115 ditambah tiga warna tabel: kepala `#EBF3F0`, zebra `#F8FAF9`, garis `#CBD5D1`. QR verifikasi hanya ada di kaki halaman yang diverifikasi (PAS ID/AR/EN, ASTS, KHS, Hasil Belajar, Analitik, Profil); sampul dan halaman identitas tanpa QR. `<x-pdf.ttd>` membungkus tanda tangan + strip QR dalam satu blok yang tidak terpotong. Alamat situs hanya dicetak bila bukan localhost. Kop berasal dari `KopLembaga` (alamat dilengkapi dari `units.identitas`); tanpa logo dipakai monogram PNG `MonogramPdf`. Angka cetak selalu lewat `AngkaId` (koma, desimal tetap, juga pada rapor berbahasa Inggris); nomor pegawai lewat `NomorPegawai` agar awalan NIY/NIP tidak ganda. Payload verifikasi tetap memakai angka mentah sehingga perubahan format tidak menggugurkan kode. Sampai 20 mapel = satu halaman per bagian; 21–29 mapel dibagi dua oleh `DataRaporPondok::halaman()` sehingga tidak ada halaman yang hanya berisi tanda tangan/QR.
+
+### D-173 · Pas foto santri di PDF
+`FotoSantriPdf::dataUri(Santri)` membaca `santri.foto` dari disk privat `local`, menolak path absolut, `..`, dan URL, memutar menurut orientasi EXIF (dibaca langsung dari segmen APP1 karena ekstensi `exif` tidak selalu ada), memotong tengah 3:4 menjadi JPEG 300×400 dengan GD. Kosong, hilang, atau rusak → `null` dan templat menampilkan bingkai `Pas foto 3×4`. Dipakai ulang untuk transkrip & ijazah di 12D-2.
+
+### D-174 · Bidang mapel pondok
+`BidangPondok` mengelompokkan mapel menurut bidang studi, dengan cadangan dari nama mapel bila bidang belum diisi, supaya judul grup rapor/KHS dan sumbu radar memakai pembagian yang sama.
+
+### D-175 · Capaian kompetensi dari silabus
+Urutan sumber: isian wali kelas → deskripsi nilai → materi silabus (`PetaSilabus`; materi pertama sebagai yang dikuasai, terakhir sebagai yang perlu dikuatkan) → kalimat umum menurut mutu nilai. Ambang mutu memakai nilai yang dibulatkan seperti yang tercetak. Pilihan materi hanya pendekatan karena nilai belum dicatat per materi; wali kelas tetap bisa menimpanya.
+
+### D-176 · Populasi analitik
+Yang dianalisis hanya santri yang sudah punya nilai pada semester itu. KPI, histogram, EWS, dan tabel mapel memakai populasi yang sama; sisanya ditulis sebagai catatan "belum punya nilai" (sebelumnya mereka dihitung Hijau). Ketuntasan = nilai mapel ≥ KKM dibagi nilai mapel yang ada. "Seluruh rombel formal" tetap satu unit dan judulnya menyebut nama unit. Daftar EWS di PDF dibatasi 22 santri terberat; daftar lengkap ada di halaman web.
+
+### D-177 · Pelengkap data demo
+`Demo12d1Seeder::lengkapi()` idempoten dan hanya mengisi kolom kosong, sehingga aman dijalankan pada basis data demo yang sudah ada (`php artisan db:seed --class=Demo12d1Seeder`). Alamat demo lama diganti hanya bila isinya masih persis data bawaan seeder. Riwayat semester ditambahkan untuk 8A (Sem 1–2) dan 9A (Sem 1–4); rombel tingkat pertama tetap satu titik tren karena memang belum punya semester sebelumnya.

@@ -23,3 +23,9 @@ metrik dompdf di `storage/fonts/` agar dibuat ulang.
 
 - Latin: DejaVu Sans (bawaan dompdf).
 - Kode verifikasi & nomor: JetBrains Mono (`resources/fonts/JetBrainsMono-*.ttf`, OFL).
+
+## Pas foto santri (D-173)
+
+`App\Support\Dokumen\FotoSantriPdf::dataUri($santri)` menghasilkan data URI JPEG 300×400 (3:4) dari `santri.foto` di disk `local`,
+atau `null` bila foto kosong/hilang/rusak. Pasang dengan `<x-pdf.pas-foto :src="$foto" />`: ukuran cetak 27×36 mm, dan bingkai
+`Pas foto 3×4` tampil bila `null`. Hanya butuh ekstensi GD (JPG/PNG/WebP).
