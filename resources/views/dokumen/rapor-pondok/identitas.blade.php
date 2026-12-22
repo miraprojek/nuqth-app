@@ -1,10 +1,11 @@
 {{-- Identitas Santri (بيانات الطالب) + pas foto 3×4 + tanda tangan Mudir. --}}
 @php
     use App\Support\Dokumen\ArabPdf;
+    use App\Support\Dokumen\NomorPegawai;
     $S = $b['santri'];
     $baris = [
         ['Nama Lengkap', $S['nama']],
-        ['Nama (Arab)', $S['nama_arab'], true],
+        ['Nama (Arab)', $S['nama_arab'] ? ArabPdf::tampil($S['nama_arab']) : null],
         ['NIS', $S['nis']],
         ['NISN', $S['nisn']],
         ['Tempat, Tanggal Lahir', trim(($S['tempat_lahir'] ?? '').', '.($S['tanggal_lahir'] ?? ''), ', ')],
@@ -18,22 +19,9 @@
 @endphp
 @include('dokumen.rapor-pondok._kop')
 <div class="judul">IDENTITAS SANTRI</div>
-<div class="ar tengah" lang="ar" dir="rtl">{{ ArabPdf::tampil('بيانات الطالب') }}</div>
-<table class="daftar">
-    @foreach ($baris as $i => $r)
-        <tr>
-            <td class="no">{{ $i + 1 }}.</td><td class="l">{{ $r[0] }}</td><td class="t">:</td>
-            <td @if (($r[2] ?? false) && $r[1]) class="ar-kecil" lang="ar" dir="rtl" style="text-align: left" @endif>{{ ($r[2] ?? false) && $r[1] ? ArabPdf::tampil($r[1]) : ($r[1] ?: '-') }}</td>
-        </tr>
-    @endforeach
-</table>
-<table class="ttd-rp">
-    <tr>
-        <td><table style="margin: 0 auto"><tr><td class="foto">@if ($S['foto'])<img src="{{ $S['foto'] }}" alt="">@else Pas foto<br>3 × 4 @endif</td></tr></table></td>
-        <td>{{ $b['tanggal']['id'] }}<br>{{ $b['lembaga']['jabatan'] }},<div class="ruang"></div>
-            <span class="tebal-garis">{{ $b['mudir']['nama'] ?? '...................................' }}</span><br>
-            @if ($b['mudir']['niy']) NIY. {{ $b['mudir']['niy'] }} @endif
-        </td>
-    </tr>
-</table>
-<div class="qr-bawah"><x-pdf.qr-verifikasi :kode="$b['qr']['rapor']['kode']" :url="$b['qr']['rapor']['url']" /></div>
+<div class="judul-arab" lang="ar" dir="rtl">{{ ArabPdf::tampil('بيانات الطالب') }}</div>
+@include('dokumen.rapor-pondok._daftar')
+<div style="height: 6mm"></div>
+<x-pdf.ttd :kolom="[['atas' => $b['tanggal']['id'], 'jabatan' => $b['lembaga']['jabatan'], 'nama' => $b['mudir']['nama'], 'nomor' => NomorPegawai::label($b['mudir']['niy'])]]">
+    <x-pdf.pas-foto :src="$S['foto']" :arab="true" />
+</x-pdf.ttd>

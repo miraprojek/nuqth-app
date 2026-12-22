@@ -1,10 +1,3 @@
 {{-- Kop sekolah rapor formal. --}}
 @php $sk = $b['sekolah']; @endphp
-<div class="kop-rp">
-    <div class="nama">{{ mb_strtoupper($sk['nama']) }}</div>
-    <div class="ket">
-        {{ collect([$sk['alamat'], $sk['desa'], $sk['kecamatan'], $sk['kabupaten'], $sk['provinsi'], $sk['kode_pos']])->filter()->implode(', ') }}<br>
-        {{ collect([$sk['telepon'] ? 'Telp. '.$sk['telepon'] : null, $sk['email'], $sk['website']])->filter()->implode(' · ') }}
-        @if ($sk['npsn']) <br>NPSN {{ $sk['npsn'] }} @endif
-    </div>
-</div>
+<x-pdf.kop :logo="$pondok['logo'] ?? null" :atas="$sk['yayasan']" :nama="mb_strtoupper($sk['nama'])" :npsn="$sk['npsn']" :alamat="$sk['alamat_lengkap']" :kontak="$sk['kontak']" />

@@ -15,10 +15,14 @@ use App\Models\Santri;
 use App\Models\TahunAjaran;
 use App\Models\Unit;
 use App\Queries\Akademik\DataRapor;
+use App\Support\Akademik\BidangPondok;
 use App\Support\Bahasa\SkalaPredikat;
 use App\Support\Bahasa\Terbilang;
 use App\Support\Dokumen\ArabPdf;
-use App\Support\Dokumen\DokumenSantri;
+use App\Support\Dokumen\FotoSantriPdf;
+use App\Support\Dokumen\KopLembaga;
+use App\Support\Format\AngkaId;
+use App\Support\Telepon;
 use App\Support\Waktu\Hijriah;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +49,6 @@ final class DataRaporPondok
 
     public function __construct(
         private readonly DataRapor $data,
-        private readonly DokumenSantri $dokumen,
     ) {}
 
     /**
@@ -95,7 +98,7 @@ final class DataRaporPondok
                 'semester' => $semester->value,
                 'lembaga' => $lembaga,
                 'grup' => self::grup($mapel),
-                'jumlah' => $d['jumlah'] ?? null,
+                'jumlah' => ($d['rata'] ?? null) === null ? null : ($d['jumlah'] ?? null), // tanpa nilai: strip, bukan 0,00
                 'rata' => $d['rata'] ?? null,
                 'predikat_rata' => SkalaPredikat::untuk($d['rata'] ?? null, $pengaturan->predikat),
                 'peringkat' => $pengaturan->tampilkan_peringkat ? ($d['peringkat'] ?? null) : null,
@@ -130,14 +133,10 @@ final class DataRaporPondok
         return $hasil;
     }
 
-    /** Angka tampilan: bulat tanpa desimal, selain itu sampai 2 desimal (71.9, 79.72). */
+    /** Angka tampilan rapor & KHS: selalu 2 desimal berkoma (71,90; 79,72). */
     public static function teks(?float $n): string
     {
-        if ($n === null) {
-            return '–';
-        }
-
-        return rtrim(rtrim(number_format($n, 2, '.', ''), '0'), '.');
+        return AngkaId::nilai($n);
     }
 
     /** Terbilang kalimat ("Tujuh puluh satu koma sembilan"). */
@@ -147,10 +146,7 @@ final class DataRaporPondok
             return '';
         }
 
-        $teks = self::teks($n);
-        $desimal = str_contains($teks, '.') ? strlen((string) substr($teks, strpos($teks, '.') + 1)) : 0;
-
-        return ucfirst(mb_strtolower(Terbilang::dari($n, $desimal)));
+        return ucfirst(mb_strtolower(Terbilang::dari($n, 2)));
     }
 
     /**
@@ -164,8 +160,8 @@ final class DataRaporPondok
 
             return [
                 'nama' => (string) $m['nama'],
-                'nama_arab' => $m['nama_arab'] ?? null,
-                'nama_inggris' => $m['nama_inggris'] ?? null,
+                'nama_arab' => ($m['nama_arab'] ?? null) ?: (BidangPondok::MAPEL[$m['nama']][0] ?? null),
+                'nama_inggris' => ($m['nama_inggris'] ?? null) ?: (BidangPondok::MAPEL[$m['nama']][1] ?? null),
                 'bidang' => $m['bidang'] ?? null,
                 'kkm' => (int) $m['kkm'],
                 'nilai' => $nilai,
@@ -191,35 +187,55 @@ final class DataRaporPondok
     }
 
     /**
-     * Kelompokkan mapel per bidang studi (A. Bahasa Arab, B. Dirasah Islamiyah, …) dengan nomor urut berlanjut.
+     * Kelompokkan mapel per bidang studi (A. Bahasa Arab, B. Dirasah Islamiyah, C. Bahasa Inggris) dengan nomor urut berlanjut.
      *
      * @param  list<array<string, mixed>>  $mapel
      * @return list<array{kode: string, kode_ar: string, id: string|null, ar: string|null, en: string|null, mapel: list<array<string, mixed>>}>
      */
     private static function grup(array $mapel): array
     {
-        $grup = [];
         $no = 0;
 
-        foreach ($mapel as $m) {
-            $kunci = $m['bidang']['nama'] ?? '';
-
-            if (! isset($grup[$kunci])) {
-                $i = count($grup);
-                $grup[$kunci] = [
-                    'kode' => chr(65 + min($i, 25)),
-                    'kode_ar' => self::HURUF_ARAB[min($i, 9)],
-                    'id' => $m['bidang']['nama'] ?? null,
-                    'ar' => $m['bidang']['nama_arab'] ?? null,
-                    'en' => $m['bidang']['nama_inggris'] ?? ($m['bidang']['nama'] ?? null),
-                    'mapel' => [],
-                ];
+        return array_map(function (array $g, int $i) use (&$no): array {
+            foreach ($g['mapel'] as $k => $m) {
+                $g['mapel'][$k]['no'] = ++$no;
             }
 
-            $grup[$kunci]['mapel'][] = [...$m, 'no' => ++$no];
+            return ['kode' => chr(65 + min($i, 25)), 'kode_ar' => self::HURUF_ARAB[min($i, 9)], ...$g];
+        }, $g = BidangPondok::kelompok($mapel), array_keys($g));
+    }
+
+    /**
+     * Pembagian cetak: sampai $batas mapel satu halaman; lebih dari itu dua bagian (60% di halaman pertama, sisanya bersama
+     * rekap & tanda tangan) supaya tidak pernah ada halaman yang hanya berisi tanda tangan/QR.
+     *
+     * @param  list<array<string, mixed>>  $grup
+     * @return list<list<array<string, mixed>>>
+     */
+    public static function halaman(array $grup, int $batas = 20): array
+    {
+        $total = array_sum(array_map(fn (array $g): int => count($g['mapel']), $grup));
+
+        if ($total <= $batas) {
+            return [$grup];
         }
 
-        return array_values($grup);
+        $potong = (int) ceil($total * 0.6);
+        $hasil = [[], []];
+        $n = 0;
+
+        foreach ($grup as $g) {
+            $ambil = max(0, min($potong - $n, count($g['mapel'])));
+            $n += count($g['mapel']);
+
+            foreach ([array_slice($g['mapel'], 0, $ambil), array_slice($g['mapel'], $ambil)] as $h => $mapel) {
+                if ($mapel !== []) {
+                    $hasil[$h][] = [...$g, 'mapel' => $mapel];
+                }
+            }
+        }
+
+        return $hasil;
     }
 
     /**
@@ -316,11 +332,11 @@ final class DataRaporPondok
             'tanggal_lahir_en' => $s?->tanggal_lahir?->locale('en')->translatedFormat('F j, Y'),
             'jk' => $jk,
             'tahun_masuk' => $s?->tanggal_masuk?->year,
-            'alamat' => $s?->alamat,
+            'alamat' => $s === null ? null : (KopLembaga::alamat($s->alamat, $s->only(['desa', 'kecamatan', 'kabupaten', 'provinsi', 'kode_pos'])) ?: null),
             'ayah' => $ortu(HubunganWali::Ayah),
             'ibu' => $ortu(HubunganWali::Ibu),
             'kelas' => $kelas->nama,
-            'foto' => $this->dokumen->fotoSantri($s?->foto),
+            'foto' => $s === null ? null : FotoSantriPdf::dataUri($s),
         ];
     }
 
@@ -328,7 +344,7 @@ final class DataRaporPondok
     private function lembaga(?Unit $unit, PengaturanRapor $pengaturan): array
     {
         $identitas = $unit->identitas ?? [];
-        $kepala = $unit?->kepala === null ? null : Pegawai::query()->withoutGlobalScopes()->where('user_id', $unit->kepala->id)->first();
+        $kop = $unit === null ? null : KopLembaga::untuk($unit);
 
         return [
             'nama' => (string) pengaturan('pondok.nama', 'Pondok Pesantren'),
@@ -336,12 +352,14 @@ final class DataRaporPondok
             'nama_inggris' => $pengaturan->nama_inggris_lembaga,
             'unit' => $unit?->nama,
             'npsn' => $unit?->npsn,
-            'alamat' => $unit?->alamat ?: (string) pengaturan('pondok.alamat', ''),
+            'alamat' => $kop['alamat'] ?? (string) pengaturan('pondok.alamat', ''),
+            'kontak' => $kop['kontak'] ?? '',
+            'nsm' => $identitas['nss'] ?? null,
             'kota' => $identitas['kabupaten'] ?? (string) pengaturan('pondok.kota_ttd', ''),
-            'telepon' => $identitas['telepon'] ?? (string) pengaturan('pondok.telepon', ''),
+            'telepon' => Telepon::tampil($identitas['telepon'] ?? (string) pengaturan('pondok.telepon', '')),
             'email' => $identitas['email'] ?? (string) pengaturan('pondok.email', ''),
             'website' => $identitas['website'] ?? null,
-            'mudir' => ['nama' => $unit?->kepala?->name, 'niy' => $kepala?->niy],
+            'mudir' => ['nama' => $unit?->kepala?->name, 'niy' => $kop['nomor'] ?? null],
             'jabatan' => $pengaturan->jabatan_kepala ?: 'Mudir',
         ];
     }

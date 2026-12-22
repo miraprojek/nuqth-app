@@ -2,95 +2,84 @@
 @php
     use App\Queries\Rapor\DataRaporPondok as D;
     use App\Support\Akademik\HitungKhs;
+    use App\Support\Format\AngkaId;
     $K = $b['khs'];
     $bobot = $K['bobot'];
-    $judul = ['ph' => 'Penilaian Harian / Tugas', 'nk' => 'Nilai Kehadiran', 'asts' => 'ASTS (Tengah Semester)', 'asas' => 'ASAS (Akhir Semester)'];
-    $pct = fn (int|float $v): string => D::teks((float) $v).'%';
+    $judul = ['ph' => 'Penilaian Harian & Tugas', 'nk' => 'Nilai Kehadiran', 'asts' => 'Asesmen Sumatif Tengah Semester', 'asas' => 'Asesmen Sumatif Akhir Semester'];
+    // Bobot diatur sebagai bilangan bulat; hanya bobot hasil pembagian ulang (NK tidak dinilai) yang berdesimal.
+    $pct = fn (int|float $v): string => AngkaId::persen((float) $v, floor($v) == $v ? 0 : 2);
     $contoh = $K['contoh'];
+    $bagianGrup = D::halaman($b['grup']);
 @endphp
 @include('dokumen.rapor-pondok._kop')
-<div class="judul" style="font-size: 14pt">KARTU HASIL STUDI (KHS)</div>
-<div class="subjudul">Semester {{ $b['semester'] }} ({{ $b['semester'] === 1 ? 'Ganjil' : 'Genap' }}), Tahun Pelajaran {{ $b['tahun_ajaran'] }}</div>
-@include('dokumen.rapor-pondok._kepala-id', ['ketSemester' => $b['semester'].' ('.($b['semester'] === 1 ? 'Ganjil' : 'Genap').') — '.$b['tahun_ajaran']])
-<table class="nilai khs">
-    <thead>
-    <tr>
-        <th rowspan="2" style="width: 6mm">No</th><th rowspan="2">Mata Pelajaran</th><th rowspan="2" style="width: 8mm">KKM</th>
-        @foreach (HitungKhs::KOLOM as $k)
-            <th colspan="2">{{ $judul[$k] }}<br><span style="font-weight: normal">Bobot {{ $pct($bobot[$k]) }}</span></th>
+<div class="judul">KARTU HASIL STUDI (KHS)</div>
+<div class="subjudul">Rincian Penilaian Akhir Semester</div>
+@include('dokumen.rapor-pondok._kepala-id')
+@foreach ($bagianGrup as $h => $grup)
+    @if ($h > 0) <div style="page-break-before: always"></div><div class="kecil">Lanjutan nilai: {{ $b['santri']['nama'] }} · {{ $b['kelas']['nama'] }}</div> @endif
+    <table class="nilai khs">
+        <thead>
+        <tr>
+            <th rowspan="2" style="width: 5mm">No</th><th rowspan="2">Mata Pelajaran</th><th rowspan="2" style="width: 6.5mm">KKM</th>
+            @foreach (HitungKhs::KOLOM as $k)
+                <th colspan="2">{{ HitungKhs::SINGKAT[$k] }}</th>
+            @endforeach
+            <th rowspan="2" style="width: 10mm">Nilai Akhir</th><th rowspan="2" class="nw" style="width: 12.5mm">Predikat</th><th rowspan="2" style="width: 9.5mm">Ket.</th>
+        </tr>
+        <tr>
+            @foreach (HitungKhs::KOLOM as $k)
+                <th style="width: 8.4mm">Nilai</th><th class="nw" style="width: 9.4mm">× {{ $pct($bobot[$k]) }}</th>
+            @endforeach
+        </tr>
+        </thead>
+        <tbody>
+        @foreach ($grup as $g)
+            @if ($g['id'])
+                <tr class="grup"><td colspan="14">{{ $g['kode'] }}. {{ mb_strtoupper($g['id']) }}</td></tr>
+            @endif
+            @foreach ($g['mapel'] as $m)
+                @php($n = $m['khs'])
+                <tr @if ($m['no'] % 2 === 0) class="zebra" @endif>
+                    <td class="n">{{ $m['no'] }}</td><td>{{ $m['nama'] }}</td><td class="n">{{ $m['kkm'] }}</td>
+                    @foreach (HitungKhs::KOLOM as $k)
+                        <td class="n">{{ D::teks($n['mentah'][$k] ?? null) }}</td>
+                        <td class="n" style="color: #5A6863">{{ $n === null || ($k === 'nk' && ! $n['nk_dinilai']) ? '–' : D::teks($n['sumbangan'][$k]) }}</td>
+                    @endforeach
+                    <td class="n @if ($m['merah']) merah @endif"><b>{{ $m['teks'] }}</b></td>
+                    <td class="n">{{ $m['predikat']['huruf'] ?? '–' }}</td>
+                    <td class="n" style="font-size: 7.2pt">{{ $m['tuntas'] === null ? '–' : ($m['tuntas'] ? 'Tuntas' : 'Belum') }}</td>
+                </tr>
+            @endforeach
         @endforeach
-        <th rowspan="2" style="width: 11mm">Nilai Akhir</th><th rowspan="2" style="width: 10mm">Pre-dikat</th><th rowspan="2" style="width: 15mm">Ket.</th>
-    </tr>
-    <tr>
-        @foreach (HitungKhs::KOLOM as $k)
-            <th style="width: 8mm">Nilai</th><th style="width: 9mm">× {{ $pct($bobot[$k]) }}</th>
-        @endforeach
-    </tr>
-    </thead>
-    <tbody>
-    @foreach ($b['grup'] as $g)
-        @if ($g['id'])
-            <tr class="grup"><td colspan="14">{{ $g['kode'] }}. {{ mb_strtoupper($g['id']) }}</td></tr>
-        @endif
-        @foreach ($g['mapel'] as $m)
-            @php($h = $m['khs'])
-            <tr>
-                <td class="n">{{ $m['no'] }}</td><td>{{ $m['nama'] }}</td><td class="n">{{ $m['kkm'] }}</td>
-                @foreach (HitungKhs::KOLOM as $k)
-                    <td class="n">{{ $h === null ? '–' : D::teks($h['mentah'][$k]) }}</td>
-                    <td class="n kecil">{{ $h === null ? '–' : D::teks($h['sumbangan'][$k]) }}</td>
-                @endforeach
-                <td class="n" style="font-weight: bold; background: #F3F5F4"><span class="@if ($m['merah']) merah @endif">{{ $m['teks'] }}</span></td>
-                <td class="n">{{ $m['predikat']['huruf'] ?? '–' }}</td>
-                <td class="n kecil">{{ $m['tuntas'] === null ? '–' : ($m['tuntas'] ? 'Tuntas' : 'Belum tuntas') }}</td>
+        @if ($loop->last)
+            <tr class="rekap">
+                <td colspan="11">Rata-rata nilai akhir ({{ $K['dinilai'] }} dari {{ $K['jumlah_mapel'] }} mapel dinilai, {{ $b['tuntas'] }} tuntas)</td>
+                <td class="n">{{ D::teks($b['rata']) }}</td><td class="n">{{ $b['predikat_rata']['huruf'] ?? '–' }}</td><td></td>
             </tr>
-        @endforeach
-    @endforeach
-    <tr class="rekap">
-        <td colspan="11">Rata-rata nilai akhir ({{ $K['dinilai'] }} dari {{ $K['jumlah_mapel'] }} mapel)</td>
-        <td class="n">{{ D::teks($b['rata']) }}</td><td class="n">{{ $b['predikat_rata']['huruf'] ?? '–' }}</td><td class="n">{{ $b['tuntas'] }} tuntas</td>
-    </tr>
-    </tbody>
-</table>
-<div class="rumus">
-    <div class="h">Cara menghitung nilai akhir</div>
-    <div class="besar">Nilai Akhir = (PH × {{ $pct($bobot['ph']) }}) + (NK × {{ $pct($bobot['nk']) }}) + (ASTS × {{ $pct($bobot['asts']) }}) + (ASAS × {{ $pct($bobot['asas']) }})</div>
-    <table style="margin: 1.5mm 2mm; font-size: 8pt">
-        @foreach (HitungKhs::KOLOM as $k)
-            <tr><td style="width: 12mm"><strong>{{ HitungKhs::SINGKAT[$k] }}</strong></td><td>= {{ $judul[$k] }}, bobot {{ $pct($bobot[$k]) }}</td></tr>
-        @endforeach
-        <tr><td><strong>Total</strong></td><td>= {{ $pct(array_sum($bobot)) }} (sesuai Pengaturan lembaga saat KHS dicetak)</td></tr>
+        @endif
+        </tbody>
     </table>
-    @if ($contoh)
-        @php($c = $contoh['khs'])
-        <div class="contoh"><strong>Contoh, {{ $contoh['nama'] }}:</strong>
-            @foreach (HitungKhs::KOLOM as $i => $k){{ $i ? ' + ' : '' }}({{ D::teks($c['mentah'][$k]) }} × {{ $pct($c['bobot'][$k]) }})@endforeach
-            = @foreach (HitungKhs::KOLOM as $i => $k){{ $i ? ' + ' : '' }}{{ D::teks($c['sumbangan'][$k]) }}@endforeach
-            = {{ D::teks($c['akhir']) }}
-        </div>
-    @endif
-    <div class="ket">Kolom "× bobot%" adalah sumbangan tiap komponen. Nilai akhir = jumlah seluruh sumbangan, dibulatkan 2 angka desimal. Komponen yang belum diisi dihitung 0.
-        Bila belum ada catatan absensi, NK tidak dinilai dan bobotnya dibagi ke komponen lain. Nilai di bawah KKM ditandai merah.</div>
+@endforeach
+<div class="utuh">
+    <div class="rumus">
+        <div class="h">Cara menghitung nilai akhir</div>
+        <div class="besar">Nilai Akhir = @foreach (HitungKhs::KOLOM as $i => $k){{ $i ? ' + ' : '' }}({{ HitungKhs::SINGKAT[$k] }} × {{ $pct($bobot[$k]) }})@endforeach</div>
+        <div class="ket">@foreach (HitungKhs::KOLOM as $i => $k){{ $i ? '; ' : '' }}<b>{{ HitungKhs::SINGKAT[$k] }}</b> = {{ $judul[$k] }}@endforeach.</div>
+        @if ($contoh)
+            @php($c = $contoh['khs'])
+            <div class="contoh"><b>Contoh, {{ $contoh['nama'] }}:</b>
+                @foreach (array_values(array_filter(HitungKhs::KOLOM, fn ($k) => $c['bobot'][$k] > 0)) as $i => $k){{ $i ? ' + ' : '' }}({{ D::teks($c['mentah'][$k] ?? 0.0) }} × {{ $pct($c['bobot'][$k]) }})@endforeach
+                = <b>{{ D::teks($c['akhir']) }}</b>
+            </div>
+        @endif
+        <div class="ket">Kolom "×" adalah sumbangan tiap komponen; nilai akhir adalah jumlahnya, dibulatkan 2 desimal. PH, ASTS, dan ASAS yang belum diisi dihitung 0. Bila belum ada catatan absensi,
+            NK tidak dinilai dan bobotnya dibagi sebanding ke komponen lain. Nilai di bawah KKM dicetak merah dan ditandai "Belum".</div>
+    </div>
+    <table class="kotak" style="margin-top: 2mm">
+        <tr><th>Ketidakhadiran semester ini</th><td class="n">Sakit: {{ $b['kehadiran']['sakit'] }} hari</td><td class="n">Izin: {{ $b['kehadiran']['izin'] }} hari</td><td class="n">Alpa: {{ $b['kehadiran']['alpa'] }} hari</td></tr>
+    </table>
+    <table class="kotak" style="margin-top: 1.5mm; font-size: 7.2pt">
+        <tr><th>Skala predikat</th>@foreach ($b['legenda'] as $l)<td class="n"><b>{{ $l['huruf'] }}</b> {{ $l['id'] }}<br>{{ D::teks($l['min']) }}–{{ D::teks($l['maks']) }}</td>@endforeach</tr>
+    </table>
+    @include('dokumen.rapor-pondok._ttd', ['bahasa' => 'id', 'mudir' => false, 'qr' => $b['qr']['khs']])
 </div>
-<table class="dua">
-    <tr>
-        <td>
-            <table class="kotak" style="width: 100%">
-                <tr><th colspan="2">Ketidakhadiran semester ini</th></tr>
-                <tr><td>Sakit</td><td style="width: 22mm">{{ $b['kehadiran']['sakit'] }} hari</td></tr>
-                <tr><td>Izin</td><td>{{ $b['kehadiran']['izin'] }} hari</td></tr>
-                <tr><td>Tanpa keterangan (Alpa)</td><td>{{ $b['kehadiran']['alpa'] }} hari</td></tr>
-            </table>
-        </td>
-        <td>
-            <table class="kotak" style="width: 100%">
-                <tr><th colspan="3">Skala predikat</th></tr>
-                @foreach ($b['legenda'] as $l)
-                    <tr><td>{{ D::teks($l['min']) }}–{{ D::teks(floor($l['maks'])) }}</td><td class="n">{{ $l['huruf'] }}</td><td>{{ $l['id'] }}</td></tr>
-                @endforeach
-            </table>
-        </td>
-    </tr>
-</table>
-@include('dokumen.rapor-pondok._ttd', ['bahasa' => 'id', 'mudir' => false, 'labelOrtu' => 'Orang Tua / Wali Santri'])
-<div class="qr-bawah"><x-pdf.qr-verifikasi :kode="$b['qr']['khs']['kode']" :url="$b['qr']['khs']['url']" /></div>

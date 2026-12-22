@@ -14,22 +14,17 @@
         ['', 'Nomor Telepon', $P['telepon_wali']], ['17.', 'Pekerjaan Wali', $P['kerja_wali']],
     ];
 @endphp
-<div class="judul" style="margin: 4mm 0 4mm">IDENTITAS PESERTA DIDIK</div>
-<table class="daftar rapat" style="font-size: 8.8pt">
+@include('dokumen.rapor-formal._kop')
+<div class="judul">IDENTITAS PESERTA DIDIK</div>
+<table class="daftar rapat">
     @foreach ($baris as $r)
         <tr>
-            <td class="no">{{ $r[0] }}</td><td class="l" @if ($r[0] === '') style="padding-left: 6mm" @endif>{{ $r[1] }}</td>
+            <td class="no">{{ $r[0] }}</td><td class="l @if ($r[0] === '') anak @endif">{{ $r[1] }}</td>
             <td class="t">{{ $r[2] === false ? '' : ':' }}</td><td>{{ $r[2] === false ? '' : ($r[2] ?: '–') }}</td>
         </tr>
     @endforeach
 </table>
-<table class="ttd-rp">
-    <tr>
-        <td><table style="margin: 0 auto"><tr><td class="foto">@if ($P['foto'])<img src="{{ $P['foto'] }}" alt="">@else Pas foto<br>3 × 4 @endif</td></tr></table></td>
-        <td>{{ $b['tanggal'] }}<br>Kepala Sekolah,<div class="ruang"></div>
-            <span class="tebal-garis">{{ $b['kepala']['nama'] ?? '...................................' }}</span><br>
-            @if ($b['kepala']['nip']) NIP. {{ $b['kepala']['nip'] }} @endif
-        </td>
-    </tr>
-</table>
-<div class="qr-bawah"><x-pdf.qr-verifikasi :kode="$b['qr']['rapor']['kode']" :url="$b['qr']['rapor']['url']" /></div>
+<div style="height: 3mm"></div>
+<x-pdf.ttd :kolom="[['atas' => $b['tanggal'], 'jabatan' => 'Kepala Sekolah', 'nama' => $b['kepala']['nama'], 'nomor' => \App\Support\Dokumen\NomorPegawai::label($b['kepala']['nip'], 'NIP')]]">
+    <x-pdf.pas-foto :src="$P['foto']" />
+</x-pdf.ttd>

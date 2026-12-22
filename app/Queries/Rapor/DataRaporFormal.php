@@ -3,6 +3,7 @@
 namespace App\Queries\Rapor;
 
 use App\Enums\HubunganWali;
+use App\Enums\JalurKurikulum;
 use App\Enums\JenisKelamin;
 use App\Enums\Jenjang;
 use App\Enums\KelompokMapel;
@@ -10,14 +11,20 @@ use App\Enums\Semester;
 use App\Enums\StatusRapor;
 use App\Models\EkskulAnggota;
 use App\Models\Kelas;
+use App\Models\MapelKelas;
 use App\Models\Pegawai;
 use App\Models\PengaturanRapor;
 use App\Models\Rapor;
 use App\Models\Santri;
+use App\Models\SilabusButir;
 use App\Models\Unit;
 use App\Models\Wali;
 use App\Queries\Akademik\DataRapor;
-use App\Support\Dokumen\DokumenSantri;
+use App\Queries\Kurikulum\PetaSilabus;
+use App\Support\Dokumen\FotoSantriPdf;
+use App\Support\Dokumen\KopLembaga;
+use App\Support\Telepon;
+use Illuminate\Support\Str;
 
 /**
  * Data Rapor Umum Kurikulum Merdeka (SMP/SMA/SMK, Tahap 12D-1): identitas sekolah (12 butir) & peserta didik
@@ -46,7 +53,7 @@ final class DataRaporFormal
 
     public function __construct(
         private readonly DataRapor $data,
-        private readonly DokumenSantri $dokumen,
+        private readonly PetaSilabus $silabus,
     ) {}
 
     /**
@@ -69,6 +76,7 @@ final class DataRaporFormal
         $kepala = Pegawai::query()->withoutGlobalScopes()->where('user_id', $unit->kepala_user_id)->first();
         $wali = Pegawai::query()->withoutGlobalScopes()->with('user')->find($kelas->wali_kelas_id);
         $tanggal = trim(($sekolah['kabupaten'] ?: '').', '.($pengaturan->tanggal_rapor ?? now())->translatedFormat('j F Y'), ', ');
+        $materi = $this->materi($kelas, $semester, $ta->nama);
         $hasil = [];
 
         foreach ($rekap['santri'] as $s) {
@@ -98,7 +106,7 @@ final class DataRaporFormal
                 ],
                 'tahun_ajaran' => $ta->nama,
                 'semester' => $semester->value,
-                'grup' => self::grup($d['mapel'] ?? [], (array) ($r->capaian ?? [])),
+                'grup' => self::grup($d['mapel'] ?? [], (array) ($r->capaian ?? []), $materi),
                 'rata' => $d['rata'] ?? null,
                 'kokurikuler' => $r->kokurikuler ?? [],
                 'ekskul' => $ekskul->get($s['santri_id'], collect())->map(fn (EkskulAnggota $a): array => [
@@ -120,13 +128,14 @@ final class DataRaporFormal
 
     /**
      * Mapel dikelompokkan sesuai Kurikulum Merdeka (A. Umum, B. Kejuruan, …), nomor ulang per kelompok.
-     * Capaian = isian wali kelas (rapor.capaian[mapel_id]) → deskripsi nilai → kalimat bawaan dari ketuntasan.
+     * Capaian = isian wali kelas (rapor.capaian[mapel_id]) → deskripsi nilai → kalimat dari materi silabus → kalimat umum.
      *
      * @param  list<array<string, mixed>>  $mapel
      * @param  array<int|string, mixed>  $capaian
+     * @param  array<int, list<string>>  $materi  materi pokok silabus per mapel_id
      * @return list<array{label: string, mapel: list<array<string, mixed>>}>
      */
-    private static function grup(array $mapel, array $capaian): array
+    private static function grup(array $mapel, array $capaian, array $materi): array
     {
         $hasil = [];
         $huruf = 'A';
@@ -147,7 +156,7 @@ final class DataRaporFormal
                     'nilai' => $m['nilai'],
                     'teks' => $m['nilai'] === null ? '–' : (string) (int) round($m['nilai']), // rapor Kurikulum Merdeka: bilangan bulat
                     'merah' => $m['nilai'] !== null && $m['nilai'] < $m['kkm'],
-                    'capaian' => self::capaian($m, $capaian[$m['mapel_id'] ?? 0] ?? null),
+                    'capaian' => self::capaian($m, $capaian[$m['mapel_id'] ?? 0] ?? null, $materi[$m['mapel_id'] ?? 0] ?? []),
                 ], $isi, array_keys($isi)),
             ];
         }
@@ -155,8 +164,33 @@ final class DataRaporFormal
         return $hasil;
     }
 
-    /** @param array<string, mixed> $m */
-    private static function capaian(array $m, mixed $isian): string
+    /**
+     * Materi pokok silabus (Tahap 12B) tiap mapel rombel pada semester ini.
+     *
+     * @return array<int, list<string>>
+     */
+    private function materi(Kelas $kelas, Semester $semester, string $ta): array
+    {
+        $ids = MapelKelas::query()->withoutGlobalScopes()->where('kelas_id', $kelas->id)->pluck('mapel_id')->map(fn (mixed $id): int => (int) $id)->values()->all();
+        $peta = $this->silabus->muat($ta, $ids);
+        $hasil = [];
+
+        foreach ($ids as $id) {
+            $hasil[$id] = $peta->untuk($id, $ta, JalurKurikulum::dariKelas($kelas), $kelas->tingkat, $semester)['butir']
+                ->map(fn (SilabusButir $b): string => Str::limit(trim((string) $b->materi, " .;\n"), 80, '…'))->filter()->unique()->values()->all();
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Belum ada nilai per materi, jadi kalimat silabus hanya konsep awal: materi pertama = yang dikuasai, materi terakhir =
+     * yang perlu dikuatkan. Wali kelas menggantinya lewat isian capaian (D-175).
+     *
+     * @param  array<string, mixed>  $m
+     * @param  list<string>  $materi
+     */
+    private static function capaian(array $m, mixed $isian, array $materi): string
     {
         if (is_string($isian) && trim($isian) !== '') {
             return trim($isian);
@@ -170,19 +204,39 @@ final class DataRaporFormal
             return '–';
         }
 
-        return $m['nilai'] >= $m['kkm']
-            ? "Menunjukkan penguasaan yang baik pada mata pelajaran {$m['nama']}."
-            : "Perlu peningkatan dan bimbingan pada mata pelajaran {$m['nama']}.";
+        $tuntas = $m['nilai'] >= $m['kkm'];
+        // Dibulatkan seperti yang tercetak: 79,5 tampil 80, jadi kalimatnya juga mengikuti 80.
+        $mutu = match (true) {
+            round($m['nilai']) >= 90 => 'sangat baik',
+            round($m['nilai']) >= 80 => 'baik',
+            default => 'cukup baik',
+        };
+
+        if (count($materi) < 2) {
+            return $tuntas
+                ? "Menunjukkan penguasaan yang {$mutu} pada mata pelajaran {$m['nama']}."
+                : "Perlu peningkatan dan bimbingan pada mata pelajaran {$m['nama']}.";
+        }
+
+        // Huruf awal dikecilkan di tengah kalimat, kecuali singkatan (HTML, NKRI).
+        [$kuat, $lemah] = array_map(fn (string $t): string => preg_match('/^\p{Lu}\p{Ll}/u', $t) === 1 ? Str::lcfirst($t) : $t, [$materi[0], $materi[count($materi) - 1]]);
+
+        return $tuntas
+            ? "Menunjukkan penguasaan yang {$mutu} pada materi {$kuat}; perlu penguatan pada materi {$lemah}."
+            : "Perlu peningkatan pada materi {$lemah}; mulai memahami materi {$kuat}.";
     }
 
     /** @return array<string, string|null> 12 butir Identitas Sekolah. */
     private function sekolah(Unit $unit): array
     {
         $i = $unit->identitas ?? [];
+        $kop = KopLembaga::untuk($unit);
 
         return [
-            'nama' => $unit->nama, 'npsn' => $unit->npsn, 'nss' => $i['nss'] ?? null, 'alamat' => $unit->alamat,
-            'kode_pos' => $i['kode_pos'] ?? null, 'telepon' => $i['telepon'] ?? null, 'desa' => $i['desa'] ?? null,
+            'nama' => $unit->nama, 'npsn' => $unit->npsn, 'nss' => $i['nss'] ?? null,
+            'alamat' => $unit->alamat ?: ((string) pengaturan('pondok.alamat', '') ?: null), 'alamat_lengkap' => $kop['alamat'], 'kontak' => $kop['kontak'],
+            'yayasan' => $kop['yayasan'],
+            'kode_pos' => $i['kode_pos'] ?? null, 'telepon' => Telepon::tampil($i['telepon'] ?? null), 'desa' => $i['desa'] ?? null,
             'kecamatan' => $i['kecamatan'] ?? null, 'kabupaten' => $i['kabupaten'] ?? null, 'provinsi' => $i['provinsi'] ?? null,
             'website' => $i['website'] ?? null, 'email' => $i['email'] ?? null,
         ];
@@ -210,22 +264,22 @@ final class DataRaporFormal
             'agama' => $s?->agama,
             'status_keluarga' => $s?->status_keluarga,
             'anak_ke' => $s?->anak_ke,
-            'alamat' => $s?->alamat,
-            'telepon' => $ortu?->phone,
+            'alamat' => $s === null ? null : (KopLembaga::alamat($s->alamat, $s->only(['desa', 'kecamatan', 'kabupaten', 'provinsi', 'kode_pos'])) ?: null),
+            'telepon' => Telepon::tampil($ortu?->phone),
             'sekolah_asal' => $s?->asal_sekolah,
             'diterima_kelas' => null,
             'diterima_tanggal' => $s?->tanggal_masuk?->translatedFormat('j F Y'),
             'ayah' => $ayah?->nama,
             'ibu' => $ibu?->nama,
             'alamat_ortu' => $ortu->alamat ?? null,
-            'telepon_ortu' => $ortu?->phone,
+            'telepon_ortu' => Telepon::tampil($ortu?->phone),
             'kerja_ayah' => $ayah?->pekerjaan,
             'kerja_ibu' => $ibu?->pekerjaan,
             'wali' => $waliPd?->nama,
             'alamat_wali' => $waliPd?->alamat,
-            'telepon_wali' => $waliPd?->phone,
+            'telepon_wali' => Telepon::tampil($waliPd?->phone),
             'kerja_wali' => $waliPd?->pekerjaan,
-            'foto' => $this->dokumen->fotoSantri($s?->foto),
+            'foto' => $s === null ? null : FotoSantriPdf::dataUri($s),
         ];
     }
 }
