@@ -11,7 +11,13 @@
     $s = $t['santri'];
     $int = $t['program'] === 'intensif';
     $urutan = [1 => 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
-    $lebar = $int ? 14 : 8.7;
+    $nihai = isset($t['bobot_rapor_nihai']);
+    $praktik = $t['praktik'] ?? [];
+    $rekap = $t['rekap'] ?? ['rata' => $t['rata'], 'akhir' => null, 'nihai' => null, 'huruf' => $t['predikat']['huruf'] ?? null];
+    // Tabel maksimal 184 mm; dengan kolom Niha'i & nilai akhir, kolom semester dan nama mapel dipersempit.
+    $lebar = $nihai ? ($int ? 13 : 7.7) : ($int ? 14 : 8.7);
+    $ukur = $nihai ? [6, ...($int ? [37, 23.5] : [28.3, 16.4]), ...array_fill(0, count($t['kolom']) * 2, $lebar), ...array_fill(0, 4, $int ? 9.5 : 9.9)]
+        : [6, ...($int ? [43, 29] : [31, 20.6]), ...array_fill(0, count($t['kolom']) * 2, $lebar), 11, 11];
     $kolom = count($t['kolom']) * 2;
     $id = [
         ['Nama', 'الاسم', 'Name', $s['nama'], $s['nama_arab']],
@@ -22,7 +28,8 @@
         ['Tahun Masuk', 'سنة الالتحاق', 'Year of Entry', $s['tahun_masuk'] ?: '–', null],
         ['Tanggal Lulus', 'تاريخ التخرج', 'Date of Graduation', $t['tanggal_lulus'] ? \Illuminate\Support\Carbon::parse($t['tanggal_lulus'])->translatedFormat('j F Y') : '–', null],
     ];
-    $halaman = D::halaman($t['grup'], 22);
+    // Kepala tabel, catatan, dan seksi praktik memakan tempat: pecah lebih awal supaya halaman akhir tetap memuat nilai mapel.
+    $halaman = D::halaman($t['grup'], match (true) { $praktik !== [] => max(4, 13 - count($praktik)), $nihai => 15, default => 22 });
 @endphp
 @section('isi')
 <x-pdf.kop :logo="$pondok['logo'] ?? null" :nama="$L['nama']" :arab="$L['nama_arab']" :npsn="$L['npsn']" :alamat="$L['alamat']" :kontak="$L['kontak'] ?? ''" />
@@ -43,7 +50,7 @@
     <table class="nilai tr">
         <thead>
         {{-- Baris ukur: DomPDF mengambil lebar kolom dari baris pertama, sedangkan kepala tabel memakai colspan. --}}
-        <tr class="ukur">@foreach ([6, ...($int ? [43, 29] : [31, 20.6]), ...array_fill(0, $kolom, $lebar), 11, 11] as $mm)<th style="width: {{ $mm }}mm"></th>@endforeach</tr>
+        <tr class="ukur">@foreach ($ukur as $mm)<th style="width: {{ $mm }}mm"></th>@endforeach</tr>
         <tr>
             <th rowspan="2">No</th>
             <th rowspan="2" colspan="2">Mata Pelajaran {{ ArabPdf::tampil('المادة') }} <span class="en">Subject</span></th>
@@ -51,6 +58,10 @@
                 <th colspan="2">{{ $int ? $k.' Int' : 'Kelas '.$k }}<br>{{ ArabPdf::tampil($urutan[$int ? $i + 1 : $k]) }}<br><span class="en">Grade {{ $k }}</span></th>
             @endforeach
             <th rowspan="2">Rerata<br>{{ ArabPdf::tampil('المعدل') }}<br><span class="en">Average</span></th>
+            @if ($nihai)
+                <th rowspan="2">Ujian Niha'i<br>{{ ArabPdf::tampil('الامتحان النهائي', 8) }}<br><span class="en">Final Exam</span></th>
+                <th rowspan="2">Nilai Akhir<br>{{ ArabPdf::tampil('الدرجة النهائية', 8) }}<br><span class="en">Final Score</span></th>
+            @endif
             <th rowspan="2">Pred.<br>{{ ArabPdf::tampil('التقدير') }}<br><span class="en">Grade</span></th>
         </tr>
         <tr>@foreach ($t['kolom'] as $k)<th>I</th><th>II</th>@endforeach</tr>
@@ -58,15 +69,17 @@
         <tbody>
         @foreach ($grup as $g)
             @if ($g['id'])
-                <tr class="grup"><td colspan="{{ $kolom + 5 }}">{{ $g['kode'] }}. {{ mb_strtoupper($g['id']) }} @if ($g['ar']) {{ ArabPdf::tampil($g['ar']) }} @endif <span class="en">{{ $g['en'] }}</span></td></tr>
+                <tr class="grup"><td colspan="{{ count($ukur) }}">{{ $g['kode'] }}. {{ mb_strtoupper($g['id']) }} @if ($g['ar']) {{ ArabPdf::tampil($g['ar']) }} @endif <span class="en">{{ $g['en'] }}</span></td></tr>
             @endif
             @foreach ($g['mapel'] as $m)
                 <tr @if ($m['no'] % 2 === 0) class="zebra" @endif>
                     <td class="n">{{ $m['no'] }}</td>
                     <td class="nm">{{ $m['nama'] }}<br><span class="en">{{ $m['nama_inggris'] }}</span></td>
-                    <td class="nr">{{ ArabPdf::tampil($m['nama_arab'], $int ? 22 : 16) }}</td>
+                    <td class="nr">{{ ArabPdf::tampil($m['nama_arab'], $int ? 22 : ($nihai ? 11 : 16)) }}</td>
                     @for ($i = 1; $i <= $kolom; $i++)<td class="n">{{ isset($m['nilai'][$i]) ? D::teks($m['nilai'][$i]) : '–' }}</td>@endfor
-                    <td class="n"><b>{{ D::teks($m['rata']) }}</b></td><td class="n">{{ $m['huruf'] ?? '–' }}</td>
+                    <td class="n">@if ($nihai){{ D::teks($m['rata']) }}@else<b>{{ D::teks($m['rata']) }}</b>@endif</td>
+                    @if ($nihai)<td class="n">{{ D::teks($m['nihai']) }}</td><td class="n"><b>{{ D::teks($m['akhir']) }}</b></td>@endif
+                    <td class="n">{{ $m['huruf'] ?? '–' }}</td>
                 </tr>
             @endforeach
         @endforeach
@@ -74,13 +87,35 @@
             <tr class="rekap">
                 <td colspan="3">Rata-rata Semester {{ ArabPdf::tampil('معدل الفصل') }} <span class="en">Semester Average</span></td>
                 @for ($i = 1; $i <= $kolom; $i++)<td class="n">{{ isset($t['rata_semester'][$i]) ? D::teks($t['rata_semester'][$i]) : '–' }}</td>@endfor
-                <td class="n">{{ D::teks($t['rata']) }}</td><td class="n">{{ $t['predikat']['huruf'] ?? '–' }}</td>
+                <td class="n">{{ D::teks($rekap['rata']) }}</td>
+                @if ($nihai)<td class="n">{{ D::teks($rekap['nihai']) }}</td><td class="n">{{ D::teks($rekap['akhir']) }}</td>@endif
+                <td class="n">{{ $rekap['huruf'] ?? '–' }}</td>
             </tr>
         @endif
         </tbody>
     </table>
 @endforeach
 <div class="utuh tr-ar">
+    @if ($praktik !== [])
+        <div class="bar padat">UJIAN PRAKTIK / {{ ArabPdf::tampil('الامتحان العملي') }} / PRACTICAL EXAMINATIONS</div>
+        <table class="nilai tr">
+            <thead><tr>
+                <th style="width: 6mm">No</th><th style="width: 54mm">Komponen <span class="en">Component</span></th><th style="width: 48mm">{{ ArabPdf::tampil('المادة') }}</th>
+                <th style="width: 14mm">KKM</th><th style="width: 16mm">Nilai <span class="en">Score</span></th><th style="width: 40mm">Predikat {{ ArabPdf::tampil('التقدير') }} <span class="en">Grade</span></th>
+            </tr></thead>
+            <tbody>
+            @foreach ($praktik as $p)
+                <tr @if ($loop->even) class="zebra" @endif>
+                    <td class="n">{{ $loop->iteration }}</td>
+                    <td class="nm">{{ $p['nama_id'] }}{{ $p['masuk_kumulatif'] ? '' : ' *' }} <span class="en">{{ $p['nama_en'] }}</span></td>
+                    <td class="nr">{{ ArabPdf::tampil($p['nama_ar'], 32) }}</td>
+                    <td class="n">{{ $p['kkm'] }}</td><td class="n"><b>{{ D::teks($p['nilai']) }}</b></td>
+                    <td>@if ($p['predikat'])<b>{{ $p['predikat']['huruf'] }}</b> · {{ $p['predikat']['id'] }} {{ ArabPdf::tampil($p['predikat']['ar']) }} <span class="en">{{ $p['predikat']['en'] }}</span>@else – @endif</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    @endif
     <table class="kotak" style="margin-top: 1.5mm">
         <tr>
             <th>Rata-rata Kumulatif {{ ArabPdf::tampil('المعدل التراكمي') }}</th><td class="n"><b>{{ D::teks($t['rata']) }}</b></td>
@@ -92,7 +127,7 @@
         <tr><th>Skala / Scale</th>@foreach ($t['legenda'] as $l)<td class="n">{{ $l['huruf'] }} ({{ D::teks($l['poin']) }}) · {{ D::teks($l['min']) }}–{{ D::teks($l['maks']) }}</td>@endforeach</tr>
         <tr><th>Predikat / Grade</th>@foreach ($t['legenda'] as $l)<td class="n">{{ $l['id'] }} · {{ $l['en'] }} {{ ArabPdf::tampil($l['ar']) }}</td>@endforeach</tr>
     </table>
-    <div class="kecil" style="margin-top: .8mm">Transkrip memuat {{ $t['semester_terisi'] }} dari {{ $t['semester_maks'] }} semester. Tanda "–" berarti nilai belum ada dan tidak ikut rata-rata. <i>This transcript covers {{ $t['semester_terisi'] }} of {{ $t['semester_maks'] }} semesters.</i></div>
+    <div class="kecil" style="margin-top: .8mm">Transkrip memuat {{ $t['semester_terisi'] }} dari {{ $t['semester_maks'] }} semester. Tanda "–" berarti nilai belum ada dan tidak ikut rata-rata.@if ($nihai) Nilai akhir = {{ $t['bobot_rapor_nihai'] }}% rerata rapor + {{ 100 - $t['bobot_rapor_nihai'] }}% Niha'i; mapel tanpa Niha'i = rerata rapor.@endif @if (in_array(false, array_column($praktik, 'masuk_kumulatif'), true)) * = di luar kumulatif.@endif <i>This transcript covers {{ $t['semester_terisi'] }} of {{ $t['semester_maks'] }} semesters.</i></div>
     <x-pdf.ttd :qr="$qr" :kolom="[
         ['jabatan' => 'Pemilik Transkrip', 'nama' => $s['nama']],
         ['atas' => $tanggal, 'jabatan' => $L['jabatan'], 'nama' => $L['mudir']['nama'], 'nomor' => NomorPegawai::label($L['mudir']['niy'])],

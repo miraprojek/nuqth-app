@@ -2,7 +2,9 @@
 
 namespace App\Filament\Pages;
 
+use App\Actions\Transkrip\SimpanNilaiUjianPraktik;
 use App\Actions\Transkrip\SimpanNilaiUjianSekolah;
+use App\Actions\Transkrip\TarikNilaiUjianPraktik;
 use App\Actions\Transkrip\TarikNilaiUjianSekolah;
 use App\Actions\Transkrip\TerbitkanTranskrip;
 use App\Enums\TipeRombel;
@@ -10,12 +12,15 @@ use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
+use App\Models\KomponenUjianPraktik;
 use App\Models\MapelKelas;
+use App\Models\NilaiUjianPraktik;
 use App\Models\NilaiUjianSekolah;
 use App\Models\Santri;
 use App\Models\Transkrip;
 use App\Models\UjianEvent;
 use App\Queries\Transkrip\DataTranskrip;
+use App\Queries\Transkrip\NilaiKelasAkhir;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -26,7 +31,7 @@ use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
 use UnitEnum;
 
-/** Transkrip Nilai Pondok & Formal per rombel (Tahap 12D-2): ringkasan nilai, terbitkan, cetak, dan isian Nilai Ujian Sekolah. */
+/** Transkrip Nilai Pondok & Formal per rombel (Tahap 12D-2): ringkasan nilai, terbitkan, cetak, dan isian Nilai Ujian Sekolah / Niha'i / Praktik. */
 class TranskripNilai extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentChartBar;
@@ -60,6 +65,9 @@ class TranskripNilai extends Page
     /** @var array<int, string|null> santri_id → nilai */
     public array $us = [];
 
+    /** @var array<int, array<int, array{nilai: string|null, catatan: string|null}>> santri_id → komponen_id → isian */
+    public array $praktik = [];
+
     public static function canAccess(): bool
     {
         return auth()->user()?->can('transkrip.view') ?? false;
@@ -69,17 +77,19 @@ class TranskripNilai extends Page
     {
         $this->jalur = (TipeRombel::tryFrom($this->jalur) ?? TipeRombel::PondokTmi)->value;
         $this->kelasId ??= $this->rombel()->first()?->id;
+        $this->pilihTab($this->tab);
     }
 
     public function updatedJalur(): void
     {
-        $this->reset('santriId', 'mapelId', 'us', 'tab');
+        $this->reset('santriId', 'mapelId', 'us', 'praktik', 'tab');
         $this->kelasId = $this->rombel()->first()?->id;
     }
 
     public function updatedKelasId(): void
     {
-        $this->reset('santriId', 'mapelId', 'us');
+        $this->reset('santriId', 'mapelId', 'us', 'praktik');
+        $this->pilihTab($this->tab);
     }
 
     public function updatedMapelId(): void
@@ -89,7 +99,55 @@ class TranskripNilai extends Page
 
     public function pilihTab(string $tab): void
     {
-        $this->tab = $tab === 'us' && $this->jalur === TipeRombel::Formal->value ? 'us' : 'transkrip';
+        $pondok = $this->jalur === TipeRombel::PondokTmi->value;
+        $akhir = $pondok && $this->kelas()?->tingkat === NilaiKelasAkhir::TINGKAT;
+        $this->tab = match (true) {
+            $tab === 'us' && (! $pondok || $akhir) => 'us',
+            $tab === 'praktik' && $akhir => 'praktik',
+            default => 'transkrip',
+        };
+
+        if ($this->tab === 'praktik') {
+            $this->muatPraktik();
+        }
+    }
+
+    public function simpanPraktik(): void
+    {
+        $entri = [];
+
+        foreach ($this->praktik as $santriId => $baris) {
+            foreach ($baris as $komponenId => $b) {
+                $n = str_replace(',', '.', trim((string) ($b['nilai'] ?? '')));
+                $entri[] = ['santri_id' => $santriId, 'komponen_id' => $komponenId, 'nilai' => $n === '' ? null : $n, 'catatan' => ($b['catatan'] ?? null) ?: null];
+            }
+        }
+
+        if (Aksi::jalankanAtauBeritahu(app(SimpanNilaiUjianPraktik::class), ['kelas_id' => $this->kelasId, 'nilai' => $entri]) !== null) {
+            $this->muatPraktik();
+        }
+    }
+
+    private function muatPraktik(): void
+    {
+        $kelas = $this->kelas();
+        $this->praktik = [];
+
+        if ($kelas === null) {
+            return;
+        }
+
+        $komponen = NilaiKelasAkhir::komponen($kelas->unit_id);
+        $anggota = $this->anggota($kelas);
+        $ada = NilaiUjianPraktik::query()->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)->whereIn('santri_id', $anggota->pluck('id'))
+            ->get()->keyBy(fn (NilaiUjianPraktik $n): string => "{$n->santri_id}-{$n->komponen_id}");
+
+        foreach ($anggota as $s) {
+            foreach ($komponen as $k) {
+                $n = $ada->get("{$s->id}-{$k->id}");
+                $this->praktik[$s->id][$k->id] = ['nilai' => $n?->nilai === null ? null : str_replace('.', ',', $n->nilai), 'catatan' => $n?->catatan];
+            }
+        }
     }
 
     public function simpanUs(): void
@@ -111,7 +169,7 @@ class TranskripNilai extends Page
             return;
         }
 
-        $ada = NilaiUjianSekolah::query()->where('mapel_id', $this->mapelId)->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)->pluck('nilai', 'santri_id');
+        $ada = NilaiUjianSekolah::query()->where('jalur', $this->jalur)->where('mapel_id', $this->mapelId)->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)->pluck('nilai', 'santri_id');
         $this->us = $this->anggota($kelas)->mapWithKeys(fn (Santri $s): array => [$s->id => isset($ada[$s->id]) ? str_replace('.', ',', (string) $ada[$s->id]) : null])->all();
     }
 
@@ -122,12 +180,38 @@ class TranskripNilai extends Page
                 ->visible(fn (): bool => $this->tab === 'us' && Aksi::bisa('transkrip.kelola') && $this->kelas() !== null)
                 ->modalDescription('Nilai gabungan event ujian dipakai sebagai isian awal. Nilai yang sudah diketik manual tidak ditimpa.')
                 ->schema([Select::make('ujian_event_id')->label('Event ujian')->required()
-                    ->options(fn (): array => UjianEvent::query()->where('unit_id', $this->kelas()?->unit_id)->latest('id')->limit(50)->pluck('nama', 'id')->all())])
+                    ->options(fn (): array => $this->pilihanEvent())])
                 ->action(function (array $data): void {
                     Aksi::modal(app(TarikNilaiUjianSekolah::class), ['kelas_id' => $this->kelasId, ...$data]);
                     $this->muatUs();
                 }),
+            Action::make('tarikPraktik')->label('Tarik dari event ujian')->icon(Heroicon::OutlinedArrowDownTray)->color('gray')
+                ->visible(fn (): bool => $this->tab === 'praktik' && Aksi::bisa('transkrip.kelola') && $this->kelas() !== null)
+                ->modalDescription('Nilai final satu mapel di event lisan atau praktik mengisi satu komponen. Nilai yang sudah diketik manual tidak ditimpa.')
+                ->schema([
+                    Select::make('komponen_id')->label('Komponen praktik')->required()
+                        ->options(fn (): array => NilaiKelasAkhir::komponen((int) $this->kelas()?->unit_id)->mapWithKeys(fn (KomponenUjianPraktik $k): array => [$k->id => $k->nama_id])->all()),
+                    Select::make('ujian_event_id')->label('Event ujian')->required()->options(fn (): array => $this->pilihanEvent()),
+                    Select::make('mapel_id')->label('Mapel yang diujikan di event')->required()->options(fn (): array => $this->pilihanMapel($this->kelas())),
+                ])
+                ->action(function (array $data): void {
+                    Aksi::modal(app(TarikNilaiUjianPraktik::class), ['kelas_id' => $this->kelasId, ...$data]);
+                    $this->muatPraktik();
+                }),
         ];
+    }
+
+    /** @return array<int, string> */
+    private function pilihanEvent(): array
+    {
+        return UjianEvent::query()->where('unit_id', $this->kelas()?->unit_id)->latest('id')->limit(50)->pluck('nama', 'id')->all();
+    }
+
+    /** @return array<int, string> */
+    private function pilihanMapel(?Kelas $kelas): array
+    {
+        return $kelas === null ? [] : MapelKelas::query()->withoutGlobalScopes()->with('mapel')->where('kelas_id', $kelas->id)->get()
+            ->reject(fn (MapelKelas $m): bool => $m->mapel->is_kokurikuler)->pluck('mapel.nama', 'mapel_id')->sort()->all();
     }
 
     public function terbitkanAction(): Action
@@ -193,9 +277,10 @@ class TranskripNilai extends Page
             'anggota' => $anggota,
             'santri' => $santri,
             'terbit' => $terbit,
-            'isi' => $santri === null || $kelas === null || $this->tab === 'us' ? null : app(DataTranskrip::class)->untuk($santri, $kelas->unit, TipeRombel::from($this->jalur)),
-            'mapel' => $kelas === null || $this->tab !== 'us' ? [] : MapelKelas::query()->withoutGlobalScopes()->with('mapel')->where('kelas_id', $kelas->id)->get()
-                ->reject(fn (MapelKelas $m): bool => $m->mapel->is_kokurikuler)->pluck('mapel.nama', 'mapel_id')->sort()->all(),
+            'isi' => $santri === null || $kelas === null || $this->tab !== 'transkrip' ? null : app(DataTranskrip::class)->untuk($santri, $kelas->unit, TipeRombel::from($this->jalur)),
+            'mapel' => $this->tab === 'us' ? $this->pilihanMapel($kelas) : [],
+            'komponen' => $kelas === null || $this->tab !== 'praktik' ? collect() : NilaiKelasAkhir::komponen($kelas->unit_id),
+            'kelasAkhir' => $kelas?->tingkat === NilaiKelasAkhir::TINGKAT,
             'bolehUs' => Aksi::bisa('transkrip.kelola'),
         ];
     }
