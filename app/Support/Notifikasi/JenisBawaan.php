@@ -3,7 +3,7 @@
 namespace App\Support\Notifikasi;
 
 /**
- * 19 jenis notifikasi bawaan (SPEC §10.3, D-096; + akun_portal Fase 10 D-118). Diisi ke tabel `notifikasi_jenis` oleh NotifikasiBawaanSeeder
+ * 20 jenis notifikasi bawaan (SPEC §10.3, D-096; + akun_portal Fase 10 D-118; + tugas_ujian Tahap 12C-2). Diisi ke tabel `notifikasi_jenis` oleh NotifikasiBawaanSeeder
  * (ProductionSeeder); admin dapat mengubah aktif/kanal/templat tanpa mengubah kode. Penanda {x} diisi data peristiwa,
  * {pondok} selalu tersedia. `contoh` dipakai Mode Uji / tombol "Kirim contoh".
  */
@@ -121,6 +121,12 @@ final class JenisBawaan
             'kanal' => ['inapp', 'push', 'email'], 'prioritas' => 'normal', 'aktif' => true, 'bundel_menit' => null,
             'templat' => 'Pengajuan {jenis} menunggu persetujuan Anda: {judul}. {tautan}',
             'contoh' => ['jenis' => 'transaksi besar', 'judul' => 'Pembelian proyektor Rp 6.500.000', 'tautan' => ''],
+        ],
+        'tugas_ujian' => [
+            'nama' => 'Tugas ujian', 'deskripsi' => 'Penugasan pengawas, penguji, panitia, petugas, dan tenggat naskah ujian (Tahap 12C-2).', 'penerima' => 'Pegawai & santri senior yang ditugasi',
+            'kanal' => ['inapp', 'push', 'wa'], 'prioritas' => 'normal', 'aktif' => true, 'bundel_menit' => null,
+            'templat' => 'Tugas {event}: {rincian}. {tautan}',
+            'contoh' => ['event' => 'PAS Ganjil 2026/2027', 'rincian' => 'Pengawas Ruang 2A, Senin 14/12 sesi 1', 'tautan' => ''],
         ],
         'agent_menunggu' => [
             'nama' => 'AI agent menunggu persetujuan', 'deskripsi' => 'Aksi AI agent R2 menunggu persetujuan manusia (Fase 12).', 'penerima' => 'Penanggung jawab agent',

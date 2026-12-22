@@ -2,11 +2,11 @@
 
 namespace App\Queries\Ujian;
 
+use App\Agent\AuditLogger;
 use App\Enums\ModaUjian;
 use App\Enums\PeranPenguji;
 use App\Enums\StatusKelayakan;
 use App\Enums\StatusNaskah;
-use App\Models\AuditLog;
 use App\Models\UjianEvent;
 use App\Models\UjianKepanitiaan;
 use App\Models\UjianLisanMajelis;
@@ -39,7 +39,7 @@ final class KesiapanEvent
 
         $peserta = $event->peserta()->where('status_kelayakan', '!=', StatusKelayakan::Ditangguhkan->value)->count();
         $tambah('peserta', 'Peserta terdaftar', 10, min(1, $peserta), 1, $peserta.' peserta');
-        $kartu = AuditLog::query()->where('action', 'ujian.catat_cetak_kartu')->where('subject_type', $event->getMorphClass())->where('subject_id', $event->id)->exists();
+        $kartu = app(AuditLogger::class)->pernahUntuk('ujian.catat_cetak_kartu', $event);
         $tambah('kartu', 'Kartu peserta dicetak', 5, (int) $kartu, 1, $kartu ? 'Sudah dicetak' : 'Belum dicetak');
 
         $tulis = in_array($event->moda_utama, [ModaUjian::Tulis, ModaUjian::Campuran], true);

@@ -11,6 +11,7 @@ use App\Models\Pegawai;
 use App\Models\UjianLisanMajelis;
 use App\Models\UjianLisanPenguji;
 use App\Models\UjianLisanPos;
+use App\Queries\Ujian\PetugasUjian;
 use App\Support\Lisan\PembagiPenguji;
 use Illuminate\Validation\ValidationException;
 
@@ -64,6 +65,20 @@ final class SusunPengujiOtomatis extends AksiLisan
         foreach ($ada as $u) {
             if ($u->pegawai_id !== null) {
                 $sibuk[$u->tanggal->toDateString()][] = $u->pegawai_id;
+            }
+        }
+
+        // Tugas di event lain/CBT (sumber yang sama dengan Conflict Radar) yang beririsan jam majelis hari itu.
+        $jendela = UjianLisanMajelis::query()->where('ujian_event_id', $event->id)->get(['tanggal', 'mulai', 'selesai'])
+            ->groupBy(fn (UjianLisanMajelis $m): string => $m->tanggal->toDateString())
+            ->map(fn ($d): array => [$d->min('mulai'), $d->max('selesai')]);
+
+        foreach (PetugasUjian::sibuk($event->tanggal_mulai->toDateString(), $event->tanggal_selesai->toDateString()) as $x) {
+            $tgl = $x['mulai']->toDateString();
+            [$awal, $akhir] = $jendela[$tgl] ?? [null, null];
+
+            if ($x['event_id'] !== $event->id && str_starts_with($x['orang'], 'p') && $awal !== null && $x['mulai'] < $akhir && $x['selesai'] > $awal) {
+                $sibuk[$tgl][] = (int) substr($x['orang'], 1);
             }
         }
 

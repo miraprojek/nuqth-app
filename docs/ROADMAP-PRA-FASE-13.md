@@ -9,7 +9,7 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 | **12A** | Portal Login Terpadu & Perbaikan Bug `FileUpload` | SELESAI (2026-12-21) |
 | **12B** (Revisi) | Sistem **Dua Rombel Murni Terintegrasi** + Modul Kurikulum | SELESAI (2026-12-21) |
 | **12C-1** | Fondasi Event Ujian & Kartu Peserta QR + Upgrade Sistem CBT | SELESAI (2026-12-21) |
-| **12C-2** | Ujian Tulis (Tahriri) & Ujian Lisan (Syafahi) | SEDANG DIKERJAKAN |
+| **12C-2** | Ujian Tulis (Tahriri) & Ujian Lisan (Syafahi) | SELESAI (2026-12-22) |
 | **12D** | Rapor 2 Versi, KHS, Transkrip, Ijazah + Data Alumni & Tracer Study | BELUM |
 | **12E** | Analisis Kecerdasan Majemuk, IQ, EQ, dan SQ | BELUM |
 | **12F** | Koperasi Profesional | BELUM |
@@ -33,8 +33,11 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 - Keputusan: D-144…D-148. Diserahkan ke Fase 13: tool MCP CBT dan uji beban.
 
 ## 12C-2 · Ujian Tulis (Tahriri) & Ujian Lisan (Syafahi)
-- Mengacu `BLUEPRINT.md` SIAGA Ujian. **Berkas ini belum ada di repo; perlu disediakan sebelum tahap dimulai.**
-- Memakai event, ruang, dan kartu peserta dari 12C-1; menambah naskah, berita acara, dan penilaian lisan.
+- Mengacu SIAGA Ujian ([`referensi/siaga-ujian-blueprint.md`](referensi/siaga-ujian-blueprint.md)) di atas event, ruang, dan kartu peserta 12C-1.
+- Tulis: jadwal otomatis + Conflict Radar, skor kesiapan, Smart Seating L/P, Fair-Load pengawas, naskah privat, amplop, Command Center & Mode Pengawas offline, berita acara, insiden, susulan, nilai/kunci/analisis/leger.
+- Lisan: template aspek, pos, kelompok merata, rotasi Latin square, penguji (termasuk santri senior), Mode Penguji, rekap & finalisasi, layar ruang tunggu publik, info giliran portal.
+- Bersama: pembagian tugas, estimasi honor & draf RAB (tanpa jurnal), sinkron nilai gabungan (R2), pusat cetak, notifikasi tugas & tenggat naskah.
+- Keputusan: D-149…D-163. Diserahkan: OMR/pindai LJK, service worker offline penuh, tool MCP ujian (Fase 13), penomoran SK & surat tugas (12G), pembayaran honor (Keuangan).
 
 ## 12D · Rapor 2 Versi, KHS, Transkrip, Ijazah + Alumni
 - Rapor Pondok/TMI & Rapor Umum, KHS, Transkrip.

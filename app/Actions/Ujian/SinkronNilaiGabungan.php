@@ -85,7 +85,7 @@ final class SinkronNilaiGabungan extends Action
         $kini = Carbon::now();
         $terkirim = 0;
         $peringatan = [];
-        $peserta = UjianEventPeserta::query()->where('ujian_event_id', $event->id)->get(['id', 'santri_id'])->keyBy('santri_id');
+        $peserta = UjianEventPeserta::query()->where('ujian_event_id', $event->id)->pluck('id', 'santri_id');
         $ujianEvent = Ujian::query()->withoutGlobalScopes()->where('ujian_event_id', $event->id)->pluck('id');
 
         foreach (GabunganNilai::hitung($event) as $m) {
@@ -111,7 +111,8 @@ final class SinkronNilaiGabungan extends Action
             }
 
             $santri = array_column($siap, 'santri_id');
-            $idPeserta = $peserta->only($santri)->pluck('id');
+            // Peta santri → peserta (Collection biasa: only() pada Eloquent Collection menyaring id model, bukan kunci).
+            $idPeserta = $peserta->only($santri)->values();
 
             foreach ($siap as $b) {
                 UjianNilaiGabungan::query()->updateOrCreate(['ujian_event_id' => $event->id, 'santri_id' => $b['santri_id'], 'mapel_kelas_id' => $mk->id], [

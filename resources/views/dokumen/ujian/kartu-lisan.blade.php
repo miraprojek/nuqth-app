@@ -1,4 +1,4 @@
-@php $kolom = $perHalaman === 2 ? 1 : 2; $tinggi = ['2' => '125mm', '4' => '125mm', '8' => '62mm'][(string) $perHalaman]; @endphp
+@php $kolom = $perHalaman === 2 ? 1 : 2; $tinggi = ['2' => '112mm', '4' => '112mm', '8' => '54mm'][(string) $perHalaman]; @endphp
 @include('dokumen.ujian._awal')
 @foreach ($peserta->chunk($perHalaman) as $halaman)
 <div class="halaman">

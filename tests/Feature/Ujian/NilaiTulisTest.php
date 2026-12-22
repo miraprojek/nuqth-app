@@ -23,7 +23,7 @@ use Livewire\Livewire;
 /* Tahap 12C-2 (6/11): nilai ujian tulis, impor, kunci, statistik, analisis butir, leger. */
 
 /** @return array{0: array, 1: list<UjianEventPeserta>} */
-function nilaiUji(): array
+function nilaiTulisUji(): array
 {
     $s = eventSiapUji();
 
@@ -32,7 +32,7 @@ function nilaiUji(): array
 
 /** @param  list<list<mixed>>  $baris */
 it('menyimpan nilai, menolak alpa tanpa susulan dan orang luar, lalu mengunci dan membuka kunci dengan alasan', function () {
-    [$s, $p] = nilaiUji();
+    [$s, $p] = nilaiTulisUji();
     $jadwal = $s['jadwal'];
     UjianTulisHasil::query()->create(['ujian_tulis_jadwal_id' => $jadwal->id, 'ujian_event_peserta_id' => $p[3]->id, 'kehadiran' => KehadiranUjian::Alpa]);
     $pengampu = Actor::fromUser($s['pengampu']->user, Channel::Web);
@@ -69,7 +69,7 @@ it('menyimpan nilai, menolak alpa tanpa susulan dan orang luar, lalu mengunci da
 });
 
 it('mengimpor nilai & jawaban dari xlsx, lalu menghitung analisis butir, statistik, dan leger', function () {
-    [$s, $p] = nilaiUji();
+    [$s, $p] = nilaiTulisUji();
     $jadwal = $s['jadwal'];
     $sistem = Actor::system();
 
@@ -117,7 +117,7 @@ it('mengurai jawaban PG berurutan maupun bernomor', function () {
 });
 
 it('menampilkan halaman nilai, menyimpan sel grid, dan meneruskan remedial ke nilai rapor', function () {
-    [$s, $p] = nilaiUji();
+    [$s, $p] = nilaiTulisUji();
     masukSebagai(pengguna('admin_unit', [$s['j']['tmi']->id]));
     $lw = Livewire::test(NilaiEvent::class, ['record' => $s['event']->id])->assertOk()->assertSee('FQH');
 

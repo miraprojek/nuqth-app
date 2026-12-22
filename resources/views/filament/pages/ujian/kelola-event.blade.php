@@ -19,9 +19,15 @@
                 </div>
             </x-nq.ringkas-angka>
 
+            @if ($event->moda_utama === \App\Enums\ModaUjian::Lisan)
+                <x-nq.ringkas-angka label="Sudah berkelompok" :nilai="$berkelompok.'/'.$jumlah" ket="Kelompok ujian lisan">
+                    <x-nq.progres :nilai="$jumlah > 0 ? $berkelompok / $jumlah * 100 : 0" :jenis="$jumlah > 0 && $berkelompok === $jumlah ? 'ok' : 'warn'" label="Peserta yang sudah masuk kelompok" />
+                </x-nq.ringkas-angka>
+            @else
             <x-nq.ringkas-angka label="Sudah punya kursi" :nilai="$ditempatkan.'/'.$jumlah" :ket="$ruang->count().' ruang · '.$kapasitas.' kursi'">
                 <x-nq.progres :nilai="$jumlah > 0 ? $ditempatkan / $jumlah * 100 : 0" :jenis="$jumlah > 0 && $ditempatkan === $jumlah ? 'ok' : 'warn'" label="Peserta yang sudah ditempatkan" />
             </x-nq.ringkas-angka>
+            @endif
 
             <x-nq.ringkas-angka label="Pelaksanaan" :nilai="$event->tanggal_mulai->translatedFormat('d M')" :ket="'s.d. '.$event->tanggal_selesai->translatedFormat('d F Y')">
                 <span class="nq-ringkas-ket">{{ $event->unit->nama }} · {{ $event->tahunAjaran->nama }} · Semester {{ $event->semester->getLabel() }}</span>

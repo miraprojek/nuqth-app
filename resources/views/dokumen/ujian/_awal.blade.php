@@ -13,4 +13,5 @@
     </style>
 </head>
 <body>
+<div class="kecil" style="position: fixed; bottom: -8mm; left: 0; right: 0;">{{ $event->nama }} · dicetak {{ now()->translatedFormat('d F Y H.i') }}</div>
 @if (! empty($draf))<div class="draf">DRAF</div>@endif

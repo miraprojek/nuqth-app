@@ -79,6 +79,7 @@ class DemoSeeder extends Seeder
         $this->call(KurikulumTmiSeeder::class);
         $this->call(DemoKurikulumSeeder::class);
         $this->call(DemoCbtSeeder::class);
+        $this->call(DemoUjianSeeder::class);
     }
 
     /**

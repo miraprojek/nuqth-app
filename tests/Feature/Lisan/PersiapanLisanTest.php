@@ -7,11 +7,13 @@ use App\Actions\Lisan\SimpanPosLisan;
 use App\Actions\Lisan\SusunKelompok;
 use App\Actions\Lisan\SusunPengujiOtomatis;
 use App\Actions\Lisan\SusunRotasi;
+use App\Actions\Ujian\DaftarkanPesertaEvent;
 use App\Agent\Actor;
 use App\Enums\PeranPenguji;
 use App\Enums\RumpunMapel;
 use App\Enums\StatusGiliran;
 use App\Filament\Resources\UjianEvent\Pages\PersiapanLisanEvent;
+use App\Models\Pegawai;
 use App\Models\Ruang;
 use App\Models\UjianEventPeserta;
 use App\Models\UjianLisanGiliran;
@@ -19,6 +21,7 @@ use App\Models\UjianLisanKelompok;
 use App\Models\UjianLisanMajelis;
 use App\Models\UjianLisanPenguji;
 use App\Models\UjianLisanPos;
+use App\Queries\Ujian\RadarUjian;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -121,4 +124,30 @@ it('menampilkan halaman persiapan lisan untuk admin unit', function () {
         ->assertSee('A-01')->assertSee('Putra 1')->assertSee('الطلاقة')->assertSee('Rotasi belum disusun')
         ->callAction('rotasi')->assertHasNoActionErrors()
         ->assertSee('Isi otomatis');
+});
+
+it('tidak menugasi penguji yang pada jam yang sama bertugas di event lain', function () {
+    $s = lisanUji();
+    $sys = Actor::system();
+    $atur = fn (int $e, string $kode) => [
+        jalankan(AturUjianLisan::class, $sys, ['ujian_event_id' => $e, 'hari' => ['2026-12-14'], 'jeda_menit' => 2, 'slot' => [['mulai' => '07:30', 'selesai' => '11:00']]]),
+        jalankan(SimpanPosLisan::class, $sys, ['ujian_event_id' => $e, 'mapel_id' => $s['mapel'][$kode]->id, 'jk' => 'L', 'maks_penguji' => 1, 'menit' => 10, 'per_giliran' => 1, 'ujian_lisan_template_id' => $s['tpl']]),
+        jalankan(SusunKelompok::class, $sys, ['ujian_event_id' => $e, 'ukuran' => 5]),
+        jalankan(SusunRotasi::class, $sys, ['ujian_event_id' => $e]),
+    ];
+
+    // Event lain di hari yang sama: Ustadz Quran sudah menjadi ketua penguji di sana.
+    $lain = eventTulisUji($s['j'], ['moda_utama' => 'lisan', 'nama' => 'Syafahi Kedua'])->id;
+    jalankan(DaftarkanPesertaEvent::class, $sys, ['ujian_event_id' => $lain]);
+    $atur($lain, 'NHW');
+    $quran = Pegawai::query()->whereHas('user', fn ($q) => $q->where('name', 'Ustadz Quran'))->sole();
+    jalankan(SimpanPenguji::class, $sys, ['ujian_event_id' => $lain, 'ujian_lisan_pos_id' => UjianLisanPos::query()->where('ujian_event_id', $lain)->value('id'),
+        'tanggal' => '2026-12-14', 'peran' => 'ketua', 'pegawai_id' => $quran->id]);
+
+    $e = $s['event']->id;
+    $atur($e, 'QRN');
+    jalankan(SusunPengujiOtomatis::class, $sys, ['ujian_event_id' => $e]);
+
+    expect(UjianLisanPenguji::query()->whereHas('pos', fn ($q) => $q->where('ujian_event_id', $e))->pluck('pegawai_id')->all())->not->toContain($quran->id)
+        ->and(array_column(RadarUjian::untuk($s['event']->refresh()), 'kode'))->not->toContain('PENGUJI_DOBEL');
 });

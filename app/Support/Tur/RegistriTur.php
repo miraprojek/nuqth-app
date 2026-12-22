@@ -18,7 +18,7 @@ final class RegistriTur
     /**
      * Definisi mentah. `peran` = salah satu peran yang boleh; `izin` = izin yang wajib; `zona` = admin|portal.
      *
-     * @return array<string, array{judul: string, ringkas: string, zona: string, peran: list<string>, izin?: string, url: string, langkah: list<array{target?: string, target_hp?: string, pilih?: string, judul: string, isi: string}>}>
+     * @return array<string, array{judul: string, ringkas: string, zona: string, peran: list<string>, izin?: string, url?: string, langkah: list<array{target?: string, target_hp?: string, pilih?: string, judul: string, isi: string}>}>
      */
     public static function semua(): array
     {
@@ -66,6 +66,50 @@ final class RegistriTur
                     ['target' => 'ringkasan-kpi', 'judul' => 'Tunggakan & penerimaan', 'isi' => 'Angka rupiah dirinci per unit. Ketuk untuk melihat umur piutang.'],
                     ['target' => 'ringkasan-akses', 'judul' => 'Tagihan & papan kendali', 'isi' => 'Pintasan ke tagihan, pembayaran, dan Papan Kendali integritas pembukuan.'],
                     ...$shell,
+                ],
+            ],
+            // Tahap 12C-2: tur halaman event ujian. Tanpa url: dimulai di halaman event yang sedang dibuka; langkah yang
+            // targetnya tidak ada di halaman itu dilewati mesin tur.
+            'ujian_tulis' => [
+                'judul' => 'Tur Ujian Tulis', 'ringkas' => 'Kesiapan, radar bentrok, jadwal, kursi, pengawas, naskah, hari-H, dan nilai.',
+                'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'mudir', 'admin_unit', 'wakil_kurikulum', 'wakil_kesiswaan', 'wakil_sarpras', 'wakil_humas'], 'izin' => 'ujian_event.kelola',
+                'langkah' => [
+                    ['target' => 'ujian-kesiapan', 'judul' => 'Skor kesiapan', 'isi' => 'Daftar periksa berbobot. Butir yang belum beres menunjukkan langkah berikutnya.'],
+                    ['target' => 'ujian-radar', 'judul' => 'Radar bentrok', 'isi' => 'Merah wajib diselesaikan sebelum ujian berlangsung; kuning cukup diperiksa. Ketuk temuan untuk membuka barisnya.'],
+                    ['target' => 'ujian-kisi-jadwal', 'judul' => 'Kisi jadwal', 'isi' => 'Hari × sesi × tingkat. Seret kartu atau pakai menu Pindahkan; jadwal yang dikunci tidak digeser generator.'],
+                    ['target' => 'ujian-pratinjau', 'judul' => 'Pratinjau generator', 'isi' => 'Hasil susun otomatis tampil di sini dulu. Terapkan bila sudah sesuai.'],
+                    ['target' => 'ujian-denah', 'judul' => 'Denah kursi', 'isi' => 'Pilih dua kursi untuk menukar. Putra dan putri tidak bisa ditukar silang.'],
+                    ['target' => 'ujian-pengawas', 'judul' => 'Beban pengawas', 'isi' => 'Selisih beban tertinggi dan terendah dijaga sekecil mungkin. Cadangan dihitung setengah beban.'],
+                    ['target' => 'ujian-naskah', 'judul' => 'Alur naskah', 'isi' => 'Penyusun, penelaah, tenggat, dan status tiap naskah. Berkas hanya bisa diunduh lewat tautan sementara.'],
+                    ['target' => 'ujian-amplop', 'judul' => 'Amplop naskah', 'isi' => 'Rantai serah-terima amplop ber-QR dari segel sampai diterima kembali, lengkap dengan selisih jumlah.'],
+                    ['target' => 'ujian-hari-h', 'judul' => 'Command Center', 'isi' => 'Ubin tiap ruang: hadir/total, pengawas, amplop, berita acara, dan insiden. Diperbarui berkala.'],
+                    ['target' => 'ujian-nilai-jadwal', 'judul' => 'Pilih mapel', 'isi' => 'Status koreksi tiap jadwal. Pilih satu untuk mengisi nilai.'],
+                    ['target' => 'ujian-nilai-grid', 'judul' => 'Grid nilai', 'isi' => 'Ketik nilai atau impor Excel, lalu kunci. Statistik dan analisis butir muncul setelahnya.'],
+                ],
+            ],
+            'ujian_lisan' => [
+                'judul' => 'Tur Ujian Lisan', 'ringkas' => 'Pengaturan, template, pos, kelompok, rotasi, penguji, antrean, dan rekap.',
+                'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'mudir', 'admin_unit', 'wakil_kurikulum', 'wakil_kesiswaan', 'wakil_sarpras', 'wakil_humas'], 'izin' => 'ujian_lisan.kelola',
+                'langkah' => [
+                    ['target' => 'lisan-atur', 'judul' => 'Hari & sesi', 'isi' => 'Tentukan hari ujian, slot sesi, dan jeda antargiliran.'],
+                    ['target' => 'lisan-template', 'judul' => 'Template penilaian', 'isi' => 'Aspek (boleh bernama Arab), skala 3–8, dan predikat. Nilai akhir = rata-rata aspek × 10.'],
+                    ['target' => 'lisan-pos', 'judul' => 'Pos ujian', 'isi' => 'Satu pos untuk satu mata uji putra atau putri, dengan 1–3 penguji.'],
+                    ['target' => 'lisan-kelompok', 'judul' => 'Kelompok', 'isi' => 'Dibagi merata per kelas. Pindahkan anggota sebelum penilaian dimulai bila perlu.'],
+                    ['target' => 'lisan-rotasi', 'judul' => 'Rotasi', 'isi' => 'Tiap kelompok menempuh setiap pos tepat sekali dan tidak pernah di dua tempat sekaligus.'],
+                    ['target' => 'lisan-penguji', 'judul' => 'Penguji', 'isi' => 'Pengampu diutamakan, satu ketua per pos per hari. Santri senior boleh menjadi anggota.'],
+                    ['target' => 'lisan-antrean', 'judul' => 'Antrean', 'isi' => 'Pantau giliran tiap majelis secara langsung; layar ruang tunggu diatur dari tombol di atas.'],
+                    ['target' => 'lisan-rekap', 'judul' => 'Rekap & finalisasi', 'isi' => 'Koreksi ketua, impor rekap kertas, lalu finalkan majelis.'],
+                ],
+            ],
+            'ujian_tugas' => [
+                'judul' => 'Tur Tugas, Honor & Cetak', 'ringkas' => 'Pembagian tugas, estimasi honor, nilai gabungan, dan pusat cetak.',
+                'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'mudir', 'admin_unit', 'wakil_kurikulum', 'wakil_kesiswaan', 'wakil_sarpras', 'wakil_humas'], 'izin' => 'ujian_event.kelola',
+                'langkah' => [
+                    ['target' => 'ujian-tugas', 'judul' => 'Pembagian tugas', 'isi' => 'Kebutuhan orang per hari dan petugasnya. Isi otomatis membagi merata; isian manual tidak tertimpa.'],
+                    ['target' => 'ujian-honor', 'judul' => 'Estimasi honor', 'isi' => 'Bruto per orang dan draf RAB. Bukan dokumen pembayaran: pajak dan kuitansi tetap di modul Keuangan.'],
+                    ['target' => 'ujian-gabungan', 'judul' => 'Nilai gabungan', 'isi' => 'Tulis, lisan, dan CBT digabung berbobot lalu dikirim ke lembar nilai rombel yang tepat.'],
+                    ['target' => 'ujian-cetak-rincian', 'judul' => 'Rincian cetak', 'isi' => 'Pilih rombel, hari, atau majelis untuk dokumen yang membutuhkannya.'],
+                    ['target' => 'ujian-cetak', 'judul' => 'Katalog dokumen', 'isi' => 'Unduh PDF atau Excel. Setiap unduhan tercatat di log audit.'],
                 ],
             ],
             'wali' => [
@@ -131,7 +175,7 @@ final class RegistriTur
         $skenario = [];
 
         foreach (self::untuk($user, $zona) as $kunci => $sk) {
-            $skenario[$kunci] = ['judul' => $sk['judul'], 'versi' => self::VERSI, 'url' => url($sk['url']), 'langkah' => $sk['langkah']];
+            $skenario[$kunci] = ['judul' => $sk['judul'], 'versi' => self::VERSI, 'url' => isset($sk['url']) ? url($sk['url']) : null, 'langkah' => $sk['langkah']];
         }
 
         return ['skenario' => $skenario, 'progres' => route('tur.progres')];

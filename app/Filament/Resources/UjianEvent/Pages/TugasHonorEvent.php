@@ -4,6 +4,7 @@ namespace App\Filament\Resources\UjianEvent\Pages;
 
 use App\Actions\Ujian\AturHonor;
 use App\Actions\Ujian\IsiTugasOtomatis;
+use App\Actions\Ujian\KirimPenugasanUjian;
 use App\Actions\Ujian\SimpanPetugas;
 use App\Actions\Ujian\SimpanTugas;
 use App\Enums\ModaUjian;
@@ -69,6 +70,10 @@ class TugasHonorEvent extends Page
                 ->visible(fn (): bool => $kelola() && $this->tab === 'tugas')->requiresConfirmation()
                 ->modalDescription('Isian otomatis lama diganti; isian manual tetap.')
                 ->action(fn () => $this->kerjakan(app(IsiTugasOtomatis::class))),
+            Action::make('kabari')->label('Kirim pemberitahuan tugas')->icon(Heroicon::OutlinedBellAlert)->color('gray')
+                ->visible(fn (): bool => $kelola() && $this->tab === 'tugas')->requiresConfirmation()
+                ->modalDescription('Setiap panitia, pengawas, penguji, petugas, dan penyusun naskah menerima satu pesan berisi seluruh tugasnya. Orang yang tugasnya tidak berubah tidak dikirimi ulang.')
+                ->action(fn () => $this->kerjakan(app(KirimPenugasanUjian::class))),
             Action::make('tarif')->label('Tarif & RAB')->icon(Heroicon::OutlinedBanknotes)->color('gray')
                 ->visible(fn (): bool => $this->tab === 'honor' && $this->terbuka('ujian_event.honor'))
                 ->fillForm(fn (): array => ['tarif' => $this->event()->atur('honor')['tarif'] ?? [], 'rab_lain' => $this->event()->atur('honor')['rab_lain'] ?? []])
