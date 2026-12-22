@@ -16,6 +16,7 @@ use App\Models\Ruang;
 use App\Models\TahunAjaran;
 use App\Models\UjianEvent;
 use App\Models\UjianEventPeserta;
+use App\Models\UjianRuangEvent;
 use App\Support\Dokumen\DokumenAkademik;
 use App\Support\Settings;
 use App\Support\Ujian\NomorPeserta;
@@ -102,10 +103,13 @@ it('menempatkan peserta sesuai kapasitas dan pemisahan jenis kelamin', function 
     $atur = fn (array $ruang) => jalankan(AturRuangEvent::class, $s, ['ujian_event_id' => $id, 'ruang' => $ruang]);
 
     $atur([['ruang_id' => $a->id, 'baris' => 1, 'kolom' => 2]]);
-    expect(fn () => jalankan(TempatkanPeserta::class, $s, ['ujian_event_id' => $id]))->toThrow(ValidationException::class, 'L/P');
+    // Smart Seating (12C-2): ruang tanpa tanda dibagi otomatis; satu ruang 2 kursi jatuh ke L (sisa paling seimbang).
+    expect(jalankan(TempatkanPeserta::class, $s, ['ujian_event_id' => $id])->data)->toBe(['ditempatkan' => 2, 'belum' => 3])
+        ->and(UjianRuangEvent::query()->sole()->jk_khusus?->value)->toBe('L')
+        ->and(UjianRuangEvent::query()->sole()->jk_otomatis)->toBeTrue();
 
     $atur([['ruang_id' => $a->id, 'baris' => 1, 'kolom' => 2, 'jk_khusus' => 'L'], ['ruang_id' => $b->id, 'baris' => 2, 'kolom' => 2, 'jk_khusus' => 'P']]);
-    expect(jalankan(TempatkanPeserta::class, $s, ['ujian_event_id' => $id])->data)->toBe(['ditempatkan' => 4, 'belum' => 1]);
+    expect(jalankan(TempatkanPeserta::class, $s, ['ujian_event_id' => $id])->data)->toBe(['ditempatkan' => 2, 'belum' => 1]);
     foreach (UjianEventPeserta::query()->with('santri')->whereNotNull('ruang_id')->get() as $p) {
         expect($p->ruang_id)->toBe($p->santri->jk->value === 'L' ? $a->id : $b->id);
     }

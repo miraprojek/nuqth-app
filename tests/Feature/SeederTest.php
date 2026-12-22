@@ -62,14 +62,21 @@ use App\Models\TurProgres;
 use App\Models\Ujian;
 use App\Models\UjianEvent;
 use App\Models\UjianEventPeserta;
+use App\Models\UjianLisanGiliran;
+use App\Models\UjianLisanMajelis;
 use App\Models\UjianPeserta;
+use App\Models\UjianSesiPengawas;
+use App\Models\UjianTulisHasil;
+use App\Models\UjianTulisJadwal;
 use App\Models\UksKunjungan;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\Wali;
 use App\Models\Yayasan;
+use App\Queries\Ujian\RadarUjian;
 use App\Support\Peran;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DemoUjianSeeder;
 use Database\Seeders\KurikulumTmiSeeder;
 use Database\Seeders\ProductionSeeder;
 use Illuminate\Support\Facades\Storage;
@@ -180,14 +187,26 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
 
     // Tahap 12C-1: event ujian & CBT (lima tipe soal, selesai + menunggu koreksi + berjalan).
     $nahwu = Ujian::query()->withoutGlobalScopes()->where('judul', 'PAS Nahwu Kelas 4')->sole();
-    expect(UjianEvent::query()->withoutGlobalScopes()->where('status', StatusEvent::Berlangsung->value)->count())->toBe(1)
-        ->and(UjianEventPeserta::query()->whereNull('ruang_id')->count())->toBe(0)
+    expect(UjianEvent::query()->withoutGlobalScopes()->where('status', StatusEvent::Berlangsung->value)->count())->toBe(3)
+        ->and(UjianEventPeserta::query()->whereNull('ruang_id')->whereHas('event', fn ($q) => $q->withoutGlobalScopes()->where('moda_utama', '!=', 'lisan'))->count())->toBe(0)
         ->and(Soal::query()->withoutGlobalScopes()->whereNotNull('bank_soal_id')->distinct()->count('jenis'))->toBe(5)
         ->and($nahwu->analisis['butir'])->toHaveCount(8)
         ->and($nahwu->peserta()->where('perlu_koreksi', true)->count())->toBeGreaterThan(0)
         ->and($nahwu->peserta()->whereNotNull('nilai')->count())->toBeGreaterThan(0)
         ->and(UjianPeserta::query()->where('status', StatusPeserta::Dikick->value)->count())->toBe(1)
         ->and(UjianPeserta::query()->whereHas('ujian', fn ($q) => $q->withoutGlobalScopes()->where('judul', 'PAS Fikih Kelas 1'))->where('status', StatusPeserta::Mengerjakan->value)->count())->toBe(6);
+
+    // Tahap 12C-2: ujian tulis & lisan (radar bersih, presensi + nilai hari pertama, majelis sebagian dinilai).
+    $tulis = UjianEvent::query()->withoutGlobalScopes()->where('nama', DemoUjianSeeder::TULIS)->sole();
+    $lisan = UjianEvent::query()->withoutGlobalScopes()->where('nama', DemoUjianSeeder::LISAN)->sole();
+    expect(RadarUjian::untuk($tulis))->toBe([])
+        ->and(RadarUjian::untuk($lisan))->toBe([])
+        ->and(UjianTulisJadwal::query()->where('ujian_event_id', $tulis->id)->count())->toBe(8)
+        ->and(UjianSesiPengawas::query()->where('ujian_event_id', $tulis->id)->count())->toBeGreaterThan(0)
+        ->and(UjianTulisHasil::query()->whereNotNull('nilai')->count())->toBeGreaterThan(0)
+        ->and(UjianLisanMajelis::query()->where('ujian_event_id', $lisan->id)->count())->toBeGreaterThan(0)
+        ->and(UjianLisanGiliran::query()->whereNotNull('nilai')->count())->toBe(3)
+        ->and($lisan->layar_token)->not->toBeNull();
 
     // Fase 5: pembinaan (tetap sekali walau seeder dua kali).
     expect(Halaqah::query()->withoutGlobalScopes()->count())->toBe(2)

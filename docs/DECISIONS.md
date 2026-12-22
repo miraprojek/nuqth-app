@@ -482,3 +482,56 @@ Mesin baru aktif hanya untuk `ujian` yang punya `bank_soal_id`; ujian lama tetap
 Saran kata kunci dihitung saat kumpul (normalisasi Arab: harakat, tatweel, alif, ta marbuthah, alif maqshurah). Saran AI lewat `AiGateway` fitur `esai`: **mati bawaan**, kuota per guru, satu job per jawaban, tanpa identitas santri, dan teks jawaban diperlakukan sebagai data, bukan perintah. `nilai` tetap kosong selama ada esai yang belum dinilai.
 - Analisis butir hanya memakai sesi selesai/dikeluarkan; Cronbach dihitung bila semua peserta mendapat set soal yang sama.
 - Ekspor Excel menetralkan sel berawalan `= + - @`; setiap unduhan rekap dan leger diaudit.
+
+## Tahap 12C-2 — Ujian tulis (tahriri) & lisan (syafahi) (2026-12-22)
+Mengadaptasi SIAGA Ujian ([`referensi/siaga-ujian-blueprint.md`](referensi/siaga-ujian-blueprint.md)) di atas `ujian_event` 12C-1, tanpa menduplikasi master data, RBAC, audit, kop, outbox, tur, atau akuntansi. Konfigurasi per event tinggal di kolom JSON `ujian_event.pengaturan` (kunci `tulis`, `lisan`, `gabung`, `honor`), divalidasi per kunci di Action.
+
+### D-149 · Satuan hari-H adalah ruang-sesi
+`ujian_ruang_sesi` = event × tanggal × sesi × ruang. Presensi, pengawas, berita acara, amplop, dan insiden menempel ke situ, karena Smart Seating mencampur tingkat dalam satu ruang. Roster ruang dibaca lewat `RosterRuang`.
+- **Alternatif ditolak:** menempelkan semuanya ke jadwal mapel (satu ruang berisi beberapa jadwal sekaligus).
+
+### D-150 · Jadwal tulis, Conflict Radar, skor kesiapan, penjaga tahap
+`PenyusunJadwalTulis` (deterministik) menyebar mapel berat ke hari berbeda dan ke sesi pagi, menghormati batas sesi harian per santri (kedua rombelnya), melewati Minggu kecuali diizinkan, dan melaporkan sisa yang tidak muat alih-alih memaksakan. `RadarUjian` menjadi satu sumber untuk layar, `KesiapanEvent`, dan `UbahStatusEvent`: merah (`SISWA_DOBEL`, `MAPEL_NON_TULIS`, `RUANG_BENTROK`, `PENGAWAS_DOBEL`, `PENGUJI_DOBEL`) memblokir tahap *berlangsung*; kuning hanya peringatan. Radar ikut memeriksa CBT dan event lain.
+- Event tulis butuh jadwal + radar tanpa merah; event lisan butuh rotasi + ketua penguji lengkap; event CBT/campuran tanpa jadwal tulis tetap seperti 12C-1.
+
+### D-151 · Smart Seating pisah L/P; Mode Pengawas di luar panel
+`PenataKursi` mencoba semua titik potong putra/putri di ruang bebas, menghormati ruang yang dikunci manual, lalu menata pola absen/acak (benih disimpan)/silang tingkat/silang kelas. Tukar kursi lintas L/P ditolak.
+- Mode Pengawas & Mode Penguji di `/tugas-ujian/...` (Livewire, layout HP) memakai sesi masuk terpadu; aksesnya dari **penugasan**, bukan izin panel, sehingga santri senior dapat menguji. `PastikanKeamananAkun` tetap berlaku.
+
+### D-152 · Fair-Load pengawas
+`PembagiPengawas` mengisi sesi dengan calon tersedikit lebih dulu; penyaring keras: tidak bentrok (CBT, event lain, penguji lisan lewat `PetugasUjian::sibuk`), bukan pengampu mapel yang diuji di ruang itu, di bawah batas sesi harian. Pilih beban total lalu beban harian terkecil; cadangan dihitung setengah beban. Ganti pengawas hari-H = R2.
+
+### D-153 · Naskah di disk privat + URL bertanda tangan
+Naskah PDF/DOCX disimpan di disk privat beserta sha256 dan versi; diunduh hanya lewat URL bertanda tangan berumur pendek dan dicek `AksesNaskah` + audit. Kunci PG disimpan terenkripsi. Telaah (R2) oleh orang selain penyusun.
+
+### D-154 · Rantai serah-terima amplop
+Satu amplop ber-QR per jadwal × ruang; log `ujian_amplop_log` hanya-tambah (segel, ambil, buka, kembali, terima) dengan jumlah dan selisih, idempoten lewat `klien_uuid`.
+
+### D-155 · Presensi hari-H tahan sinyal putus
+Mode Pengawas menyimpan presensi/amplop di `localStorage` ber-UUID dan mengirim berkelompok; server memeriksa HMAC QR, penugasan, ruang, jendela waktu, dan kelayakan (peserta ditangguhkan ditolak); kiriman ulang tidak menggandakan. Berita acara bertanda tangan canvas (PNG privat, ukuran & isi diperiksa); finalisasi R2 dan tidak bisa diubah. Insiden dan susulan per ruang-sesi. Halaman harus sudah terbuka sebelum sinyal hilang (belum ada service worker).
+
+### D-156 · Nilai tulis
+Grid nilai per jadwal (hak `ujian.koreksi` + `AksesNilai`), impor XLSX, kunci (R2, menolak bila peserta hadir belum bernilai), remedial/pengayaan diteruskan ke `CatatRemedial`, statistik & histogram, analisis butir memakai `AnalisisCbt` (alfa Cronbach = KR-20 untuk PG benar/salah), leger. LJK hanya dicetak; tidak ada OMR.
+
+### D-157 · Persiapan lisan: pos, kelompok, rotasi Latin square
+Template (bahasa ar/en/id, skala min–maks, aspek ber-nama Arab, predikat) disalin ke pos saat dipakai. Pos = mapel × L/P (kode `A-01`), 1–3 penguji. `PembagiKelompok` membagi bergiliran per kelas (selisih ≤ 1). `RotasiLisan`: N = max(P, K) putaran, kelompok g di pos (g + t) mod N; indeks ≥ P = istirahat. Baris majelis (pos × tanggal × sesi × kelompok) langsung menjadi rotasi, dijaga indeks unik. Penguji otomatis: pengampu dulu, sesama jenis kelamin diutamakan, satu ketua wajib.
+
+### D-158 · Pelaksanaan lisan: Mode Penguji, finalisasi, layar publik, portal
+Nilai lisan = rata-rata tiap aspek antar penguji → rata-rata aspek (1 desimal) → ×10. Hanya penguji yang ditugasi pos & tanggal itu yang menilai; santri tidak menilai dirinya sendiri. Koreksi ketua (R2, beralasan) menggantikan hasil hitung; impor rekap kertas disimpan sebagai koreksi. Finalisasi (R2) menolak peserta hadir tanpa nilai dan menandai sisanya alpa; buka kembali (R2) ditolak setelah nilai dikirim ke lembar nilai.
+- `/layar/lisan/{token}`: token acak 40 karakter (diputar/dimatikan R2), hanya pos, mata uji, kelompok, dan nomor giliran (tanpa nama/NIS/kelas), `no-store`, `noindex`, throttle, 404 di luar status berlangsung.
+- Portal santri menampilkan jadwal tulis (ruang & kursi) dan giliran lisan (pos, mata uji, nomor, jam).
+
+### D-159 · Pembagian tugas merata
+`PembagiTugas` per tanggal mengisi tugas dengan calon tersedikit dulu, melewati yang hari itu menguji/mengawas kecuali tugas boleh dirangkap, memilih hari-tugas terkecil. Isian manual dipertahankan; petugas bisa pegawai, santri (bukan peserta event), atau nama lain.
+
+### D-160 · Honor = estimasi bruto, bukan transaksi
+`EstimasiHonor` menghitung rupiah integer per orang dari tarif × volume (pengawas, cadangan, penguji, penyusun, penelaah, korektor per lembar, panitia, petugas) plus draf RAB. Tidak ada jurnal, kuitansi, atau hitungan pajak; PPh dan pembayaran di modul Keuangan (ISAK 35). Nominatif tanpa NIK dan rekening. Izin `ujian_event.honor`.
+
+### D-161 · Nilai gabungan & sinkron ke lembar nilai (R2)
+Rata-rata berbobot dari moda yang **diujikan** untuk mapel itu (bobot moda lain dinormalkan); peserta tanpa nilai pada moda yang diujikan = belum lengkap, tidak dikirim. Sasaran = `mapel_kelas` rombel yang memuat mapel tersebut, ditulis lewat `PenulisNilai` (lembar final ditolak sebagai peringatan). Izin baru `nilai.sinkron_ujian`. Hasil disimpan di `ujian_nilai_gabungan` untuk Rapor 2 Versi (12D).
+
+### D-162 · Pusat cetak
+`DokumenUjian` = satu katalog 20 dokumen per moda (tabel, kartu & label, surat, blangko) di atas `DokumenAkademik` (kop & gaya akademik, `ArabPdf`, JetBrains Mono TTF untuk kode). XLSX lewat `SelAman`. Rute `ujian.cetak` mencatat setiap unduhan lewat `CatatCetakUjian` dengan izin tambahan per jenis (honor/nominatif/RAB → `ujian_event.honor`, leger → `nilai.view`, rekap & blangko lisan → `ujian_lisan.view`). SK panitia dan surat tugas selalu **draf tanpa nomor** sampai modul persuratan (12G).
+
+### D-163 · Notifikasi tugas ujian lewat outbox
+Jenis bawaan baru `tugas_ujian` (in-app, push, WA). `KirimPenugasanUjian` (R1) mengirim satu pesan per akun berisi seluruh tugasnya; kunci idempotensi memuat isi sehingga kirim ulang hanya menjangkau yang berubah. `IngatkanTenggatNaskah` (penjadwal harian 07.00, `ujian:pengingat-naskah`) mengingatkan penyusun H-3, H-1, dan setiap hari sesudah lewat tenggat (≤ 7 hari), sekali per naskah per hari, hanya untuk event persiapan/berlangsung.

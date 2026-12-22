@@ -79,3 +79,115 @@
 .nq-uj-pengecoh { display: inline-block; margin: 0.125rem 0.25rem 0.125rem 0; padding: 0.125rem 0.5rem; border: 1px solid var(--nuqth-border); border-radius: 9999px; font-size: 0.75rem; white-space: nowrap; }
 .nq-uj-pengecoh.nq-uj-benar { border-color: var(--status-ok); background: var(--status-ok-bg); }
 .nq-uj-pengecoh.nq-uj-mati { border-color: var(--status-danger); color: var(--status-danger); }
+
+/* Tahap 12C-2: timeline persiapan (Gantt CSS) & panitia. */
+.nq-uj-dua { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@media (min-width: 1280px) { .nq-uj-dua { grid-template-columns: 8fr 4fr; } }
+.nq-uj-gantt { display: grid; gap: 0.625rem; margin: 0; padding: 1rem 1.25rem; list-style: none; }
+.nq-uj-gantt li { display: grid; grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; }
+.nq-uj-gantt-judul { min-width: 0; font-size: var(--nq-teks-sm); }
+.nq-uj-gantt-judul small { display: block; color: var(--nuqth-ink-muted); }
+.nq-uj-gantt-lajur { position: relative; height: 0.75rem; border-radius: 9999px; background: var(--nuqth-surface-2); }
+.nq-uj-gantt-batang { position: absolute; top: 0; bottom: 0; overflow: hidden; border-radius: 9999px; background: var(--nuqth-primary-soft); box-shadow: inset 0 0 0 1px var(--nuqth-primary); }
+.nq-uj-gantt-batang > i { display: block; height: 100%; background: var(--nuqth-primary); transition: width var(--nq-dur-2) ease; }
+.nq-uj-gantt-batang.is-telat { box-shadow: inset 0 0 0 1px var(--status-danger); }
+.nq-uj-gantt-batang.is-telat > i { background: var(--status-danger); }
+.nq-uj-gantt-batang.is-beres > i { background: var(--status-ok); }
+@media (max-width: 767px) { .nq-uj-gantt li { grid-template-columns: minmax(0, 1fr) auto; } .nq-uj-gantt-lajur { grid-column: 1 / -1; grid-row: 2; } }
+@media (prefers-reduced-motion: reduce) { .nq-uj-gantt-batang > i { transition: none; } }
+.nq-uj-panitia { display: grid; gap: 0.5rem; margin: 0; padding: 1rem 1.25rem; list-style: none; font-size: var(--nq-teks-sm); }
+.nq-uj-panitia li { display: flex; justify-content: space-between; gap: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--nuqth-border); }
+.nq-uj-panitia li:last-child { border-bottom: 0; }
+.nq-uj-panitia small { color: var(--nuqth-ink-muted); }
+
+/* Tahap 12C-2: kesiapan, kisi jadwal tulis, radar. */
+.nq-uj-kesiapan-batang { margin: 0.75rem 1.25rem 0; }
+.nq-uj-cek, .nq-uj-temuan { display: grid; gap: 0.5rem; margin: 0; padding: 1rem 1.25rem; list-style: none; font-size: var(--nq-teks-sm); }
+.nq-uj-cek li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.625rem; }
+.nq-uj-cek small, .nq-uj-temuan small { color: var(--nuqth-ink-muted); }
+.nq-uj-bobot { color: var(--nuqth-ink-muted); font-size: 0.75rem; }
+.nq-uj-catatan { margin: 0; padding: 0.75rem 1.25rem; font-size: var(--nq-teks-sm); }
+.nq-uj-tombol { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0 1.25rem 1rem; }
+.nq-uj-pratinjau { box-shadow: inset 0 0 0 1px var(--nuqth-primary), var(--nq-elev-1); }
+.nq-uj-jadwal-tata { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (min-width: 1280px) { .nq-uj-jadwal-tata { grid-template-columns: minmax(0, 1fr) 22rem; } .nq-uj-radar { position: sticky; top: 5rem; } }
+.nq-uj-kisi-gulir { overflow-x: auto; padding: 0 1rem 1rem; }
+.nq-uj-kisi { width: 100%; min-width: 40rem; border-collapse: separate; border-spacing: 0.375rem; font-size: var(--nq-teks-sm); }
+.nq-uj-kisi th { padding: 0.375rem 0.5rem; text-align: left; font-weight: 600; color: var(--nuqth-ink-muted); vertical-align: top; }
+.nq-uj-kisi th small { display: block; font-weight: 400; }
+.nq-uj-kisi tbody th { width: 7.5rem; color: var(--nuqth-ink); }
+.nq-uj-kisi td { min-width: 12rem; height: 4.5rem; padding: 0.375rem; vertical-align: top; border-radius: 0.75rem; background: var(--nuqth-surface-2); transition: background-color var(--nq-dur-1) ease; }
+.nq-uj-kisi td:has(.nq-uj-kartu-jadwal[draggable]:hover) { background: var(--nuqth-primary-soft); }
+.nq-uj-kartu-jadwal { display: grid; gap: 0.25rem; margin-bottom: 0.375rem; padding: 0.5rem 0.625rem; border-radius: 0.625rem; background: var(--nuqth-surface); box-shadow: var(--nq-elev-1); }
+.nq-uj-kartu-jadwal[draggable="true"] { cursor: grab; }
+.nq-uj-kartu-jadwal small { color: var(--nuqth-ink-muted); }
+.nq-uj-kartu-jadwal.is-merah { box-shadow: inset 3px 0 0 var(--status-danger), var(--nq-elev-1); }
+.nq-uj-kartu-jadwal.is-kuning { box-shadow: inset 3px 0 0 var(--status-warn), var(--nq-elev-1); }
+.nq-uj-kartu-tanda, .nq-uj-kartu-aksi { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.nq-uj-kartu-aksi button { min-height: 2rem; padding: 0 0.5rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 600; color: var(--nuqth-primary); }
+.nq-uj-kartu-aksi button:hover, .nq-uj-kartu-aksi button:focus-visible { background: var(--nuqth-primary-soft); }
+.nq-uj-belum { padding: 0 1.25rem 1rem; font-size: var(--nq-teks-sm); }
+.nq-uj-belum ul { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.nq-uj-belum li { padding: 0.25rem 0.625rem; border-radius: 9999px; background: var(--nuqth-surface-2); }
+.nq-uj-temuan li { display: grid; gap: 0.25rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--nuqth-border); }
+.nq-uj-temuan li:last-child { border-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .nq-uj-kisi td { transition: none; } }
+
+/* Tahap 12C-2 (4/11): denah kursi, pengawas, naskah & amplop. */
+.nq-uj-denah-daftar { display: grid; gap: 1rem; }
+@media (min-width: 1280px) { .nq-uj-denah-daftar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.nq-uj-denah { display: grid; gap: 0.375rem; padding: 0 1rem 1rem; overflow-x: auto; }
+.nq-uj-kursi { display: grid; gap: 0.125rem; min-height: 3.75rem; padding: 0.375rem 0.5rem; border-radius: 0.625rem; text-align: left; font-size: 0.75rem;
+    background: var(--nuqth-surface); box-shadow: inset 0 0 0 1px var(--nuqth-border); transition: box-shadow var(--nq-dur-1) ease, background-color var(--nq-dur-1) ease; }
+.nq-uj-kursi:not(:disabled):hover, .nq-uj-kursi:focus-visible { box-shadow: inset 0 0 0 2px var(--nuqth-primary); }
+.nq-uj-kursi.is-kosong { background: var(--nuqth-surface-2); color: var(--nuqth-ink-muted); }
+.nq-uj-kursi.is-pilih, .nq-uj-belum-kursi button.is-pilih { background: var(--nuqth-primary-soft); box-shadow: inset 0 0 0 2px var(--nuqth-primary); }
+.nq-uj-kursi small { color: var(--nuqth-ink-muted); }
+.nq-uj-kursi-no { font-weight: 600; color: var(--nuqth-ink-muted); }
+.nq-uj-kursi-nama { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nq-uj-belum-kursi { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0 1.25rem 1rem; list-style: none; }
+.nq-uj-belum-kursi button { min-height: 2.75rem; padding: 0.25rem 0.75rem; border-radius: 9999px; background: var(--nuqth-surface-2); font-size: var(--nq-teks-sm); }
+.nq-uj-sesi-blok h3 { margin: 0; padding: 0.75rem 1.25rem 0; font-size: var(--nq-teks-sm); font-weight: 600; }
+.nq-uj-pengawas-baris { grid-template-columns: minmax(7rem, auto) minmax(0, 1fr) auto; align-items: center; }
+@media (min-width: 768px) { .nq-uj-temuan .nq-uj-pengawas-baris { display: grid; gap: 0.75rem; } }
+.nq-uj-nama-daftar { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+.nq-uj-nama-daftar .is-diganti { text-decoration: line-through; color: var(--nuqth-ink-muted); }
+.nq-uj-tabel { width: 100%; border-collapse: collapse; font-size: var(--nq-teks-sm); }
+.nq-uj-tabel th, .nq-uj-tabel td { padding: 0.5rem 1.25rem; text-align: left; border-bottom: 1px solid var(--nuqth-border); vertical-align: top; }
+.nq-uj-tabel th { font-weight: 600; color: var(--nuqth-ink-muted); }
+.nq-uj-tabel .nq-angka { text-align: right; }
+.nq-uj-tabel small { display: block; color: var(--nuqth-ink-muted); }
+.nq-uj-naskah li { gap: 0.375rem; }
+@media (prefers-reduced-motion: reduce) { .nq-uj-kursi { transition: none; } }
+
+/* Tahap 12C-2 (5/11): Command Center hari-H. */
+.nq-uj-pil-hari { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.nq-uj-pil-hari button { min-height: 2.5rem; padding: 0 0.875rem; border-radius: 9999px; background: var(--nuqth-surface); box-shadow: inset 0 0 0 1px var(--nuqth-border);
+    font-size: var(--nq-teks-sm); font-weight: 600; transition: background-color var(--nq-dur-1) ease, box-shadow var(--nq-dur-1) ease; }
+.nq-uj-pil-hari button.is-aktif { background: var(--nuqth-primary-soft); color: var(--nuqth-primary); box-shadow: inset 0 0 0 1.5px var(--nuqth-primary); }
+.nq-uj-ubin-daftar { display: grid; gap: 0.75rem; padding: 0 1rem 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.nq-uj-ubin { display: grid; gap: 0.5rem; padding: 0.875rem 1rem; border-radius: 0.875rem; background: var(--nuqth-surface); box-shadow: inset 0 0 0 1px var(--nuqth-border); }
+.nq-uj-ubin header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.375rem; }
+.nq-uj-ubin-angka { margin: 0; font-size: var(--nq-teks-sm); }
+.nq-uj-ubin-angka .nq-angka { font-size: 1.375rem; font-weight: 700; }
+.nq-uj-ubin-angka small { color: var(--nuqth-ink-muted); }
+.nq-uj-ubin-rincian { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; }
+.nq-uj-ubin-rincian li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
+@media (prefers-reduced-motion: reduce) { .nq-uj-pil-hari button { transition: none; } }
+
+/* Nilai ujian tulis: histogram 10 kelas (Tahap 12C-2, D-156). Batang di bawah KKM diberi warna amber + judul teks. */
+.nq-uj-histo { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-items: end; gap: 0.375rem; height: 11rem; margin: 0; padding: 0.75rem 1rem 1rem; list-style: none; }
+.nq-uj-histo li { display: grid; grid-template-rows: 1fr auto auto; height: 100%; text-align: center; font-size: var(--nq-teks-xs); }
+.nq-uj-histo-batang { align-self: end; height: var(--t); min-height: 2px; border-radius: 0.375rem 0.375rem 0 0; background: var(--nuqth-primary); transition: height var(--nq-dur-3) ease; }
+.nq-uj-histo li.is-bawah .nq-uj-histo-batang { background: var(--status-warn); }
+.nq-uj-histo small { color: var(--nuqth-ink-muted); }
+@media (prefers-reduced-motion: reduce) { .nq-uj-histo-batang { transition: none; } }
+
+/* Persiapan lisan: anggota kelompok & nama penguji (Tahap 12C-2, D-157). */
+.nq-uj-anggota { display: grid; gap: 0.25rem; margin: 0.5rem 0 0; padding-left: 1.25rem; font-size: var(--nq-teks-sm); }
+.nq-uj-orang { display: inline-flex; align-items: center; gap: 0.25rem; margin: 0 0.5rem 0.25rem 0; }
+
+/* Pusat cetak: penyaring rincian (Tahap 12C-2, D-162). */
+.nq-uj-saring { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; padding: 0.75rem 1.25rem 1rem; font-size: var(--nq-teks-sm); }
+.nq-uj-saring label { display: grid; gap: 0.25rem; font-weight: 600; }
+.nq-uj-saring select { min-height: 2.5rem; padding: 0 0.75rem; border-radius: var(--nuqth-radius-control, 0.5rem); border: 1px solid var(--nuqth-border); background: var(--nuqth-surface); font-weight: 400; }

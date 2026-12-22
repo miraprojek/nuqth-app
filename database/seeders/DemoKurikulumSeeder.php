@@ -311,8 +311,8 @@ class DemoKurikulumSeeder extends Seeder
             $ke = [];
 
             foreach ($sesi as $i => [$tgl, $j]) {
-                if (($i + $n) % 11 === 10) {
-                    continue; // sebagian kecil lupa mengisi jurnal
+                if (($i + $n) % 11 === 10 && $i < count($sesi) - 2) {
+                    continue; // sebagian kecil lupa mengisi jurnal (dua sesi terakhir berfoto selalu terisi)
                 }
 
                 $urut = $ke[$j->mapel_kelas_id] = ($ke[$j->mapel_kelas_id] ?? -1) + 1;

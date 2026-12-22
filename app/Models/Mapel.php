@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\BahasaPengantar;
 use App\Enums\KelompokMapel;
+use App\Enums\Kesukaran;
 use App\Enums\RumpunMapel;
 use App\Models\Concerns\HasPembuat;
 use App\Models\Concerns\TerikatUnit;
@@ -27,6 +28,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $kkm
  * @property BahasaPengantar $bahasa_pengantar
  * @property int $urutan
+ * @property Kesukaran|null $kesukaran kosong = sedang (penyusun jadwal ujian, Tahap 12C-2)
+ * @property bool $non_tulis tidak pernah diujikan tulis
  * @property-read Unit $unit
  * @property-read BidangStudi|null $bidangStudi
  */
@@ -36,7 +39,7 @@ class Mapel extends Model
 
     protected $table = 'mapel';
 
-    public const KOLOM = ['unit_id', 'kode', 'nama', 'nama_arab', 'kelompok', 'rumpun', 'is_kokurikuler', 'bidang_studi_id', 'bobot_sks', 'kkm', 'bahasa_pengantar', 'urutan'];
+    public const KOLOM = ['unit_id', 'kode', 'nama', 'nama_arab', 'kelompok', 'rumpun', 'is_kokurikuler', 'bidang_studi_id', 'bobot_sks', 'kkm', 'bahasa_pengantar', 'urutan', 'kesukaran', 'non_tulis'];
 
     protected $fillable = self::KOLOM;
 
@@ -53,6 +56,8 @@ class Mapel extends Model
             'bobot_sks' => 'integer',
             'kkm' => 'integer',
             'urutan' => 'integer',
+            'kesukaran' => Kesukaran::class,
+            'non_tulis' => 'boolean',
         ];
     }
 

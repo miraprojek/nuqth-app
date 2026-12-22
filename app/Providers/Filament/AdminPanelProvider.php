@@ -21,6 +21,7 @@ use App\Http\Controllers\UnduhKeuangan;
 use App\Http\Controllers\UnduhLaporanKehadiran;
 use App\Http\Controllers\UnduhLayanan;
 use App\Http\Controllers\UnduhPembinaan;
+use App\Http\Controllers\UnduhUjian;
 use App\Http\Middleware\PastikanKeamananAkun;
 use App\Http\Middleware\WajibkanDuaLangkah;
 use App\Models\User;
@@ -135,6 +136,11 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('akademik/skl/{skl}', [UnduhAkademik::class, 'skl'])->name('akademik.skl');
                 Route::get('akademik/ujian/{ujian}/kartu', [UnduhAkademik::class, 'kartuUjian'])->name('akademik.kartu-ujian');
                 Route::get('akademik/event-ujian/{ujianEvent}/kartu', [UnduhAkademik::class, 'kartuEvent'])->whereNumber('ujianEvent')->name('akademik.kartu-event');
+                // Pusat cetak ujian tulis & lisan (Tahap 12C-2) — tercatat lewat CatatCetakUjian.
+                Route::get('ujian/event/{ujianEvent}/kalender.ics', [UnduhUjian::class, 'ics'])->whereNumber('ujianEvent')->name('ujian.ics');
+                Route::get('ujian/event/{ujianEvent}/cetak/{jenis}.{format}', [UnduhUjian::class, 'cetak'])->whereNumber('ujianEvent')->where('jenis', '[a-z-]+')->whereIn('format', ['pdf', 'xlsx'])->name('ujian.cetak');
+                Route::get('ujian/ttd/{ruangSesi}', [UnduhUjian::class, 'ttd'])->whereNumber('ruangSesi')->middleware('signed')->name('ujian.ttd');
+                Route::get('ujian/naskah/{naskah}/v{versi}', [UnduhUjian::class, 'naskah'])->whereNumber(['naskah', 'versi'])->middleware('signed')->name('ujian.naskah');
                 Route::get('akademik/cbt/{ujian}/rekap.{format}', [UnduhAkademik::class, 'rekapCbt'])->whereNumber('ujian')->whereIn('format', ['pdf', 'xlsx'])->name('akademik.rekap-cbt');
                 Route::get('akademik/cbt/{ujian}/leger/{kelas}.{format}', [UnduhAkademik::class, 'legerCbt'])->whereNumber(['ujian', 'kelas'])->whereIn('format', ['pdf', 'xlsx'])->name('akademik.leger-cbt');
                 Route::get('akademik/rencana-ajar/{rencanaAjar}', [UnduhAkademik::class, 'rencanaAjar'])->whereNumber('rencanaAjar')->name('akademik.rencana-ajar');

@@ -5,6 +5,7 @@ namespace App\Agent;
 use App\Actions\Action;
 use App\Models\AuditLog;
 use App\Support\Masker;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Menulis satu baris audit_logs untuk setiap Action yang mengubah data (SPEC §2 prinsip 2).
@@ -81,6 +82,12 @@ final class AuditLogger
     public function sudahDiurungkan(string $aksiUrung, int $auditId): bool
     {
         return AuditLog::query()->where('action', $aksiUrung)->where('meta->input->audit_log_id', $auditId)->exists();
+    }
+
+    /** Pernahkah aksi `$aksi` tercatat untuk subjek ini (mis. kartu ujian sudah dicetak)? */
+    public function pernahUntuk(string $aksi, Model $subjek): bool
+    {
+        return AuditLog::query()->where('action', $aksi)->where('subject_type', $subjek->getMorphClass())->where('subject_id', $subjek->getKey())->exists();
     }
 
     /** ID baris audit terakhir milik token agent untuk aksi tertentu (dikembalikan tool MCP sebagai audit_log_id). */

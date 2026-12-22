@@ -6,6 +6,9 @@ use App\Actions\Action as ActionBisnis;
 use App\Actions\Ujian\AturRuangEvent;
 use App\Actions\Ujian\DaftarkanPesertaEvent;
 use App\Actions\Ujian\PerbaruiQrPeserta;
+use App\Actions\Ujian\SalinEvent;
+use App\Actions\Ujian\SimpanAgenda;
+use App\Actions\Ujian\SimpanKepanitiaan;
 use App\Actions\Ujian\TempatkanPeserta;
 use App\Actions\Ujian\UbahKelayakanPeserta;
 use App\Actions\Ujian\UbahStatusEvent;
@@ -14,13 +17,18 @@ use App\Enums\StatusEvent;
 use App\Enums\StatusKelayakan;
 use App\Filament\Resources\UjianEvent\UjianEventResource;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\Pilihan;
 use App\Models\Ruang;
+use App\Models\UjianAgenda;
 use App\Models\UjianEvent;
 use App\Models\UjianEventPeserta;
+use App\Models\UjianKepanitiaan;
 use App\Models\UjianRuangEvent;
+use App\Queries\Ujian\KesiapanEvent;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -48,6 +56,10 @@ class KelolaUjianEvent extends Page implements HasTable
     protected static string $resource = UjianEventResource::class;
 
     protected string $view = 'filament.pages.ujian.kelola-event';
+
+    protected static ?string $navigationLabel = 'Ringkasan';
+
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
     public function mount(int|string $record): void
     {
@@ -103,6 +115,41 @@ class KelolaUjianEvent extends Page implements HasTable
                 Action::make('tempatkan')->label('Tempatkan peserta')->icon(Heroicon::OutlinedMapPin)->visible(fn (): bool => $this->terbuka())
                     ->schema([Toggle::make('ulang')->label('Susun ulang dari awal')->helperText('Mati = hanya peserta yang belum punya kursi.')->visible($susun)])
                     ->action(fn (array $data) => $this->kerjakan(app(TempatkanPeserta::class), ['ulang' => (bool) ($data['ulang'] ?? false)])),
+                Action::make('agenda')->label('Timeline persiapan')->icon(Heroicon::OutlinedChartBarSquare)->visible(fn (): bool => $this->terbuka())->modalWidth('5xl')
+                    ->fillForm(fn (): array => ['agenda' => UjianAgenda::query()->where('ujian_event_id', $this->event()->id)->orderBy('urutan')->get()
+                        ->map(fn (UjianAgenda $a): array => ['judul' => $a->judul, 'mulai' => $a->mulai->toDateString(), 'selesai' => $a->selesai->toDateString(), 'pic_pegawai_id' => $a->pic_pegawai_id, 'progres' => $a->progres])->all()])
+                    ->schema([Repeater::make('agenda')->label('')->addActionLabel('Tambah butir')->reorderable()->defaultItems(0)->maxItems(60)->columns(6)->schema([
+                        TextInput::make('judul')->label('Kegiatan')->required()->maxLength(150)->columnSpan(2),
+                        DatePicker::make('mulai')->label('Mulai')->required(),
+                        DatePicker::make('selesai')->label('Selesai')->required()->afterOrEqual('mulai'),
+                        Select::make('pic_pegawai_id')->label('PIC')->options(fn (): array => Pilihan::pegawai(false))->searchable(),
+                        TextInput::make('progres')->label('Progres %')->numeric()->minValue(0)->maxValue(100)->default(0),
+                    ])])
+                    ->action(fn (array $data) => $this->kerjakan(app(SimpanAgenda::class), ['agenda' => array_values(array_map(Aksi::polos(...), $data['agenda'] ?? []))])),
+                Action::make('panitia')->label('Kepanitiaan')->icon(Heroicon::OutlinedUserGroup)->visible(fn (): bool => $this->terbuka())->modalWidth('5xl')
+                    ->modalDescription('Sumber draf SK Panitia dan Surat Tugas. Nomor resmi diberikan di modul persuratan.')
+                    ->fillForm(fn (): array => ['panitia' => UjianKepanitiaan::query()->where('ujian_event_id', $this->event()->id)->orderBy('urutan')->get()
+                        ->map(fn (UjianKepanitiaan $p): array => $p->only(['pegawai_id', 'jabatan', 'seksi', 'uraian']))->all()])
+                    ->schema([Repeater::make('panitia')->label('')->addActionLabel('Tambah panitia')->reorderable()->defaultItems(0)->maxItems(150)->columns(4)->schema([
+                        Select::make('pegawai_id')->label('Nama')->options(fn (): array => Pilihan::pegawai(false))->searchable()->required(),
+                        TextInput::make('jabatan')->label('Jabatan')->required()->maxLength(80)->datalist(['Penanggung jawab', 'Ketua', 'Sekretaris', 'Bendahara', 'Koordinator', 'Anggota']),
+                        TextInput::make('seksi')->label('Seksi')->maxLength(80),
+                        TextInput::make('uraian')->label('Uraian tugas')->maxLength(300),
+                    ])])
+                    ->action(fn (array $data) => $this->kerjakan(app(SimpanKepanitiaan::class), ['panitia' => array_values(array_map(Aksi::polos(...), $data['panitia'] ?? []))])),
+                Action::make('salin')->label('Salin event')->icon(Heroicon::OutlinedDocumentDuplicate)->visible($kelola)
+                    ->modalDescription('Pengaturan, rombel, ruang, timeline, panitia, jadwal tulis, pos lisan, dan tugas ikut disalin dengan tanggal digeser. Peserta dan nilai tidak ikut.')
+                    ->fillForm(fn (): array => ['nama' => $this->event()->nama.' (salinan)', 'tanggal_mulai' => $this->event()->tanggal_mulai->toDateString()])
+                    ->schema([TextInput::make('nama')->label('Nama event baru')->required()->maxLength(150), DatePicker::make('tanggal_mulai')->label('Mulai')->required()])
+                    ->action(function (array $data): void {
+                        $hasil = Aksi::modal(app(SalinEvent::class), ['ujian_event_id' => $this->event()->id, ...Aksi::polos($data)]);
+
+                        if ($hasil->isOk()) {
+                            $this->redirect(UjianEventResource::getUrl('kelola', ['record' => $hasil->data['id']]));
+                        }
+                    }),
+                Action::make('ics')->label('Unduh kalender (.ics)')->icon(Heroicon::OutlinedCalendar)
+                    ->url(fn (): string => route('filament.admin.ujian.ics', ['ujianEvent' => $this->event()->id])),
                 Action::make('ubah')->label('Ubah event')->icon(Heroicon::OutlinedPencilSquare)->visible($susun)->url(fn (): string => UjianEventResource::getUrl('edit', ['record' => $this->event()])),
                 Action::make('mundur')->icon(Heroicon::OutlinedArrowLeft)->visible(fn (): bool => $kelola() && $this->event()->status->sebelumnya() !== null)
                     ->label(fn (): string => 'Kembali ke '.$this->event()->status->sebelumnya()?->getLabel())->requiresConfirmation()
@@ -199,10 +246,14 @@ class KelolaUjianEvent extends Page implements HasTable
             'jumlah' => $event->peserta()->count(),
             'kelayakan' => $event->peserta()->selectRaw('status_kelayakan as s, count(*) as n')->groupBy('status_kelayakan')->pluck('n', 's')->all(),
             'ditempatkan' => $terisi->sum(),
+            'berkelompok' => $event->peserta()->whereNotNull('lisan_kelompok_id')->count(),
             'jadwal' => $event->jadwalCbt()->with('mapel')->withCount('peserta')->get(),
             'ruang' => $ruang,
             'terisi' => $terisi,
             'kapasitas' => $ruang->sum(fn (UjianRuangEvent $r): int => $r->kapasitas()),
+            'kesiapan' => KesiapanEvent::untuk($event),
+            'agenda' => UjianAgenda::query()->where('ujian_event_id', $event->id)->with('pic.user')->orderBy('urutan')->get(),
+            'panitia' => UjianKepanitiaan::query()->where('ujian_event_id', $event->id)->with('pegawai.user')->orderBy('urutan')->get(),
         ];
     }
 }

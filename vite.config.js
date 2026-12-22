@@ -16,6 +16,8 @@ export default defineConfig({
                 'resources/js/kiosk.js',
                 // Layar Bel & kiosk Buku Tamu (Fase 8)
                 'resources/js/layanan-kiosk.js',
+                // Layar Ruang Tunggu ujian lisan (Tahap 12C-2)
+                'resources/js/layar-lisan.js',
                 // Portal Publik sinematik (Fase 10, D-117)
                 'resources/css/publik.css',
                 'resources/js/publik.js',

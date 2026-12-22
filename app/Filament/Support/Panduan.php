@@ -14,6 +14,7 @@ use App\Filament\Pages\Keuangan\LaporanKeuangan;
 use App\Filament\Pages\Keuangan\PapanKendaliKeuangan;
 use App\Filament\Pages\Keuangan\TutupBuku;
 use App\Filament\Pages\Mutu\RaporPondokPage;
+use App\Filament\Pages\NaskahSaya;
 use App\Filament\Pages\Pembinaan\PresensiAsrama;
 use App\Filament\Pages\Pembinaan\SetoranHafalan;
 use App\Filament\Pages\Pesan as HalamanPesan;
@@ -59,6 +60,17 @@ use App\Filament\Resources\TitipanMutasi\TitipanMutasiResource;
 use App\Filament\Resources\TokenAgent\TokenAgentResource;
 use App\Filament\Resources\TokenApi\TokenApiResource;
 use App\Filament\Resources\Ujian\UjianResource;
+use App\Filament\Resources\UjianEvent\Pages\CetakEvent;
+use App\Filament\Resources\UjianEvent\Pages\HariHEvent;
+use App\Filament\Resources\UjianEvent\Pages\JadwalTulisEvent;
+use App\Filament\Resources\UjianEvent\Pages\KursiEvent;
+use App\Filament\Resources\UjianEvent\Pages\NaskahEvent;
+use App\Filament\Resources\UjianEvent\Pages\NilaiEvent;
+use App\Filament\Resources\UjianEvent\Pages\NilaiGabunganEvent;
+use App\Filament\Resources\UjianEvent\Pages\PelaksanaanLisanEvent;
+use App\Filament\Resources\UjianEvent\Pages\PengawasEvent;
+use App\Filament\Resources\UjianEvent\Pages\PersiapanLisanEvent;
+use App\Filament\Resources\UjianEvent\Pages\TugasHonorEvent;
 use App\Filament\Resources\UjianEvent\UjianEventResource;
 use App\Filament\Resources\UjianJenis\UjianJenisResource;
 use App\Filament\Resources\UksKunjungan\UksKunjunganResource;
@@ -99,6 +111,19 @@ final class Panduan
         UjianResource::class => ['judul' => 'Ujian & CBT', 'view' => 'panduan.ujian'],
         JadwalCbtResource::class => ['judul' => 'Jadwal CBT', 'view' => 'panduan.jadwal-cbt'],
         BankSoalResource::class => ['judul' => 'Bank soal CBT', 'view' => 'panduan.bank-cbt'],
+        // Tahap 12C-2: sub-halaman event ujian tulis & lisan (cakupan halaman lebih dulu dari resource).
+        JadwalTulisEvent::class => ['judul' => 'Ujian tulis', 'view' => 'panduan.ujian-tulis'],
+        KursiEvent::class => ['judul' => 'Ujian tulis', 'view' => 'panduan.ujian-tulis'],
+        PengawasEvent::class => ['judul' => 'Ujian tulis', 'view' => 'panduan.ujian-tulis'],
+        NaskahEvent::class => ['judul' => 'Ujian tulis', 'view' => 'panduan.ujian-tulis'],
+        HariHEvent::class => ['judul' => 'Ujian tulis', 'view' => 'panduan.ujian-tulis'],
+        NilaiEvent::class => ['judul' => 'Ujian tulis', 'view' => 'panduan.ujian-tulis'],
+        PersiapanLisanEvent::class => ['judul' => 'Ujian lisan', 'view' => 'panduan.ujian-lisan'],
+        PelaksanaanLisanEvent::class => ['judul' => 'Ujian lisan', 'view' => 'panduan.ujian-lisan'],
+        TugasHonorEvent::class => ['judul' => 'Tugas, honor & pusat cetak', 'view' => 'panduan.tugas-honor-ujian'],
+        CetakEvent::class => ['judul' => 'Tugas, honor & pusat cetak', 'view' => 'panduan.tugas-honor-ujian'],
+        NilaiGabunganEvent::class => ['judul' => 'Nilai gabungan', 'view' => 'panduan.nilai-gabungan'],
+        NaskahSaya::class => ['judul' => 'Naskah saya', 'view' => 'panduan.naskah-saya'],
         UjianEventResource::class => ['judul' => 'Event ujian & kartu peserta', 'view' => 'panduan.event-ujian'],
         UjianJenisResource::class => ['judul' => 'Event ujian & kartu peserta', 'view' => 'panduan.event-ujian'],
         RaporKelas::class => ['judul' => 'Rapor & legger', 'view' => 'panduan.rapor-kelas'],

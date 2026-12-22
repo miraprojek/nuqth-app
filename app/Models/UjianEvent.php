@@ -34,6 +34,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon $tanggal_selesai
  * @property StatusEvent $status
  * @property array<string, mixed>|null $pengaturan
+ * @property int|null $disalin_dari_id
+ * @property string|null $layar_token
  * @property-read Unit $unit
  * @property-read TahunAjaran $tahunAjaran
  * @property-read UjianJenis $jenis
@@ -51,7 +53,7 @@ class UjianEvent extends Model
 
     protected $fillable = [
         'unit_id', 'tahun_ajaran_id', 'semester', 'jenis_ujian', 'nama', 'moda_utama', 'jalur', 'pola_no_peserta',
-        'pisah_jk', 'termasuk_minggu', 'tanggal_mulai', 'tanggal_selesai', 'status', 'pengaturan',
+        'pisah_jk', 'termasuk_minggu', 'tanggal_mulai', 'tanggal_selesai', 'status', 'pengaturan', 'disalin_dari_id', 'layar_token',
     ];
 
     /**
@@ -112,5 +114,30 @@ class UjianEvent extends Model
     public function peserta(): HasMany
     {
         return $this->hasMany(UjianEventPeserta::class);
+    }
+
+    /** @return HasMany<UjianTulisJadwal, $this> Jadwal ujian tulis (Tahap 12C-2) */
+    public function jadwalTulis(): HasMany
+    {
+        return $this->hasMany(UjianTulisJadwal::class)->orderBy('mulai')->orderBy('tingkat');
+    }
+
+    /** @return HasMany<UjianLisanPos, $this> */
+    public function posLisan(): HasMany
+    {
+        return $this->hasMany(UjianLisanPos::class)->orderBy('urutan')->orderBy('kode');
+    }
+
+    /**
+     * Satu bagian `pengaturan` (tulis|lisan|gabung|honor|rab_lain) dengan nilai bawaan.
+     *
+     * @param  array<string, mixed>  $bawaan
+     * @return array<string, mixed>
+     */
+    public function atur(string $bagian, array $bawaan = []): array
+    {
+        $isi = $this->pengaturan[$bagian] ?? [];
+
+        return array_replace($bawaan, is_array($isi) ? $isi : []);
     }
 }

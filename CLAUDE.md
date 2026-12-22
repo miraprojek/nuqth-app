@@ -58,3 +58,10 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - Gaya: ./vendor/bin/pint && ./vendor/bin/phpstan analyse
 - Reset data demo: php artisan migrate:fresh --seed --seeder=DemoSeeder
 - MCP lokal: lihat docs/AGENT.md
+
+## Ujian tulis & lisan (Tahap 12C-2, D-149…D-163)
+- Satuan hari-H = `ujian_ruang_sesi` (event × tanggal × sesi × ruang); roster lewat `RosterRuang`. Bentrok lewat `RadarUjian` (merah memblokir tahap berlangsung) — jangan cek bentrok sendiri.
+- Generator (`app/Support/Ujian/*`, `app/Support/Lisan/*`) murni & deterministik; Action mengunci event, menampilkan pratinjau (dry_run), dan tidak menggeser baris `dikunci`.
+- Mode Pengawas/Penguji di `/tugas-ujian` diakses lewat **penugasan**, bukan izin panel. Layar `/layar/lisan/{token}` tanpa nama/NIS/kelas.
+- Naskah & tanda tangan di disk privat + URL bertanda tangan; unduhan dokumen ujian lewat rute `ujian.cetak` (`DokumenUjian`) dan selalu diaudit `CatatCetakUjian`.
+- Honor hanya estimasi (`EstimasiHonor`), tanpa jurnal/kuitansi/pajak; nominatif tanpa NIK/rekening. Sinkron nilai gabungan hanya lewat `SinkronNilaiGabungan` (R2, `PenulisNilai`).

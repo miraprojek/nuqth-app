@@ -9,6 +9,7 @@ use App\Actions\Sarpras\Bel\ProsesBelTerjadwal;
 use App\Actions\Sistem\KirimPengingatTagihan;
 use App\Actions\Sistem\KirimRingkasanKebiasaan;
 use App\Actions\Sistem\TayangkanPengumumanTerjadwal;
+use App\Actions\Ujian\IngatkanTenggatNaskah;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Jobs\KirimWebhook;
@@ -96,6 +97,13 @@ Artisan::command('notifikasi:pengingat-tagihan {tanggal?}', function (?string $t
 })->purpose('Pengingat tagihan H-3, jatuh tempo, dan H+7 ke wali');
 
 Schedule::command('notifikasi:pengingat-tagihan')->dailyAt('08:00');
+
+Artisan::command('ujian:pengingat-naskah {tanggal?}', function (?string $tanggal = null) {
+    $hasil = app(ActionRunner::class)->run(app(IngatkanTenggatNaskah::class), Actor::system(), array_filter(['tanggal' => $tanggal]));
+    $this->info((string) $hasil->message);
+})->purpose('Pengingat tenggat naskah ujian H-3, H-1, dan sesudah lewat tenggat (Tahap 12C-2)');
+
+Schedule::command('ujian:pengingat-naskah')->dailyAt('07:00');
 
 Artisan::command('notifikasi:kebiasaan {tanggal?}', function (?string $tanggal = null) {
     $hasil = app(ActionRunner::class)->run(app(KirimRingkasanKebiasaan::class), Actor::system(), array_filter(['tanggal' => $tanggal]));

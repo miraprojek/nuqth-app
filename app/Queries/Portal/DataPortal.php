@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Queries\Akademik\JadwalGabungan;
 use App\Queries\Dasbor\RingkasanSantri;
 use App\Queries\Pembinaan\ProgresTahfidz;
+use App\Queries\Ujian\UjianSantri;
 use App\Support\Akademik\AnggotaRombel;
 use App\Support\Keuangan\SaldoSantri;
 use App\Support\Komunikasi\TargetPengumuman;
@@ -128,6 +129,7 @@ final class DataPortal
             'jalur' => $jalur,
             'duaRombel' => count($rombel) > 1,
             'jadwal' => app(JadwalGabungan::class)->santri($santri, $jalur),
+            'ujian' => UjianSantri::untuk($santri),
             'tugas' => DB::table('tugas as t')->join('mapel_kelas as mk', 'mk.id', '=', 't.mapel_kelas_id')->join('mapel as m', 'm.id', '=', 'mk.mapel_id')
                 ->whereNull('t.deleted_at')->whereIn('mk.kelas_id', $rombel)->where('t.status', 'terbit')
                 ->where('t.tenggat', '>=', now()->subDay())->orderBy('t.tenggat')->limit(10)->get(['t.judul', 't.tenggat', 'm.nama as mapel']),

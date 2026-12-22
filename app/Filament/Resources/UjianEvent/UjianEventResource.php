@@ -6,10 +6,21 @@ use App\Enums\JalurEvent;
 use App\Enums\ModaUjian;
 use App\Enums\Semester;
 use App\Enums\StatusEvent;
+use App\Filament\Resources\UjianEvent\Pages\CetakEvent;
 use App\Filament\Resources\UjianEvent\Pages\CreateUjianEvent;
 use App\Filament\Resources\UjianEvent\Pages\EditUjianEvent;
+use App\Filament\Resources\UjianEvent\Pages\HariHEvent;
+use App\Filament\Resources\UjianEvent\Pages\JadwalTulisEvent;
 use App\Filament\Resources\UjianEvent\Pages\KelolaUjianEvent;
+use App\Filament\Resources\UjianEvent\Pages\KursiEvent;
 use App\Filament\Resources\UjianEvent\Pages\ListUjianEvent;
+use App\Filament\Resources\UjianEvent\Pages\NaskahEvent;
+use App\Filament\Resources\UjianEvent\Pages\NilaiEvent;
+use App\Filament\Resources\UjianEvent\Pages\NilaiGabunganEvent;
+use App\Filament\Resources\UjianEvent\Pages\PelaksanaanLisanEvent;
+use App\Filament\Resources\UjianEvent\Pages\PengawasEvent;
+use App\Filament\Resources\UjianEvent\Pages\PersiapanLisanEvent;
+use App\Filament\Resources\UjianEvent\Pages\TugasHonorEvent;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
 use App\Models\Kelas;
@@ -26,6 +37,8 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Pages\Enums\SubNavigationPosition;
+use Filament\Resources\Pages\Page;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -58,6 +71,14 @@ class UjianEventResource extends Resource
     protected static ?string $recordTitleAttribute = 'nama';
 
     protected static ?int $navigationSort = 21;
+
+    protected static ?SubNavigationPosition $subNavigationPosition = SubNavigationPosition::Top;
+
+    /** Sub-navigasi record mengikuti moda event lewat canAccess tiap halaman (Tahap 12C-2). */
+    public static function getRecordSubNavigation(Page $page): array
+    {
+        return $page->generateNavigationItems([KelolaUjianEvent::class, JadwalTulisEvent::class, KursiEvent::class, PengawasEvent::class, NaskahEvent::class, HariHEvent::class, NilaiEvent::class, PersiapanLisanEvent::class, PelaksanaanLisanEvent::class, NilaiGabunganEvent::class, TugasHonorEvent::class, CetakEvent::class]);
+    }
 
     /** @return array<int, string> rombel yang cocok dengan jalur & periode event */
     private static function pilihanKelas(Get $get): array
@@ -148,6 +169,17 @@ class UjianEventResource extends Resource
             'create' => CreateUjianEvent::route('/tambah'),
             'edit' => EditUjianEvent::route('/{record}/ubah'),
             'kelola' => KelolaUjianEvent::route('/{record}'),
+            'jadwal-tulis' => JadwalTulisEvent::route('/{record}/jadwal-tulis'),
+            'kursi' => KursiEvent::route('/{record}/kursi'),
+            'pengawas' => PengawasEvent::route('/{record}/pengawas'),
+            'naskah' => NaskahEvent::route('/{record}/naskah'),
+            'hari-h' => HariHEvent::route('/{record}/hari-h'),
+            'nilai' => NilaiEvent::route('/{record}/nilai'),
+            'persiapan-lisan' => PersiapanLisanEvent::route('/{record}/persiapan-lisan'),
+            'pelaksanaan-lisan' => PelaksanaanLisanEvent::route('/{record}/pelaksanaan-lisan'),
+            'nilai-gabungan' => NilaiGabunganEvent::route('/{record}/nilai-gabungan'),
+            'tugas-honor' => TugasHonorEvent::route('/{record}/tugas-honor'),
+            'cetak' => CetakEvent::route('/{record}/cetak'),
         ];
     }
 }
