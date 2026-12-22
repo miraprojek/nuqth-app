@@ -9,8 +9,10 @@ use App\Enums\Jenjang;
 use App\Enums\KelompokMapel;
 use App\Enums\Semester;
 use App\Enums\StatusRapor;
+use App\Enums\TipeRombel;
 use App\Models\EkskulAnggota;
 use App\Models\Kelas;
+use App\Models\KelasSantri;
 use App\Models\MapelKelas;
 use App\Models\Pegawai;
 use App\Models\PengaturanRapor;
@@ -77,6 +79,10 @@ final class DataRaporFormal
         $wali = Pegawai::query()->withoutGlobalScopes()->with('user')->find($kelas->wali_kelas_id);
         $tanggal = trim(($sekolah['kabupaten'] ?: '').', '.($pengaturan->tanggal_rapor ?? now())->translatedFormat('j F Y'), ', ');
         $materi = $this->materi($kelas, $semester, $ta->nama);
+        // Rombel formal pertama santri di unit ini; anggota diurutkan mundur supaya yang paling awal menang.
+        $diterima = KelasSantri::query()->join('kelas as k', 'k.id', '=', 'kelas_santri.kelas_id')->whereIn('kelas_santri.santri_id', $ids === [] ? [0] : $ids)
+            ->where('k.unit_id', $unit->id)->where('k.tipe_rombel', TipeRombel::Formal->value)
+            ->orderByDesc('kelas_santri.mulai')->orderByDesc('kelas_santri.id')->pluck('k.nama', 'kelas_santri.santri_id')->all();
         $hasil = [];
 
         foreach ($rekap['santri'] as $s) {
@@ -99,7 +105,7 @@ final class DataRaporFormal
                 'smk' => $smk,
                 'jenjang' => self::JENJANG[$unit->jenjang->value] ?? [mb_strtoupper($unit->jenjang->getLabel()), $unit->jenjang->getLabel()],
                 'sekolah' => $sekolah,
-                'peserta' => $this->peserta($profil->get($s['santri_id']), $s),
+                'peserta' => $this->peserta($profil->get($s['santri_id']), $s, $diterima[$s['santri_id']] ?? null),
                 'kelas' => [
                     'nama' => $kelas->nama, 'tingkat' => $kelas->tingkat, 'fase' => $kelas->fase,
                     'program' => $kelas->program_keahlian, 'konsentrasi' => $kelas->konsentrasi_keahlian,
@@ -248,7 +254,7 @@ final class DataRaporFormal
      * @param  array<string, mixed>  $baris
      * @return array<string, mixed>
      */
-    private function peserta(?Santri $s, array $baris): array
+    private function peserta(?Santri $s, array $baris, ?string $diterima): array
     {
         $wali = $s->wali ?? collect();
         $cari = fn (HubunganWali $h): ?Wali => $wali->first(fn (Wali $w): bool => ($w->pivot->hubungan ?? null) === $h->value || $w->hubungan === $h);
@@ -267,7 +273,7 @@ final class DataRaporFormal
             'alamat' => $s === null ? null : (KopLembaga::alamat($s->alamat, $s->only(['desa', 'kecamatan', 'kabupaten', 'provinsi', 'kode_pos'])) ?: null),
             'telepon' => Telepon::tampil($ortu?->phone),
             'sekolah_asal' => $s?->asal_sekolah,
-            'diterima_kelas' => null,
+            'diterima_kelas' => $diterima,
             'diterima_tanggal' => $s?->tanggal_masuk?->translatedFormat('j F Y'),
             'ayah' => $ayah?->nama,
             'ibu' => $ibu?->nama,

@@ -11,7 +11,7 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 | **12C-1** | Fondasi Event Ujian & Kartu Peserta QR + Upgrade Sistem CBT | SELESAI (2026-12-21) |
 | **12C-2** | Ujian Tulis (Tahriri) & Ujian Lisan (Syafahi) | SELESAI (2026-12-22) |
 | **12D-1** | Mesin QR Verifikasi Dokumen, Rapor 2 Versi (Pondok TMI 3 bahasa & Umum Kurikulum Merdeka), ASTS, KHS berbobot, Analitik Lembaga & Profil Perkembangan | SELESAI (2026-12-22) |
-| **12D-2** | Transkrip 2 Versi, Ijazah Pondok/Umum + Clearance & Data Alumni | BELUM |
+| **12D-2** | Transkrip 2 Versi, Ijazah Pondok/Umum + Clearance & Data Alumni | SELESAI (2026-12-23) |
 | **12E** | Analisis Kecerdasan Majemuk, IQ, EQ, dan SQ | BELUM |
 | **12F** | Koperasi Profesional | BELUM |
 | **12G** | Struktur Organisasi, SOP, Tupoksi + Sistem Surat Menyurat | BELUM |
@@ -48,9 +48,11 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 - Keputusan: D-164…D-171. Diserahkan ke 12D-2: transkrip (`T.`) & ijazah (`IJZ.`) memakai mesin QR yang sama; tool MCP rapor/analitik ke Fase 13.
 
 ## 12D-2 · Transkrip, Ijazah + Alumni
-- Transkrip 2 versi (Pondok & Umum) dengan QR `T.`.
-- Ijazah: Umum (unggah) & Pondok (PDF otomatis, QR `IJZ.`) dengan clearance syarat bebas tunggakan.
-- Data Alumni & Tracer Study.
+- Standar Desain PDF Resmi (`docs/STANDAR-PDF.md`) berlaku untuk semua dokumen, termasuk 12E–12G.
+- Transkrip 2 versi: Pondok 12/6 semester tiga bahasa, Formal + Lampiran dengan Nilai Ujian Sekolah, QR `T.`.
+- Ijazah Pondok berornamen (redaksi Arab L/P, QR `IJZ.`) dan arsip scan Ijazah Umum; pengajuan, clearance, dispensasi, dan persetujuan pimpinan (R2).
+- Alumni sejak Angkatan 1 (manual, impor Excel, konversi otomatis), akun & Portal Alumni, brankas berkas, riwayat tracer, Dasbor Alumni.
+- Keputusan: D-178…D-185. Diserahkan: tool MCP transkrip/ijazah/alumni ke Fase 13; tanda tangan elektronik tersertifikasi dan integrasi PDSS/Dapodik belum dijadwalkan.
 
 ## 12E · Kecerdasan Majemuk, IQ, EQ, SQ
 - Instrumen, penilaian, dan analisis kecerdasan majemuk, IQ, EQ, dan SQ per santri.

@@ -16,6 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class AksesPortal
 {
+    private const RUTE_ALUMNI = ['portal', 'portal.berkas*', 'portal.ijazah*', 'portal.tracer*', 'portal.profil*', 'portal.pesan', 'portal.tiket', 'portal.rapor', 'portal.dokumen', 'portal.pemandu'];
+
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
@@ -40,6 +42,11 @@ final class AksesPortal
 
         if ($request->filled('anak')) {
             abort_unless($konteks->pilih($request->integer('anak')), 403, 'Data ini bukan milik Anda.');
+        }
+
+        // Halaman santri aktif (jadwal, absensi, hafalan, AI Tutor, …) tidak berlaku untuk alumni.
+        if ($konteks->isAlumni() && ! $request->routeIs(self::RUTE_ALUMNI)) {
+            return redirect()->route('portal');
         }
 
         return $next($request);

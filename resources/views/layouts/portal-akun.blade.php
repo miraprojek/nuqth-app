@@ -27,7 +27,12 @@
             @endforeach
         </nav>
     @endif
-    @if ($santri !== null)
+    @if ($konteks->isAlumni() && ($al = $konteks->alumni()))
+        <div class="nq-p-identitas">
+            <strong>{{ $al->nama }}</strong>
+            <span>Alumni {{ $al->angkatan_ke ? 'Angkatan ke-'.$al->angkatan_ke.' · ' : '' }}Lulus <span class="nq-angka">{{ $al->angkatan }}</span></span>
+        </div>
+    @elseif ($santri !== null)
         <div class="nq-p-identitas">
             <strong>{{ $santri->nama }}</strong>
             <span>{{ $santri->kelas?->nama ?? 'Belum ada kelas' }} · NIS <span class="nq-angka">{{ $santri->nis }}</span></span>
@@ -36,7 +41,7 @@
 @endsection
 
 @section('content')
-    @if ($santri === null)
+    @if ($santri === null && $konteks->alumni() === null)
         <section class="nq-portal-kartu">
             <x-nq.empty-state judul="Akun belum terhubung ke {{ mb_strtolower(istilah('santri')) }}">
                 Hubungi admin pondok agar akun Anda dihubungkan ke data {{ mb_strtolower(istilah('santri')) }}.

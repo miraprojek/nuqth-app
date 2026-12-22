@@ -21,6 +21,7 @@ final class TemplateImpor
             JenisImpor::Santri => self::santri(),
             JenisImpor::Wali => self::wali(),
             JenisImpor::Pegawai => self::pegawai(),
+            JenisImpor::Alumni => self::alumni(),
         };
     }
 
@@ -103,6 +104,28 @@ final class TemplateImpor
             'pendidikan_terakhir' => self::k('Pendidikan Terakhir', false, 'S1', ''),
             'tmt' => self::k('TMT', false, '2020-07-01', 'Terhitung mulai tanggal bertugas.'),
             'alamat' => self::k('Alamat', false, '', ''),
+        ];
+    }
+
+    /**
+     * @return array<string, array{judul: string, wajib: bool, contoh: string, keterangan: string}>
+     */
+    private static function alumni(): array
+    {
+        return [
+            'nama' => self::k('Nama Lengkap', true, 'Hasan Basri', ''),
+            'angkatan' => self::k('Tahun Lulus', true, '1998', 'Nama dan tahun lulus yang sudah tercatat dilewati.'),
+            'no_induk' => self::k('NIS Lama', false, '0123', 'NIS yang sudah tercatat di unit ini dilewati. Format sel sebagai Teks.'),
+            'jenis_kelamin' => self::k('L/P', false, 'L', 'L = laki-laki, P = perempuan.'),
+            'angkatan_ke' => self::k('Angkatan Ke', false, '1', 'Angka saja.'),
+            'nama_angkatan' => self::k('Nama Angkatan', false, 'Al-Fatih', ''),
+            'tahun_masuk' => self::k('Tahun Masuk', false, '1992', ''),
+            'phone' => self::k('HP', false, '081234567890', ''),
+            'email' => self::k('Email', false, 'hasan@contoh.id', 'Diperlukan untuk membuat akun Portal Alumni.'),
+            'kota' => self::k('Kota Domisili', false, 'Ponorogo', ''),
+            'alamat' => self::k('Alamat', false, '', ''),
+            'kegiatan' => self::k('Kegiatan', false, 'bekerja', 'kuliah, bekerja, wirausaha, mengabdi, atau lainnya.'),
+            'instansi' => self::k('Instansi', false, 'MTs Al-Hidayah', ''),
         ];
     }
 

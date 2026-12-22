@@ -133,6 +133,16 @@ final class RegistriTur
                     ['target' => 'portal-bantuan', 'judul' => 'Butuh bantuan?', 'isi' => 'Tanya Pemandu AI, ulangi tur ini, atau kirim tiket bantuan ke pondok.'],
                 ],
             ],
+            'alumni' => [
+                'judul' => 'Tur Portal Alumni', 'ringkas' => 'Berkas digital, ijazah, dan tracer study.',
+                'zona' => 'portal', 'peran' => ['alumni'], 'url' => '/portal',
+                'langkah' => [
+                    ['target' => 'portal-kepala', 'judul' => 'Assalamu‘alaikum', 'isi' => 'Ini beranda portal alumni.'],
+                    ['target' => 'portal-ringkas', 'judul' => 'Data alumni', 'isi' => 'Angkatan, tahun lulus, dan status ijazah Anda.'],
+                    ['target' => 'portal-navbawah', 'judul' => 'Menu bawah', 'isi' => 'Buka Brankas Berkas, Ijazah, dan Tracer dari sini.'],
+                    ['target' => 'portal-bantuan', 'judul' => 'Bantuan', 'isi' => 'Tanya Pemandu AI atau kirim tiket bantuan ke pondok.'],
+                ],
+            ],
             'santri' => [
                 'judul' => 'Tur Portal '.istilah('santri'), 'ringkas' => 'Jadwal, hafalan, nilai, dan AI Tutor.',
                 'zona' => 'portal', 'peran' => ['santri'], 'url' => '/portal',

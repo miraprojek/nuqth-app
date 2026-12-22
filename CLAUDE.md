@@ -65,3 +65,11 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - Mode Pengawas/Penguji di `/tugas-ujian` diakses lewat **penugasan**, bukan izin panel. Layar `/layar/lisan/{token}` tanpa nama/NIS/kelas.
 - Naskah & tanda tangan di disk privat + URL bertanda tangan; unduhan dokumen ujian lewat rute `ujian.cetak` (`DokumenUjian`) dan selalu diaudit `CatatCetakUjian`.
 - Honor hanya estimasi (`EstimasiHonor`), tanpa jurnal/kuitansi/pajak; nominatif tanpa NIK/rekening. Sinkron nilai gabungan hanya lewat `SinkronNilaiGabungan` (R2, `PenulisNilai`).
+
+## Standar PDF, transkrip, ijazah & alumni (Tahap 12D-2, D-178…D-185)
+- Semua PDF resmi mengikuti `docs/STANDAR-PDF.md`: kerangka `dokumen/_layout-*`, komponen `<x-pdf.*>`, dan palet cetak SPEC §15A. Jangan membuat bingkai, kop, atau strip QR sendiri.
+- Dokumen ber-QR baru: `periode_label` WAJIB memuat jalur/unit, supaya dokumen Pondok dan Formal satu santri tidak saling menandai DIGANTI (D-180).
+- Isi transkrip lewat `DataTranskrip`, isi ijazah lewat `DataIjazah` + `RedaksiIjazah` (L/P); keduanya dibekukan di `data` saat terbit. Syarat ijazah hanya lewat `PeriksaClearance`, dihitung ulang saat terbit.
+- Ornamen contoh hanya untuk pratinjau; penerbitan resmi wajib ornamen unggahan lembaga. Scan dan ornamen di disk `local` lewat `BerkasPrivat`, dikirim `UnduhIjazah::kirim()` (`private, no-store`) dan diaudit.
+- `alumni.angkatan` = tahun lulus, `alumni.angkatan_ke` = nomor angkatan. Alumni boleh tanpa `santri_id`: di Portal pakai `KonteksPortal::alumni()`, jangan menganggap `santri()` selalu ada. Halaman Portal baru untuk alumni didaftarkan di `AksesPortal::RUTE_ALUMNI`.
+- Menjalankan beberapa proses tes sekaligus di luar `--parallel` WAJIB memberi `TEST_TOKEN` dan basis data berbeda; tanpa itu `Storage::fake` saling menghapus.

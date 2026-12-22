@@ -291,6 +291,23 @@ return [
             'aksi' => ['view' => 'Lihat SKL', 'terbitkan' => 'Terbitkan SKL', 'cabut' => 'Cabut SKL'],
         ],
         // Tahap 12D-1 — QR verifikasi dokumen terpadu & analitik hasil belajar (D-164).
+        'transkrip' => [
+            'label' => 'Transkrip Nilai',
+            'aksi' => ['view' => 'Lihat transkrip', 'kelola' => 'Isi nilai ujian sekolah', 'cetak' => 'Terbitkan & cetak transkrip'],
+        ],
+        'ijazah' => [
+            'label' => 'Ijazah',
+            'aksi' => [
+                'view' => 'Lihat ijazah & pengajuan',
+                'ajukan' => 'Ajukan ijazah untuk santri',
+                'arsip' => 'Unggah & verifikasi arsip ijazah umum',
+                'pengaturan' => 'Atur ornamen, nomor & syarat ijazah',
+                'verifikasi_keuangan' => 'Verifikasi bebas tunggakan',
+                'verifikasi_akademik' => 'Verifikasi kelulusan & rapor',
+                'dispensasi' => 'Beri dispensasi syarat ijazah',
+                'setujui' => 'Setujui & terbitkan ijazah',
+            ],
+        ],
         'verifikasi_dokumen' => [
             'label' => 'Verifikasi Dokumen (QR)',
             'aksi' => ['view' => 'Lihat daftar kode verifikasi dokumen', 'cabut' => 'Cabut kode verifikasi dokumen'],
@@ -480,7 +497,7 @@ return [
         ],
         'alumni' => [
             'label' => 'Alumni',
-            'aksi' => ['view' => 'Lihat', 'kelola' => 'Kelola alumni & info', 'tracer' => 'Kirim tracer study'],
+            'aksi' => ['view' => 'Lihat', 'kelola' => 'Kelola alumni & info', 'tracer' => 'Kirim tracer study', 'ekspor' => 'Ekspor data alumni', 'berkas' => 'Kelola berkas digital alumni', 'akun' => 'Aktifkan akun alumni'],
         ],
         // Fase 9 — Dasbor & mutu (SPEC §6.8, §6.9, §8).
         'kinerja' => [
@@ -533,6 +550,8 @@ return [
                 'izin_ajukan' => 'Ajukan izin pulang anak (wali)',
                 'transfer' => 'Konfirmasi transfer tagihan/tabungan/saldo (wali)',
                 'profil' => 'Perbarui profil kontak sendiri',
+                'ijazah_ajukan' => 'Ajukan ijazah & lihat statusnya',
+                'tracer' => 'Isi tracer study sendiri (alumni)',
             ],
         ],
         'agent' => [
@@ -581,6 +600,7 @@ return [
                 'absensi.*', 'izin_santri.*', 'jurnal.view', 'silabus.*', 'rencana_ajar.view', 'rencana_ajar.setujui', 'capaian_kurikulum.view', 'piket.*', 'keamanan_kelas.*', 'absensi_pegawai.*',
                 'absensi_wajah.*', 'rfid.*', 'perangkat.*', 'kedatangan.*', 'persetujuan_data.*',
                 'komponen_nilai.*', 'nilai.view', 'bank_soal.view', 'ujian.view', 'ujian_event.*', 'ujian_naskah.view', 'ujian_naskah.telaah', 'ujian_naskah.gandakan', 'ujian_lisan.*', 'cbt.hapus_sesi', 'tugas.view', 'rapor.view', 'rapor.terbitkan', 'rapor.asts_terbitkan', 'rapor.cetak', 'skl.*', 'verifikasi_dokumen.*', 'analitik.*',
+                'transkrip.*', 'ijazah.view', 'ijazah.ajukan', 'ijazah.arsip', 'ijazah.pengaturan', 'ijazah.verifikasi_akademik',
                 'tahfidz.*', 'asrama.*', 'bk.view', 'bk.kategori', 'uks.view', 'kesiswaan.*', 'ekskul.*',
                 'tagihan.view', 'pembayaran.view',
                 'cuti.view', 'cuti.ajukan', 'cuti.kelola',
@@ -597,7 +617,7 @@ return [
             'izin' => ['*.view', 'unit.akses_semua', 'rencana_ajar.setujui', 'absensi_wajah.mandiri', 'absensi_wajah.putuskan', 'bk.kirim',
                 'keuangan.laporan', 'keuangan.persetujuan', 'keuangan.tutup_buku_setujui', 'pembatalan.setujui', 'anggaran.sahkan', 'cuti.setujui',
                 'surat.disposisi', 'rapat.kelola', 'pengumuman.publish', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
-                'kinerja.verifikasi', 'kinerja.supervisi', 'kinerja.pkg', 'mutu.kelola', 'mutu.akreditasi', 'mutu.evaluasi', 'mutu.analitik', 'verifikasi_dokumen.cabut', 'analitik.cetak',
+                'kinerja.verifikasi', 'kinerja.supervisi', 'kinerja.pkg', 'mutu.kelola', 'mutu.akreditasi', 'mutu.evaluasi', 'mutu.analitik', 'verifikasi_dokumen.cabut', 'analitik.cetak', 'ijazah.setujui', 'ijazah.dispensasi',
                 'cms.terbit', 'spmb.tetapkan', 'agent.setujui', 'ai.pantau', 'ai_tutor.lihat_riwayat'],
         ],
         'wakil_kurikulum' => [
@@ -606,7 +626,7 @@ return [
             'istimewa' => true,
             'izin' => ['unit.view', 'tahun_ajaran.view', 'kalender.*', 'santri.view', 'pegawai.view', 'kelas.*', 'mapel.*', 'jadwal.*', 'ruang.view', 'kenaikan_kelas.run',
                 'absensi.view', 'absensi.koreksi', 'jurnal.*', 'silabus.*', 'rencana_ajar.*', 'capaian_kurikulum.view', 'piket.*', 'keamanan_kelas.view', 'absensi_pegawai.view', 'absensi_wajah.mandiri',
-                'komponen_nilai.*', 'nilai.*', 'bank_soal.*', 'ujian.*', 'ujian_event.*', 'ujian_naskah.*', 'ujian_lisan.*', 'tugas.*', 'rapor.view', 'rapor.terbitkan', 'rapor.asts_terbitkan', 'rapor.cetak', 'skl.view', 'skl.terbitkan', 'verifikasi_dokumen.view', 'analitik.*',
+                'komponen_nilai.*', 'nilai.*', 'bank_soal.*', 'ujian.*', 'ujian_event.*', 'ujian_naskah.*', 'ujian_lisan.*', 'tugas.*', 'rapor.view', 'rapor.terbitkan', 'rapor.asts_terbitkan', 'rapor.cetak', 'skl.view', 'skl.terbitkan', 'verifikasi_dokumen.view', 'analitik.*', 'transkrip.*', 'ijazah.view', 'ijazah.verifikasi_akademik',
                 'tahfidz.view', 'tahfidz.target', 'tahfidz.btq', 'tahfidz.cetak', 'ekskul.view', 'cuti.ajukan', 'pengumuman.view', 'pengumuman.create', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
                 'kinerja.view', 'kinerja.mandiri', 'kinerja.verifikasi', 'kinerja.supervisi', 'mutu.view', 'mutu.analitik'],
         ],
@@ -631,7 +651,7 @@ return [
             'panel' => true,
             'istimewa' => true,
             'izin' => ['unit.view', 'kalender.view', 'santri.view', 'wali.view', 'absensi_wajah.mandiri', 'cuti.ajukan',
-                'pengumuman.*', 'pesan.*', 'survei.*', 'buku_tamu.*', 'alumni.*', 'surat.view', 'surat.masuk', 'surat.keluar', 'tiket.*', 'cms.*', 'spmb.view', 'spmb.verifikasi', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
+                'pengumuman.*', 'pesan.*', 'survei.*', 'buku_tamu.*', 'alumni.view', 'alumni.kelola', 'alumni.tracer', 'surat.view', 'surat.masuk', 'surat.keluar', 'tiket.*', 'cms.*', 'spmb.view', 'spmb.verifikasi', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'ustadz' => [
             'label' => 'Ustadz',
@@ -683,7 +703,7 @@ return [
             'label' => 'Bendahara / Keuangan',
             'panel' => true,
             'istimewa' => true,
-            'izin' => ['unit.view', 'unit.akses_semua', 'tahun_ajaran.view', 'kalender.view', 'santri.view', 'wali.view', 'pegawai.view', 'pegawai.lihat_rekening', 'absensi_wajah.mandiri', 'ujian_event.view', 'ujian_event.honor',
+            'izin' => ['unit.view', 'unit.akses_semua', 'tahun_ajaran.view', 'kalender.view', 'santri.view', 'wali.view', 'pegawai.view', 'pegawai.lihat_rekening', 'absensi_wajah.mandiri', 'ujian_event.view', 'ujian_event.honor', 'ijazah.view', 'ijazah.verifikasi_keuangan', 'ijazah.dispensasi',
                 'keuangan.view', 'keuangan.laporan', 'keuangan.akun', 'keuangan.jurnal', 'keuangan.tutup_buku', 'tagihan.*', 'pembayaran.*', 'kas.*', 'pembatalan.ajukan',
                 'gaji.*', 'cuti.view', 'cuti.ajukan', 'utang.*', 'aset.*', 'anggaran.view', 'anggaran.kelola', 'bos.*', 'pajak.*', 'tabungan.*', 'donasi.*',
                 'koperasi.view', 'koperasi.kelola', 'koperasi.topup_verifikasi', 'agent.setujui', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
@@ -711,20 +731,20 @@ return [
             'istilah' => 'santri',
             'panel' => false,
             'istimewa' => false,
-            'izin' => ['pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih', 'perpustakaan.view', 'portal.akses', 'portal.profil', 'ai_tutor.pakai'],
+            'izin' => ['pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih', 'perpustakaan.view', 'portal.akses', 'portal.profil', 'portal.ijazah_ajukan', 'ai_tutor.pakai'],
         ],
         'wali_santri' => [
             'label' => 'Wali Santri',
             'istilah' => 'wali',
             'panel' => false,
             'istimewa' => false,
-            'izin' => ['koperasi.topup_ajukan', 'pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih', 'portal.akses', 'portal.izin_ajukan', 'portal.transfer', 'portal.profil'],
+            'izin' => ['koperasi.topup_ajukan', 'pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih', 'portal.akses', 'portal.izin_ajukan', 'portal.transfer', 'portal.profil', 'portal.ijazah_ajukan'],
         ],
         'alumni' => [
             'label' => 'Alumni',
             'panel' => false,
             'istimewa' => false,
-            'izin' => ['pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih'],
+            'izin' => ['pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih', 'portal.akses', 'portal.profil', 'portal.ijazah_ajukan', 'portal.tracer'],
         ],
     ],
 

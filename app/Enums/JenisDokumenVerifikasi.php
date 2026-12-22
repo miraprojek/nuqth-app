@@ -4,7 +4,7 @@ namespace App\Enums;
 
 use Filament\Support\Contracts\HasLabel;
 
-/** Jenis dokumen ber-QR verifikasi (Tahap 12D-1, D-164). Prefiks kode: R., ASTS., KHS., ANL., PRF. (+ T., IJZ. untuk 12D-2). */
+/** Jenis dokumen ber-QR verifikasi (Tahap 12D-1, D-164). Prefiks kode: R., ASTS., KHS., ANL., PRF., T., IJZ. */
 enum JenisDokumenVerifikasi: string implements HasLabel
 {
     case RaporPondok = 'rapor_pondok';
@@ -48,6 +48,8 @@ enum JenisDokumenVerifikasi: string implements HasLabel
     {
         return match ($this) {
             self::Analitik, self::Profil => 'analitik.cetak',
+            self::Transkrip => 'transkrip.cetak',
+            self::Ijazah => 'ijazah.setujui',
             default => 'rapor.cetak',
         };
     }

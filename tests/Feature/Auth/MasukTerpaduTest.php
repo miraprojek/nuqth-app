@@ -108,12 +108,19 @@ it('memberi pesan gagal yang sama untuk akun tak dikenal dan sandi salah', funct
     expect(AuditLog::query()->where('action', 'akun.masuk_gagal')->count())->toBeGreaterThanOrEqual(2);
 });
 
-it('menolak akun nonaktif dan alumni tanpa akses', function (string $peran, array $attr) {
+it('menolak akun staf dan alumni yang nonaktif', function (string $peran, array $attr) {
     pengguna($peran, [unit()], ['email' => 'x@nuqth.test', 'password' => SANDI_UJI, ...$attr]);
 
     masukSandi('x@nuqth.test')->assertHasErrors(['data.email']);
     $this->assertGuest();
-})->with([['ustadz', ['status' => 'nonaktif']], ['alumni', []]]);
+})->with([['ustadz', ['status' => 'nonaktif']], ['alumni', ['status' => 'nonaktif']]]);
+
+it('membawa alumni aktif ke Portal (D-185)', function () {
+    $user = pengguna('alumni', attributes: ['email' => 'alumni@nuqth.test', 'password' => SANDI_UJI]);
+
+    masukSandi('alumni@nuqth.test')->assertHasNoErrors()->assertRedirect(route('portal'));
+    $this->assertAuthenticatedAs($user);
+});
 
 it('staf ber-TOTP tetap mendapat tantangan kode aplikasi', function () {
     $user = pengguna('bendahara', attributes: ['email' => 'bendahara@nuqth.test', 'password' => SANDI_UJI, 'app_authentication_secret' => TOTP_UJI]);

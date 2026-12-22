@@ -7,9 +7,10 @@
     <meta charset="utf-8">
     <title>Rapor Pondok</title>
     @include('dokumen._gaya-akademik')
-    @include('dokumen.rapor-pondok._gaya')
+    @include('dokumen._layout-gaya')
 </head>
 <body>
+@include('dokumen._layout-bingkai')
 @foreach ($buku as $b)
     @foreach ($bagian as $bg)
         {{-- Di atas 14 baris (termasuk mapel umum) lembar dirapatkan supaya sampai 20 mapel tetap satu halaman per bahasa. --}}

@@ -7,6 +7,7 @@ use App\Actions\Concerns\MengubahModel;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
+use App\Enums\JenisKelamin;
 use App\Enums\KegiatanAlumni;
 use App\Models\Alumni;
 use App\Models\Santri;
@@ -21,7 +22,8 @@ final class SimpanAlumni extends Action
 {
     use MengubahModel;
 
-    public const KOLOM = ['santri_id', 'user_id', 'unit_id', 'nama', 'angkatan', 'phone', 'email', 'kota', 'kegiatan', 'instansi', 'tampil_direktori'];
+    public const KOLOM = ['santri_id', 'user_id', 'unit_id', 'nama', 'angkatan', 'phone', 'email', 'kota', 'kegiatan', 'instansi', 'tampil_direktori',
+        'no_induk', 'jenis_kelamin', 'angkatan_ke', 'nama_angkatan', 'tahun_masuk', 'alamat'];
 
     public function risk(): Risk
     {
@@ -69,6 +71,12 @@ final class SimpanAlumni extends Action
             'kegiatan' => ['nullable', Rule::enum(KegiatanAlumni::class)],
             'instansi' => ['nullable', 'string', 'max:191'],
             'tampil_direktori' => ['sometimes', 'boolean'],
+            'no_induk' => ['nullable', 'string', 'max:30', Rule::unique('alumni', 'no_induk')->where('unit_id', self::id($input, 'unit_id'))->ignore($id)->whereNull('deleted_at')],
+            'jenis_kelamin' => ['nullable', Rule::enum(JenisKelamin::class)],
+            'angkatan_ke' => ['nullable', 'integer', 'between:1,200'],
+            'nama_angkatan' => ['nullable', 'string', 'max:100'],
+            'tahun_masuk' => ['nullable', 'integer', 'between:1950,'.((int) date('Y') + 1), 'lte:angkatan'],
+            'alamat' => ['nullable', 'string', 'max:255'],
         ];
     }
 

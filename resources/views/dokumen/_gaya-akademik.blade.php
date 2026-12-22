@@ -41,9 +41,10 @@
     /* QR verifikasi dokumen (Tahap 12D-1, D-164) */
     table.qr-verif { border-collapse: collapse; border: 1px solid #DDE5E1; }
     table.qr-verif td { padding: 1.5mm 2mm; vertical-align: middle; }
-    table.qr-verif img { width: 22mm; height: 22mm; }
+    table.qr-verif img { width: 17mm; height: 17mm; }
     .qr-kode { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 7.5pt; font-weight: bold; color: #161A19; }
     .qr-teks { font-size: 7pt; color: #5A6863; line-height: 1.35; }
+    .qr-lencana { background: #0B5D4B; color: #FFFFFF; font-size: 6.8pt; font-weight: bold; padding: 1mm 2.4mm; border-radius: 1.2mm; white-space: nowrap; }
     .halaman { page-break-after: always; }
     .halaman:last-child { page-break-after: auto; }
 </style>

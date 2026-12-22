@@ -10,6 +10,7 @@ enum JenisImpor: string implements HasLabel
     case Santri = 'santri';
     case Wali = 'wali';
     case Pegawai = 'pegawai';
+    case Alumni = 'alumni';
 
     public function getLabel(): string
     {
@@ -17,6 +18,7 @@ enum JenisImpor: string implements HasLabel
             self::Santri => istilah('santri'),
             self::Wali => istilah('wali'),
             self::Pegawai => istilah('ustadz').' & tendik',
+            self::Alumni => 'Alumni lama',
         };
     }
 }

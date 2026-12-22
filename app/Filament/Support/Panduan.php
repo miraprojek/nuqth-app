@@ -8,6 +8,7 @@ use App\Filament\Pages\Agent\AntreanPersetujuanAgent;
 use App\Filament\Pages\Agent\PemakaianAi;
 use App\Filament\Pages\AnalitikHasilBelajar;
 use App\Filament\Pages\CapaianKurikulum;
+use App\Filament\Pages\DasborAlumni;
 use App\Filament\Pages\InputNilai;
 use App\Filament\Pages\IsiJurnal;
 use App\Filament\Pages\Keuangan\KasirKoperasi;
@@ -18,14 +19,18 @@ use App\Filament\Pages\Mutu\RaporPondokPage;
 use App\Filament\Pages\NaskahSaya;
 use App\Filament\Pages\Pembinaan\PresensiAsrama;
 use App\Filament\Pages\Pembinaan\SetoranHafalan;
+use App\Filament\Pages\PengajuanIjazah;
+use App\Filament\Pages\PengaturanIjazahPage;
 use App\Filament\Pages\Pesan as HalamanPesan;
 use App\Filament\Pages\PusatImpor;
 use App\Filament\Pages\RaporKelas;
 use App\Filament\Pages\Ringkasan;
 use App\Filament\Pages\SilabusTingkat;
+use App\Filament\Pages\TranskripNilai;
 use App\Filament\Resources\AbsensiWajah\AbsensiWajahResource;
 use App\Filament\Resources\Alumni\AlumniResource;
 use App\Filament\Resources\Anggaran\AnggaranResource;
+use App\Filament\Resources\ArsipIjazah\ArsipIjazahResource;
 use App\Filament\Resources\AsetTetap\AsetTetapResource;
 use App\Filament\Resources\BankSoal\BankSoalResource;
 use App\Filament\Resources\BelProfil\BelProfilResource;
@@ -127,6 +132,10 @@ final class Panduan
         NaskahSaya::class => ['judul' => 'Naskah saya', 'view' => 'panduan.naskah-saya'],
         UjianEventResource::class => ['judul' => 'Event ujian & kartu peserta', 'view' => 'panduan.event-ujian'],
         UjianJenisResource::class => ['judul' => 'Event ujian & kartu peserta', 'view' => 'panduan.event-ujian'],
+        PengajuanIjazah::class => ['judul' => 'Pengajuan ijazah', 'view' => 'panduan.pengajuan-ijazah'],
+        PengaturanIjazahPage::class => ['judul' => 'Pengajuan ijazah', 'view' => 'panduan.pengajuan-ijazah'],
+        ArsipIjazahResource::class => ['judul' => 'Pengajuan ijazah', 'view' => 'panduan.pengajuan-ijazah'],
+        TranskripNilai::class => ['judul' => 'Transkrip nilai', 'view' => 'panduan.transkrip-nilai'],
         RaporKelas::class => ['judul' => 'Rapor & legger', 'view' => 'panduan.rapor-kelas'],
         AnalitikHasilBelajar::class => ['judul' => 'Analitik hasil belajar & profil', 'view' => 'panduan.analitik-hasil-belajar'],
         GaleriPondokResource::class => ['judul' => 'Galeri Pondok (foto publik)', 'view' => 'panduan.galeri-pondok'],
@@ -159,6 +168,7 @@ final class Panduan
         BelProfilResource::class => ['judul' => 'Bel digital', 'view' => 'panduan.sarpras-bel'],
         EvotingResource::class => ['judul' => 'E-voting rahasia', 'view' => 'panduan.layanan-evoting'],
         NotifikasiJenisResource::class => ['judul' => 'Pengaturan notifikasi', 'view' => 'panduan.sistem-notifikasi'],
+        DasborAlumni::class => ['judul' => 'Alumni & tracer study', 'view' => 'panduan.layanan-alumni'],
         AlumniResource::class => ['judul' => 'Alumni & tracer study', 'view' => 'panduan.layanan-alumni'],
         // Fase 9 — Dasbor & Mutu
         Ringkasan::class => ['judul' => 'Ringkasan & lampu kerja', 'view' => 'panduan.dasbor-ringkasan'],

@@ -142,3 +142,18 @@
 .nq-an-lencana[data-final="0"] { background: var(--status-warn-bg); color: var(--status-warn-ink); }
 .nq-an-lencana[data-final="1"] { background: var(--nuqth-primary-soft); color: var(--nuqth-primary); }
 .nq-an-aksi { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+
+/* Tahap 12D-2 — tahap pengajuan ijazah: nomor + teks, bukan warna saja. */
+.nq-tahap { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); margin: 0; padding: 1rem 1.125rem; list-style: none; }
+.nq-tahap-butir { display: flex; gap: .625rem; align-items: center; }
+.nq-tahap-butir strong, .nq-tahap-butir small { display: block; }
+.nq-tahap-butir small { color: var(--nuqth-ink-muted); font-size: .75rem; }
+.nq-tahap-nomor { display: grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 999px; font-size: .8125rem; font-weight: 700; background: var(--nuqth-canvas); color: var(--nuqth-ink-muted); border: 1px solid var(--nuqth-border); }
+.nq-tahap-butir[data-selesai='ya'] .nq-tahap-nomor { background: var(--nuqth-primary); border-color: var(--nuqth-primary); color: #FFFFFF; }
+
+/* Tahap 12D-2 — batang jumlah di Dasbor Alumni: angka selalu tertulis di ujung baris. */
+.nq-al-batang { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; font-size: .8125rem; }
+.nq-al-batang li { display: grid; grid-template-columns: minmax(6rem, 9rem) 1fr 3rem; gap: .75rem; align-items: center; }
+.nq-al-batang li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--nuqth-ink); }
+.nq-al-batang i { display: block; height: .625rem; border-radius: 999px; background: var(--nuqth-primary); min-width: .25rem; }
+.nq-al-batang b { text-align: right; font-variant-numeric: tabular-nums; }

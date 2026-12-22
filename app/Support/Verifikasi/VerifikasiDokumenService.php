@@ -22,7 +22,7 @@ final class VerifikasiDokumenService
     /** Kunci metadata yang boleh tampil di halaman publik. Kunci lain (nilai, NIK, alamat, HP, tunggakan) ditolak. */
     public const METADATA_PUBLIK = ['lembaga', 'pemilik', 'cakupan', 'kelas'];
 
-    public const SUBJEK = ['santri', 'kelas', 'unit'];
+    public const SUBJEK = ['santri', 'kelas', 'unit', 'alumni'];
 
     private const POLA = '/^(R|ASTS|KHS|ANL|PRF|T|IJZ)\.(\d{4}-[12])\.([0-9a-f]{12})\.([0-9a-f]{6})$/';
 

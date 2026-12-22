@@ -56,6 +56,7 @@ use App\Models\Mapel;
 use App\Models\MapelKelas;
 use App\Models\Pegawai;
 use App\Models\PerangkatAbsen;
+use App\Models\Rapor;
 use App\Models\Ruang;
 use App\Models\Santri;
 use App\Models\TagihanJenis;
@@ -917,4 +918,39 @@ function isiKhs(array $k, int $santri, array $angka): void
 function halamanPdf(string $pdf): int
 {
     return (int) preg_match_all('#/Type /Page\b#', $pdf);
+}
+
+/* ---------- Transkrip & ijazah (Tahap 12D-2) ---------- */
+/**
+ * Santri lulus dengan rapor terbit per semester. $tahun: tahun mulai → tingkat; $nilai(mapel ke-, indeks) → angka|null.
+ *
+ * @param  array<int, int>  $tahun
+ * @param  list<Mapel>  $mapel
+ */
+function lulusanUji(Unit $unit, array $tahun, array $mapel, ?ProgramTmi $program = null, ?Santri $santri = null, ?Closure $nilai = null): Santri
+{
+    $santri ??= santriUji($unit, null, ['nama' => 'Ahmad Fauzan Hidayat', 'nama_arab' => 'أحمد فوزان', 'nisn' => '0081234567', 'tempat_lahir' => 'Bogor', 'tanggal_lahir' => '2008-05-17', 'status' => StatusSantri::Lulus]);
+    $nilai ??= fn (int $m, int $i): float => 80.0 + $m;
+    $ke = 0;
+
+    foreach ($tahun as $t => $tingkat) {
+        $ta = TahunAjaran::query()->firstOrCreate(['unit_id' => $unit->id, 'nama' => $t.'/'.($t + 1)], ['mulai' => "{$t}-07-13", 'selesai' => ($t + 1).'-06-20', 'semester_aktif' => Semester::Genap, 'is_aktif' => false]);
+        $kelas = Kelas::query()->where('tahun_ajaran_id', $ta->id)->where('tingkat', $tingkat)->where('program', $program?->value)->first() ?? kelasUji($unit, $ta, "{$tingkat}Z".$program?->value, $tingkat, ['program' => $program]);
+        KelasSantri::query()->create(['kelas_id' => $kelas->id, 'santri_id' => $santri->id, 'tahun_ajaran_id' => $ta->id, 'mulai' => "{$t}-07-13", 'selesai' => ($t + 1).'-06-20',
+            'status' => $t === array_key_last($tahun) ? StatusKelasSantri::Lulus : StatusKelasSantri::Naik]);
+
+        foreach ([1, 2] as $smt) {
+            $ke++;
+            $isi = [];
+
+            foreach ($mapel as $m => $mp) {
+                $isi[] = ['mapel_id' => $mp->id, 'nama' => $mp->nama, 'nama_arab' => null, 'kelompok' => $mp->kelompok->value, 'bidang' => null, 'kkm' => 70, 'nilai' => $nilai($m, $ke)];
+            }
+
+            Rapor::query()->create(['santri_id' => $santri->id, 'kelas_id' => $kelas->id, 'unit_id' => $unit->id, 'tahun_ajaran_id' => $ta->id, 'semester' => $smt, 'template' => 'nasional', 'status' => 'terbit',
+                'nomor' => "UJI-{$santri->id}-{$unit->id}-{$t}-{$smt}", 'data' => ['mapel' => $isi, 'rata' => null]]);
+        }
+    }
+
+    return $santri;
 }

@@ -28,7 +28,7 @@ it('DemoSeeder Fase 9 mengisi data mutu; dasbor tampil < 1 detik dari cache deng
     Storage::fake('local');
     $this->seed(DatabaseSeeder::class);
 
-    expect(Santri::query()->withoutGlobalScopes()->count())->toBe(577) // + 1 hasil daftar ulang SPMB (DemoPublikSeeder) + 36 santri dua rombel (DemoKurikulumSeeder)
+    expect(Santri::query()->withoutGlobalScopes()->count())->toBe(581) // + 1 hasil daftar ulang SPMB (DemoPublikSeeder) + 36 santri dua rombel (DemoKurikulumSeeder) + 4 lulusan (Demo12d2Seeder)
         ->and(SupervisiInstrumen::query()->count())->toBe(1)
         ->and(Supervisi::query()->where('status', 'selesai')->count())->toBe(6)
         ->and(Supervisi::query()->where('status', 'terjadwal')->count())->toBe(2)

@@ -11,6 +11,7 @@ use App\Models\Kelas;
 use App\Models\RaporCetak;
 use App\Models\RencanaAjar;
 use App\Models\Skl;
+use App\Models\Transkrip;
 use App\Models\Ujian;
 use App\Support\Akademik\AksesNilai;
 use App\Support\AksesKelas;
@@ -41,6 +42,8 @@ final class CatatUnduhAkademik extends Action
 
     public const LEGER_CBT = 'leger_cbt';
 
+    public const TRANSKRIP = 'transkrip';
+
     public function risk(): Risk
     {
         return Risk::R1;
@@ -67,6 +70,7 @@ final class CatatUnduhAkademik extends Action
             self::RAPOR, self::LEGGER => $actor->can('rapor.cetak') && AksesNilai::bolehKelas($actor, Kelas::query()->find(self::id($input, 'kelas_id'))),
             self::RAPOR_CETAK => $actor->can('rapor.cetak') && AksesNilai::bolehKelas($actor, Kelas::query()->find(RaporCetak::query()->whereKey(self::id($input, 'rapor_cetak_id'))->value('kelas_id'))),
             self::SKL => $actor->can('skl.view') && Skl::query()->whereKey(self::id($input, 'skl_id'))->exists(),
+            self::TRANSKRIP => $actor->can('transkrip.view') && Transkrip::query()->whereKey(self::id($input, 'transkrip_id'))->exists(),
             self::KARTU_UJIAN => $actor->can('ujian.view') && $this->bolehAwasiUjian($actor, Ujian::query()->find(self::id($input, 'ujian_id'))),
             self::RENCANA_AJAR => $actor->can('rencana_ajar.view') && $this->bolehRencana($actor, RencanaAjar::query()->find(self::id($input, 'rencana_ajar_id'))),
             self::REKAP_CBT => ($ujian = Ujian::query()->find(self::id($input, 'ujian_id'))) !== null && AksesHasil::boleh($actor, $ujian),
@@ -86,7 +90,7 @@ final class CatatUnduhAkademik extends Action
     public function rules(array $input): array
     {
         return [
-            'jenis' => ['required', Rule::in([self::RAPOR, self::RAPOR_CETAK, self::LEGGER, self::SKL, self::KARTU_UJIAN, self::RENCANA_AJAR, self::REKAP_CBT, self::LEGER_CBT])],
+            'jenis' => ['required', Rule::in([self::RAPOR, self::RAPOR_CETAK, self::LEGGER, self::SKL, self::KARTU_UJIAN, self::RENCANA_AJAR, self::REKAP_CBT, self::LEGER_CBT, self::TRANSKRIP])],
             'kelas_id' => ['required_if:jenis,'.self::RAPOR.','.self::LEGGER.','.self::LEGER_CBT, 'nullable', 'integer'],
             'semester' => ['nullable', 'integer', 'in:1,2'],
             'santri_ids' => ['nullable', 'array', 'max:60'],
@@ -95,6 +99,7 @@ final class CatatUnduhAkademik extends Action
             'rapor_cetak_id' => ['required_if:jenis,'.self::RAPOR_CETAK, 'nullable', 'integer'],
             'skl_id' => ['required_if:jenis,'.self::SKL, 'nullable', 'integer'],
             'ujian_id' => ['required_if:jenis,'.self::KARTU_UJIAN.','.self::REKAP_CBT.','.self::LEGER_CBT, 'nullable', 'integer'],
+            'transkrip_id' => ['required_if:jenis,'.self::TRANSKRIP, 'nullable', 'integer'],
             'rencana_ajar_id' => ['required_if:jenis,'.self::RENCANA_AJAR, 'nullable', 'integer'],
         ];
     }
@@ -110,6 +115,7 @@ final class CatatUnduhAkademik extends Action
             'rapor_cetak_id' => $input['rapor_cetak_id'] ?? null,
             'skl_id' => $input['skl_id'] ?? null,
             'ujian_id' => $input['ujian_id'] ?? null,
+            'transkrip_id' => $input['transkrip_id'] ?? null,
             'rencana_ajar_id' => $input['rencana_ajar_id'] ?? null,
         ], fn (mixed $v): bool => $v !== null);
 

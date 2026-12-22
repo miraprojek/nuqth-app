@@ -216,7 +216,7 @@ class Demo12d1Seeder extends Seeder
     }
 
     /** Pas foto contoh (siluet, bukan orang sungguhan) digambar dengan GD, sengaja bukan 3:4 agar potong tengah teruji. */
-    private static function gambarFoto(int $i, bool $putri): string
+    public static function gambarFoto(int $i, bool $putri): string
     {
         $g = imagecreatetruecolor(480, 560);
         $w = fn (int $r, int $h, int $b): int => (int) imagecolorallocate($g, $r, $h, $b);

@@ -9,6 +9,7 @@
 <html>
 <head><meta charset="utf-8"><title>Profil Perkembangan</title>@include('dokumen._gaya-akademik')@include('dokumen.analitik._gaya')</head>
 <body class="padat">
+@include('dokumen._layout-bingkai')
 @foreach ($profil as $n => $p)
     @php $ubah = $p['kpi']['perubahan']; @endphp
     <div @if ($n > 0) class="halaman-baru" @endif>
@@ -28,7 +29,7 @@
             <td><div class="jp">Tren: santri dan rata-rata rombel</div><img src="{{ G::dataUri(G::garis($p['tren']['label'], [['nama' => 'Santri', 'nilai' => $p['tren']['santri']], ['nama' => 'Rata-rata rombel', 'nilai' => $p['tren']['kelas']]], null, 360, 200)) }}" alt="" style="width: 86mm"></td>
             <td><div class="jp">Rumpun semester terakhir</div><img src="{{ G::dataUri(G::radar($p['radar']['sumbu'], [['nama' => 'Santri', 'nilai' => $p['radar']['santri']], ['nama' => 'Rombel', 'nilai' => $p['radar']['kelas']]], 240)) }}" alt="" style="width: 72mm"></td>
         </tr></table>
-        <div class="jp">Nilai lintas semester</div>
+        <div class="bar">Nilai lintas semester</div>
         <table class="nilai">
             <thead><tr><th>Mata pelajaran</th><th style="width: 12mm">KKM</th>@foreach ($p['tabel']['kolom'] as $k)<th class="nw">{{ $k }}</th>@endforeach</tr></thead>
             @foreach ($p['tabel']['baris'] as $i => $b)
@@ -37,7 +38,7 @@
                 </tr>
             @endforeach
         </table>
-        <div class="jp" style="margin-top: 2mm">Riwayat semester dan peringatan dini</div>
+        <div class="bar">Riwayat semester dan peringatan dini</div>
         <table class="nilai">
             <thead><tr><th>Semester</th><th>Rombel</th><th>TA</th><th>Rata</th><th class="nw">Rata rombel</th><th class="nw">&lt; KKM</th><th>Alpa</th><th>EWS</th><th style="width: 34%">Alasan</th></tr></thead>
             @foreach ($p['semester'] as $i => $s)

@@ -581,3 +581,35 @@ Yang dianalisis hanya santri yang sudah punya nilai pada semester itu. KPI, hist
 
 ### D-177 · Pelengkap data demo
 `Demo12d1Seeder::lengkapi()` idempoten dan hanya mengisi kolom kosong, sehingga aman dijalankan pada basis data demo yang sudah ada (`php artisan db:seed --class=Demo12d1Seeder`). Alamat demo lama diganti hanya bila isinya masih persis data bawaan seeder. Riwayat semester ditambahkan untuk 8A (Sem 1–2) dan 9A (Sem 1–4); rombel tingkat pertama tetap satu titik tren karena memang belum punya semester sebelumnya.
+
+## Tahap 12D-2 (2026-12-22): standar PDF, transkrip, ijazah + clearance, alumni
+
+### D-178 · Standar Desain PDF Resmi
+Semua dokumen resmi memakai kerangka `dokumen/_layout-*` dan komponen `<x-pdf.*>`; aturan lengkap di `docs/STANDAR-PDF.md`. Kepala tabel menjadi `#0B5D4B` teks putih (sebelumnya `#EBF3F0`, D-172), bingkai garis ganda menggantikan bingkai sampul, dan strip QR berlencana `TERVERIFIKASI DIGITAL` tanpa URL tercetak (menggantikan aturan alamat situs di D-172).
+
+### D-179 · Indeks semester program Intensif
+Rombel Intensif bertingkat 1, 3, dan 6. `IndeksSemester` kini memakai urutan tahun dari `ProgramTmi::tingkat()`, bukan angka tingkat: 1 Int = Sem 1–2, 3 Int = Sem 3–4, 6 Int = Sem 5–6. Sebelumnya 3 Int terbaca Sem 5–6 dan 6 Int hilang dari analitik.
+
+### D-180 · Label periode memisahkan jalur dan unit di mesin QR
+`VerifikasiDokumenService::terbitkan()` mencari versi lama menurut subjek, jenis, dan `periode_label`. Transkrip dan ijazah memakai label yang memuat jalur dan unit, supaya dokumen Pondok dan Formal milik satu santri sama-sama SAH dan hanya terbitan ulang dokumen yang sama menjadi DIGANTI.
+
+### D-181 · Transkrip dari rapor final, dibekukan saat terbit
+Isi hanya dari rapor final/terbit; semester kosong tampil "–" dan tidak ikut rata-rata. Transkrip Formal memakai bobot rapor/Ujian Sekolah (bawaan 60/40). Mapel tanpa nilai US tertulis `tidak diujikan` dan Nilai Akhirnya sama dengan rata-rata rapor. Nilai US diisi TU; tarikan dari event ujian hanya mengisi yang kosong dan tidak menimpa isian manual. Nomor `0001/TR/…` memakai kolom `urut` + unique index.
+
+### D-182 · Ornamen contoh tidak pernah menjadi ijazah resmi
+Ornamen bawaan repo hanya untuk pratinjau bertanda CONTOH. Penerbitan ditolak sampai lembaga mengunggah ornamennya sendiri lewat Pengaturan Ijazah. Unggahan dikecilkan ke A4 ±200 dpi dan disimpan privat.
+
+### D-183 · Clearance dihitung ulang, dispensasi berbatas nominal
+Syarat dibaca langsung dari sumbernya (tagihan semua unit, rapor, peminjaman, kamar, saldo) dan dihitung ulang saat penerbitan. Tunggakan, akademik, dan data diri selalu wajib; syarat lain dipilih lembaga. Dispensasi (R2) berlaku per syarat, beralasan minimal 10 karakter, dan gugur bila tunggakan melebihi nominal saat diberikan. Tagihan tidak berubah dan tidak ada jurnal. Kelulusan akademik tidak bisa didispensasi. Pengaju tidak boleh memberi dispensasi atau menyetujui pengajuannya sendiri.
+
+### D-184 · Persetujuan langsung menerbitkan
+Tidak ada status antara "disetujui" dan "terbit". Satu transaksi mengunci `Serial No`, membekukan `data`, membuat QR `IJZ.`, dan membuka unduhan. Scan ijazah umum memakai kode `IJZ.` yang sama setelah diverifikasi TU. Metadata publik tetap tanpa nilai, NIK, alamat, HP, dan status tunggakan.
+
+### D-185 · Alumni historis, tracer, dan Portal Alumni
+- Alumni boleh tanpa `santri_id`. `alumni.angkatan` tetap berarti tahun lulus karena dipakai indikator Penyerapan Lulusan; nomor angkatan ada di `angkatan_ke`.
+- `tracer_respon` tetap satu jawaban per tahun untuk indikator mutu. `tracer_study` menyimpan riwayat yang boleh lebih dari satu.
+- `KonversiAlumni` berjalan otomatis dari kenaikan kelas dan penerbitan ijazah, hanya bila tidak ada rombel aktif lagi. Peran `alumni` ditambahkan tanpa mencabut peran lain.
+- Urutan tampilan Portal: wali, alumni, santri. Lulusan satu jalur yang masih mondok tetap memakai tampilan santri. Halaman santri aktif dialihkan ke beranda alumni.
+- `AktifkanAkunAlumni` tidak menautkan email/HP yang sudah dipakai akun lain; hasilnya dilaporkan untuk diperiksa manusia.
+- Berkas alumni diperiksa per kepemilikan (`403`). Scan yang menjadi Arsip Ijazah Umum baru bisa diunduh setelah diverifikasi.
+- Relasi `unit()` pada transkrip, ijazah, pengajuan, dan alumni melewati cakupan unit, karena wali dan alumni tidak bertugas di unit mana pun. Pembatasan akses tetap di Action, Policy, dan `KonteksPortal`.

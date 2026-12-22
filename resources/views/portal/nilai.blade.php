@@ -42,6 +42,7 @@
 
     <section class="nq-portal-kartu" aria-labelledby="judul-rapor">
         <h2 id="judul-rapor" class="nq-p-judul">Rapor & dokumen ber-QR</h2>
+        <p class="nq-p-redup"><a class="nq-p-tautan" href="{{ route('portal.berkas') }}">Brankas berkas digital</a> · <a class="nq-p-tautan" href="{{ route('portal.ijazah') }}">Ijazah</a></p>
         <ul class="nq-p-daftar">
             @forelse ($rapor as $r)
                 <li class="nq-p-daftar-dua">

@@ -14,6 +14,7 @@
 <html>
 <head><meta charset="utf-8"><title>Laporan Analitik</title>@include('dokumen._gaya-akademik')@include('dokumen.analitik._gaya')</head>
 <body class="padat">
+@include('dokumen._layout-bingkai')
 <x-pdf.kop :logo="$pondok['logo'] ?? null" :nama="$seluruh ? $kop['yayasan'] : $kop['unit']" :atas="$seluruh ? null : $kop['yayasan']" :npsn="$seluruh ? null : $kop['npsn']" :alamat="$kop['alamat']" :kontak="$kop['kontak']" />
 <div class="judul">LAPORAN ANALITIK HASIL BELAJAR</div>
 <div class="subjudul">{{ $seluruh ? ucwords($cakupan).' · '.$lembaga : $cakupan.' · '.($jalur === 'pondok_tmi' ? 'Jalur Pondok TMI' : 'Jalur Formal') }} · Tahun Pelajaran {{ $tahun_ajaran }} · Semester {{ $semester === 1 ? 'Ganjil' : 'Genap' }}
@@ -40,7 +41,7 @@
     </tr>
 </table>
 
-<div class="jp">Tabel per mata pelajaran</div>
+<div class="bar">Tabel per mata pelajaran</div>
 <table class="nilai">
     <thead><tr><th>Mata pelajaran</th><th style="width: 12mm">KKM</th><th style="width: 20mm">Rata-rata</th><th style="width: 18mm">Terendah</th><th style="width: 18mm">Tertinggi</th><th style="width: 17mm">Tuntas</th><th class="nw" style="width: 26mm">Di bawah KKM</th></tr></thead>
     @foreach ($L['mapel'] as $i => $m)
@@ -52,7 +53,7 @@
     @endforeach
 </table>
 
-<div class="halaman-baru jp">Peringatan dini (EWS)</div>
+<div class="@if (count($L['mapel']) <= 11) halaman-baru @endif bar">Peringatan dini (EWS)</div>
 <table class="nilai">
     <thead><tr><th style="width: 7mm">No</th><th style="width: 48mm">Santri</th><th style="width: 13mm">Rombel</th><th class="nw" style="width: 14mm">Rata-rata</th><th style="width: 15mm">Status</th><th>Alasan</th></tr></thead>
     @forelse ($ews as $i => $e)
@@ -65,7 +66,7 @@
 <div class="catatan">Merah = rata-rata turun melewati ambang + minimal satu alasan lain. Kuning = minimal satu alasan (turun, mapel di bawah KKM, alpa). Hijau = tanpa alasan. Ambang diatur di Pengaturan Rapor.</div>
 
 <div class="utuh">
-    <div class="jp">5 besar rata-rata</div>
+    <div class="bar">5 besar rata-rata</div>
     <table class="nilai">
         <thead><tr><th style="width: 7mm">No</th><th>Santri</th><th style="width: 30mm">Rombel</th><th style="width: 24mm">Rata-rata</th></tr></thead>
         @foreach ($L['top'] as $i => $t)
