@@ -1,7 +1,11 @@
 {{-- Gaya cetak dokumen akademik (rapor, legger, SKL, kartu ujian) — palet NUQTH (SPEC §15A), aman untuk dompdf. --}}
 <style>
-    @font-face { font-family: "Amiri"; font-weight: normal; src: url("{{ $fontArab['regular'] }}") format("truetype"); }
-    @font-face { font-family: "Amiri"; font-weight: bold; src: url("{{ $fontArab['bold'] }}") format("truetype"); }
+    {{-- Font Arab dari FontArab::berkas(): Traditional Arabic bila tersedia, selain itu Amiri (D-165). Semua kelas .ar memakai keluarga "Arab Dokumen". --}}
+    @php($arabTrad = $fontArab['tradisional'] ?? false)
+    @font-face { font-family: "Arab Dokumen"; font-weight: normal; src: url("{{ $fontArab['regular'] }}") format("truetype"); }
+    @font-face { font-family: "Arab Dokumen"; font-weight: bold; src: url("{{ $fontArab['bold'] }}") format("truetype"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: normal; src: url("{{ str_replace('\\', '/', resource_path('fonts/JetBrainsMono-Regular.ttf')) }}") format("truetype"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: bold; src: url("{{ str_replace('\\', '/', resource_path('fonts/JetBrainsMono-Bold.ttf')) }}") format("truetype"); }
     @page { margin: 14mm 15mm 14mm; }
     body { font-family: "DejaVu Sans", sans-serif; font-size: 9pt; color: #161A19; line-height: 1.4; }
     .kop { width: 100%; border-bottom: 2px solid #0B5D4B; padding-bottom: 2.5mm; margin-bottom: 4mm; }
@@ -28,12 +32,18 @@
     .kecil { font-size: 7.5pt; color: #5A6863; }
     .tuntas { color: #166534; font-weight: bold; }
     .belum { color: #B91C1C; font-weight: bold; }
-    .ar { font-family: "Amiri", "DejaVu Sans"; font-size: 14pt; line-height: 2; }
-    .ar-kecil { font-family: "Amiri", "DejaVu Sans"; font-size: 12pt; line-height: 1.8; }
+    .ar { font-family: "Arab Dokumen", "DejaVu Sans"; font-size: {{ $arabTrad ? '15pt' : '14pt' }}; line-height: {{ $arabTrad ? '1.9' : '2' }}; }
+    .ar-kecil { font-family: "Arab Dokumen", "DejaVu Sans"; font-size: {{ $arabTrad ? '13pt' : '12pt' }}; line-height: 1.8; }
     .ttd { width: 100%; margin-top: 8mm; }
     .ttd td { width: 50%; text-align: center; vertical-align: top; }
     .ttd .ruang { height: 18mm; }
     .draf { position: fixed; top: 95mm; left: 0; right: 0; text-align: center; font-size: 60pt; color: #B91C1C; opacity: .12; font-weight: bold; letter-spacing: 8pt; }
+    /* QR verifikasi dokumen (Tahap 12D-1, D-164) */
+    table.qr-verif { border-collapse: collapse; border: 1px solid #DDE5E1; }
+    table.qr-verif td { padding: 1.5mm 2mm; vertical-align: middle; }
+    table.qr-verif img { width: 22mm; height: 22mm; }
+    .qr-kode { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 7.5pt; font-weight: bold; color: #161A19; }
+    .qr-teks { font-size: 7pt; color: #5A6863; line-height: 1.35; }
     .halaman { page-break-after: always; }
     .halaman:last-child { page-break-after: auto; }
 </style>

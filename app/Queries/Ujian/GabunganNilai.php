@@ -4,10 +4,12 @@ namespace App\Queries\Ujian;
 
 use App\Enums\KehadiranUjian;
 use App\Enums\StatusPeserta;
+use App\Models\KomponenNilai;
 use App\Models\MapelKelas;
 use App\Models\Ujian;
 use App\Models\UjianEvent;
 use App\Models\UjianEventPeserta;
+use App\Models\UjianJenis;
 use App\Models\UjianKelas;
 use App\Models\UjianLisanGiliran;
 use App\Models\UjianPeserta;
@@ -29,6 +31,25 @@ final class GabunganNilai
         $a = $event->atur('gabung', ['tulis' => 60, 'lisan' => 40, 'cbt' => 40, 'komponen_nilai_id' => null]);
 
         return ['tulis' => (int) $a['tulis'], 'lisan' => (int) $a['lisan'], 'cbt' => (int) $a['cbt'], 'komponen_nilai_id' => $a['komponen_nilai_id'] === null ? null : (int) $a['komponen_nilai_id']];
+    }
+
+    /**
+     * Komponen nilai tujuan sinkron (Tahap 12D-1, D-167): pilihan tersimpan di event, selain itu menurut jenis event
+     * (PTS/STS → `pts` = kolom ASTS KHS; PAS/SAS/Tahriri/Syafahi → `pas` = kolom ASAS). Null bila unit tak punya komponennya.
+     */
+    public static function komponenTujuan(UjianEvent $event): ?int
+    {
+        $tersimpan = self::atur($event)['komponen_nilai_id'];
+
+        if ($tersimpan !== null) {
+            return $tersimpan;
+        }
+
+        $kode = UjianJenis::query()->where('kode', $event->jenis_ujian)->first()?->setara->komponenBawaan() ?? 'pas';
+        $id = KomponenNilai::query()->withoutGlobalScopes()->where('unit_id', $event->unit_id)->where('kode', $kode)
+            ->whereNull('deleted_at')->where('is_aktif', true)->value('id');
+
+        return $id === null ? null : (int) $id;
     }
 
     /**

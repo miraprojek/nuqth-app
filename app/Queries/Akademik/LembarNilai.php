@@ -3,14 +3,19 @@
 namespace App\Queries\Akademik;
 
 use App\Enums\Semester;
+use App\Enums\StatusKehadiran;
 use App\Enums\StatusKelasSantri;
+use App\Enums\TipeRombel;
 use App\Models\Kelas;
 use App\Models\KomponenNilai;
 use App\Models\Mapel;
 use App\Models\MapelKelas;
 use App\Models\Nilai;
+use App\Models\PengaturanRapor;
 use App\Models\Penilaian;
 use App\Models\Remedial;
+use App\Models\TahunAjaran;
+use App\Support\Akademik\HitungKhs;
 use App\Support\Akademik\HitungNilai;
 use Illuminate\Support\Facades\DB;
 
@@ -18,12 +23,20 @@ use Illuminate\Support\Facades\DB;
  * Lembar nilai satu mapel-kelas per semester: komponen berlaku + bobot, santri, angka, nilai akhir,
  * remedial, dan ketuntasan. Satu sumber untuk grid input, finalisasi, rapor, dan legger (SPEC §6.3).
  *
+ * Rombel `pondok_tmi` (Tahap 12D-1, D-166): nilai akhir = KHS (PH + NK + ASTS + ASAS berbobot, {@see HitungKhs}) sehingga
+ * angka rapor pondok = Nilai Akhir KHS. Komponen dipetakan ke kolom KHS lewat Pengaturan Rapor; NK otomatis dari absensi.
+ *
  * @phpstan-type Komponen array{id: int, kode: string, nama: string, nama_arab: string|null, bobot: int}
- * @phpstan-type Baris array{santri_id: int, nis: string, nama: string, nilai: array<int, float|null>, deskripsi: string|null, akhir: float|null, lengkap: bool, remedial: float|null, rapor: float|null, tuntas: bool|null}
- * @phpstan-type Lembar array{mapel_kelas: MapelKelas, kelas: Kelas, mapel: Mapel, semester: Semester, tahun_ajaran_id: int, komponen: list<Komponen>, kkm: int, penilaian: Penilaian|null, final: bool, baris: list<Baris>}
+ * @phpstan-type Khs array{mentah: array<string, float|null>, bobot: array<string, int|float>, sumbangan: array<string, float>, akhir: float, nk_dinilai: bool, nk_otomatis: bool}
+ * @phpstan-type Baris array{santri_id: int, nis: string, nama: string, nilai: array<int, float|null>, deskripsi: string|null, akhir: float|null, lengkap: bool, remedial: float|null, rapor: float|null, tuntas: bool|null, khs: Khs|null}
+ * @phpstan-type AturKhs array{bobot: array<string, int>, pemetaan: array<string, list<string>>, kolom: array<int, string>, tak_terpetakan: list<string>}
+ * @phpstan-type Lembar array{mapel_kelas: MapelKelas, kelas: Kelas, mapel: Mapel, semester: Semester, tahun_ajaran_id: int, komponen: list<Komponen>, kkm: int, penilaian: Penilaian|null, final: bool, baris: list<Baris>, khs: AturKhs|null}
  */
 final class LembarNilai
 {
+    /** @var array<string, array<int, array{hari: int, alpa: int}>> memo absensi per kelas-semester */
+    private array $absensi = [];
+
     /** @return Lembar */
     public function untuk(MapelKelas $mk, Semester $semester): array
     {
@@ -68,6 +81,10 @@ final class LembarNilai
             $bobot[$k['id']] = $k['bobot'];
         }
 
+        // Nilai final sebelum 12D-1 (tanpa snapshot KHS) tetap memakai rumus lama agar angka historis tidak bergeser.
+        $pakaiKhs = $kelas->tipe_rombel === TipeRombel::PondokTmi && (! $final || $penilaian->khs !== null);
+        $khs = $pakaiKhs ? $this->aturKhs($kelas, $komponen, $final ? $penilaian->khs : null) : null;
+        $hadir = $khs === null ? [] : $this->absensi($kelas, $semester, $ids);
         $baris = [];
 
         foreach ($santri as $s) {
@@ -77,7 +94,8 @@ final class LembarNilai
                 $angka[$k['id']] = $peta[$s['id']][$k['id']] ?? null;
             }
 
-            $hasil = HitungNilai::akhir($angka, $bobot);
+            $nilaiKhs = $khs === null ? null : self::khs($angka, $khs, $hadir[$s['id']] ?? ['hari' => 0, 'alpa' => 0]);
+            $hasil = $khs === null ? HitungNilai::akhir($angka, $bobot) : self::hasilKhs($nilaiKhs, $khs['bobot']);
             $rem = $remedial[$s['id']] ?? null;
             $rapor = $rem !== null && $hasil['akhir'] !== null ? max($hasil['akhir'], $rem) : $hasil['akhir'];
 
@@ -92,6 +110,7 @@ final class LembarNilai
                 'remedial' => $rem,
                 'rapor' => $rapor,
                 'tuntas' => HitungNilai::tuntas($rapor, $kkm),
+                'khs' => $nilaiKhs,
             ];
         }
 
@@ -106,7 +125,150 @@ final class LembarNilai
             'penilaian' => $penilaian,
             'final' => $final,
             'baris' => $baris,
+            'khs' => $khs === null ? null : [...$khs, 'tak_terpetakan' => self::takTerpetakan($komponen, $khs['kolom'], $peta)],
         ];
+    }
+
+    /**
+     * Bobot & pemetaan KHS (snapshot saat final, selain itu dari Pengaturan Rapor unit) + peta komponen_id → kolom.
+     *
+     * @param  list<Komponen>  $komponen
+     * @param  array<string, mixed>|null  $snapshot
+     * @return array{bobot: array<string, int>, pemetaan: array<string, list<string>>, kolom: array<int, string>}
+     */
+    private function aturKhs(Kelas $kelas, array $komponen, ?array $snapshot): array
+    {
+        $atur = PengaturanRapor::untukUnit($kelas->unit_id);
+        $bobot = isset($snapshot['bobot']) ? array_map('intval', $snapshot['bobot']) : $atur->khsBobot();
+        $pemetaan = isset($snapshot['pemetaan']) ? $snapshot['pemetaan'] : $atur->khsPemetaan();
+        $kolom = [];
+
+        foreach ($komponen as $k) {
+            foreach ($pemetaan as $kol => $kode) {
+                if (in_array($k['kode'], $kode, true)) {
+                    $kolom[$k['id']] = $kol;
+                    break;
+                }
+            }
+        }
+
+        return ['bobot' => $bobot, 'pemetaan' => $pemetaan, 'kolom' => $kolom];
+    }
+
+    /**
+     * @param  array<int, float|null>  $angka
+     * @param  array{bobot: array<string, int>, kolom: array<int, string>}  $khs
+     * @param  array{hari: int, alpa: int}  $hadir
+     * @return Khs|null
+     */
+    private static function khs(array $angka, array $khs, array $hadir): ?array
+    {
+        $isi = array_fill_keys(HitungKhs::KOLOM, []);
+
+        foreach ($khs['kolom'] as $id => $kol) {
+            $isi[$kol][] = $angka[$id] ?? null;
+        }
+
+        $mentah = array_map(HitungKhs::rerata(...), $isi);
+
+        if ($mentah['ph'] === null && $mentah['asts'] === null && $mentah['asas'] === null) {
+            return null; // lembar belum diisi: jangan tampilkan 0
+        }
+
+        $otomatis = $mentah['nk'] === null;
+        $mentah['nk'] ??= HitungKhs::nilaiKehadiran($hadir['hari'], $hadir['alpa']);
+
+        return [...HitungKhs::akhir($mentah, $khs['bobot']), 'nk_otomatis' => $otomatis];
+    }
+
+    /**
+     * Bentuk hasil seperti HitungNilai::akhir: lengkap = tiap kolom PH/ASTS/ASAS berbobot sudah terisi.
+     *
+     * @param  Khs|null  $nilai
+     * @param  array<string, int>  $bobot
+     * @return array{akhir: float|null, lengkap: bool}
+     */
+    private static function hasilKhs(?array $nilai, array $bobot): array
+    {
+        if ($nilai === null) {
+            return ['akhir' => null, 'lengkap' => false];
+        }
+
+        $lengkap = true;
+
+        foreach (['ph', 'asts', 'asas'] as $kol) {
+            if ($bobot[$kol] > 0 && $nilai['mentah'][$kol] === null) {
+                $lengkap = false;
+            }
+        }
+
+        return ['akhir' => $nilai['akhir'], 'lengkap' => $lengkap];
+    }
+
+    /**
+     * Nama komponen yang berisi nilai tetapi tidak dipetakan ke kolom KHS mana pun (ditampilkan sebagai peringatan, tidak dihitung diam-diam).
+     *
+     * @param  list<Komponen>  $komponen
+     * @param  array<int, string>  $kolom
+     * @param  array<int, array<int, float|null>>  $peta
+     * @return list<string>
+     */
+    private static function takTerpetakan(array $komponen, array $kolom, array $peta): array
+    {
+        $hasil = [];
+
+        foreach ($komponen as $k) {
+            if (isset($kolom[$k['id']])) {
+                continue;
+            }
+
+            foreach ($peta as $nilai) {
+                if (($nilai[$k['id']] ?? null) !== null) {
+                    $hasil[] = $k['nama'];
+                    break;
+                }
+            }
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Rekap hari tercatat & alpa absensi harian semester itu, per santri (memo per kelas-semester).
+     *
+     * @param  list<int>  $ids
+     * @return array<int, array{hari: int, alpa: int}>
+     */
+    private function absensi(Kelas $kelas, Semester $semester, array $ids): array
+    {
+        $kunci = $kelas->id.':'.$semester->value;
+
+        if (isset($this->absensi[$kunci])) {
+            return $this->absensi[$kunci];
+        }
+
+        $ta = TahunAjaran::query()->withoutGlobalScopes()->find($kelas->tahun_ajaran_id);
+
+        if ($ta === null || $ids === []) {
+            return $this->absensi[$kunci] = [];
+        }
+
+        [$mulai, $selesai] = DataRapor::rentangSemester($ta, $semester);
+        $hasil = [];
+
+        $rekap = DB::table('absensi_harian')
+            ->whereIn('santri_id', $ids)
+            ->whereBetween('tanggal', [$mulai->toDateString(), $selesai->toDateString()])
+            ->whereNull('deleted_at')
+            ->groupBy('santri_id')
+            ->selectRaw('santri_id, count(distinct tanggal) as hari, count(distinct case when status = ? then tanggal end) as alpa', [StatusKehadiran::Alpa->value])
+            ->get();
+
+        foreach ($rekap as $r) {
+            $hasil[(int) $r->santri_id] = ['hari' => (int) $r->hari, 'alpa' => (int) $r->alpa];
+        }
+
+        return $this->absensi[$kunci] = $hasil;
     }
 
     /**

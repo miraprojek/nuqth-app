@@ -41,7 +41,7 @@
     </section>
 
     <section class="nq-portal-kartu" aria-labelledby="judul-rapor">
-        <h2 id="judul-rapor" class="nq-p-judul">Rapor terbit</h2>
+        <h2 id="judul-rapor" class="nq-p-judul">Rapor & dokumen ber-QR</h2>
         <ul class="nq-p-daftar">
             @forelse ($rapor as $r)
                 <li class="nq-p-daftar-dua">
@@ -49,9 +49,19 @@
                         <strong>{{ $r->tahun_ajaran }} · Semester {{ $r->semester }}</strong>
                         <span class="nq-p-redup">{{ $r->nomor }}</span>
                     </div>
-                    <a class="nq-p-tombol nq-p-tombol-kecil" href="{{ route('portal.rapor', $r->id) }}" target="_blank" rel="noopener">
-                        {!! \App\Filament\Support\IkonGaris::svg('unduh') !!} PDF
-                    </a>
+                    @php
+                        $terbit = $r->status === 'terbit';
+                        $pondok = $r->tipe_rombel === 'pondok_tmi';
+                        $dok = array_filter(['rapor' => $terbit ? ($pondok ? 'Rapor ID·AR·EN' : 'Rapor') : null, 'asts' => $pondok && $r->asts_diterbitkan_pada ? 'ASTS' : null,
+                            'khs' => $pondok && $terbit ? 'KHS' : null, 'profil' => $terbit ? 'Profil' : null]);
+                    @endphp
+                    <div class="nq-p-aksi-dok" data-nq-tur="portal-dokumen">
+                        @foreach ($dok as $jenis => $label)
+                            <a class="nq-p-tombol nq-p-tombol-kecil" href="{{ route('portal.dokumen', [$jenis, $r->id]) }}" target="_blank" rel="noopener">
+                                {!! \App\Filament\Support\IkonGaris::svg('unduh') !!} {{ $label }}
+                            </a>
+                        @endforeach
+                    </div>
                 </li>
             @empty
                 <li><x-nq.empty-state ikon="kosong">Belum ada rapor yang diterbitkan.</x-nq.empty-state></li>

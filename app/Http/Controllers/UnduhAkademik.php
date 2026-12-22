@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Actions\Action;
 use App\Actions\Akademik\Rapor\CatatUnduhAkademik;
+use App\Actions\Analitik\CetakLaporanAnalitik;
+use App\Actions\Analitik\CetakProfilPerkembangan;
+use App\Actions\Rapor\CetakDokumenRapor;
 use App\Actions\Ujian\CatatCetakKartu;
 use App\Agent\ActionResult;
 use App\Agent\ActionRunner;
@@ -11,6 +14,7 @@ use App\Agent\Actor;
 use App\Agent\Channel;
 use App\Enums\Semester;
 use App\Enums\StatusCetak;
+use App\Enums\TipeRombel;
 use App\Models\Kelas;
 use App\Models\RaporCetak;
 use App\Models\RencanaAjar;
@@ -20,6 +24,7 @@ use App\Models\UjianEvent;
 use App\Models\User;
 use App\Support\Dokumen\DokumenAkademik;
 use App\Support\Dokumen\DokumenCbt;
+use App\Support\Dokumen\DokumenRapor;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -38,6 +43,7 @@ class UnduhAkademik extends Controller
     public function __construct(
         private readonly ActionRunner $runner,
         private readonly DokumenAkademik $dokumen,
+        private readonly DokumenRapor $rapor,
     ) {}
 
     /** Hasil cetak rapor 1 kelas dari antrean. */
@@ -58,6 +64,46 @@ class UnduhAkademik extends Controller
 
         return response($this->dokumen->raporKelas($kelas, $smt, $santri === null ? null : [$santri]), 200,
             $this->kepala('rapor-'.Str::slug($kelas->nama).'-s'.$smt->value.($santri ? '-'.$santri : '').'.pdf'));
+    }
+
+    /** Laporan Analitik Hasil Belajar (QR ANL.): ?jalur=&unit=&ta=&semester=[&kelas=]. */
+    public function analitik(Request $request): Response
+    {
+        $hasil = $this->jalankan($request, app(CetakLaporanAnalitik::class), [
+            'jalur' => (string) $request->query('jalur'), 'unit_id' => $request->integer('unit'), 'tahun_ajaran_id' => $request->integer('ta'),
+            'semester' => $request->integer('semester'), 'kelas_id' => $request->integer('kelas') ?: null,
+        ]);
+
+        return response($this->rapor->analitik($hasil->data), 200, $this->kepala('analitik-'.Str::slug($hasil->data['cakupan']).'-s'.$hasil->data['semester'].'.pdf'));
+    }
+
+    /** Profil Perkembangan (QR PRF.) satu santri (?santri=ID) atau seluruh rombel. */
+    public function profil(Request $request, Kelas $kelas, int $semester): Response
+    {
+        $smt = Semester::tryFrom($semester) ?? abort(404);
+        $santri = $request->integer('santri') ?: null;
+        $hasil = $this->jalankan($request, app(CetakProfilPerkembangan::class), ['kelas_id' => $kelas->id, 'semester' => $smt->value, 'santri_ids' => $santri === null ? null : [$santri]]);
+
+        return response($this->rapor->profil($hasil->data), 200, $this->kepala('profil-'.Str::slug($kelas->nama).'-s'.$smt->value.($santri ? '-'.$santri : '').'.pdf'));
+    }
+
+    /**
+     * Rapor 2 versi (Tahap 12D-1): Buku Rapor Pondok TMI atau Rapor Kurikulum Merdeka sesuai tipe rombel; ?bagian=… & ?santri=ID.
+     * Menerbitkan kode verifikasi R./ASTS./KHS. lewat CetakDokumenRapor (R1, diaudit).
+     */
+    public function raporDokumen(Request $request, Kelas $kelas, int $semester): Response
+    {
+        $smt = Semester::tryFrom($semester) ?? abort(404);
+        $santri = $request->integer('santri') ?: null;
+        $bawaan = $kelas->tipe_rombel === TipeRombel::PondokTmi ? CetakDokumenRapor::BUKU : CetakDokumenRapor::BAGIAN_FORMAL;
+        $bagian = array_values(array_filter(explode(',', (string) $request->query('bagian', implode(',', $bawaan)))));
+        $hasil = $this->jalankan($request, app(CetakDokumenRapor::class), [
+            'kelas_id' => $kelas->id, 'semester' => $smt->value, 'bagian' => $bagian, 'santri_ids' => $santri === null ? null : [$santri],
+        ]);
+
+        $pdf = $hasil->data['versi'] === 'pondok' ? $this->rapor->pondok($hasil->data['buku'], $hasil->data['bagian']) : $this->rapor->formal($hasil->data['buku'], $hasil->data['bagian']);
+
+        return response($pdf, 200, $this->kepala('rapor-'.$hasil->data['versi'].'-'.Str::slug($kelas->nama).'-s'.$smt->value.($santri ? '-'.$santri : '').'.pdf'));
     }
 
     public function legger(Request $request, Kelas $kelas, int $semester, string $format): Response|BinaryFileResponse

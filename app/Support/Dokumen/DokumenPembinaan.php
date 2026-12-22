@@ -67,10 +67,7 @@ final class DokumenPembinaan
                 'logo' => is_string($logo) && $logo !== '' ? $this->dokumen->gambarPublik($logo) : null,
                 'yayasan' => Yayasan::query()->value('nama'),
             ],
-            'fontArab' => [
-                'regular' => str_replace('\\', '/', resource_path('fonts/Amiri-Arabic-Regular.ttf')),
-                'bold' => str_replace('\\', '/', resource_path('fonts/Amiri-Arabic-Bold.ttf')),
-            ],
+            'fontArab' => FontArab::berkas(),
         ])->setPaper('a4')->output();
     }
 }

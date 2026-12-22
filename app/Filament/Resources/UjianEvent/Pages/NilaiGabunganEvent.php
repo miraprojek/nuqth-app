@@ -44,13 +44,14 @@ class NilaiGabunganEvent extends Page
                 ->fillForm(function (): array {
                     $a = GabunganNilai::atur($this->event());
 
-                    return ['bobot' => ['tulis' => $a['tulis'], 'lisan' => $a['lisan'], 'cbt' => $a['cbt']], 'komponen_nilai_id' => $a['komponen_nilai_id']];
+                    return ['bobot' => ['tulis' => $a['tulis'], 'lisan' => $a['lisan'], 'cbt' => $a['cbt']], 'komponen_nilai_id' => GabunganNilai::komponenTujuan($this->event())];
                 })
                 ->schema(fn (): array => [
                     TextInput::make('bobot.tulis')->label('Bobot tulis')->integer()->minValue(0)->maxValue(100)->required(),
                     TextInput::make('bobot.lisan')->label('Bobot lisan')->integer()->minValue(0)->maxValue(100)->required(),
                     TextInput::make('bobot.cbt')->label('Bobot CBT')->integer()->minValue(0)->maxValue(100)->required(),
                     Select::make('komponen_nilai_id')->label('Komponen nilai tujuan')->required()
+                        ->helperText('Rombel pondok: PAS = kolom ASAS KHS, PTS = kolom ASTS (atur di Pengaturan Rapor).')
                         ->options(KomponenNilai::query()->where('unit_id', $this->event()->unit_id)->where('is_aktif', true)->orderBy('urutan')->pluck('nama', 'id')),
                     CheckboxList::make('mapel_kelas_id')->label('Mapel (kosong = semua)')->columns(2)
                         ->options(collect(GabunganNilai::hitung($this->event()))->mapWithKeys(fn (array $m): array => [$m['mapel_kelas_id'] => "{$m['mapel']} · {$m['kelas']}"])),

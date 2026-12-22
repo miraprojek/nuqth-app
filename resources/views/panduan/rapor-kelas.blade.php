@@ -11,4 +11,7 @@
     <li>Template <em>Diniyah</em> mencetak rapor berbahasa Arab kanan-ke-kiri (judul, mapel, predikat; angka Arab-Indik opsional) — atur di <strong>Pengaturan rapor</strong>.</li>
     <li>Legger tersedia dalam PDF (lanskap) dan Excel. Setiap unduhan tercatat di audit.</li>
     <li>Pratinjau sebelum final bertanda <strong>DRAF</strong>.</li>
+    <li><strong>Dokumen ber-QR</strong>: rombel Pondok TMI mencetak Buku Rapor tiga bahasa (Indonesia, Arab, Inggris), Laporan ASTS, dan KHS berbobot; rombel formal mencetak Rapor Kurikulum Merdeka (Program & Konsentrasi Keahlian serta PKL untuk SMK). Setiap halaman memuat QR verifikasi.</li>
+    <li>Isian kepribadian, catatan Arab/Inggris (pondok) atau capaian kompetensi, kokurikuler, dan PKL (formal) ada di tombol <strong>Catatan</strong> tiap baris.</li>
+    <li><strong>Terbitkan ASTS ke portal</strong> membuat laporan tengah semester bisa diunduh {{ mb_strtolower(istilah('wali')) }} sebelum rapor akhir terbit.</li>
 </ul>

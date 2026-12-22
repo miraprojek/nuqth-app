@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int|null $kepala_user_id
  * @property string|null $kurikulum
  * @property string|null $alamat
+ * @property array<string, string|null>|null $identitas
  * @property-read User|null $kepala
  * @property-read TahunAjaran|null $tahunAjaranAktif
  */
@@ -30,7 +31,7 @@ class Unit extends Model
 {
     use HasPembuat, SoftDeletes, TerikatUnit;
 
-    protected $fillable = ['kode', 'nama', 'jenjang', 'npsn', 'kepala_user_id', 'kurikulum', 'alamat'];
+    protected $fillable = ['kode', 'nama', 'jenjang', 'npsn', 'kepala_user_id', 'kurikulum', 'alamat', 'identitas'];
 
     /** Kolom yang dapat diubah lewat Action (urutan = urutan audit). */
     public const KOLOM = ['kode', 'nama', 'jenjang', 'npsn', 'kepala_user_id', 'kurikulum', 'alamat'];
@@ -42,6 +43,7 @@ class Unit extends Model
     {
         return [
             'jenjang' => Jenjang::class,
+            'identitas' => 'array',
         ];
     }
 

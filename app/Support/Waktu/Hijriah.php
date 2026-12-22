@@ -2,6 +2,7 @@
 
 namespace App\Support\Waktu;
 
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
 /**
@@ -12,6 +13,10 @@ final class Hijriah
 {
     public const BULAN = [1 => 'Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir',
         'Rajab', "Sya'ban", 'Ramadhan', 'Syawal', "Dzulqa'dah", 'Dzulhijjah'];
+
+    /** Nama bulan Hijriah berbahasa Arab untuk rapor versi Arab (Tahap 12D-1). */
+    public const BULAN_ARAB = [1 => 'محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة',
+        'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
 
     /** @return array{hari: int, bulan: int, tahun: int, teks: string} */
     public static function dari(CarbonInterface $t): array
@@ -31,5 +36,24 @@ final class Hijriah
         $tahun = 30 * $n + $j - 30;
 
         return ['hari' => $hari, 'bulan' => $bulan, 'tahun' => $tahun, 'teks' => $hari.' '.self::BULAN[$bulan].' '.$tahun.' H'];
+    }
+
+    /** Kebalikan dari(): tanggal Hijriah tabular → Masehi (Tahap 12D-1). */
+    public static function keMasehi(int $hari, int $bulan, int $tahun): CarbonImmutable
+    {
+        $jdn = intdiv(11 * $tahun + 3, 30) + 354 * $tahun + 30 * $bulan - intdiv($bulan - 1, 2) + $hari + 1948440 - 385;
+
+        $a = $jdn + 32044;
+        $b = intdiv(4 * $a + 3, 146097);
+        $c = $a - intdiv(146097 * $b, 4);
+        $d = intdiv(4 * $c + 3, 1461);
+        $e = $c - intdiv(1461 * $d, 4);
+        $m = intdiv(5 * $e + 2, 153);
+
+        return CarbonImmutable::create(
+            100 * $b + $d - 4800 + intdiv($m, 10),
+            $m + 3 - 12 * intdiv($m, 10),
+            $e - intdiv(153 * $m + 2, 5) + 1,
+        )->startOfDay();
     }
 }

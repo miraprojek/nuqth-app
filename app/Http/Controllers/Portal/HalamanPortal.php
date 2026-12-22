@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Actions\Analitik\CetakProfilPerkembangan;
 use App\Actions\Komunikasi\Bantuan\AjukanTiket;
 use App\Actions\Portal\KonfirmasiTransferWali;
+use App\Actions\Rapor\CetakDokumenRapor;
+use App\Agent\ActionRunner;
+use App\Agent\Actor;
 use App\Enums\StatusRapor;
+use App\Enums\TipeRombel;
 use App\Http\Controllers\Controller;
 use App\Models\Kelas;
 use App\Models\Rapor;
@@ -13,6 +18,7 @@ use App\Queries\Cbt\UjianSantri;
 use App\Queries\Portal\DataPortal;
 use App\Support\Akademik\AnggotaRombel;
 use App\Support\Dokumen\DokumenAkademik;
+use App\Support\Dokumen\DokumenRapor;
 use App\Support\Portal\KonteksPortal;
 use App\Support\Portal\MenuPortal;
 use App\Support\Tur\RegistriTur;
@@ -81,6 +87,43 @@ final class HalamanPortal extends Controller
         return response($isi, 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="rapor-'.Str::slug($s->nama).'-s'.$rapor->semester->value.'.pdf"',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    /** Dokumen ber-QR Tahap 12D-1: rapor (buku), asts, khs (pondok), profil. Milik santri lain → 403; belum terbit → 404. */
+    public function dokumen(string $jenis, int $id, ActionRunner $runner, DokumenRapor $pdf): Response
+    {
+        $s = $this->konteks()->santri();
+        // Tanpa global scope unit (akun portal bukan staf unit); kepemilikan dicek di baris berikut.
+        $rapor = Rapor::query()->withoutGlobalScopes()->findOrFail($id);
+        abort_unless($s !== null && $rapor->santri_id === $s->id, 403);
+        $kelas = Kelas::query()->withoutGlobalScopes()->findOrFail($rapor->kelas_id);
+        $pondok = $kelas->tipe_rombel === TipeRombel::PondokTmi;
+        $bagian = match ($jenis) {
+            'rapor' => $pondok ? CetakDokumenRapor::BUKU : CetakDokumenRapor::BAGIAN_FORMAL,
+            'asts', 'khs' => $pondok ? [$jenis] : null,
+            'profil' => [],
+            default => null,
+        };
+        $terbit = $rapor->status === StatusRapor::Terbit || ($jenis === 'asts' && $rapor->asts_diterbitkan_pada !== null);
+        abort_if($bagian === null || ! $terbit, 404);
+
+        // Kepemilikan sudah dicek di atas; dokumen dibuat atas nama sistem (izin cetak staf tidak diberikan ke portal) dan tetap diaudit.
+        $input = ['kelas_id' => $kelas->id, 'semester' => $rapor->semester->value, 'santri_ids' => [$s->id]];
+        $hasil = $jenis === 'profil'
+            ? $runner->run(app(CetakProfilPerkembangan::class), Actor::system(), $input)
+            : $runner->run(app(CetakDokumenRapor::class), Actor::system(), [...$input, 'bagian' => $bagian]);
+        abort_unless($hasil->isOk(), 404);
+        $isi = match (true) {
+            $jenis === 'profil' => $pdf->profil($hasil->data),
+            $hasil->data['versi'] === 'pondok' => $pdf->pondok($hasil->data['buku'], $hasil->data['bagian']),
+            default => $pdf->formal($hasil->data['buku'], $hasil->data['bagian']),
+        };
+
+        return response($isi, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$jenis.'-'.Str::slug($s->nama).'-s'.$rapor->semester->value.'.pdf"',
             'Cache-Control' => 'private, no-store',
         ]);
     }

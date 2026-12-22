@@ -112,6 +112,16 @@ final class RegistriTur
                     ['target' => 'ujian-cetak', 'judul' => 'Katalog dokumen', 'isi' => 'Unduh PDF atau Excel. Setiap unduhan tercatat di log audit.'],
                 ],
             ],
+            // Tahap 12D-1: tur analitik (dimulai di halaman Analitik Hasil Belajar).
+            'analitik' => [
+                'judul' => 'Tur Analitik Hasil Belajar', 'ringkas' => 'Jalur, KPI, EWS, profil per santri, dan cetak ber-QR.',
+                'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'mudir', 'admin_unit', 'wakil_kurikulum', 'wali_kelas'], 'izin' => 'analitik.view',
+                'langkah' => [
+                    ['target' => 'analitik-jalur', 'judul' => 'Pilih jalur', 'isi' => 'Pondok TMI dan Formal dianalisis terpisah karena skala semesternya berbeda.'],
+                    ['target' => 'analitik-cetak', 'judul' => 'Cetak laporan', 'isi' => 'PDF laporan lembaga memuat QR verifikasi ANL. Data sementara ditandai jelas.'],
+                    ['target' => 'analitik-profil', 'judul' => 'Profil per '.$santri, 'isi' => 'Pilih rombel lalu '.$santri.' untuk tren, radar rumpun, dan riwayat peringatan dini.'],
+                ],
+            ],
             'wali' => [
                 'judul' => 'Tur Portal '.istilah('wali'), 'ringkas' => 'Kehadiran, hafalan, tagihan, dan bantuan.',
                 'zona' => 'portal', 'peran' => ['wali_santri'], 'url' => '/portal',
@@ -119,6 +129,7 @@ final class RegistriTur
                     ['target' => 'portal-kepala', 'judul' => 'Assalamu‘alaikum', 'isi' => 'Nama dan kelas ananda tampil di sini. Bila punya lebih dari satu anak, pilih di bawah sapaan.'],
                     ['target' => 'portal-ringkas', 'judul' => 'Ringkasan ananda', 'isi' => 'Kehadiran, capaian hafalan, dan tagihan terbaru dalam satu layar.'],
                     ['target' => 'portal-navbawah', 'judul' => 'Menu bawah', 'isi' => 'Pindah ke Kehadiran, Hafalan, Tagihan, dan Pesan dengan satu ketukan.'],
+                    ['target' => 'portal-dokumen', 'judul' => 'Rapor ber-QR', 'isi' => 'Di menu Nilai, unduh rapor, ASTS, KHS, dan profil perkembangan yang sudah diterbitkan. Pindai QR-nya untuk memeriksa keaslian.'],
                     ['target' => 'portal-bantuan', 'judul' => 'Butuh bantuan?', 'isi' => 'Tanya Pemandu AI, ulangi tur ini, atau kirim tiket bantuan ke pondok.'],
                 ],
             ],
