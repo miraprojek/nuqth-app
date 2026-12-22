@@ -8,6 +8,7 @@ use App\Enums\Semester;
 use App\Enums\StatusEvent;
 use App\Filament\Resources\UjianEvent\Pages\CreateUjianEvent;
 use App\Filament\Resources\UjianEvent\Pages\EditUjianEvent;
+use App\Filament\Resources\UjianEvent\Pages\HariHEvent;
 use App\Filament\Resources\UjianEvent\Pages\JadwalTulisEvent;
 use App\Filament\Resources\UjianEvent\Pages\KelolaUjianEvent;
 use App\Filament\Resources\UjianEvent\Pages\KursiEvent;
@@ -70,7 +71,7 @@ class UjianEventResource extends Resource
     /** Sub-navigasi record mengikuti moda event lewat canAccess tiap halaman (Tahap 12C-2). */
     public static function getRecordSubNavigation(Page $page): array
     {
-        return $page->generateNavigationItems([KelolaUjianEvent::class, JadwalTulisEvent::class, KursiEvent::class, PengawasEvent::class, NaskahEvent::class]);
+        return $page->generateNavigationItems([KelolaUjianEvent::class, JadwalTulisEvent::class, KursiEvent::class, PengawasEvent::class, NaskahEvent::class, HariHEvent::class]);
     }
 
     /** @return array<int, string> rombel yang cocok dengan jalur & periode event */
@@ -166,6 +167,7 @@ class UjianEventResource extends Resource
             'kursi' => KursiEvent::route('/{record}/kursi'),
             'pengawas' => PengawasEvent::route('/{record}/pengawas'),
             'naskah' => NaskahEvent::route('/{record}/naskah'),
+            'hari-h' => HariHEvent::route('/{record}/hari-h'),
         ];
     }
 }

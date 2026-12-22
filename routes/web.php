@@ -18,13 +18,17 @@ use App\Http\Controllers\Portal\HalamanPortal;
 use App\Http\Controllers\Portal\MasukPortal;
 use App\Http\Controllers\Publik\PortalPublik;
 use App\Http\Controllers\Publik\SpmbPublik;
+use App\Http\Controllers\TugasUjian\AntreanPengawas;
 use App\Http\Controllers\VerifikasiSkl;
 use App\Http\Controllers\VerifikasiUjian;
 use App\Http\Controllers\WebhookPembayaran;
 use App\Http\Middleware\AksesPortal;
+use App\Http\Middleware\AksesTugasUjian;
 use App\Livewire\Cbt\Kerjakan as CbtKerjakan;
 use App\Livewire\Cbt\Masuk as CbtMasuk;
 use App\Livewire\Cbt\Ruang as CbtRuang;
+use App\Livewire\TugasUjian\Daftar as TugasUjianDaftar;
+use App\Livewire\TugasUjian\ModePengawas;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
@@ -138,6 +142,13 @@ Route::livewire('/cbt', CbtMasuk::class)->name('cbt.masuk');
 Route::livewire('/cbt/ujian', CbtKerjakan::class)->name('cbt.ujian');
 // Mesin CBT baru (Tahap 12C-1, D-146): dari /cbt (kode kartu) atau Portal Santri (akun santri).
 Route::livewire('/cbt/ruang/{peserta?}', CbtRuang::class)->whereNumber('peserta')->name('cbt.ruang');
+
+// Mode Pengawas/Penguji di HP (Tahap 12C-2, D-151): sesi masuk terpadu; akses tiap halaman = penugasan.
+Route::middleware(AksesTugasUjian::class)->prefix('tugas-ujian')->name('tugas-ujian.')->group(function (): void {
+    Route::livewire('/', TugasUjianDaftar::class)->name('daftar');
+    Route::livewire('/ruang/{ruangSesi}', ModePengawas::class)->whereNumber('ruangSesi')->name('ruang');
+    Route::post('/ruang/{ruangSesi}/antrean', AntreanPengawas::class)->whereNumber('ruangSesi')->middleware('throttle:60,1')->name('antrean');
+});
 
 // Program Pondok Aman & Nyaman (BSAN, D-070): lapor perundungan & survei rasa aman — publik, anonim, throttle.
 Route::get('/lapor-aman', [HalamanAman::class, 'lapor'])->name('bsan.lapor');

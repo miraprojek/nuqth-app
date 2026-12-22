@@ -138,6 +138,7 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('akademik/event-ujian/{ujianEvent}/kartu', [UnduhAkademik::class, 'kartuEvent'])->whereNumber('ujianEvent')->name('akademik.kartu-event');
                 // Pusat cetak ujian tulis & lisan (Tahap 12C-2) — tercatat lewat CatatCetakUjian.
                 Route::get('ujian/event/{ujianEvent}/kalender.ics', [UnduhUjian::class, 'ics'])->whereNumber('ujianEvent')->name('ujian.ics');
+                Route::get('ujian/ttd/{ruangSesi}', [UnduhUjian::class, 'ttd'])->whereNumber('ruangSesi')->middleware('signed')->name('ujian.ttd');
                 Route::get('ujian/naskah/{naskah}/v{versi}', [UnduhUjian::class, 'naskah'])->whereNumber(['naskah', 'versi'])->middleware('signed')->name('ujian.naskah');
                 Route::get('akademik/cbt/{ujian}/rekap.{format}', [UnduhAkademik::class, 'rekapCbt'])->whereNumber('ujian')->whereIn('format', ['pdf', 'xlsx'])->name('akademik.rekap-cbt');
                 Route::get('akademik/cbt/{ujian}/leger/{kelas}.{format}', [UnduhAkademik::class, 'legerCbt'])->whereNumber(['ujian', 'kelas'])->whereIn('format', ['pdf', 'xlsx'])->name('akademik.leger-cbt');

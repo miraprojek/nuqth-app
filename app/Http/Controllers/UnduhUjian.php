@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Actions\Ujian\CatatCetakUjian;
 use App\Actions\Ujian\KirimNaskah;
+use App\Actions\Ujian\SimpanBeritaAcara;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Agent\Channel;
 use App\Models\UjianEvent;
 use App\Models\UjianNaskah;
+use App\Models\UjianRuangSesi;
 use App\Models\User;
+use App\Support\AksesUnit;
 use App\Support\Ujian\AksesNaskah;
 use App\Support\Ujian\KalenderIcs;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -51,6 +54,17 @@ class UnduhUjian extends Controller
 
         return Storage::disk(KirimNaskah::DISK)->download($berkas['path'], Str::slug($naskah->jadwal->mapel->nama.' tingkat '.$naskah->jadwal->tingkat)."-v{$versi}.{$ext}",
             ['Cache-Control' => 'private, no-store']);
+    }
+
+    /** Gambar tanda tangan berita acara (disk privat) untuk Command Center: URL bertanda tangan + akses event. */
+    public function ttd(Request $request, UjianRuangSesi $ruangSesi): StreamedResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        abort_unless($user->can('ujian_event.view') && $ruangSesi->ttd_path !== null, 404);
+        abort_unless(AksesUnit::boleh(Actor::fromUser($user, Channel::Web), $ruangSesi->event->unit_id), 403);
+
+        return Storage::disk(SimpanBeritaAcara::DISK)->response($ruangSesi->ttd_path, 'ttd.png', ['Cache-Control' => 'private, no-store']);
     }
 
     /** @param  array<string, scalar|null>  $rincian */

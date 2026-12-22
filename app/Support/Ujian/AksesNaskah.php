@@ -42,7 +42,13 @@ final class AksesNaskah
     /** Pencatat amplop: panitia, bagian penggandaan, atau pengawas yang ditugaskan di ruang-sesi amplop itu. */
     public static function bolehAmplop(Actor $actor, int $ruangSesiId): bool
     {
-        if ($actor->isSystem() || $actor->can('ujian_event.kelola') || $actor->can('ujian_naskah.gandakan')) {
+        return $actor->can('ujian_naskah.gandakan') || self::bolehAwasi($actor, $ruangSesiId);
+    }
+
+    /** Pencatat hari-H ruang (presensi, berita acara, insiden): panitia atau pengawas yang bertugas di ruang-sesi itu. */
+    public static function bolehAwasi(Actor $actor, int $ruangSesiId): bool
+    {
+        if ($actor->isSystem() || $actor->can('ujian_event.kelola')) {
             return true;
         }
 

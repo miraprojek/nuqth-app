@@ -1,14 +1,11 @@
 <?php
 
 use App\Actions\Ujian\AturNaskah;
-use App\Actions\Ujian\AturRuangEvent;
 use App\Actions\Ujian\CatatAmplop;
 use App\Actions\Ujian\CatatPenggandaan;
-use App\Actions\Ujian\DaftarkanPesertaEvent;
 use App\Actions\Ujian\GantiPengawas;
 use App\Actions\Ujian\KirimNaskah;
 use App\Actions\Ujian\SiapkanAmplop;
-use App\Actions\Ujian\SimpanJadwalTulis;
 use App\Actions\Ujian\SimpanPengawas;
 use App\Actions\Ujian\SusunPengawasOtomatis;
 use App\Actions\Ujian\TelaahNaskah;
@@ -17,23 +14,18 @@ use App\Actions\Ujian\TukarKursi;
 use App\Agent\Actor;
 use App\Agent\Channel;
 use App\Agent\Risk;
-use App\Enums\RumpunMapel;
 use App\Filament\Pages\NaskahSaya;
 use App\Filament\Resources\UjianEvent\Pages\KursiEvent;
 use App\Filament\Resources\UjianEvent\Pages\NaskahEvent;
 use App\Filament\Resources\UjianEvent\Pages\PengawasEvent;
 use App\Models\AuditLog;
-use App\Models\MapelKelas;
 use App\Models\Pegawai;
-use App\Models\Ruang;
 use App\Models\UjianAmplop;
-use App\Models\UjianEvent;
 use App\Models\UjianEventPeserta;
 use App\Models\UjianNaskah;
 use App\Models\UjianRuangEvent;
 use App\Models\UjianSesiPengawas;
 use App\Models\UjianTulisHasil;
-use App\Models\UjianTulisJadwal;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -42,30 +34,6 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 
 /* Tahap 12C-2 (4/11): Smart Seating, pengawas, naskah, dan amplop. */
-
-/** @return array{j: array, event: UjianEvent, ruang: list<Ruang>, jadwal: UjianTulisJadwal, pengampu: Pegawai} */
-function eventSiapUji(array $jk = ['L', 'P', 'L', 'P'], bool $pisah = true): array
-{
-    hariUji();
-    $j = duaJalurUji();
-
-    foreach ($jk as $x) {
-        santriUji($j['tmi'], $j['biasa'], ['jk' => $x]);
-    }
-
-    $event = eventTulisUji($j, ['pisah_jk' => $pisah]);
-    $pengampu = ustadzUji($j['tmi'], 'Ustadz Pengampu');
-    $mapel = mapelRumpun($j['tmi'], RumpunMapel::KepesantrenanTmi, 'FQH');
-    MapelKelas::query()->create(['kelas_id' => $j['biasa']->id, 'mapel_id' => $mapel->id, 'pegawai_id' => $pengampu->id, 'jam_per_minggu' => 2]);
-    $ruang = [Ruang::query()->create(['kode' => 'R1', 'nama' => 'Ruang 1']), Ruang::query()->create(['kode' => 'R2', 'nama' => 'Ruang 2'])];
-    jalankan(DaftarkanPesertaEvent::class, Actor::system(), ['ujian_event_id' => $event->id]);
-    jalankan(AturRuangEvent::class, Actor::system(), ['ujian_event_id' => $event->id, 'ruang' => [
-        ['ruang_id' => $ruang[0]->id, 'baris' => 1, 'kolom' => 2], ['ruang_id' => $ruang[1]->id, 'baris' => 1, 'kolom' => 2],
-    ]]);
-    $id = jalankan(SimpanJadwalTulis::class, Actor::system(), ['ujian_event_id' => $event->id, 'mapel_id' => $mapel->id, 'tingkat' => 4, 'tanggal' => '2026-12-15', 'sesi_ke' => 1])->data['id'];
-
-    return ['j' => $j, 'event' => $event, 'ruang' => $ruang, 'jadwal' => UjianTulisJadwal::query()->findOrFail($id), 'pengampu' => $pengampu];
-}
 
 it('membagi ruang L/P otomatis lalu menolak tukar kursi lintas jenis kelamin', function () {
     ['event' => $event, 'ruang' => $ruang] = eventSiapUji();
