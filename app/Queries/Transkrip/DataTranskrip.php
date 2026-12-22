@@ -176,8 +176,8 @@ final class DataTranskrip
                 // Rapor Kurikulum Merdeka mencetak bilangan bulat; rata-rata dihitung dari angka yang tercetak supaya bisa diperiksa ulang.
                 $nilai = array_map(fn (float $n): int => (int) round($n), $m['nilai_semester']);
                 $rata = HitungTranskrip::rata($nilai);
-                $ujian = collect($m['mapel_ids'])->map(fn (int $id): mixed => $us[$id] ?? null)->last(fn (mixed $n): bool => $n !== null);
-                $ujian = $ujian === null ? null : (float) $ujian;
+                $ujian = array_filter(array_map(fn (int $id): mixed => $us[$id] ?? null, $m['mapel_ids']), fn (mixed $n): bool => $n !== null);
+                $ujian = $ujian === [] ? null : (float) end($ujian);
                 $akhir[] = $na = HitungTranskrip::nilaiAkhir($rata, $ujian, $bobot);
                 $baris[] = ['no' => $i + 1, 'nama' => $m['nama'], 'nilai' => $nilai, 'rata' => $rata, 'us' => $ujian, 'akhir' => $na];
             }

@@ -128,7 +128,7 @@ final class ArabPdf
         $bentuk = self::bentuk($baris);
 
         // Token: rangkaian LTR (Latin/angka) vs selainnya; spasi pemisah dipertahankan.
-        preg_match_all('/[A-Za-z0-9\x{0660}-\x{0669}\x{06F0}-\x{06F9}]+(?:[.,:\/\-][A-Za-z0-9\x{0660}-\x{0669}\x{06F0}-\x{06F9}]+)*|\s+|[^\sA-Za-z0-9\x{0660}-\x{0669}\x{06F0}-\x{06F9}]+/u', $bentuk, $m);
+        preg_match_all('/[A-Za-z0-9\x{0660}-\x{0669}\x{06F0}-\x{06F9}]+(?:[.,:\/\-\x{066B}\x{066C}][A-Za-z0-9\x{0660}-\x{0669}\x{06F0}-\x{06F9}]+)*|\s+|[^\sA-Za-z0-9\x{0660}-\x{0669}\x{06F0}-\x{06F9}]+/u', $bentuk, $m);
         $token = $m[0];
 
         // Gabungkan rangkaian LTR yang hanya dipisah spasi (mis. "2026 / 2027") agar urutannya tetap.

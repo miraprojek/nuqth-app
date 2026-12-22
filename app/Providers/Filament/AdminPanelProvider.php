@@ -17,6 +17,7 @@ use App\Http\Controllers\FotoBuktiAbsen;
 use App\Http\Controllers\FotoJurnal;
 use App\Http\Controllers\NotifikasiPeramban;
 use App\Http\Controllers\UnduhAkademik;
+use App\Http\Controllers\UnduhIjazah;
 use App\Http\Controllers\UnduhKeuangan;
 use App\Http\Controllers\UnduhLaporanKehadiran;
 use App\Http\Controllers\UnduhLayanan;
@@ -137,6 +138,10 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('akademik/profil-perkembangan/{kelas}/{semester}', [UnduhAkademik::class, 'profil'])->whereNumber('semester')->name('akademik.profil');
                 Route::get('akademik/legger/{kelas}/{semester}.{format}', [UnduhAkademik::class, 'legger'])->whereNumber('semester')->name('akademik.legger');
                 Route::get('akademik/transkrip/{transkrip}', [UnduhAkademik::class, 'transkrip'])->whereNumber('transkrip')->name('akademik.transkrip');
+                Route::get('ijazah/{ijazah}/cetak', [UnduhIjazah::class, 'cetak'])->whereNumber('ijazah')->name('ijazah.cetak');
+                Route::get('ijazah/contoh/{unit}', [UnduhIjazah::class, 'contoh'])->whereNumber('unit')->name('ijazah.contoh');
+                Route::get('ijazah/pengajuan/{pengajuan}/pratinjau', [UnduhIjazah::class, 'pratinjau'])->whereNumber('pengajuan')->name('ijazah.pratinjau');
+                Route::get('ijazah/berkas/{berkas}', [UnduhIjazah::class, 'berkas'])->whereNumber('berkas')->name('ijazah.berkas');
                 Route::get('akademik/skl/{skl}', [UnduhAkademik::class, 'skl'])->name('akademik.skl');
                 Route::get('akademik/ujian/{ujian}/kartu', [UnduhAkademik::class, 'kartuUjian'])->name('akademik.kartu-ujian');
                 Route::get('akademik/event-ujian/{ujianEvent}/kartu', [UnduhAkademik::class, 'kartuEvent'])->whereNumber('ujianEvent')->name('akademik.kartu-event');

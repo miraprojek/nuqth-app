@@ -185,7 +185,7 @@ class TranskripNilai extends Page
         $anggota = $kelas === null ? collect() : $this->anggota($kelas);
         $santri = $anggota->firstWhere('id', $this->santriId);
         $terbit = $kelas === null ? collect() : Transkrip::query()->with('verifikasi')->where('unit_id', $kelas->unit_id)->where('jalur', $this->jalur)
-            ->whereIn('santri_id', $anggota->modelKeys())->get()->keyBy('santri_id');
+            ->whereIn('santri_id', $anggota->pluck('id'))->get()->keyBy('santri_id');
 
         return [
             'pilihanKelas' => $this->rombel()->mapWithKeys(fn (Kelas $k): array => [$k->id => "{$k->unit->kode} · {$k->nama} · {$k->tahunAjaran->nama}"])->all(),
