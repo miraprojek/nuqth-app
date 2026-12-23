@@ -10,9 +10,10 @@ use App\Actions\Action;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
-use App\Models\Outlet;
 use App\Support\Koperasi\Persediaan;
+use App\Support\Koperasi\ShiftKasir;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -66,13 +67,15 @@ final class BeliStok extends Action
 
     public function handle(Actor $actor, array $input): ActionResult
     {
+        $outlet = ShiftKasir::kunciOutlet((int) DB::table('produk')->where('id', $input['produk_id'])->value('outlet_id'));
         $p = Persediaan::kunci([(int) $input['produk_id']])->firstOrFail();
-        $outlet = Outlet::query()->withoutGlobalScopes()->findOrFail($p->outlet_id);
 
         if ($outlet->tipe !== 'barang') {
             return ActionResult::rejected('Outlet jasa tidak memiliki stok.');
         }
 
+        $akunKredit = (int) ($input['akun_kredit_id'] ?? $outlet->akun_kas_id);
+        ShiftKasir::pastikanBukanLaci($outlet, $akunKredit, 'akun_kredit_id');
         $qty = (int) $input['qty'];
         $harga = (int) $input['harga_satuan'];
         $nilai = $qty * $harga;
@@ -80,7 +83,7 @@ final class BeliStok extends Action
         $sebelum = ['stok' => $p->stok, 'harga_pokok' => $p->harga_pokok];
 
         $m = Persediaan::masuk($p, $qty, $nilai, 'pembelian', $tanggal, ['keterangan' => $input['keterangan'] ?? null]);
-        $jurnal = $this->poster->posting(Koperasi::pembelianStok(PetaAkun::muat(), $tanggal, $outlet->unit_id, (int) ($input['akun_kredit_id'] ?? $outlet->akun_kas_id),
+        $jurnal = $this->poster->posting(Koperasi::pembelianStok(PetaAkun::muat(), $tanggal, $outlet->unit_id, $akunKredit,
             $nilai, "Pembelian {$p->nama} {$qty} {$p->satuan} ({$outlet->nama})", $m->id));
         $m->forceFill(['jurnal_id' => $jurnal->id])->save();
 
