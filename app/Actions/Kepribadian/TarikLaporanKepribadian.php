@@ -44,7 +44,7 @@ final class TarikLaporanKepribadian extends Action
 
     public function handle(Actor $actor, array $input): ActionResult
     {
-        $l = LaporanKepribadian::query()->withoutGlobalScope('unit')->lockForUpdate()->findOrFail($input['laporan_id']);
+        $l = LaporanKepribadian::query()->withoutGlobalScope('unit')->lockForUpdate()->findOrFail((int) $input['laporan_id']);
 
         if (! $l->terbit()) {
             throw ValidationException::withMessages(['laporan_id' => 'Laporan ini belum terbit.']);

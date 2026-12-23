@@ -173,11 +173,15 @@ final class DokumenAkademik
     {
         File::ensureDirectoryExists(storage_path('fonts'));
 
-        return Pdf::loadView($view, [
+        $isi = Pdf::loadView($view, [
             ...$data,
             'pondok' => $this->pondok(),
             'fontArab' => FontArab::berkas(),
         ])->setPaper('a4', $orientasi)->output();
+        // DomPDF meninggalkan ±6 MB rujukan melingkar per PDF; tanpa ini cetak massal dan worker tes bisa melewati memory_limit.
+        gc_collect_cycles();
+
+        return $isi;
     }
 
     /** @return array{nama: string, alamat: string, telepon: string, email: string, kota: string, logo: string|null, yayasan: string|null} */

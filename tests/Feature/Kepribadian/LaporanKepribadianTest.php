@@ -63,7 +63,7 @@ beforeEach(function () {
 });
 
 /** Menyimpan catatan wali kelas lalu menerbitkan. */
-function terbitUji($t, array $isian = []): LaporanKepribadian
+function terbitKepribadianUji($t, array $isian = []): LaporanKepribadian
 {
     jalankan(SimpanLaporanKepribadian::class, $t->waliKelas->user, [...$t->k, 'santri_id' => $t->santri->id, 'catatan_wali_kelas' => 'Ananda tekun dan santun.', ...$isian]);
     jalankan(TerbitkanLaporanKepribadian::class, $t->waliKelas->user, [...$t->k, 'santri_id' => $t->santri->id]);
@@ -169,7 +169,7 @@ it('tidak pernah memuat rahasia BK, uraian pelanggaran, IQ, atau penalaran di da
     DB::listen(function ($q) use (&$kueri): void {
         $kueri[] = $q->sql;
     });
-    $l = terbitUji($this);
+    $l = terbitKepribadianUji($this);
     expect(implode("\n", $kueri))->not->toMatch('/`(konseling|kasus_bk|laporan_perundungan|uks_\w+|potensi_iq_eksternal)`/');
 
     [$pdf, $html] = cetakUji($l);
@@ -192,7 +192,7 @@ it('mengabaikan profil yang belum disetujui BK', function () {
 
 it('membekukan isi saat terbit: perubahan data sumber tidak mengubah PDF', function () {
     prestasiUji($this, 'Juara Pidato', 'provinsi');
-    $l = terbitUji($this);
+    $l = terbitKepribadianUji($this);
     prestasiUji($this, 'Prestasi Susulan', 'nasional');
     pelanggaranUji($this, '2026-09-01 10:00:00', 5);
     $this->santri->update(['nama' => 'Nama Berubah']);
@@ -209,7 +209,7 @@ it('membekukan isi saat terbit: perubahan data sumber tidak mengubah PDF', funct
 
 it('mengembalikan laporan ke draf saat persetujuan EQ dicabut, dan laporan baru tidak lagi memuat potensi', function () {
     profilUji($this);
-    $l = terbitUji($this);
+    $l = terbitKepribadianUji($this);
     expect($l->data['talenta']['potensi']['sumber'])->toBe(['KM', 'EQ', 'SQ'])->and($l->data['talenta']['potensi']['eq'])->not->toBe([]);
     Storage::disk('local')->put('kepribadian/lama.pdf', 'x');
     $cetak = LaporanKepribadianCetak::query()->create(['unit_id' => $this->unit->id, 'kelas_id' => $this->kelas->id, 'semester' => 1, 'status' => 'selesai', 'jumlah' => 1, 'path' => 'kepribadian/lama.pdf']);
@@ -235,7 +235,7 @@ it('menyembunyikan EQ dan rekomendasi gabungan bila persetujuannya tidak berlaku
 
 it('menarik laporan ketika data potensi dihapus', function () {
     profilUji($this);
-    $l = terbitUji($this);
+    $l = terbitKepribadianUji($this);
     jalankan(HapusDataPotensiSantri::class, $this->konselor, ['santri_id' => $this->santri->id, 'alasan' => 'Permintaan tertulis wali']);
     expect($l->fresh()->status)->toBe(StatusLaporanKepribadian::Draf)->and($l->fresh()->data)->toBeNull();
 });
@@ -273,7 +273,7 @@ it('menolak terbit tanpa catatan wali kelas, menolak ubah setelah terbit, dan me
     jalankan(SimpanLaporanKepribadian::class, $this->musyrif->user, [...$this->k, 'santri_id' => $this->santri->id, 'catatan_musyrif' => 'Baik.']);
     expect(fn () => jalankan(TerbitkanLaporanKepribadian::class, $this->waliKelas->user, $this->k))->toThrow(ValidationException::class);
 
-    $l = terbitUji($this);
+    $l = terbitKepribadianUji($this);
     expect(fn () => jalankan(SimpanLaporanKepribadian::class, $this->waliKelas->user, [...$this->k, 'santri_id' => $this->santri->id, 'amanah' => 'x']))->toThrow(ValidationException::class);
 
     $qr = $l->verifikasi;
@@ -288,7 +288,7 @@ it('menolak terbit tanpa catatan wali kelas, menolak ubah setelah terbit, dan me
 });
 
 it('muat dalam tiga halaman untuk isi terpanjang dan dua halaman untuk isi biasa', function () {
-    [$pdf] = cetakUji(terbitUji($this));
+    [$pdf] = cetakUji(terbitKepribadianUji($this));
     expect(halamanPdf($pdf))->toBeLessThanOrEqual(2);
 
     jalankan(TarikLaporanKepribadian::class, $this->waliKelas->user, ['laporan_id' => laporanUji($this)->id, 'alasan' => 'Isi panjang']);
@@ -299,13 +299,13 @@ it('muat dalam tiga halaman untuk isi terpanjang dan dua halaman untuk isi biasa
     }
 
     jalankan(SimpanLaporanKepribadian::class, $this->musyrif->user, [...$this->k, 'santri_id' => $this->santri->id, 'catatan_musyrif' => substr(str_repeat('Ananda disiplin dan menjaga kebersihan. ', 20), 0, 600)]);
-    $l = terbitUji($this, ['catatan_wali_kelas' => substr(str_repeat('Ananda tekun dan membantu temannya. ', 20), 0, 600), 'amanah' => substr(str_repeat('Ketua bagian bahasa. ', 20), 0, 300), 'catatan_talenta' => substr(str_repeat('Berbakat menulis. ', 30), 0, 400)]);
+    $l = terbitKepribadianUji($this, ['catatan_wali_kelas' => substr(str_repeat('Ananda tekun dan membantu temannya. ', 20), 0, 600), 'amanah' => substr(str_repeat('Ketua bagian bahasa. ', 20), 0, 300), 'catatan_talenta' => substr(str_repeat('Berbakat menulis. ', 30), 0, 400)]);
     [$pdf, $html] = cetakUji($l);
     expect(halamanPdf($pdf))->toBeLessThanOrEqual(3)->and($html)->toContain('4 prestasi lain tidak dimuat');
 });
 
 it('mencetak kelas kecil langsung dan lebih dari sepuluh lewat antrean', function () {
-    terbitUji($this);
+    terbitKepribadianUji($this);
     $c = LaporanKepribadianCetak::query()->withoutGlobalScopes()->findOrFail(jalankan(CetakLaporanKepribadian::class, $this->waliKelas->user, $this->k)->data['cetak_id']);
     expect($c->status->value)->toBe('selesai')->and(halamanPdf(Storage::disk('local')->get($c->path)))->toBeLessThanOrEqual(2);
 

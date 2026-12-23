@@ -71,7 +71,7 @@ class Demo12e3Seeder extends Seeder
             $this->alumni();
         });
 
-        $this->command?->info('Contoh QR KPR.: '.DokumenVerifikasi::query()->withoutGlobalScopes()->where('kode', 'like', 'KPR.%')->value('kode'));
+        $this->command?->info('Contoh QR KPR.: '.DokumenVerifikasi::query()->withoutGlobalScopes()->where('kode', 'like', 'KPR.%')->orderBy('id')->value('kode'));
     }
 
     /** Lulusan dengan akun Portal dan satu laporan semester terakhirnya. */
@@ -86,7 +86,10 @@ class Demo12e3Seeder extends Seeder
         }
 
         $this->jalankan(BuatAkun::class, ['name' => $a->nama, 'email' => 'alumni-tmi@nuqth.test', 'password' => (string) config('nuqth.demo.admin_password'), 'roles' => ['alumni'], 'units' => [$riwayat->unit_id], 'wajib_ganti_sandi' => false]);
-        $a->forceFill(['user_id' => User::query()->where('email', 'alumni-tmi@nuqth.test')->sole()->id])->save();
+        $akun = ['user_id' => User::query()->where('email', 'alumni-tmi@nuqth.test')->sole()->id];
+        // Sama seperti AktifkanAkunAlumni: akun ditautkan ke data alumni dan data santrinya, supaya Brankas terisi.
+        $a->forceFill($akun)->save();
+        Santri::query()->withoutGlobalScopes()->whereKey($a->santri_id)->update($akun);
         // Lulusan bukan anggota rombel aktif, jadi barisnya dibuat langsung, bukan lewat SimpanLaporanKepribadian.
         LaporanKepribadian::query()->create(['unit_id' => $riwayat->unit_id, 'santri_id' => $a->santri_id, 'tahun_ajaran_id' => $riwayat->tahun_ajaran_id, 'semester' => Semester::Genap, 'kelas_id' => $riwayat->id,
             'catatan_wali_kelas' => 'Ananda menutup masa belajarnya dengan baik. Teruslah menjaga hafalan dan adab.', 'amanah' => 'Ketua bagian pengajaran.']);

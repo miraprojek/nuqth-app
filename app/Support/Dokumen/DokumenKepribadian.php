@@ -18,6 +18,8 @@ final class DokumenKepribadian
     public function laporan(LaporanKepribadian ...$laporan): string
     {
         return $this->pdf->pdf('dokumen.kepribadian.laporan', ['lembar' => array_map(function (LaporanKepribadian $l): array {
+            $l->loadMissing(['santri', 'kelas', 'verifikasi']);
+
             if (! $l->terbit()) {
                 return ['d' => $this->data->untuk($l->santri, $l->kelas ?? throw new LogicException('Laporan draf tanpa kelas tidak bisa dipratinjau.'), $l->semester, $l), 'qr' => null];
             }

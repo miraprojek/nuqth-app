@@ -13,6 +13,7 @@ use App\Models\Kelas;
 use App\Models\LaporanKepribadian as Laporan;
 use App\Models\LaporanKepribadianCetak;
 use App\Models\Santri;
+use App\Models\TahunAjaran;
 use App\Support\Kepribadian\AksesKepribadian;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -66,7 +67,7 @@ class LaporanKepribadian extends Page
     {
         return Action::make('isi')->label('Isi catatan')->link()->icon(Heroicon::OutlinedPencilSquare)->visible(fn (): bool => Aksi::bisa('kepribadian.kelola'))
             ->modalHeading(fn (array $arguments): string => 'Catatan untuk '.($this->santri()->find($arguments['santri'] ?? 0)->nama ?? istilah('santri')))
-            ->modalDescription('Catatan dibaca '.mb_strtolower(istilah('wali')).'. Jangan menulis isi konseling atau hal yang dirahasiakan BK.')
+            ->modalSubmitActionLabel('Simpan')->modalDescription('Catatan dibaca '.mb_strtolower(istilah('wali')).'. Jangan menulis isi konseling atau hal yang dirahasiakan BK.')
             ->fillForm(fn (array $arguments): array => $this->laporan()->where('santri_id', $arguments['santri'] ?? 0)->first()?->only(Laporan::ISIAN) ?? [])
             ->schema(fn (array $arguments): array => array_map(
                 fn (string $k): Textarea => Textarea::make($k)->label($k === 'catatan_musyrif' ? 'Catatan '.mb_strtolower(istilah('musyrif')) : self::LABEL[$k])->rows(3)->maxLength(self::BATAS[$k])
@@ -131,7 +132,7 @@ class LaporanKepribadian extends Page
     private function pilihanKelas(Builder $q): Builder
     {
         return $q->where(fn (Builder $w) => $w->whereHas('tahunAjaran', fn (Builder $t) => $t->withoutGlobalScopes()->where('is_aktif', true))
-            ->orWhereIn('kelas.id', Laporan::query()->withoutGlobalScope('unit')->select('kelas_id')))->orderByDesc('tahun_ajaran_id')->orderBy('unit_id')->orderBy('tingkat')->orderBy('nama');
+            ->orWhereIn('kelas.id', Laporan::query()->withoutGlobalScope('unit')->select('kelas_id')))->orderByDesc(TahunAjaran::query()->withoutGlobalScopes()->select('nama')->whereColumn('tahun_ajaran.id', 'kelas.tahun_ajaran_id'))->orderBy('unit_id')->orderBy('tingkat')->orderBy('nama');
     }
 
     /** @return array{kelas_id: int|null, semester: int} */

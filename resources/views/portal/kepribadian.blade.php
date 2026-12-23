@@ -16,15 +16,13 @@
                 <li class="nq-p-daftar-dua"><span>Hafalan</span><strong class="nq-angka">{{ $d['tahfidz']['juz_penuh'] }} juz</strong></li>
                 <li class="nq-p-daftar-dua"><span>Setoran semester ini</span><strong class="nq-angka">{{ $d['tahfidz']['jumlah'] }} kali</strong></li>
                 <li class="nq-p-daftar-dua"><span>Prestasi</span><strong class="nq-angka">{{ $d['prestasi']['total'] }}</strong></li>
-                <li>
-                    @if ($d['akhlak']['pelanggaran']['jumlah'] === 0)
-                        <x-nq.status jenis="ok">Tidak ada catatan pelanggaran pada semester ini</x-nq.status>
-                    @else
-                        <div class="nq-p-daftar-dua"><span>Catatan pelanggaran</span><strong class="nq-angka">{{ $d['akhlak']['pelanggaran']['jumlah'] }} kali, {{ $d['akhlak']['pelanggaran']['poin'] }} poin</strong></div>
-                    @endif
-                </li>
+                @if ($d['akhlak']['pelanggaran']['jumlah'] === 0)
+                    <li><x-nq.status jenis="ok">Tidak ada catatan pelanggaran pada semester ini</x-nq.status></li>
+                @else
+                    <li class="nq-p-daftar-dua"><span>Catatan pelanggaran</span><strong class="nq-angka">{{ $d['akhlak']['pelanggaran']['jumlah'] }} kali, {{ $d['akhlak']['pelanggaran']['poin'] }} poin</strong></li>
+                @endif
                 @foreach (['musyrif' => istilah('musyrif'), 'wali_kelas' => 'Wali kelas'] as $k => $label)
-                    @if ($d['catatan'][$k])<li><strong>Catatan {{ mb_strtolower($label) }}</strong><span class="nq-p-ket">{{ $d['catatan'][$k] }}</span></li>@endif
+                    @if ($d['catatan'][$k])<li><div><strong>Catatan {{ mb_strtolower($label) }}</strong><p>{{ $d['catatan'][$k] }}</p></div></li>@endif
                 @endforeach
             </ul>
             <a class="nq-p-tombol" href="{{ route('portal.dokumen', ['laporan-kepribadian', $l->id]) }}" target="_blank" rel="noopener" data-nq-tur="portal-kepribadian">{!! \App\Filament\Support\IkonGaris::svg('unduh') !!} Unduh PDF</a>

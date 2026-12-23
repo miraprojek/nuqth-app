@@ -187,9 +187,10 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
     // Tahap 12E-3: rekaman setoran dan laporan kepribadian; dijalankan lagi tidak menambah baris.
     $hitungKepribadian = fn (): array => array_map(fn (string $t): int => DB::table($t)->count(), ['setoran_audio', 'laporan_kepribadian', 'prestasi_santri', 'dokumen_verifikasi', 'users']);
     $sebelum = $hitungKepribadian();
-    $laporan = LaporanKepribadian::query()->withoutGlobalScopes()->orderBy('id')->get();
+    $laporan = LaporanKepribadian::query()->withoutGlobalScopes()->with('santri')->orderBy('id')->get();
     expect(array_slice($sebelum, 0, 2))->toBe([3, 3])->and($laporan->map(fn (LaporanKepribadian $l): string => $l->status->value)->all())->toBe(['terbit', 'draf', 'terbit'])
-        ->and($laporan[0]->data['talenta']['potensi']['sumber'])->toBe(['KM', 'EQ', 'SQ'])->and($laporan[0]->data['tahfidz']['rekaman'])->toBe(2);
+        ->and($laporan[0]->data['talenta']['potensi']['sumber'])->toBe(['KM', 'EQ', 'SQ'])->and($laporan[0]->data['tahfidz']['rekaman'])->toBe(2)
+        ->and($laporan[2]->santri->user_id)->not->toBeNull();
     $this->seed(Demo12e3Seeder::class);
     expect($hitungKepribadian())->toBe($sebelum);
 
