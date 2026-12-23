@@ -20,6 +20,7 @@ use App\Queries\Koperasi\RingkasanShift;
 use App\Support\FeatureFlags;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -91,7 +92,6 @@ class ShiftKasirResource extends Resource
                     ->visible(fn (): bool => Aksi::bisa('koperasi.kasir'))->url(fn (): string => KasirKoperasi::getUrl()),
             ])
             ->recordActions([
-                AksiKoperasi::cetak('shift'),
                 Action::make('verifikasi')->label('Verifikasi')->icon(Heroicon::OutlinedCheckBadge)
                     ->visible(fn (KoperasiShift $r): bool => $r->status === StatusKoperasi::Tutup && Aksi::bisa('koperasi.shift_verifikasi') && ! in_array(auth()->id(), [$r->kasir_id, $r->data['ditutup_oleh'] ?? null], true))
                     ->modalHeading(fn (KoperasiShift $r): string => 'Verifikasi shift '.$r->nomor)
@@ -99,11 +99,14 @@ class ShiftKasirResource extends Resource
                     ->schema([TextInput::make('catatan_verifikasi')->label('Catatan')->maxLength(255)])
                     ->modalSubmitActionLabel('Verifikasi dan jurnal')
                     ->action(fn (KoperasiShift $r, array $data) => Aksi::modal(app(VerifikasiShift::class), [...Aksi::polos($data), 'id' => $r->id])),
-                self::formTutup(Action::make('tutup')->label(fn (KoperasiShift $r): string => $r->status === StatusKoperasi::Buka ? 'Tutup' : 'Hitung ulang'))
-                    ->color('gray')
-                    ->visible(fn (KoperasiShift $r): bool => in_array($r->status, [StatusKoperasi::Buka, StatusKoperasi::Tutup], true)
-                        && ((Aksi::bisa('koperasi.kasir') && $r->kasir_id === auth()->id()) || Aksi::bisa('koperasi.shift_verifikasi')))
-                    ->action(fn (KoperasiShift $r, array $data) => self::tutup($r->id, $data)),
+                ActionGroup::make([
+                    AksiKoperasi::cetak('shift'),
+                    self::formTutup(Action::make('tutup')->label(fn (KoperasiShift $r): string => $r->status === StatusKoperasi::Buka ? 'Tutup' : 'Hitung ulang'))
+                        ->color('gray')
+                        ->visible(fn (KoperasiShift $r): bool => in_array($r->status, [StatusKoperasi::Buka, StatusKoperasi::Tutup], true)
+                            && ((Aksi::bisa('koperasi.kasir') && $r->kasir_id === auth()->id()) || Aksi::bisa('koperasi.shift_verifikasi')))
+                        ->action(fn (KoperasiShift $r, array $data) => self::tutup($r->id, $data)),
+                ]),
             ]);
     }
 

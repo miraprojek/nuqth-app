@@ -92,7 +92,7 @@ class Demo12fSeeder extends Seeder
             $this->jalankan(BukaShift::class, ['outlet_id' => $toko->id, 'modal_awal' => 100_000], $kasir);
             $this->jual($toko->id, [[$barang[2], 1]], $kasir);
 
-            $anak = $wali === null ? null : DB::table('santri_wali as sw')->join('wali as w', 'w.id', '=', 'sw.wali_id')->where('w.user_id', $wali->userId)->orderBy('sw.santri_id')->value('sw.santri_id');
+            $anak = $wali === null ? null : DB::table('santri_wali as sw')->join('wali as w', 'w.id', '=', 'sw.wali_id')->join('santri as s', 's.id', '=', 'sw.santri_id')->where('w.user_id', $wali->userId)->orderBy('s.nama')->value('sw.santri_id');
 
             if ($wali !== null && $anak !== null) {
                 $this->jalankan(AturBatasWali::class, ['santri_id' => $anak, 'batas_wali' => 20_000], $wali);

@@ -27,8 +27,8 @@
 | 12E-1 Mesin potensi + Kecerdasan Majemuk | SELESAI | 2026-12-23 | **1237 test hijau** (12.378 asersi, suite paralel penuh), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12e-1-potensi-km`, belum di-push. |
 | 12E-2 EQ, SQ, IQ & Profil Potensi Terpadu | SELESAI | 2026-12-23 | **1276 test hijau** (12.767 asersi, suite paralel penuh), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12e-2-eq-sq-iq-profil`, belum di-push. |
 | 12E-3 Laporan Kepribadian & rekaman setoran | SELESAI | 2026-12-23 | **1302 test hijau** (13.039 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12e-3-kepribadian-audio-tahfidz`, belum di-push. Blok 12E selesai. |
-| 12F-1 Koperasi profesional: operasional | SEDANG DIKERJAKAN | 2026-12-23 | Branch `fase-12f-1-koperasi-operasional`. Cakupan: persediaan persis buku besar, kasir (barcode, PIN, struk), shift, PO & penerimaan, stock opname, batas belanja wali. SHU dan Saldo Reward Asatidz masuk 12F-2. |
-| 13 Pengerasan & rilis | BELUM | | Menunggu 12C-2–12G ([peta jalan](docs/ROADMAP-PRA-FASE-13.md)). |
+| 12F-1 Koperasi profesional: operasional | SELESAI | 2026-12-23 | **1358 test hijau** (13.686 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12f-1-koperasi-operasional`, belum di-push. SHU dan Saldo Reward Asatidz masuk 12F-2. D-205…D-212. |
+| 13 Pengerasan & rilis | BELUM | | Menunggu 12F-2–12G ([peta jalan](docs/ROADMAP-PRA-FASE-13.md)). |
 
 ## Log sesi
 
@@ -41,6 +41,7 @@
 - **Portal** (D-210): sisa saldo, mutasi terbaru, batas dari wali, PIN, dan riwayat belanja per barang.
 - **Dokumen** (D-211): Laporan Shift `SHF.`, Purchase Order `PO.`, Berita Acara Stock Opname `SO.`, serta ekspor Excel.
 - **Demo**: `Demo12fSeeder` (dua shift, satu PO diterima sebagian, satu opname, batas dan PIN dari wali).
+- **Ditemukan saat cek akhir dan diperbaiki**: tabel Shift Kasir melebar melewati kartu, laporan shift menyisakan halaman tanda tangan saja, nama lembaga di Purchase Order melewati margin, dan suite penuh kehabisan memori karena cache `ArchTest` (D-212).
 
 **Batas**: pemindai barcode, printer struk 80 mm, dan label belum dicoba dengan perangkat nyata. PDF diperiksa dari render PNG, belum dicetak; QR diuji lewat URL, belum dipindai kamera. Basis data lama perlu `db:seed --class=PeranSeeder` untuk izin baru. `nilai_stok` lama diisi dari `stok × harga_pokok`; bila berbeda dari akun 1301, selisihnya dijurnal manual sekali.
 

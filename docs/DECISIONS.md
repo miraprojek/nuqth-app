@@ -701,3 +701,6 @@ Yang berlaku adalah angka terkecil dari batas pondok dan batas wali, jadi wali h
 
 ### D-211 · Dokumen koperasi
 Laporan Shift (`SHF.`), Purchase Order (`PO.`), dan Berita Acara Stock Opname (`SO.`) dirender dari `data` beku. Subjek verifikasinya unit, dan `periode_label` memuat kode unit serta nomor dokumen (D-180). Halaman publik hanya menampilkan lembaga, outlet, dan nomor; tanpa nominal dan tanpa vendor. Pesanan yang dibatalkan mencabut QR-nya. Struk 80 mm dan label barcode adalah halaman cetak biasa tanpa QR. Code128 dibuat sendiri tanpa pustaka baru.
+
+### D-212 · Batas memori tes 2 GB
+`ArchTest` ("tidak ada fungsi debug yang tertinggal") mengurai seluruh kode, dan Pest Arch menyimpan hasilnya di cache statis sampai proses selesai: ±740 MB, terus bertambah bersama kode. Worker yang mendapat berkas itu melewati batas 1 GB beberapa ratus tes kemudian, di tes yang tidak bersalah. `phpunit.xml` kini menetapkan `memory_limit` 2 GB. Hanya satu worker yang memakainya; tiga lainnya di bawah ±250 MB. Batas memori aplikasi tidak berubah.
