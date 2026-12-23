@@ -63,7 +63,8 @@ final class HapusDataPotensiSantri extends Action
         $santri = Santri::query()->withoutGlobalScopes()->lockForUpdate()->findOrFail($input['santri_id']);
         $id = $santri->id;
         $hasil = PotensiHasil::query()->withoutGlobalScope('unit')->where('santri_id', $id)->get();
-        PersetujuanPotensi::tarik($id, array_keys(PersetujuanPotensi::CAKUPAN), $actor->userId, self::ALASAN);
+        // KM ikut disebut: tidak butuh persetujuan, tetapi datanya juga dihapus dan bisa ada di Laporan Kepribadian terbit.
+        PersetujuanPotensi::tarik($id, ['KM', ...array_keys(PersetujuanPotensi::CAKUPAN)], $actor->userId, self::ALASAN);
         PersetujuanPotensi::cabutQr([...$hasil->pluck('dokumen_verifikasi_id')->filter()->all(), ...PotensiProfil::query()->withoutGlobalScope('unit')->where('santri_id', $id)->pluck('dokumen_verifikasi_id')->filter()->all()], $actor->userId, self::ALASAN);
         PotensiPersetujuan::query()->withoutGlobalScope('unit')->berlaku()->where('santri_id', $id)->update(['dicabut_at' => now(), 'alasan_cabut' => self::ALASAN]);
 
