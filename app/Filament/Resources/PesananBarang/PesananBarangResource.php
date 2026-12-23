@@ -13,6 +13,7 @@ use App\Enums\StatusKoperasi;
 use App\Filament\Resources\PesananBarang\Pages\ManagePesananBarang;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\AksiKeuangan;
+use App\Filament\Support\AksiKoperasi;
 use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\PilihanKeuangan;
 use App\Models\KoperasiPo;
@@ -90,6 +91,7 @@ class PesananBarangResource extends Resource
                 SelectFilter::make('outlet_id')->label('Outlet')->options(fn (): array => self::outlet()),
             ])
             ->headerActions([
+                AksiKoperasi::ekspor('po'),
                 Action::make('buat')->label('Buat pesanan')->icon(Heroicon::OutlinedPlus)->modalWidth('4xl')
                     ->visible(fn (): bool => Aksi::bisa('koperasi.po'))
                     ->schema(self::formulir())
@@ -114,6 +116,7 @@ class PesananBarangResource extends Resource
                     ->action(fn (KoperasiPo $r, array $data) => Aksi::modal(app(TerimaBarang::class), [...Aksi::polos([...$data, 'item' => null]), 'po_id' => $r->id,
                         'item' => array_values(array_map(fn (array $i): array => ['id' => (int) $i['id'], 'qty' => (int) $i['qty']], $data['item']))])),
                 ActionGroup::make([
+                    AksiKoperasi::cetak('po'),
                     Action::make('rincian')->label('Rincian')->icon(Heroicon::OutlinedEye)->modalWidth('3xl')->modalHeading(fn (KoperasiPo $r): string => 'Pesanan '.$r->nomor)
                         ->modalContent(fn (KoperasiPo $r): View => self::rincian($r))->modalSubmitAction(false)->modalCancelActionLabel('Tutup'),
                     Action::make('ubah')->label('Ubah')->icon(Heroicon::OutlinedPencilSquare)->modalWidth('4xl')

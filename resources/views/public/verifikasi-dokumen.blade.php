@@ -14,7 +14,7 @@
     @endphp
     {{-- Zona Showcase ringan (§15A.8): lencana menggambar diri sekali (CSS). Status selalu ikon + teks. --}}
     <div class="nq-verif mx-auto max-w-xl">
-        <p class="text-center text-sm text-ink-muted">Verifikasi dokumen akademik</p>
+        <p class="text-center text-sm text-ink-muted">Verifikasi dokumen resmi</p>
         <p class="mt-1 break-all text-center nq-kode text-sm text-ink-muted" aria-label="Kode verifikasi">{{ $kode }}</p>
 
         <div class="nq-verif-kartu nq-verif-{{ $status }} mt-6" role="status">

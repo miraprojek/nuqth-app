@@ -94,3 +94,11 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - Laporan `terbit` dirender dari `data` beku lewat `DokumenKepribadian`; ubah isi = `TarikLaporanKepribadian` lalu terbitkan ulang.
 - Pencabutan izin wali atau penghapusan data potensi WAJIB lewat `PenarikanLaporan` supaya laporan yang memuat EQ/SQ ikut ditarik.
 - Izin baru di `config/nuqth_izin.php` baru berlaku di basis data lama setelah `db:seed --class=PeranSeeder`.
+
+## Koperasi operasional (Tahap 12F-1, D-205…D-211)
+- Stok dan nilainya hanya diubah lewat `App\Support\Koperasi\Persediaan` (`masuk`, `keluar`, `sesuaikan`); `SUM(produk.nilai_stok)` WAJIB sama dengan saldo akun 1301. Jangan menulis `stok` atau `harga_pokok` langsung.
+- Urutan kunci: outlet (`ShiftKasir::kunciOutlet`) → PO/opname/batas belanja → produk urut `id` → santri.
+- Uang yang keluar dari kas outlet selama shift terbuka dicegah `ShiftKasir::pastikanBukanLaci`; Action baru yang mengkredit kas outlet WAJIB memanggilnya.
+- PIN belanja: gagal = `ActionResult::rejected` (bukan exception), hash tidak pernah keluar dari model, kasir tanpa hak PIN.
+- Batas belanja dibaca lewat `SaldoSantri::batasHarian()`; batas wali hanya lewat `AturBatasWali`.
+- Dokumen koperasi lewat `DokumenKoperasi` + `CetakDokumenKoperasi`; metadata publik hanya `lembaga` dan `cakupan`, tanpa nominal atau vendor.

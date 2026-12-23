@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $dihitung_oleh
  * @property Carbon $dihitung_at
  * @property-read Produk $produk
+ * @property-read User|null $penghitung
  */
 class KoperasiOpnameItem extends Model
 {
@@ -39,5 +40,11 @@ class KoperasiOpnameItem extends Model
     public function produk(): BelongsTo
     {
         return $this->belongsTo(Produk::class)->withoutGlobalScopes(['unit']);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function penghitung(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dihitung_oleh');
     }
 }

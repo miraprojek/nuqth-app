@@ -60,13 +60,16 @@ use App\Filament\Resources\Pembayaran\PembayaranResource;
 use App\Filament\Resources\Pengumuman\PengumumanResource;
 use App\Filament\Resources\PerangkatAbsen\PerangkatAbsenResource;
 use App\Filament\Resources\PerpustakaanPinjam\PerpustakaanPinjamResource;
+use App\Filament\Resources\PesananBarang\PesananBarangResource;
 use App\Filament\Resources\RencanaAjar\RencanaAjarResource;
+use App\Filament\Resources\ShiftKasir\ShiftKasirResource;
 use App\Filament\Resources\Silabus\SilabusResource;
 use App\Filament\Resources\Soal\SoalResource;
 use App\Filament\Resources\Sop\SopResource;
 use App\Filament\Resources\SpmbGelombang\SpmbGelombangResource;
 use App\Filament\Resources\SpmbJalur\SpmbJalurResource;
 use App\Filament\Resources\SpmbPendaftar\SpmbPendaftarResource;
+use App\Filament\Resources\StockOpname\StockOpnameResource;
 use App\Filament\Resources\Supervisi\SupervisiResource;
 use App\Filament\Resources\SuratKeluar\SuratKeluarResource;
 use App\Filament\Resources\Tagihan\TagihanResource;
@@ -166,6 +169,9 @@ final class Panduan
         AsetTetapResource::class => ['judul' => 'Aset tetap & penyusutan', 'view' => 'panduan.keuangan-aset-tetap'],
         AnggaranResource::class => ['judul' => 'Anggaran RAPBS/RKAS', 'view' => 'panduan.keuangan-anggaran'],
         KasirKoperasi::class => ['judul' => 'Kasir koperasi', 'view' => 'panduan.keuangan-kasir'],
+        ShiftKasirResource::class => ['judul' => 'Shift kasir', 'view' => 'panduan.koperasi-shift'],
+        PesananBarangResource::class => ['judul' => 'Pesanan & penerimaan barang', 'view' => 'panduan.koperasi-pesanan'],
+        StockOpnameResource::class => ['judul' => 'Stock opname', 'view' => 'panduan.koperasi-opname'],
         TitipanMutasiResource::class => ['judul' => 'Titipan lebih bayar', 'view' => 'panduan.keuangan-titipan'],
         // Fase 8 — Komunikasi & Layanan
         HalamanPesan::class => ['judul' => 'Pesan & grup kelas', 'view' => 'panduan.layanan-pesan'],

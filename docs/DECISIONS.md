@@ -678,3 +678,26 @@ Izin `kepribadian.semua` berlaku untuk seluruh unit. Tanpa izin itu, wali kelas 
 
 ### D-204 · Persetujuan EQ/SQ yang dicabut menarik laporan
 Bagian talenta hanya memakai `PotensiProfil` berstatus `DISETUJUI_BK`, dan EQ/SQ hanya bila persetujuan wali masih aktif. Bila persetujuan dicabut atau data potensi santri dihapus, laporan terbit yang memuatnya kembali `draf`, `data` dikosongkan, QR dicabut, dan PDF massal yang memuatnya dihapus. Pembina menerbitkan ulang. Rekomendasi gabungan profil hanya dipakai bila semua sumbernya diizinkan; selain itu hanya rekomendasi KM. **Konsekuensi:** PDF yang sudah diunduh wali tidak bisa ditarik, tetapi QR-nya terbaca tidak berlaku.
+
+## Tahap 12F-1 (2026-12-23): Koperasi Profesional, Operasional
+
+### D-205 · Nilai persediaan persis sama dengan akun 1301
+`produk.nilai_stok` adalah sumber kebenaran; `harga_pokok` hanya hasil baginya. Semua perubahan stok lewat `App\Support\Koperasi\Persediaan`. Bila stok habis, seluruh sisa nilai ikut keluar sebagai HPP, sehingga pembulatan tidak pernah hilang. Produk dikunci urut `id`. Outlet, produk, dan penjualan kini diperiksa unitnya di setiap Action. `BeliStok` hanya boleh dibayar dari kas atau bank; belanja tempo wajib lewat penerimaan barang supaya baris utangnya ada. **Konsekuensi:** `nilai_stok` lama diisi dari `stok × harga_pokok`. Bila data lama sudah berbeda dari akun 1301, selisihnya dijurnal manual sekali.
+
+### D-206 · Shift kasir
+Satu shift terbuka per outlet, dan selama terbuka hanya kasir itu yang boleh menjual. Kas seharusnya = modal awal + penjualan tunai − pengembalian tunai. Penjualan tunai yang dibatalkan setelah shiftnya tutup dibebankan ke shift yang sedang terbuka; bila tidak ada, pembatalan ditolak. Verifikasi dilakukan orang lain dan memposting satu jurnal: selisih ke 5206, setoran ke kas tujuan. Pemegang `koperasi.shift_verifikasi` boleh menutup shift kasir yang berhalangan, tetapi tidak boleh memverifikasi shift yang ia tutup. Selama shift terbuka, belanja stok dan penerimaan barang tidak boleh memakai kas outlet, karena hitungan laci akan salah. `koperasi.wajib_shift` bawaan mati.
+
+### D-207 · Pesanan dan penerimaan barang
+Pesanan tidak dijurnal. Total mulai `keuangan.ambang_transaksi_besar` menunggu persetujuan orang yang bukan pembuat atau pengaju. Satu penerimaan = satu jurnal, dibayar kas/bank atau menjadi utang lewat `UtangUsaha`, sehingga pelunasan tetap `BayarUtang`. Harga mengikuti pesanan; bila faktur berbeda, sisa pesanan ditutup dan dibuat pesanan baru. Pembatalan penerimaan memakai antrean persetujuan yang sama, dan ditolak bila barangnya sudah keluar atau utangnya sudah dibayar. Utang yang berasal dari penerimaan tidak bisa dibatalkan sendiri.
+
+### D-208 · Stock opname per sesi
+Stok buku difoto saat tiap barang dihitung. Bila stok berubah sebelum disahkan, pengesahan ditolak dan barang itu ditandai hitung ulang. Pengesah tidak boleh ikut memulai, menghitung, atau mengajukan. Barang yang tidak dihitung tidak berubah. Satu sesi = satu jurnal ke 5209. `OpnameStok` satu produk tetap ada untuk koreksi kecil.
+
+### D-209 · PIN belanja
+PIN 6 angka hanya untuk pembayaran saldo dan disimpan sebagai hash. Salah 5 kali berturut-turut mengunci 15 menit. PIN salah dikembalikan sebagai penolakan, bukan exception, karena exception membatalkan transaksi dan hitungan gagalnya ikut hilang. Wali memasang PIN dari Portal (`AturPinBelanja`, R1); bendahara dan admin unit meresetnya (`ResetPinBelanja`, R2). Kasir tidak bisa melihat, mengatur, atau mereset PIN. Kunci `pin`, `pin_belanja`, dan `pin_baru` masuk `Masker`. `koperasi.wajib_pin` bawaan mati.
+
+### D-210 · Batas belanja dari wali
+Yang berlaku adalah angka terkecil dari batas pondok dan batas wali, jadi wali hanya bisa menurunkan. Nilai 0 di sisi pondok tetap berarti tanpa batas; wali mengisi minimal Rp1.000 atau mengosongkannya. Batas berlaku untuk pembayaran saldo, tidak untuk tunai. Saldo tetap satu (`saldo_santri_mutasi`), tanpa dompet kedua.
+
+### D-211 · Dokumen koperasi
+Laporan Shift (`SHF.`), Purchase Order (`PO.`), dan Berita Acara Stock Opname (`SO.`) dirender dari `data` beku. Subjek verifikasinya unit, dan `periode_label` memuat kode unit serta nomor dokumen (D-180). Halaman publik hanya menampilkan lembaga, outlet, dan nomor; tanpa nominal dan tanpa vendor. Pesanan yang dibatalkan mencabut QR-nya. Struk 80 mm dan label barcode adalah halaman cetak biasa tanpa QR. Code128 dibuat sendiri tanpa pustaka baru.

@@ -8,6 +8,7 @@ use App\Agent\Actor;
 use App\Agent\Risk;
 use App\Enums\StatusKoperasi;
 use App\Models\KoperasiPo;
+use App\Support\Koperasi\DokumenKoperasi;
 
 /**
  * Batalkan PO yang belum diterima, atau tutup sisa PO yang baru diterima sebagian (D-207). R1.
@@ -58,6 +59,10 @@ final class BatalkanPo extends Action
         }
 
         $po->forceFill(['status' => $sebelum === StatusKoperasi::Sebagian ? StatusKoperasi::Ditutup : StatusKoperasi::Batal, 'alasan' => $input['alasan']])->save();
+
+        if ($po->status === StatusKoperasi::Batal) {
+            DokumenKoperasi::cabut('po', $po, 'Pesanan dibatalkan: '.$input['alasan'], $actor->userId);
+        }
 
         return ActionResult::ok(data: ['id' => $po->id, 'status' => $po->status->value], subject: $po, before: ['status' => $sebelum->value], after: ['status' => $po->status->value, 'alasan' => $input['alasan']],
             message: $po->status === StatusKoperasi::Ditutup ? "Sisa pesanan {$po->nomor} ditutup." : "Pesanan {$po->nomor} dibatalkan.");

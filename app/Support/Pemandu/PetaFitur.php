@@ -27,7 +27,7 @@ final class PetaFitur
         ['portal.kehadiran', 'Kehadiran & izin pulang', 'Rekap hadir/sakit/izin/alpa harian dan formulir pengajuan izin pulang.', 'wali|santri'],
         ['portal.hafalan', 'Hafalan', 'Peta capaian hafalan Al-Qur’an, setoran terakhir, dan target.', 'wali|santri'],
         ['portal.nilai', 'Nilai & rapor', 'Nilai per mata pelajaran dan unduhan rapor yang sudah terbit.', 'wali|santri'],
-        ['portal.tagihan', 'Tagihan & konfirmasi transfer', 'Daftar tagihan, riwayat pembayaran, dan unggah bukti transfer.', 'wali'],
+        ['portal.tagihan', 'Tagihan & konfirmasi transfer', 'Daftar tagihan, riwayat pembayaran, unggah bukti transfer, saldo dan riwayat belanja koperasi, batas belanja harian, dan PIN belanja anak.', 'wali'],
         ['portal.pesan', 'Pesan, pengumuman & tiket bantuan', 'Pesan dari wali kelas, pengumuman pondok, dan formulir tiket bantuan.', 'wali|santri|alumni'],
         ['portal.potensi', 'Angket potensi', 'Isi angket potensi, lihat hasilnya, dan unduh laporan PDF bila hasil dibuka pondok. Wali memberi atau mencabut persetujuan EQ, SQ, IQ, dan penalaran di sini.', 'wali|santri'],
         ['portal.kepribadian', 'Laporan kepribadian', 'Ringkasan ibadah, tahfidz, akhlak, prestasi, dan talenta per semester, beserta PDF ber-QR.', 'wali|santri'],

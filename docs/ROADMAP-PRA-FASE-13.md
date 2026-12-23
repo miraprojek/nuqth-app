@@ -15,7 +15,8 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 | **12E-1** | Fondasi Mesin Potensi + Kecerdasan Majemuk (KM) | SELESAI (2026-12-23) |
 | **12E-2** | EQ, SQ, dan IQ terenkripsi + Profil Potensi Terpadu | SELESAI (2026-12-23) |
 | **12E-3** | Laporan Kepribadian Santri Non-Akademik + Rekaman Suara Bukti Setoran Tahfidz | SELESAI (2026-12-23) — blok 12E selesai |
-| **12F** | Koperasi Profesional | BELUM |
+| **12F-1** | Koperasi Profesional: operasional (persediaan, kasir, shift, PO, opname, batas dan PIN belanja) | SELESAI (2026-12-23) |
+| **12F-2** | Koperasi Profesional: SHU, laporan, ekspor, dan Saldo Reward Kinerja Asatidz & Ustadzah | BELUM |
 | **12G** | Struktur Organisasi, SOP, Tupoksi + Sistem Surat Menyurat | BELUM |
 
 ## 12A · Portal Login Terpadu & Perbaikan Bug `FileUpload`
@@ -77,7 +78,20 @@ Acuan: [`SPEK-ANALISIS-POTENSI.md`](SPEK-ANALISIS-POTENSI.md) dan `database/data
 - Keputusan: D-201…D-204.
 
 ## 12F · Koperasi Profesional
-- POS + barcode, PO/stok, stock opname, shift kasir, limit belanja santri, SHU terintegrasi ISAK 35.
+Dikerjakan dalam dua sesi.
+
+### 12F-1 · Operasional
+- POS + barcode, foto dan PIN belanja, struk dan label; shift kasir dengan verifikasi terpisah; PO dan penerimaan bertahap; stock opname per sesi; batas belanja dari wali.
+- Keputusan: D-205…D-211.
+
+### 12F-2 · SHU, laporan, dan Saldo Reward Asatidz
+- **SHU unit usaha** (tanpa anggota atau simpanan) per unit per tahun, terintegrasi ISAK 35: pendapatan dikurangi HPP, selisih persediaan, selisih kas shift, dan beban operasional koperasi. Hanya setelah tahun ditutup; penyusun bukan pengesah (R3); sisa pembulatan dicatat eksplisit.
+- **Laporan koperasi dan ekspor** Excel/PDF.
+- **Saldo Reward Kinerja Asatidz & Ustadzah**:
+  - pengajuan reward kinerja satuan atau massal, ditambah opsi dari insentif SHU, dengan persetujuan R2;
+  - akun COA baru Beban Reward dan Liabilitas Saldo Pegawai, dengan jurnal otomatis ISAK 35;
+  - metode bayar **Saldo Pegawai** di POS Kasir tanpa mencampuri kas fisik shift;
+  - riwayat reward dan belanja di akun pegawai.
 
 ## 12G · Organisasi & Surat Menyurat
 - Struktur organisasi, SOP, tupoksi.

@@ -4,7 +4,7 @@
         @if ($outlets->isEmpty())
             <x-nq.empty-state judul="Belum ada outlet aktif">Tambahkan outlet koperasi atau laundry terlebih dahulu.</x-nq.empty-state>
         @else
-            <div class="nq-pos-shift">
+            <div class="nq-pos-shift" data-nq-tur="kasir-shift">
                 @if ($shift)
                     <x-nq.status jenis="ok">Shift terbuka</x-nq.status>
                     <span><span class="nq-kode">{{ $shift->nomor }}</span> · {{ $shift->kasir?->name ?? '—' }} · sejak {{ $shift->dibuka_at->format('d/m H.i') }} · modal <span class="nq-angka">{{ $rp($shift->modal_awal) }}</span></span>
@@ -23,7 +23,7 @@
                                 </x-filament::input.select>
                             </x-filament::input.wrapper>
                         </label>
-                        <form wire:submit="pindai" class="nq-pos-pindai">
+                        <form wire:submit="pindai" class="nq-pos-pindai" data-nq-tur="kasir-pindai">
                             <label for="nq-pos-kode"><span>Pindai barcode barang, kartu, atau NIS</span></label>
                             <div>
                                 <input id="nq-pos-kode" type="text" wire:model="kode" autocomplete="off" autofocus inputmode="text"
@@ -34,7 +34,7 @@
                         </form>
                     </div>
 
-                    <div class="nq-pos-grid" role="list" aria-label="Daftar produk">
+                    <div class="nq-pos-grid" data-nq-tur="kasir-produk" role="list" aria-label="Daftar produk">
                         @forelse ($produk as $p)
                             @php($habis = $outlet?->tipe === 'barang' && $p->stok <= ($this->keranjang[$p->id] ?? 0))
                             <button type="button" role="listitem" wire:key="p-{{ $p->id }}" wire:click="tambah({{ $p->id }})" class="nq-pos-produk" @disabled($habis)>
@@ -51,7 +51,7 @@
                 </section>
 
                 <aside class="nq-pos-kanan" aria-live="polite">
-                    <div class="nq-pos-santri">
+                    <div class="nq-pos-santri" data-nq-tur="kasir-santri">
                         @if ($santri)
                             <div class="nq-pos-identitas">
                                 @if ($fotoUrl)
@@ -122,7 +122,7 @@
                         <x-nq.status jenis="danger">{{ $peringatan }}</x-nq.status>
                     @endif
 
-                    <div class="nq-pos-aksi">
+                    <div class="nq-pos-aksi" data-nq-tur="kasir-bayar">
                         <button type="button" wire:click="kosongkan" class="nq-pos-tombol">Batal</button>
                         <button type="button" wire:click="bayar" wire:loading.attr="disabled" class="nq-pos-tombol nq-pos-tombol-primer nq-pos-bayar"
                                 @disabled($isi->isEmpty() || $peringatan || ($metode === 'saldo' && ! $santri))>

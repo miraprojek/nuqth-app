@@ -11,6 +11,7 @@ use App\Filament\Pages\Keuangan\KasirKoperasi;
 use App\Filament\Resources\ShiftKasir\Pages\ManageShiftKasir;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\AksiKeuangan;
+use App\Filament\Support\AksiKoperasi;
 use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\PilihanKeuangan;
 use App\Models\KoperasiShift;
@@ -85,10 +86,12 @@ class ShiftKasirResource extends Resource
                 SelectFilter::make('outlet_id')->label('Outlet')->options(fn (): array => Outlet::query()->pluck('nama', 'id')->all()),
             ])
             ->headerActions([
+                AksiKoperasi::ekspor('shift'),
                 Action::make('kasir')->label('Buka kasir')->icon(Heroicon::OutlinedShoppingCart)
                     ->visible(fn (): bool => Aksi::bisa('koperasi.kasir'))->url(fn (): string => KasirKoperasi::getUrl()),
             ])
             ->recordActions([
+                AksiKoperasi::cetak('shift'),
                 Action::make('verifikasi')->label('Verifikasi')->icon(Heroicon::OutlinedCheckBadge)
                     ->visible(fn (KoperasiShift $r): bool => $r->status === StatusKoperasi::Tutup && Aksi::bisa('koperasi.shift_verifikasi') && ! in_array(auth()->id(), [$r->kasir_id, $r->data['ditutup_oleh'] ?? null], true))
                     ->modalHeading(fn (KoperasiShift $r): string => 'Verifikasi shift '.$r->nomor)

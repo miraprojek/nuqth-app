@@ -8,6 +8,7 @@ use App\Enums\StatusKoperasi;
 use App\Filament\Resources\StockOpname\Pages\HitungOpname;
 use App\Filament\Resources\StockOpname\Pages\ManageStockOpname;
 use App\Filament\Support\Aksi;
+use App\Filament\Support\AksiKoperasi;
 use App\Filament\Support\GrupNavigasi;
 use App\Models\KoperasiOpname;
 use App\Models\Outlet;
@@ -67,6 +68,7 @@ class StockOpnameResource extends Resource
             ])
             ->filters([SelectFilter::make('outlet_id')->label('Outlet')->options(fn (): array => self::outlet())])
             ->headerActions([
+                AksiKoperasi::ekspor('opname'),
                 Action::make('mulai')->label('Mulai opname')->icon(Heroicon::OutlinedPlus)
                     ->visible(fn (): bool => Aksi::bisa('koperasi.opname'))
                     ->schema([Select::make('outlet_id')->label('Outlet')->options(fn (): array => self::outlet())->required(), TextInput::make('catatan')->label('Catatan')->maxLength(255)])
@@ -76,6 +78,7 @@ class StockOpnameResource extends Resource
                     }),
             ])
             ->recordActions([
+                AksiKoperasi::cetak('opname'),
                 Action::make('buka')->label(fn (KoperasiOpname $r): string => $r->status === StatusKoperasi::Hitung ? 'Hitung' : 'Lihat')->icon(Heroicon::OutlinedClipboardDocumentList)
                     ->url(fn (KoperasiOpname $r): string => self::getUrl('hitung', ['record' => $r])),
             ]);

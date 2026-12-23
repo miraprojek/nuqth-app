@@ -1,0 +1,1 @@
+<thead><tr><th style="width: 6%">No</th><th style="width: 33%; text-align: left">Barang</th><th style="width: 10%">Buku</th><th style="width: 10%">Fisik</th><th style="width: 10%">Selisih</th><th style="width: 15%">Nilai</th><th style="width: 16%">Catatan</th></tr></thead>

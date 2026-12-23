@@ -32,6 +32,18 @@
 
 ## Log sesi
 
+### 2026-12-23 — Tahap 12F-1 Koperasi profesional: operasional
+- **Persediaan** (D-205): `nilai_stok` persis sama dengan akun 1301, isolasi unit di semua Action koperasi, belanja tempo hanya lewat penerimaan barang.
+- **Kasir** (D-209): satu kotak pindai (barcode, kartu, NIS), pas foto dan sisa batas, PIN belanja dengan kunci 15 menit, transaksi idempoten, struk 80 mm, label Code128.
+- **Shift** (D-206): modal awal, hitung laci per pecahan, setoran, verifikasi oleh orang lain dengan satu jurnal.
+- **Pesanan barang** (D-207): persetujuan di atas ambang, penerimaan bertahap, kas atau utang, pembatalan penerimaan.
+- **Stock opname** (D-208): sesi per outlet dari HP, wajib hitung ulang bila stok berubah, pengesah terpisah.
+- **Portal** (D-210): sisa saldo, mutasi terbaru, batas dari wali, PIN, dan riwayat belanja per barang.
+- **Dokumen** (D-211): Laporan Shift `SHF.`, Purchase Order `PO.`, Berita Acara Stock Opname `SO.`, serta ekspor Excel.
+- **Demo**: `Demo12fSeeder` (dua shift, satu PO diterima sebagian, satu opname, batas dan PIN dari wali).
+
+**Batas**: pemindai barcode, printer struk 80 mm, dan label belum dicoba dengan perangkat nyata. PDF diperiksa dari render PNG, belum dicetak; QR diuji lewat URL, belum dipindai kamera. Basis data lama perlu `db:seed --class=PeranSeeder` untuk izin baru. `nilai_stok` lama diisi dari `stok × harga_pokok`; bila berbeda dari akun 1301, selisihnya dijurnal manual sekali.
+
 ### 2026-12-23 — Tahap 12E-3 Laporan Kepribadian & rekaman setoran
 - **Rekaman setoran** (D-201): perekam di Setoran Hafalan dan Progres Tahfidz (jeda, indikator level, berhenti sendiri dengan peringatan 15 detik, unggah berkas), izin `tahfidz.rekam`, berkas privat dengan Range 206. Wali dan santri hanya memutar.
 - **Laporan Kepribadian** (D-202, D-203): halaman panel, catatan per peran, terbit satuan/sekelas, tarik, cetak massal lewat antrean, PDF 2 halaman ber-QR `KPR.`, Portal, dan Brankas Alumni. Isi dibekukan saat terbit.
