@@ -12,6 +12,7 @@ use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Enums\JenisIjazah;
 use App\Enums\KegiatanAlumni;
+use App\Enums\RespondenPotensi;
 use App\Enums\StatusDokumenVerifikasi;
 use App\Enums\StatusKelasSantri;
 use App\Enums\StatusRapor;
@@ -32,6 +33,7 @@ use App\Queries\Alumni\BrankasBerkas;
 use App\Queries\Cbt\UjianSantri;
 use App\Queries\Ijazah\PeriksaClearance;
 use App\Queries\Portal\DataPortal;
+use App\Queries\Potensi\AngketSaya;
 use App\Support\Akademik\AnggotaRombel;
 use App\Support\Dokumen\DokumenAkademik;
 use App\Support\Dokumen\DokumenKelulusan;
@@ -228,6 +230,18 @@ final class HalamanPortal extends Controller
             'pengajuan' => $p, 'syarat' => $syarat, 'ijazah' => $ijazah,
             'bolehAjukan' => $s !== null && ! ($p?->status->berjalan() ?? false) && $ijazah->where('jenis', JenisIjazah::Pondok)->isEmpty()
                 && KelasSantri::query()->where('santri_id', $s->id)->where('tipe_rombel', TipeRombel::PondokTmi->value)->where('status', StatusKelasSantri::Lulus->value)->exists(),
+        ]);
+    }
+
+    /** Angket yang menunggu diisi dan hasil yang dibuka lewat `tampil_hasil` (Tahap 12E-1). */
+    public function potensi(): View
+    {
+        $k = $this->konteks();
+        $s = $k->santri();
+
+        return $this->tampil('portal.potensi', 'portal.potensi', [
+            'sesi' => $s === null || $k->isAlumni() ? [] : AngketSaya::portal($s, $k->isWali() ? RespondenPotensi::WaliSantri : RespondenPotensi::Santri, $k->isWali() ? $k->user->id : null),
+            'hasil' => $s === null ? collect() : AngketSaya::hasil($s->id),
         ]);
     }
 

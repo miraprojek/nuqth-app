@@ -20,6 +20,7 @@ use App\Http\Controllers\Publik\PortalPublik;
 use App\Http\Controllers\Publik\SpmbPublik;
 use App\Http\Controllers\TugasUjian\AntreanPengawas;
 use App\Http\Controllers\Ujian\LayarRuangTunggu;
+use App\Http\Controllers\UnduhPotensi;
 use App\Http\Controllers\VerifikasiDokumen;
 use App\Http\Controllers\VerifikasiSkl;
 use App\Http\Controllers\VerifikasiUjian;
@@ -29,6 +30,8 @@ use App\Http\Middleware\AksesTugasUjian;
 use App\Livewire\Cbt\Kerjakan as CbtKerjakan;
 use App\Livewire\Cbt\Masuk as CbtMasuk;
 use App\Livewire\Cbt\Ruang as CbtRuang;
+use App\Livewire\Potensi\DaftarAngketGuru;
+use App\Livewire\Potensi\IsiAngket;
 use App\Livewire\TugasUjian\Daftar as TugasUjianDaftar;
 use App\Livewire\TugasUjian\ModePengawas;
 use App\Livewire\TugasUjian\ModePenguji;
@@ -93,6 +96,10 @@ Route::middleware(AksesPortal::class)->prefix('portal')->group(function (): void
     Route::get('/tracer', [HalamanPortal::class, 'tracer'])->name('portal.tracer');
     Route::post('/tracer', [AksiPortal::class, 'tracer'])->middleware('throttle:20,10')->name('portal.tracer.simpan');
     Route::post('/tracer/{riwayat}/arsip', [AksiPortal::class, 'arsipTracer'])->whereNumber('riwayat')->middleware('throttle:20,10')->name('portal.tracer.arsip');
+    // Tahap 12E-1: angket potensi santri & wali, hasil ringkas, dan PDF laporannya.
+    Route::get('/potensi', [HalamanPortal::class, 'potensi'])->name('portal.potensi');
+    Route::livewire('/potensi/isi/{sesi}', IsiAngket::class)->whereNumber('sesi')->name('portal.potensi.isi');
+    Route::get('/potensi/{hasil}/pdf', [UnduhPotensi::class, 'portal'])->whereNumber('hasil')->middleware('throttle:20,1')->name('portal.potensi.pdf');
     Route::get('/tagihan', [HalamanPortal::class, 'tagihan'])->name('portal.tagihan');
     Route::post('/transfer', [AksiPortal::class, 'transfer'])->middleware('throttle:6,10')->name('portal.transfer');
     Route::get('/pesan', [HalamanPortal::class, 'pesan'])->name('portal.pesan');
@@ -164,6 +171,12 @@ Route::middleware(AksesTugasUjian::class)->prefix('tugas-ujian')->name('tugas-uj
     Route::livewire('/ruang/{ruangSesi}', ModePengawas::class)->whereNumber('ruangSesi')->name('ruang');
     Route::livewire('/majelis/{majelis}', ModePenguji::class)->whereNumber('majelis')->name('majelis');
     Route::post('/ruang/{ruangSesi}/antrean', AntreanPengawas::class)->whereNumber('ruangSesi')->middleware('throttle:60,1')->name('antrean');
+});
+
+// Angket pengamatan guru (Tahap 12E-1): akses lewat penugasan mengajar/perwalian, dicek tiap halaman.
+Route::middleware(AksesTugasUjian::class)->prefix('angket-guru')->group(function (): void {
+    Route::livewire('/', DaftarAngketGuru::class)->name('angket-guru');
+    Route::livewire('/{sesi}/{santri}', IsiAngket::class)->whereNumber(['sesi', 'santri'])->name('angket-guru.isi');
 });
 
 // Layar Ruang Tunggu ujian lisan (Tahap 12C-2, D-158): publik lewat token acak, tanpa data pribadi.

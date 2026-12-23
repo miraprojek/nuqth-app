@@ -1,0 +1,31 @@
+/*
+ * Angket potensi di HP & profil ringkas Portal (Tahap 12E-1). Memakai kelas .cbt-/.tgs- yang ada; di sini hanya tambahannya.
+ * Target sentuh ≥ 44 px, pilihan aktif = warna + tanda centang, gerak 150 ms.
+ */
+.pot-pembuka { display: grid; gap: 0.75rem; padding: 1.25rem; }
+.pot-pembuka h2, .pot-dialog h2 { margin: 0; font-size: 1.0625rem; font-weight: 700; }
+.pot-pembuka p, .pot-dialog p { margin: 0; line-height: 1.6; }
+.pot-judul { min-width: 0; margin: 0; font-size: 1rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pot-progres { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; margin-top: 0.5rem; }
+.pot-bilah { height: 0.5rem; border-radius: var(--nq-radius-pil); background: var(--nuqth-surface-2); overflow: hidden; }
+.pot-bilah > span { display: block; height: 100%; border-radius: inherit; background: var(--nuqth-primary); transition: width var(--nq-dur-2) var(--nq-ease); }
+.pot-daftar { display: grid; gap: 0.75rem; margin: 0.875rem 0 0; padding: 0; list-style: none; }
+.pot-butir { display: grid; gap: 0.75rem; padding: 1rem; }
+.pot-butir p { margin: 0; line-height: 1.5; }
+.pot-pilih { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.pot-pilih button { min-height: 3rem; border-radius: var(--nuqth-radius-control); background: var(--nuqth-surface-2); color: var(--nuqth-ink); font-weight: 600;
+    transition: background-color var(--nq-dur-1) var(--nq-ease), transform 120ms var(--nq-ease-press); }
+.pot-pilih button:active { transform: scale(0.97); }
+.pot-pilih button:focus-visible { outline: 2px solid var(--nuqth-primary-bright); outline-offset: 2px; }
+.pot-pilih button.is-aktif { background: var(--nuqth-primary); color: var(--on-primary); }
+.pot-kaki { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 1rem; }
+.pot-lapis { position: fixed; inset: 0; z-index: 40; display: grid; align-items: end; justify-items: center; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom)); background: rgb(14 26 22 / 0.5); }
+.pot-dialog { display: grid; gap: 0.75rem; width: 100%; max-width: 28rem; padding: 1.25rem; }
+.pot-baris { grid-template-columns: minmax(0, 1fr) auto; }
+.pot-batang { display: grid; gap: 0.625rem; margin: 0.875rem 0 0; padding: 0; list-style: none; }
+.pot-batang li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 0.75rem; font-size: 0.875rem; color: var(--nuqth-ink); }
+.pot-batang .pot-bilah { grid-column: 1 / -1; }
+.pot-lebih { display: grid; gap: 0.75rem; margin-top: 1rem; }
+
+@media (min-width: 640px) { .pot-lapis { align-items: center; } }
+@media (prefers-reduced-motion: reduce) { .pot-bilah > span, .pot-pilih button { transition: none; } }
