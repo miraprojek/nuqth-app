@@ -32,7 +32,7 @@ final class CetakKoperasi extends Controller
     {
         $this->pastikan('koperasi.view', 'koperasi.kasir');
 
-        return view('koperasi.struk', ['p' => Penjualan::query()->with(['item', 'outlet', 'kasir', 'santri'])->findOrFail($penjualan)]);
+        return view('koperasi.struk', ['p' => Penjualan::query()->with(['item', 'outlet', 'kasir', 'santri', 'pegawai.user'])->findOrFail($penjualan)]);
     }
 
     public function label(Request $request): View

@@ -15,6 +15,7 @@ use App\Models\Penjualan;
 use App\Models\Produk;
 use App\Support\AksesUnit;
 use App\Support\FeatureFlags;
+use App\Support\Keuangan\KartuPegawai;
 use App\Support\Keuangan\KartuSantri;
 use App\Support\Koperasi\ShiftKasir;
 use BackedEnum;
@@ -33,8 +34,8 @@ use Livewire\Attributes\Locked;
 use UnitEnum;
 
 /**
- * Kasir POS koperasi & laundry (⚙ koperasi, D-091, D-205): satu kotak pindai untuk barcode produk dan kartu santri,
- * ketuk produk (target sentuh ≥ 44 px), bayar saldo atau tunai. Logika transaksi di Action CatatPenjualan.
+ * Kasir POS koperasi & laundry (⚙ koperasi, D-091, D-205): satu kotak pindai untuk barcode produk, kartu santri, dan kartu pegawai,
+ * ketuk produk (target sentuh ≥ 44 px), bayar saldo, saldo pegawai (D-217), atau tunai. Logika transaksi di Action CatatPenjualan.
  */
 class KasirKoperasi extends Page
 {
@@ -72,6 +73,10 @@ class KasirKoperasi extends Page
     #[Locked]
     public ?array $santri = null;
 
+    /** @var array{pegawai_id: int, nama: string, niy: string|null, saldo: int, pin: string}|null */
+    #[Locked]
+    public ?array $pegawai = null;
+
     #[Locked]
     public ?string $kodeTerpindai = null;
 
@@ -99,7 +104,7 @@ class KasirKoperasi extends Page
 
     public function getSubheading(): ?string
     {
-        return 'Pindai barcode barang atau kartu '.istilah('santri').' di kotak yang sama, lalu bayar.';
+        return 'Pindai barcode barang atau kartu '.istilah('santri').' atau pegawai di kotak yang sama, lalu bayar.';
     }
 
     protected function getHeaderActions(): array
@@ -144,9 +149,17 @@ class KasirKoperasi extends Page
         }
 
         $s = KartuSantri::cari($kode);
+        $this->lepasSantri();
+
+        if ($s === null && ($p = KartuPegawai::cari($kode)) !== null) {
+            $this->kodeTerpindai = $kode;
+            $this->pegawai = KartuPegawai::ringkas($p);
+            $this->metode = 'saldo_pegawai';
+
+            return;
+        }
 
         if ($s === null) {
-            $this->lepasSantri();
             Notification::make()->danger()->title('Kode tidak dikenali')->body('Bukan barcode barang di outlet ini, dan bukan kartu aktif.')->send();
 
             return;
@@ -155,13 +168,13 @@ class KasirKoperasi extends Page
         $this->kodeTerpindai = (string) $s->uuid;
         $this->santri = KartuSantri::ringkas($s, Carbon::today()->toDateString());
         $this->fotoUrl = filled($s->foto) ? URL::temporarySignedRoute('filament.admin.koperasi.foto-santri', now()->addMinutes(10), ['santri' => $s->id]) : null;
-        $this->pin = '';
         $this->metode = 'saldo';
     }
 
     public function lepasSantri(): void
     {
         $this->santri = null;
+        $this->pegawai = null;
         $this->kodeTerpindai = null;
         $this->fotoUrl = null;
         $this->pin = '';
@@ -215,8 +228,9 @@ class KasirKoperasi extends Page
         $input = [
             'outlet_id' => $this->outletId, 'metode' => $this->metode,
             'item' => collect($this->keranjang)->map(fn (int $qty, int $id): array => ['produk_id' => $id, 'qty' => $qty])->values()->all(),
-            'kode_kartu' => $this->kodeTerpindai, 'uang_diterima' => $this->metode === 'tunai' ? $this->uangDiterima : null,
-            'kunci' => $this->kunci, 'pin_belanja' => $this->metode === 'saldo' ? $pin : null,
+            // Tunai dengan kartu pegawai dicatat sebagai pembeli umum.
+            'kode_kartu' => $this->pegawai !== null && $this->metode !== 'saldo_pegawai' ? null : $this->kodeTerpindai, 'uang_diterima' => $this->metode === 'tunai' ? $this->uangDiterima : null,
+            'kunci' => $this->kunci, 'pin_belanja' => $this->metode === 'tunai' ? null : $pin,
         ];
 
         try {
@@ -237,14 +251,21 @@ class KasirKoperasi extends Page
         Notification::make()->success()->title($hasil->message ?? 'Transaksi berhasil')
             ->body($kembali > 0 ? 'Kembalian '.Rupiah::format($kembali) : null)->send();
         $this->struk = ['id' => (int) $hasil->data['id'], 'nomor' => (string) $hasil->data['nomor']];
-        $this->santri = $hasil->data['santri'] ?? null;
+        $this->segarkanSantri();
         $this->kunci = (string) Str::uuid();
         $this->kosongkan();
     }
 
-    /** Setelah PIN ditolak, status kunci di kartu harus ikut berubah. */
+    /** Setelah bayar atau PIN ditolak, saldo dan status kunci di kartu harus ikut berubah. */
     private function segarkanSantri(): void
     {
+        if ($this->pegawai !== null) {
+            $p = KartuPegawai::cari((string) $this->kodeTerpindai);
+            $this->pegawai = $p === null ? null : KartuPegawai::ringkas($p);
+
+            return;
+        }
+
         $s = $this->kodeTerpindai === null ? null : KartuSantri::cari($this->kodeTerpindai);
         $this->santri = $s === null ? null : KartuSantri::ringkas($s, Carbon::today()->toDateString());
     }
@@ -274,7 +295,7 @@ class KasirKoperasi extends Page
             ->selectRaw('outlet_id, metode, COUNT(*) AS n, SUM(total) AS jumlah')->groupBy('outlet_id', 'metode')->toBase()->get()
             ->groupBy('outlet_id')->map(fn ($r, $id): array => [
                 'outlet' => (string) $outlets->firstWhere('id', $id)?->nama,
-                'saldo' => (int) $r->firstWhere('metode', 'saldo')?->jumlah, 'tunai' => (int) $r->firstWhere('metode', 'tunai')?->jumlah, 'n' => (int) $r->sum('n'),
+                'saldo' => (int) $r->firstWhere('metode', 'saldo')?->jumlah, 'tunai' => (int) $r->firstWhere('metode', 'tunai')?->jumlah, 'pegawai' => (int) $r->firstWhere('metode', 'saldo_pegawai')?->jumlah, 'n' => (int) $r->sum('n'),
             ])->values();
 
         $shift = $this->shift();
@@ -294,6 +315,15 @@ class KasirKoperasi extends Page
             } elseif ($this->santri['pin'] === 'belum' && pengaturan('koperasi.wajib_pin')) {
                 $peringatan = 'Belum punya PIN belanja.';
             }
+        }
+
+        if ($peringatan === null && $this->pegawai !== null && $this->metode === 'saldo_pegawai') {
+            $peringatan = match (true) {
+                $this->pegawai['pin'] === 'belum' => 'Belum punya PIN belanja. Pegawai memasangnya di halaman Saldo Saya.',
+                $this->pegawai['pin'] === 'terkunci' => 'PIN terkunci sementara. Bayar tunai atau hubungi bendahara.',
+                $total > $this->pegawai['saldo'] => 'Saldo tidak cukup.',
+                default => null,
+            };
         }
 
         return [

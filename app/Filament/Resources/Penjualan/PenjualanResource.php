@@ -52,22 +52,22 @@ class PenjualanResource extends Resource
     {
         return $table
             ->defaultSort('id', 'desc')
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['outlet', 'santri', 'kasir']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['outlet', 'santri', 'pegawai.user', 'kasir']))
             ->emptyStateIcon(Heroicon::OutlinedReceiptRefund)
             ->emptyStateHeading('Belum ada transaksi')
             ->columns([
                 TextColumn::make('nomor')->label('Nomor')->fontFamily('mono')->searchable(),
                 TextColumn::make('tanggal')->label('Tanggal')->date('d/m/Y')->sortable(),
                 TextColumn::make('outlet.nama')->label('Outlet'),
-                TextColumn::make('santri.nama')->label(istilah('santri'))->placeholder('Umum'),
-                TextColumn::make('metode')->label('Bayar')->badge()->color('gray')->formatStateUsing(fn (string $state): string => ucfirst($state)),
+                TextColumn::make('pembeli')->label('Pembeli')->state(fn (Penjualan $r): ?string => $r->santri->nama ?? $r->pegawai?->nama())->placeholder('Umum'),
+                TextColumn::make('metode')->label('Bayar')->badge()->color('gray')->formatStateUsing(fn (string $state): string => Penjualan::labelMetode($state)),
                 AksiKeuangan::kolomRupiah('total', 'Total'),
                 TextColumn::make('kasir.name')->label('Kasir')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')->label('Status')->badge(),
             ])
             ->filters([
                 SelectFilter::make('outlet_id')->label('Outlet')->options(fn (): array => Outlet::query()->pluck('nama', 'id')->all()),
-                SelectFilter::make('metode')->label('Bayar')->options(['saldo' => 'Saldo', 'tunai' => 'Tunai']),
+                SelectFilter::make('metode')->label('Bayar')->options(fn (): array => array_map(Penjualan::labelMetode(...), array_combine(array_keys(Penjualan::METODE), array_keys(Penjualan::METODE)))),
                 Filter::make('hari_ini')->label('Hari ini')->query(fn (Builder $query) => $query->whereDate('tanggal', today()))->default(),
             ])
             ->headerActions([

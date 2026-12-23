@@ -11,13 +11,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * Transaksi kasir koperasi (tunai atau saldo santri).
+ * Transaksi kasir koperasi (tunai, saldo santri, atau saldo pegawai).
  *
  * @property int $id
  * @property string $nomor
  * @property string|null $kunci
  * @property int $outlet_id
  * @property int|null $santri_id
+ * @property int|null $pegawai_id
  * @property Carbon $tanggal
  * @property string $metode
  * @property int $total
@@ -37,9 +38,12 @@ class Penjualan extends Model
 {
     use HasPembuat, TerikatOutlet;
 
+    /** Metode bayar → label. */
+    public const METODE = ['tunai' => 'Tunai', 'saldo' => 'Saldo santri', 'saldo_pegawai' => 'Saldo pegawai'];
+
     protected $table = 'penjualan';
 
-    protected $fillable = ['nomor', 'kunci', 'outlet_id', 'santri_id', 'tanggal', 'metode', 'total', 'total_hpp', 'uang_diterima', 'status', 'kasir_id', 'shift_id', 'batal_shift_id', 'jurnal_id'];
+    protected $fillable = ['nomor', 'kunci', 'outlet_id', 'santri_id', 'pegawai_id', 'tanggal', 'metode', 'total', 'total_hpp', 'uang_diterima', 'status', 'kasir_id', 'shift_id', 'batal_shift_id', 'jurnal_id'];
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -57,6 +61,17 @@ class Penjualan extends Model
     public function santri(): BelongsTo
     {
         return $this->belongsTo(Santri::class)->withoutGlobalScopes(['unit', 'kelas']);
+    }
+
+    /** @return BelongsTo<Pegawai, $this> */
+    public function pegawai(): BelongsTo
+    {
+        return $this->belongsTo(Pegawai::class)->withoutGlobalScopes();
+    }
+
+    public static function labelMetode(string $metode): string
+    {
+        return $metode === 'saldo' ? 'Saldo '.istilah('santri') : self::METODE[$metode] ?? $metode;
     }
 
     /** @return BelongsTo<User, $this> */

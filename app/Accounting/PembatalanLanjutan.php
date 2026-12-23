@@ -115,7 +115,7 @@ final class PembatalanLanjutan
             }
             $dampak[] = 'Saldo tabungan '.($m->jenis === 'setor' ? 'berkurang ' : 'bertambah ').Rupiah::format($m->jumlah).'.';
         } elseif ($m instanceof Penjualan) {
-            $dampak[] = $m->metode === 'saldo' ? 'Saldo '.istilah('santri').' dikembalikan '.Rupiah::format($m->total).'.' : 'Kas outlet berkurang '.Rupiah::format($m->total).'.';
+            $dampak[] = $m->metode === 'tunai' ? 'Kas outlet berkurang '.Rupiah::format($m->total).'.' : Penjualan::labelMetode($m->metode).' dikembalikan '.Rupiah::format($m->total).'.';
             if ($m->metode === 'tunai' && $m->shift_id !== null) {
                 $dampak[] = 'Uang pengembalian keluar dari laci shift yang sedang terbuka saat pembatalan disetujui.';
             }
@@ -285,6 +285,11 @@ final class PembatalanLanjutan
         if ($p->metode === 'saldo' && $p->santri_id !== null) {
             $unitId = (int) SaldoSantriMutasi::query()->withoutGlobalScopes()->where('referensi_type', 'penjualan')->where('referensi_id', $p->id)->value('unit_id');
             SaldoSantri::mutasi($p->santri_id, $unitId, $tanggal, 'batal', $p->total, 'penjualan', $p->id, null);
+        }
+
+        if ($p->metode === 'saldo_pegawai' && $p->pegawai_id !== null) {
+            SaldoPegawai::kunci([$p->pegawai_id]);
+            SaldoPegawai::mutasi($p->pegawai_id, $tanggal, 'batal', $p->total, 'penjualan', $p->id, null);
         }
     }
 

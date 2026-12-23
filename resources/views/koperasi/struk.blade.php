@@ -32,6 +32,7 @@
     <p>{{ $p->nomor }}</p>
     <p>{{ $p->created_at?->format('d/m/Y H.i') }} · Kasir {{ $p->kasir?->name ?? '—' }}</p>
     @if ($p->santri)<p>{{ $p->santri->nama }}@if ($p->santri->nis) ({{ $p->santri->nis }})@endif</p>@endif
+    @if ($p->pegawai)<p>{{ $p->pegawai->nama() }}</p>@endif
     @if ($p->status === \App\Enums\StatusDokumen::Batal)<p class="batal">DIBATALKAN</p>@endif
     <hr>
     <table>
@@ -47,7 +48,7 @@
             <tr><td>Tunai</td><td class="n">{{ Rupiah::format($p->uang_diterima) }}</td></tr>
             <tr><td>Kembali</td><td class="n">{{ Rupiah::format($p->uang_diterima - $p->total) }}</td></tr>
         @else
-            <tr><td colspan="2">Dibayar dengan saldo {{ istilah('santri') }}</td></tr>
+            <tr><td colspan="2">Dibayar dengan {{ \App\Models\Penjualan::labelMetode($p->metode) }}</td></tr>
         @endif
     </table>
     <hr>

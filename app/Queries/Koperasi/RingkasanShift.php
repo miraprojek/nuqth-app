@@ -14,7 +14,7 @@ final class RingkasanShift
     /**
      * Penjualan yang kemudian dibatalkan tetap dihitung masuk; uang keluarnya dicatat di shift yang mengembalikan.
      *
-     * @return array{tunai: int, tunai_n: int, saldo: int, saldo_n: int, kembali: int, kas_sistem: int}
+     * @return array{tunai: int, tunai_n: int, saldo: int, saldo_n: int, saldo_pegawai: int, saldo_pegawai_n: int, kembali: int, kas_sistem: int}
      */
     public static function hitung(KoperasiShift $s): array
     {
@@ -26,6 +26,7 @@ final class RingkasanShift
         return [
             'tunai' => $tunai, 'tunai_n' => (int) ($masuk->get('tunai')->n ?? 0),
             'saldo' => (int) ($masuk->get('saldo')->jumlah ?? 0), 'saldo_n' => (int) ($masuk->get('saldo')->n ?? 0),
+            'saldo_pegawai' => (int) ($masuk->get('saldo_pegawai')->jumlah ?? 0), 'saldo_pegawai_n' => (int) ($masuk->get('saldo_pegawai')->n ?? 0),
             'kembali' => $kembali, 'kas_sistem' => $s->modal_awal + $tunai - $kembali,
         ];
     }

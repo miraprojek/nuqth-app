@@ -20,10 +20,13 @@ final class Koperasi
             [[$akunKasId, $jumlah]], [[$akun->id(PetaAkun::UTANG_SALDO_SANTRI), $jumlah]], 'topup_request', $topupId, santriId: $santriId);
     }
 
-    /** @param  int|null  $akunKasId  null = dibayar dengan saldo santri */
-    public static function penjualan(PetaAkun $akun, string $tanggal, ?int $unitId, ?int $akunKasId, int $total, int $hpp, string $keterangan, int $penjualanId, ?int $santriId): DraftJurnal
+    /**
+     * @param  int|null  $akunKasId  null = dibayar dengan saldo
+     * @param  string  $utang  akun saldo yang berkurang: santri atau pegawai
+     */
+    public static function penjualan(PetaAkun $akun, string $tanggal, ?int $unitId, ?int $akunKasId, int $total, int $hpp, string $keterangan, int $penjualanId, ?int $santriId, string $utang = PetaAkun::UTANG_SALDO_SANTRI): DraftJurnal
     {
-        $debit = [[$akunKasId ?? $akun->id(PetaAkun::UTANG_SALDO_SANTRI), $total]];
+        $debit = [[$akunKasId ?? $akun->id($utang), $total]];
         $kredit = [[$akun->id(PetaAkun::PENDAPATAN_KOPERASI), $total]];
 
         if ($hpp > 0) {
