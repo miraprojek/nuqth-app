@@ -81,9 +81,9 @@ final class SusunNarasiKm
         if ($rataKelas !== null) {
             $lebih = [];
 
-            foreach ($persen as $k => $v) {
-                if (isset($rataKelas[$k]) && $v - $rataKelas[$k] >= self::SELISIH_POSISI) {
-                    $lebih[$k] = $v - $rataKelas[$k];
+            foreach ($urutan as $k) {
+                if (isset($rataKelas[$k]) && $persen[$k] - $rataKelas[$k] >= self::SELISIH_POSISI) {
+                    $lebih[$k] = $persen[$k] - $rataKelas[$k];
                 }
             }
 

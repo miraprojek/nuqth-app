@@ -93,7 +93,7 @@ final class StatistikPotensi
 
         for ($i = 0, $k = count($matriks[0] ?? []); $i < $k; $i++) {
             $x = array_column($matriks, $i);
-            $r = self::korelasi($x, array_map(fn (int|float $t, int $v): int|float => $t - $v, $total, $x));
+            $r = self::korelasi($x, array_map(fn (int $t, int $v): int => $t - $v, $total, $x));
             $butir[] = [
                 'p' => round(self::rata($x), 2),
                 'r' => $r,

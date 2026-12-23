@@ -79,6 +79,28 @@ class PotensiInstrumen extends Model
         return PotensiDimensi::query()->where('instrumen_id', $this->dimensi_ref_id ?? $this->id)->where('aktif', true)->orderBy('urut')->get();
     }
 
+    /**
+     * Butir yang dipakai: aktif dan dimensinya aktif (10 butir S ikut tersaring).
+     *
+     * @return Collection<int, PotensiButir>
+     */
+    public function butirPakai(): Collection
+    {
+        return PotensiButir::query()->where('instrumen_id', $this->id)->where('aktif', true)
+            ->whereIn('kode_dimensi', $this->dimensiPakai()->pluck('kode'))->orderBy('no_urut')->get();
+    }
+
+    /**
+     * Instrumen aktif untuk satu unit; salinan milik unit menggantikan bawaan berkode sama.
+     *
+     * @return Collection<int, PotensiInstrumen>
+     */
+    public static function untukUnit(int $unitId): Collection
+    {
+        return self::query()->withoutGlobalScope('unit')->where('aktif', true)->where(fn ($q) => $q->whereNull('unit_id')->orWhere('unit_id', $unitId))
+            ->orderByRaw('unit_id is not null')->orderBy('versi')->get()->keyBy('kode')->sortBy('urut')->values();
+    }
+
     public function globalBawaan(): bool
     {
         return $this->unit_id === null;

@@ -29,7 +29,7 @@ class PotensiMasterSeeder extends Seeder
     {
         /** @var array<string, mixed> $d */
         $d = File::json(database_path('data/km_master_data.json'));
-        $disclaimer = (string) collect($d['teks'])->firstWhere('kategori', 'disclaimer')['isi'];
+        $disclaimer = (string) array_column($d['teks'], 'isi', 'kategori')['disclaimer'];
         $id = [];
 
         foreach ($d['instrumen'] as $i) {

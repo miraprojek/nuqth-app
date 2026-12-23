@@ -5,10 +5,13 @@ namespace App\Models;
 use App\Enums\RespondenPotensi;
 use App\Models\Concerns\HasPembuat;
 use App\Models\Concerns\TerikatUnit;
+use App\Support\Akademik\AnggotaRombel;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Hasil skor satu lembar selesai, beserta narasi yang dibekukan dan QR verifikasinya.
@@ -38,7 +41,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $label_profil
  * @property int|null $dokumen_verifikasi_id
  * @property int $versi_mesin
- * @property Carbon $dihitung_at
+ * @property Carbon $dihitung_at waktu tes selesai; hitung ulang tidak mengubahnya supaya urutan "terbaru" tetap benar
  */
 class PotensiHasil extends Model
 {
@@ -74,6 +77,28 @@ class PotensiHasil extends Model
             'versi_mesin' => 'integer',
             'dihitung_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Hasil milik rombel ini: dibekukan saat tes, atau santrinya anggota rombel itu (rombel kedua ikut terhitung).
+     *
+     * @param  Builder<PotensiHasil>  $query
+     * @param  list<int>  $kelasIds
+     */
+    public function scopeRombel(Builder $query, array $kelasIds): void
+    {
+        $query->where(fn (Builder $q) => $q->whereIn('potensi_hasil.kelas_id', $kelasIds)
+            ->orWhereIn('potensi_hasil.santri_id', AnggotaRombel::saring(DB::table('santri'), $kelasIds)->select('santri.id')));
+    }
+
+    /**
+     * Hasil angket yang diisi santri sendiri (bahan dasbor, laporan, dan kelompok).
+     *
+     * @param  Builder<PotensiHasil>  $query
+     */
+    public function scopeDiri(Builder $query, string $jenis = 'KM'): void
+    {
+        $query->where('potensi_hasil.jenis_analisis', $jenis)->where('potensi_hasil.responden', RespondenPotensi::Santri->value);
     }
 
     /** @return BelongsTo<PotensiLembar, $this> */

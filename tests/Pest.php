@@ -19,6 +19,8 @@ use App\Actions\Lisan\SimpanTemplateLisan;
 use App\Actions\Lisan\SusunKelompok;
 use App\Actions\Lisan\SusunPengujiOtomatis;
 use App\Actions\Lisan\SusunRotasi;
+use App\Actions\Potensi\Portal\MulaiLembarPotensi;
+use App\Actions\Potensi\Portal\SelesaikanLembarPotensi;
 use App\Actions\Sistem\UbahPengaturan;
 use App\Actions\Ujian\AturRuangEvent;
 use App\Actions\Ujian\DaftarkanPesertaEvent;
@@ -43,6 +45,7 @@ use App\Enums\Semester;
 use App\Enums\StatusKelasSantri;
 use App\Enums\StatusKepegawaian;
 use App\Enums\StatusSantri;
+use App\Enums\StatusSesiPotensi;
 use App\Integrations\Ai\PenyediaPalsu;
 use App\Mcp\AgentKonteks;
 use App\Models\AgentToken;
@@ -58,6 +61,9 @@ use App\Models\Mapel;
 use App\Models\MapelKelas;
 use App\Models\Pegawai;
 use App\Models\PerangkatAbsen;
+use App\Models\PotensiHasil;
+use App\Models\PotensiInstrumen;
+use App\Models\PotensiSesi;
 use App\Models\Rapor;
 use App\Models\Ruang;
 use App\Models\Santri;
@@ -78,6 +84,7 @@ use App\Support\Peran;
 use Carbon\CarbonImmutable;
 use Database\Seeders\KeuanganBawaanSeeder;
 use Database\Seeders\PeranSeeder;
+use Database\Seeders\PotensiMasterSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -988,4 +995,89 @@ function kelasAkhirUji(Santri $santri, array $mapel): Kelas
     }
 
     return $kelas;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helper Tahap 12E-1 (Analisis Potensi). Dipakai lintas berkas, jadi harus di sini (tes paralel memuat berkas terpisah).
+|--------------------------------------------------------------------------
+*/
+
+function dataKm(): array
+{
+    static $d = null;
+
+    return $d ??= json_decode((string) file_get_contents(__DIR__.'/../database/data/km_master_data.json'), true);
+}
+
+const BAND_UJI = [['batas_atas' => 30, 'label' => 'Rendah'], ['batas_atas' => 60, 'label' => 'Sedang'], ['batas_atas' => 80, 'label' => 'Tinggi'], ['batas_atas' => 100, 'label' => 'Sangat Tinggi']];
+
+/** Masukan mesin untuk 80 butir KM asli. */
+function masukanKm(array $jawaban, array $ganti = []): array
+{
+    $d = dataKm();
+
+    return [
+        'metode' => 'HITUNG_YA', 'skala' => 'YA_TIDAK', 'jenis' => 'KM', 'ambang' => 70, 'fallback' => true, 'min_detik' => 120,
+        'dimensi' => array_values(array_filter($d['dimensi'], fn ($x) => $x['instrumen_id'] === 'KM' && $x['aktif'])),
+        'butir' => array_map(fn ($i) => ['id' => $i['item_id'], 'kode_dimensi' => $i['kode_dimensi']], array_values(array_filter($d['item'], fn ($i) => $i['instrumen_id'] === 'KM' && $i['aktif']))),
+        'jawaban' => $jawaban, 'kategori' => BAND_UJI, ...$ganti,
+    ];
+}
+
+/** Jawab Ya sebanyak n butir pertama per dimensi. */
+function jawabKm(array $ya): array
+{
+    $hitung = [];
+    $j = [];
+
+    foreach (dataKm()['item'] as $i) {
+        if ($i['instrumen_id'] === 'KM' && $i['aktif']) {
+            $hitung[$i['kode_dimensi']] = ($hitung[$i['kode_dimensi']] ?? 0) + 1;
+            $j[$i['item_id']] = $hitung[$i['kode_dimensi']] <= ($ya[$i['kode_dimensi']] ?? 0) ? 1 : 0;
+        }
+    }
+
+    return $j;
+}
+
+/** Butir KM asli memakai kode_butir yang sama dengan item_id di data master, jadi `jawabKm()` berlaku untuk mesin dan DB. */
+function sesiKmUji(Unit $unit, array $kelas, array $ganti = [], string $instrumen = 'KM'): PotensiSesi
+{
+    app(PotensiMasterSeeder::class)->run();
+    $i = PotensiInstrumen::query()->withoutGlobalScopes()->where('kode', $instrumen)->firstOrFail();
+
+    return PotensiSesi::query()->create([
+        'unit_id' => $unit->id, 'tahun_ajaran_id' => $kelas[0]->tahun_ajaran_id, 'semester' => Semester::Ganjil, 'instrumen_id' => $i->id, 'responden' => $i->responden,
+        'nama' => "Sesi {$instrumen}", 'kelas_ids' => array_map(fn (Kelas $k): int => $k->id, $kelas), 'acak_soal' => true, 'tampil_hasil' => true, 'status' => StatusSesiPotensi::Aktif, ...$ganti,
+    ]);
+}
+
+/** Santri mengisi sampai selesai lewat Action asli. */
+function isiKmUji(PotensiSesi $sesi, Santri $santri, array $ya, ?Actor $actor = null): PotensiHasil
+{
+    $actor ??= Actor::system();
+    $lembar = jalankan(MulaiLembarPotensi::class, $actor, ['sesi_id' => $sesi->id, 'santri_id' => $santri->id])->data['lembar_id'];
+    $id = jalankan(SelesaikanLembarPotensi::class, $actor, ['lembar_id' => $lembar, 'jawaban' => jawabUntuk($sesi, $ya)])->data['hasil_id'];
+
+    return PotensiHasil::query()->withoutGlobalScopes()->findOrFail($id);
+}
+
+/** Jawab Ya sebanyak n butir pertama per dimensi untuk instrumen apa pun. */
+function jawabUntuk(PotensiSesi $sesi, array $ya): array
+{
+    $hitung = $j = [];
+
+    foreach ($sesi->instrumen->butirPakai() as $b) {
+        $hitung[$b->kode_dimensi] = ($hitung[$b->kode_dimensi] ?? 0) + 1;
+        $j[$b->kode_butir] = $hitung[$b->kode_dimensi] <= ($ya[$b->kode_dimensi] ?? 0) ? 1 : 0;
+    }
+
+    return $j;
+}
+
+/** Santri dengan akun Portal. */
+function santriAkun(Unit $unit, Kelas $kelas, array $attrs = []): Santri
+{
+    return santriUji($unit, $kelas, ['user_id' => pengguna('santri')->id, ...$attrs]);
 }

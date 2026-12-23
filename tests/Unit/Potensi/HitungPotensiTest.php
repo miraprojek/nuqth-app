@@ -2,44 +2,6 @@
 
 use App\Support\Potensi\HitungPotensi;
 
-function dataKm(): array
-{
-    static $d = null;
-
-    return $d ??= json_decode((string) file_get_contents(__DIR__.'/../../../database/data/km_master_data.json'), true);
-}
-
-const BAND_UJI = [['batas_atas' => 30, 'label' => 'Rendah'], ['batas_atas' => 60, 'label' => 'Sedang'], ['batas_atas' => 80, 'label' => 'Tinggi'], ['batas_atas' => 100, 'label' => 'Sangat Tinggi']];
-
-/** Masukan mesin untuk 80 butir KM asli. */
-function masukanKm(array $jawaban, array $ganti = []): array
-{
-    $d = dataKm();
-
-    return [
-        'metode' => 'HITUNG_YA', 'skala' => 'YA_TIDAK', 'jenis' => 'KM', 'ambang' => 70, 'fallback' => true, 'min_detik' => 120,
-        'dimensi' => array_values(array_filter($d['dimensi'], fn ($x) => $x['instrumen_id'] === 'KM' && $x['aktif'])),
-        'butir' => array_map(fn ($i) => ['id' => $i['item_id'], 'kode_dimensi' => $i['kode_dimensi']], array_values(array_filter($d['item'], fn ($i) => $i['instrumen_id'] === 'KM' && $i['aktif']))),
-        'jawaban' => $jawaban, 'kategori' => BAND_UJI, ...$ganti,
-    ];
-}
-
-/** Jawab Ya sebanyak n butir pertama per dimensi. */
-function jawabKm(array $ya): array
-{
-    $hitung = [];
-    $j = [];
-
-    foreach (dataKm()['item'] as $i) {
-        if ($i['instrumen_id'] === 'KM' && $i['aktif']) {
-            $hitung[$i['kode_dimensi']] = ($hitung[$i['kode_dimensi']] ?? 0) + 1;
-            $j[$i['item_id']] = $hitung[$i['kode_dimensi']] <= ($ya[$i['kode_dimensi']] ?? 0) ? 1 : 0;
-        }
-    }
-
-    return $j;
-}
-
 it('memberi skor dan dominan identik dengan aplikasi KM lama pada 24 dari 24 sampel', function () {
     $uji = dataKm()['uji_paritas'];
     expect($uji['sampel'])->toHaveCount(24);
