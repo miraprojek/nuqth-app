@@ -724,3 +724,18 @@ Kasir mengenali pegawai dari kartu RFID aktif atau NIY. PIN 6 digit selalu wajib
 
 ### D-218 · Halaman Saldo Saya
 Setiap akun yang terhubung ke data pegawai aktif melihat saldo, riwayat reward, dan riwayat belanjanya sendiri tanpa izin khusus; identitas selalu diambil dari akun yang masuk. PIN hanya dipasang pemilik akun. Bendahara membuka kunci atau menghapus PIN, tidak pernah menetapkannya.
+
+### D-219 · Divisi dan jabatan sebagai master
+`struktur_organisasi` menjadi master jabatan: divisi, atasan, cakupan (umum, ikhwan, akhwat), formasi, dan tupoksi. Orangnya pindah ke `penugasan_pengurus`. Tingkat pondok tetap `unit_id` kosong, sehingga staf unit otomatis tidak bisa mengubahnya. Unit sebuah jabatan tidak bisa diganti setelah dibuat. Atasan harus dari unit yang sama atau tingkat pondok dan tidak boleh melingkar. Kolom pejabat lama dibiarkan tetapi tidak dibaca lagi; isinya dipindahkan migrasi ke masa khidmat "Data awal", hanya untuk pejabat yang punya data pegawai aktif.
+
+### D-220 · Masa khidmat dan penugasan
+Hanya satu masa khidmat aktif untuk pondok dan satu untuk tiap unit; mengaktifkan yang baru menutup yang lama. Satu orang boleh memegang beberapa jabatan lintas divisi, tetapi tepat satu yang utama. Jabatan pertama menjadi utama; bila dicabut, rangkap tertua menggantikannya. Batas orang per jabatan mengikuti formasi. Ganti, cabut, dan pengaktifan masa khidmat berisiko R2 dan pergantian wajib beralasan. Keunikan dijaga kolom `kunci_aktif` dan `kunci_utama` di basis data, bukan hanya di kode.
+
+### D-221 · Susunan pengurus, bagan, dan ekspor
+`SusunanPengurus` menjadi satu-satunya sumber daftar pengurus: satu baris per formasi, termasuk posisi kosong ("Belum ditetapkan, Menunggu SK susulan") dan keterangan rangkap. Bagan dan Excel memakainya sekarang; Lampiran SK dan SPA memakainya di 12G-2. Bagan dibuat dengan daftar bertingkat dan CSS tanpa pustaka baru, sehingga markup desktop dan HP sama.
+
+### D-222 · Sasaran dan konfirmasi SOP
+SOP bisa ditujukan ke divisi atau jabatan; tanpa sasaran berarti semua pegawai dalam cakupan unitnya. Konfirmasi tercatat per versi, sehingga versi baru wajib dikonfirmasi ulang. Pegawai hanya bisa mengonfirmasi untuk dirinya sendiri dan hanya versi yang berlaku. Menerbitkan versi naik dari R1 ke R2, dan pencabutan dipisah ke `CabutSop` (R2) dengan alasan. Berkas PDF disimpan di disk privat dan hanya dikirim ke sasaran atau pengelola. **Batas:** konfirmasi membuktikan tombolnya ditekan oleh akun itu, bukan bahwa isinya dipahami.
+
+### D-223 · Izin organisasi dan peran kesekretariatan
+Modul izin baru `organisasi`: `view`, `kelola`, `tugaskan`, `pantau`. Semua peran staf mendapat `view`; psikolog eksternal, santri, wali, dan alumni tidak. Peran baru `kesekretariatan` mengelola organisasi, SOP, dan surat untuk semua unit. `admin_unit` terbatas pada unitnya. Mudir memegang seluruh izin organisasi. Tool MCP untuk modul ini ditunda ke Fase 13.

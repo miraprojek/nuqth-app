@@ -1,5 +1,6 @@
 /* Organisasi & SOP (Tahap 12G-1). Satu markup daftar bertingkat: di layar lebar kelompok berjajar di bawah pimpinan, di HP menjadi satu kolom. */
 .nq-org-atas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: center; }
+.nq-org-atas .nq-lencana { align-self: flex-start; }
 .nq-org { display: flex; flex-direction: column; }
 .nq-org-puncak { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; padding-bottom: 2.5rem; position: relative; }
 .nq-org-puncak .nq-org-kelompok { width: min(100%, 30rem); }

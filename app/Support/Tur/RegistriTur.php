@@ -174,6 +174,24 @@ final class RegistriTur
                     ['target' => 'kepribadian-aksi', 'judul' => 'Terbitkan dan cetak', 'isi' => 'Setelah terbit, isi laporan dibekukan dan '.mb_strtolower(istilah('wali')).' dapat mengunduhnya di Portal.'],
                 ],
             ],
+            // Tahap 12G-1. Tur amanah tanpa url: halamannya hanya ada untuk akun yang terhubung ke data pegawai.
+            'organisasi' => [
+                'judul' => 'Tur Bagan Organisasi', 'ringkas' => 'Masa khidmat, bagan pengurus, dan tupoksi.',
+                'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'mudir', 'admin_unit', 'kesekretariatan'], 'izin' => 'organisasi.kelola', 'url' => '/admin/organisasi/bagan',
+                'langkah' => [
+                    ['target' => 'organisasi-masa', 'judul' => 'Pilih masa khidmat', 'isi' => 'Bagan tersimpan per masa khidmat, untuk pondok dan tiap unit. Masa lama tetap bisa dilihat.'],
+                    ['target' => 'organisasi-bagan', 'judul' => 'Bagan pengurus', 'isi' => 'Ketuk satu jabatan untuk membaca tupoksinya. Posisi kosong dan rangkap jabatan diberi tanda.'],
+                    ...$shell,
+                ],
+            ],
+            'amanah' => [
+                'judul' => 'Tur Amanah & SOP Saya', 'ringkas' => 'Jabatan, tupoksi, dan SOP yang perlu Anda baca.',
+                'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'mudir', 'admin_unit', 'wakil_kurikulum', 'wakil_kesiswaan', 'wakil_sarpras', 'wakil_humas', 'ustadz', 'wali_kelas', 'musyrif', 'konselor', 'bendahara', 'kasir_koperasi'], 'izin' => 'organisasi.view',
+                'langkah' => [
+                    ['target' => 'amanah-jabatan', 'judul' => 'Jabatan Anda', 'isi' => 'Jabatan utama dan rangkap jabatan di masa khidmat ini. Buka untuk membaca tugas, wewenang, dan tanggung jawabnya.'],
+                    ['target' => 'amanah-sop', 'judul' => 'SOP Anda', 'isi' => 'Buka SOP, baca sampai selesai, lalu tekan Saya sudah membaca dan memahami. Versi baru perlu dikonfirmasi lagi.'],
+                ],
+            ],
             'alumni' => [
                 'judul' => 'Tur Portal Alumni', 'ringkas' => 'Berkas digital, ijazah, dan tracer study.',
                 'zona' => 'portal', 'peran' => ['alumni'], 'url' => '/portal',

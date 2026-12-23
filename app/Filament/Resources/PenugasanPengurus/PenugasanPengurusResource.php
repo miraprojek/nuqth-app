@@ -103,7 +103,6 @@ class PenugasanPengurusResource extends Resource
                     ->schema([Select::make('masa')->label('Masa khidmat')->options(fn (): array => self::pilihanMasa())->required()])->modalWidth('md')->modalSubmitActionLabel('Unduh')
                     ->action(fn (array $data) => redirect()->route('filament.admin.organisasi.pengurus', ['masa' => $data['masa']])),
                 Action::make('tugaskan')->label('Tugaskan')->icon(Heroicon::OutlinedPlus)->visible(fn (): bool => Aksi::bisa('organisasi.tugaskan'))
-                    ->extraAttributes(['data-nq-tur' => 'organisasi-tugaskan'])
                     ->modalDescription('Jabatan pertama seseorang menjadi jabatan utama; berikutnya tercatat sebagai rangkap jabatan.')
                     ->schema([
                         Select::make('masa_khidmat_id')->label('Masa khidmat')->options(fn (): array => self::pilihanMasa(true))->required()->live()

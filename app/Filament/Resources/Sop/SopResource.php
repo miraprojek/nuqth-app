@@ -19,6 +19,7 @@ use App\Mutu\Bidang;
 use App\Queries\Organisasi\SopPegawai;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -113,9 +114,9 @@ class SopResource extends Resource
                     ->formatStateUsing(fn (?int $state): string => $state === null ? '—' : 'v'.$state),
                 TextColumn::make('untuk')->label('Wajib dibaca')->wrap()->state(fn (Sop $record): string => $record->sasaran->isEmpty() ? 'Semua pegawai '.($record->unit->nama ?? 'pondok')
                     : $record->sasaran->map(fn (SopSasaran $s): string => $s->divisi->nama ?? $s->jabatan->jabatan ?? '')->join(', ')),
-                TextColumn::make('versi_count')->label('Riwayat')->alignEnd()->extraAttributes(['class' => 'nq-angka'])->suffix(' versi'),
+                TextColumn::make('versi_count')->label('Riwayat')->alignEnd()->extraAttributes(['class' => 'nq-angka'])->suffix(' versi')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')->label('Status')->badge(),
-                TextColumn::make('pemilik.name')->label('Pemilik')->placeholder('—')->toggleable(),
+                TextColumn::make('pemilik.name')->label('Pemilik')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('bidang')->label('Bidang')->options(Bidang::DAFTAR),
@@ -146,22 +147,24 @@ class SopResource extends Resource
                     ->modalHeading(fn (Sop $record): string => 'Konfirmasi '.$record->kode.' v'.$record->versi_berlaku)->modalDescription(fn (Sop $record): string => $record->judul)
                     ->modalContent(fn (Sop $record) => view('filament.mutu.sop-rekap', ['rekap' => SopPegawai::rekap($record)]))
                     ->modalSubmitAction(false)->modalCancelActionLabel('Tutup')->modalWidth('2xl'),
-                Action::make('riwayat')->label('Riwayat')->icon(Heroicon::OutlinedClock)->color('gray')
-                    ->visible(fn (Sop $record): bool => $record->versi_berlaku !== null)
-                    ->modalHeading(fn (Sop $record): string => $record->kode.' · '.$record->judul)
-                    ->modalContent(fn (Sop $record) => view('filament.mutu.sop-riwayat', ['sop' => $record, 'versi' => $record->versi()->with('pengesah')->orderByDesc('versi')->get()]))
-                    ->modalSubmitAction(false)->modalCancelActionLabel('Tutup')->modalWidth('4xl'),
-                Action::make('ubah')->label('Ubah')->icon(Heroicon::OutlinedPencilSquare)->color('gray')->visible(fn (Sop $record): bool => Aksi::bisaDiUnit('mutu.kelola', $record->unit_id))
-                    ->fillForm(fn (Sop $record): array => ['kode' => $record->kode, 'judul' => $record->judul, 'bidang' => $record->bidang,
-                        'pemilik_user_id' => $record->pemilik_user_id, 'unit_id' => $record->unit_id,
-                        'divisi_ids' => $record->sasaran->pluck('divisi_id')->filter()->values()->all(), 'jabatan_ids' => $record->sasaran->pluck('struktur_organisasi_id')->filter()->values()->all()])
-                    ->schema(self::isian())
-                    ->action(fn (array $data, Sop $record) => Aksi::modal(app(SimpanSop::class), [...self::input($data), 'sop_id' => $record->id])),
-                Action::make('cabut')->label('Cabut')->icon(Heroicon::OutlinedNoSymbol)->color('danger')
-                    ->visible(fn (Sop $record): bool => $record->status === StatusSop::Berlaku && Aksi::bisaDiUnit('mutu.kelola', $record->unit_id))
-                    ->modalDescription('SOP dicabut dan tidak berlaku lagi; riwayat versinya tetap tersimpan.')->modalWidth('lg')
-                    ->schema([Textarea::make('alasan')->label('Alasan')->required()->minLength(5)->maxLength(255)->rows(2)])
-                    ->action(fn (array $data, Sop $record) => Aksi::modal(app(CabutSop::class), ['sop_id' => $record->id, 'alasan' => $data['alasan']])),
+                ActionGroup::make([
+                    Action::make('riwayat')->label('Riwayat')->icon(Heroicon::OutlinedClock)->color('gray')
+                        ->visible(fn (Sop $record): bool => $record->versi_berlaku !== null)
+                        ->modalHeading(fn (Sop $record): string => $record->kode.' · '.$record->judul)
+                        ->modalContent(fn (Sop $record) => view('filament.mutu.sop-riwayat', ['sop' => $record, 'versi' => $record->versi()->with('pengesah')->orderByDesc('versi')->get()]))
+                        ->modalSubmitAction(false)->modalCancelActionLabel('Tutup')->modalWidth('4xl'),
+                    Action::make('ubah')->label('Ubah')->icon(Heroicon::OutlinedPencilSquare)->color('gray')->visible(fn (Sop $record): bool => Aksi::bisaDiUnit('mutu.kelola', $record->unit_id))
+                        ->fillForm(fn (Sop $record): array => ['kode' => $record->kode, 'judul' => $record->judul, 'bidang' => $record->bidang,
+                            'pemilik_user_id' => $record->pemilik_user_id, 'unit_id' => $record->unit_id,
+                            'divisi_ids' => $record->sasaran->pluck('divisi_id')->filter()->values()->all(), 'jabatan_ids' => $record->sasaran->pluck('struktur_organisasi_id')->filter()->values()->all()])
+                        ->schema(self::isian())
+                        ->action(fn (array $data, Sop $record) => Aksi::modal(app(SimpanSop::class), [...self::input($data), 'sop_id' => $record->id])),
+                    Action::make('cabut')->label('Cabut')->icon(Heroicon::OutlinedNoSymbol)->color('danger')
+                        ->visible(fn (Sop $record): bool => $record->status === StatusSop::Berlaku && Aksi::bisaDiUnit('mutu.kelola', $record->unit_id))
+                        ->modalDescription('SOP dicabut dan tidak berlaku lagi; riwayat versinya tetap tersimpan.')->modalWidth('lg')
+                        ->schema([Textarea::make('alasan')->label('Alasan')->required()->minLength(5)->maxLength(255)->rows(2)])
+                        ->action(fn (array $data, Sop $record) => Aksi::modal(app(CabutSop::class), ['sop_id' => $record->id, 'alasan' => $data['alasan']])),
+                ]),
             ]);
     }
 

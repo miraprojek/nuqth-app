@@ -110,3 +110,10 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - PIN pegawai selalu wajib dan hanya dipasang pemiliknya (`AturPinPegawai`); petugas hanya membuka kunci atau menghapus. Pemeriksaan PIN santri dan pegawai lewat `PinBelanja`.
 - Metode bayar baru: tambah di `Penjualan::METODE`; hanya `tunai` yang masuk kas shift.
 - Laporan berjalan tidak ber-QR (D-215); rekap reward tanpa NIK dan rekening.
+
+## Organisasi, tupoksi & SOP (Tahap 12G-1, D-219…D-223)
+- `struktur_organisasi` = master jabatan; orangnya hanya di `penugasan_pengurus` per `masa_khidmat`. Kolom lama `user_id`, `nama_pejabat`, dan `nomor_sk` di `struktur_organisasi` DILARANG dipakai lagi.
+- Pondok = `unit_id` NULL. Izin tulis memakai `AksesUnit::boleh($actor, $unitId)`, bukan hanya `bolehUnitInput` (yang lolos bila kuncinya tidak dikirim).
+- Daftar pengurus (bagan, ekspor, Lampiran SK, SPA) hanya lewat `SusunanPengurus::untuk()`; jangan menyusun ulang rangkap atau posisi kosong.
+- Jabatan utama hanya diubah lewat Action di `app/Actions/Organisasi`; `kunci_aktif` dan `kunci_utama` WAJIB ikut dikosongkan saat penugasan berakhir.
+- Sasaran dan status baca SOP lewat `SopPegawai`; pencabutan lewat `CabutSop`. Berkas SOP di disk `local`, dikirim `UnduhOrganisasi` (`private, no-store`).

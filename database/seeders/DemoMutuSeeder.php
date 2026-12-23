@@ -21,7 +21,6 @@ use App\Actions\Mutu\SimpanDokumenResmi;
 use App\Actions\Mutu\SimpanRktProgram;
 use App\Actions\Mutu\SimpanSiklusSpmi;
 use App\Actions\Mutu\SimpanSop;
-use App\Actions\Mutu\SimpanStrukturOrganisasi;
 use App\Actions\Mutu\TerbitkanVersiSop;
 use App\Agent\ActionResult;
 use App\Agent\ActionRunner;
@@ -84,7 +83,6 @@ class DemoMutuSeeder extends Seeder
         $dokumen = $this->dokumen($unit);
         $this->sop($unit, $admin, $dokumen);
         $this->rkt($unit, $ustadz);
-        $this->struktur($unit, $admin, $ustadz);
         $this->spmi($unit, $admin);
         $this->surveiMutu($unit);
         $this->tracer();
@@ -257,23 +255,6 @@ class DemoMutuSeeder extends Seeder
             if ($progres > 0) {
                 $this->jalankan(PerbaruiProgresRkt::class, ['rkt_program_id' => $id, 'progres' => $progres, 'realisasi' => $realisasi]);
             }
-        }
-    }
-
-    /** @param  Collection<int, Pegawai>  $ustadz */
-    private function struktur(Unit $unit, User $admin, Collection $ustadz): void
-    {
-        $mudir = (int) $this->jalankan(SimpanStrukturOrganisasi::class, [
-            'jabatan' => 'Mudir', 'user_id' => $admin->id, 'nomor_sk' => '001/SK/YYS/VII/'.today()->format('Y'), 'urutan' => 1,
-        ])->data['id'];
-
-        $jabatan = ['Wakil Mudir Bidang Kurikulum', 'Wakil Mudir Bidang Kesiswaan', 'Kepala Pengasuhan', 'Bendahara', 'Kepala Tata Usaha'];
-
-        foreach ($jabatan as $n => $j) {
-            $this->jalankan(SimpanStrukturOrganisasi::class, [
-                'unit_id' => $unit->id, 'jabatan' => $j, 'atasan_id' => $mudir, 'urutan' => 10 + $n,
-                'user_id' => $ustadz->get($n)?->user_id, 'nama_pejabat' => $ustadz->get($n) === null ? 'Belum ditetapkan' : null,
-            ]);
         }
     }
 
