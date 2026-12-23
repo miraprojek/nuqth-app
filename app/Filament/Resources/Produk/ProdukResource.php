@@ -17,6 +17,7 @@ use App\Models\Produk;
 use App\Support\FeatureFlags;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -25,9 +26,12 @@ use Filament\Schemas\Components\Grid;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Livewire\Component;
 use UnitEnum;
 
 /**
@@ -66,15 +70,17 @@ class ProdukResource extends Resource
             ->emptyStateDescription('Buat outlet (koperasi barang atau laundry jasa), lalu tambahkan produknya.')
             ->columns([
                 TextColumn::make('outlet.nama')->label('Outlet')->description(fn (Produk $r): string => $r->outlet?->tipe === 'barang' ? 'Barang' : 'Jasa'),
-                TextColumn::make('kode')->label('Kode')->fontFamily('mono')->searchable(),
+                TextColumn::make('kode')->label('Kode')->fontFamily('mono')->searchable(['kode', 'barcode'])->description(fn (Produk $r): ?string => $r->barcode),
                 TextColumn::make('nama')->label('Nama')->searchable(),
                 AksiKeuangan::kolomRupiah('harga_jual', 'Harga jual'),
                 AksiKeuangan::kolomRupiah('harga_pokok', 'HPP'),
                 TextColumn::make('stok')->label('Stok')->alignEnd()->extraAttributes(['class' => 'nq-ku-uang'])
-                    ->formatStateUsing(fn (int $state, Produk $r): string => $r->outlet?->tipe === 'barang' ? ($state === 0 ? '✕ Habis' : $state.' '.$r->satuan) : '—'),
+                    ->formatStateUsing(fn (int $state, Produk $r): string => $r->outlet?->tipe === 'barang' ? ($state === 0 ? '✕ Habis' : ($state <= $r->stok_minimum ? '⚠ ' : '').$state.' '.$r->satuan) : '—'),
                 IconColumn::make('is_aktif')->label('Aktif')->boolean(),
             ])
-            ->filters([SelectFilter::make('outlet_id')->label('Outlet')->options(fn (): array => Outlet::query()->pluck('nama', 'id')->all())])
+            ->filters([SelectFilter::make('outlet_id')->label('Outlet')->options(fn (): array => Outlet::query()->pluck('nama', 'id')->all()),
+                Filter::make('menipis')->label('Stok menipis')->query(fn (Builder $query) => $query->whereColumn('stok', '<=', 'stok_minimum')->whereHas('outlet', fn ($q) => $q->where('tipe', 'barang'))),
+            ])
             ->headerActions([
                 Action::make('outlet')->label('Tambah outlet')->icon(Heroicon::OutlinedBuildingStorefront)->color('gray')
                     ->visible(fn (): bool => Aksi::bisa('koperasi.kelola'))
@@ -89,7 +95,16 @@ class ProdukResource extends Resource
                 Action::make('produk')->label('Tambah produk')->icon(Heroicon::OutlinedPlus)
                     ->visible(fn (): bool => Aksi::bisa('koperasi.kelola'))
                     ->schema(self::formulir())
-                    ->action(fn (array $data) => Aksi::modal(app(SimpanProduk::class), [...Aksi::polos($data), 'harga_jual' => (int) $data['harga_jual']])),
+                    ->action(fn (array $data) => Aksi::modal(app(SimpanProduk::class), [...Aksi::polos($data), 'harga_jual' => (int) $data['harga_jual'], 'stok_minimum' => (int) ($data['stok_minimum'] ?? 0)])),
+            ])
+            ->toolbarActions([
+                BulkAction::make('label')->label('Cetak label')->icon(Heroicon::OutlinedPrinter)->deselectRecordsAfterCompletion()
+                    ->schema([TextInput::make('salinan')->label('Salinan per produk')->integer()->minValue(1)->maxValue(100)->default(1)->required()])
+                    ->modalDescription('Label A4 3 × 8 (70 × 37 mm). Produk tanpa barcode memakai kodenya.')
+                    ->action(function (Collection $records, array $data, Component $livewire): void {
+                        $url = route('filament.admin.koperasi.label', ['produk' => implode(',', $records->modelKeys()), 'salinan' => (int) $data['salinan']]);
+                        $livewire->js('window.open('.json_encode($url).', "_blank")');
+                    }),
             ])
             ->recordActions([
                 Action::make('beli')->label('Beli stok')->icon(Heroicon::OutlinedTruck)
@@ -110,9 +125,10 @@ class ProdukResource extends Resource
                     ->action(fn (Produk $r, array $data) => Aksi::modal(app(OpnameStok::class), [...Aksi::polos($data), 'produk_id' => $r->id, 'stok_fisik' => (int) $data['stok_fisik']])),
                 Action::make('ubah')->label('Ubah')->icon(Heroicon::OutlinedPencilSquare)->color('gray')
                     ->visible(fn (): bool => Aksi::bisa('koperasi.kelola'))
-                    ->fillForm(fn (Produk $r): array => $r->only(['outlet_id', 'kode', 'nama', 'satuan', 'harga_jual', 'is_aktif']))
+                    ->fillForm(fn (Produk $r): array => $r->only(['outlet_id', 'kode', 'barcode', 'nama', 'satuan', 'harga_jual', 'stok_minimum', 'is_aktif']))
                     ->schema(self::formulir())
-                    ->action(fn (Produk $r, array $data) => Aksi::modal(app(SimpanProduk::class), [...Aksi::polos($data), 'id' => $r->id, 'harga_jual' => (int) $data['harga_jual'], 'is_aktif' => (bool) ($data['is_aktif'] ?? false)])),
+                    ->action(fn (Produk $r, array $data) => Aksi::modal(app(SimpanProduk::class), [...Aksi::polos($data), 'id' => $r->id, 'barcode' => ($data['barcode'] ?? '') === '' ? null : $data['barcode'],
+                        'harga_jual' => (int) $data['harga_jual'], 'stok_minimum' => (int) ($data['stok_minimum'] ?? 0), 'is_aktif' => (bool) ($data['is_aktif'] ?? false)])),
             ]);
     }
 
@@ -121,10 +137,12 @@ class ProdukResource extends Resource
     {
         return [Grid::make(2)->schema([
             Select::make('outlet_id')->label('Outlet')->options(fn (): array => Outlet::query()->where('is_aktif', true)->pluck('nama', 'id')->all())->required(),
-            TextInput::make('kode')->label('Kode/barcode')->required()->maxLength(40),
+            TextInput::make('kode')->label('Kode')->required()->maxLength(40),
+            TextInput::make('barcode')->label('Barcode')->maxLength(48)->helperText('Pindai kemasan barang, atau kosongkan untuk memakai kode.'),
             TextInput::make('nama')->label('Nama')->required()->maxLength(150),
             TextInput::make('satuan')->label('Satuan')->default('pcs')->maxLength(20),
             PilihanKeuangan::rupiah('harga_jual', 'Harga jual')->required()->minValue(0),
+            TextInput::make('stok_minimum')->label('Stok minimum')->integer()->minValue(0)->default(0)->helperText('Ditandai "Stok menipis" bila stok mencapai angka ini.'),
             Toggle::make('is_aktif')->label('Aktif')->default(true),
         ])];
     }

@@ -169,6 +169,8 @@ return [
         'keuangan.gateway' => 'nonaktif', // nonaktif|midtrans|xendit
         'keuangan.gateway_kedaluwarsa_jam' => 24,
         'koperasi.batas_belanja_harian' => 50000, // rupiah per santri per hari; 0 = tanpa batas (bisa ditimpa per santri)
+        'koperasi.wajib_shift' => false, // penjualan hanya boleh saat shift kasir terbuka
+        'koperasi.wajib_pin' => false, // bayar saldo ditolak bila santri belum punya PIN belanja
         'bos.batas_honor_persen_negeri' => 20, // batas belanja honor dari Dana BOS (persen pagu), dapat disesuaikan juknis terbaru
         'bos.batas_honor_persen_swasta' => 40,
 

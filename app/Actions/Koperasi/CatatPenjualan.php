@@ -18,6 +18,7 @@ use App\Support\Keuangan\KartuSantri;
 use App\Support\Keuangan\Penomoran;
 use App\Support\Keuangan\SaldoSantri;
 use App\Support\Koperasi\Persediaan;
+use App\Support\Koperasi\PinBelanja;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -27,7 +28,8 @@ use Illuminate\Validation\ValidationException;
  * saldo cukup, dan tidak melampaui batas belanja harian. Bayar tunai: uang diterima ≥ total. Stok barang berkurang
  * dengan harga pokok rata-rata; jasa tanpa stok. R2.
  *
- * Input: outlet_id, metode (saldo|tunai), item: [{produk_id, qty}], kode_kartu?, santri_id?, uang_diterima?
+ * Input: outlet_id, metode (saldo|tunai), item: [{produk_id, qty}], kode_kartu?, santri_id?, uang_diterima?,
+ *        kunci? (idempoten: klik/kirim ulang dengan kunci sama = satu transaksi), pin_belanja? (bayar saldo)
  */
 final class CatatPenjualan extends Action
 {
@@ -71,17 +73,31 @@ final class CatatPenjualan extends Action
             'kode_kartu' => ['nullable', 'string', 'max:64'],
             'santri_id' => ['nullable', 'integer', 'exists:santri,id'],
             'uang_diterima' => ['nullable', 'integer', 'min:0'],
+            'kunci' => ['nullable', 'string', 'max:64'],
+            // Bentuk tidak diperiksa di sini: PIN yang salah format pun harus dihitung sebagai percobaan salah.
+            'pin_belanja' => ['nullable', 'string', 'max:20'],
         ];
     }
 
     public function handle(Actor $actor, array $input): ActionResult
     {
-        $outlet = Outlet::query()->findOrFail((int) $input['outlet_id']);
+        // Outlet dikunci dulu: kirim ulang yang serentak menunggu, lalu menemukan transaksi pertamanya.
+        $outlet = Outlet::query()->lockForUpdate()->findOrFail((int) $input['outlet_id']);
         $saldo = $input['metode'] === 'saldo';
         $santri = $this->santri($input);
+        $ulang = filled($input['kunci'] ?? null) ? Penjualan::query()->withoutGlobalScopes()->with('item')->where('kunci', $input['kunci'])->first() : null;
+
+        if ($ulang !== null) {
+            return $this->ulangi($ulang, $input, $santri);
+        }
 
         if ($saldo && $santri === null) {
             throw ValidationException::withMessages(['kode_kartu' => 'Kartu/QR '.istilah('santri').' tidak dikenali. Pembayaran saldo memerlukan kartu aktif.']);
+        }
+
+        // PIN salah = ditolak tanpa exception, supaya hitungan salahnya tersimpan.
+        if ($saldo && ($tolak = PinBelanja::periksa($santri->id, $input['pin_belanja'] ?? null)) !== null) {
+            return ActionResult::rejected($tolak);
         }
 
         $tanggal = Carbon::today()->toDateString();
@@ -132,7 +148,7 @@ final class CatatPenjualan extends Action
 
         $pj = Penjualan::query()->create([
             'nomor' => Penomoran::berikut('penjualan', $outlet->kode.'-'.Carbon::parse($tanggal)->format('ymd').'-', 4),
-            'outlet_id' => $outlet->id, 'santri_id' => $santriKunci?->id, 'tanggal' => $tanggal, 'metode' => $input['metode'],
+            'kunci' => $input['kunci'] ?? null, 'outlet_id' => $outlet->id, 'santri_id' => $santriKunci?->id, 'tanggal' => $tanggal, 'metode' => $input['metode'],
             'total' => $total, 'total_hpp' => $hpp, 'uang_diterima' => $saldo ? 0 : $uang, 'status' => StatusDokumen::Selesai, 'kasir_id' => $actor->userId,
         ]);
 
@@ -159,6 +175,28 @@ final class CatatPenjualan extends Action
             data: ['id' => $pj->id, 'nomor' => $pj->nomor, 'total' => $total, 'kembalian' => $saldo ? 0 : $uang - $total, 'santri' => $info],
             subject: $pj, before: [], after: ['nomor' => $pj->nomor, 'metode' => $pj->metode, 'total' => $total, 'item' => count($baris)],
             message: "Transaksi {$pj->nomor} ".Rupiah::format($total).' berhasil.'.($info ? ' Sisa saldo '.Rupiah::format($info['saldo']).'.' : ''),
+        );
+    }
+
+    /**
+     * Kunci sudah dipakai: isi sama → kembalikan transaksi pertama; isi berbeda → tolak.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    private function ulangi(Penjualan $p, array $input, ?Santri $santri): ActionResult
+    {
+        $isi = collect((array) $input['item'])->mapWithKeys(fn (array $it): array => [(int) $it['produk_id'] => (int) $it['qty']])->sortKeys()->all();
+        $sama = $p->outlet_id === (int) $input['outlet_id'] && $p->metode === $input['metode'] && $p->santri_id === $santri?->id
+            && $p->item->pluck('qty', 'produk_id')->sortKeys()->all() === $isi;
+
+        if (! $sama) {
+            return ActionResult::rejected("Transaksi sebelumnya sudah tercatat ({$p->nomor}). Muat ulang halaman kasir sebelum mencatat transaksi baru.");
+        }
+
+        return ActionResult::ok(
+            data: ['id' => $p->id, 'nomor' => $p->nomor, 'total' => $p->total, 'kembalian' => $p->metode === 'saldo' ? 0 : $p->uang_diterima - $p->total,
+                'santri' => $santri === null ? null : KartuSantri::ringkas($santri, Carbon::today()->toDateString())],
+            message: "Transaksi {$p->nomor} sudah tercatat.",
         );
     }
 

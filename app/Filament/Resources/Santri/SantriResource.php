@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Santri;
 
+use App\Actions\Koperasi\ResetPinBelanja;
 use App\Actions\Santri\HapusSantri;
 use App\Actions\Santri\MutasiSantri;
 use App\Enums\JenisKelamin;
@@ -18,9 +19,12 @@ use App\Filament\Resources\Santri\RelationManagers\WaliRelationManager;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
+use App\Models\BatasBelanja;
 use App\Models\KelasSantri;
 use App\Models\Santri;
 use App\Support\Akademik\AnggotaRombel;
+use App\Support\FeatureFlags;
+use App\Support\Koperasi\PinBelanja;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -221,6 +225,7 @@ class SantriResource extends Resource
                 EditAction::make(),
                 ActionGroup::make([
                     ...self::aksiCetak(),
+                    self::aksiPinBelanja(),
                     self::aksiMutasi(),
                     self::aksiHapus(),
                 ]),
@@ -255,6 +260,27 @@ class SantriResource extends Resource
                 ->visible($boleh)
                 ->url(fn (Santri $record): string => route('filament.admin.cetak.buku-induk', ['santri' => $record->id]), shouldOpenInNewTab: true),
         ];
+    }
+
+    /** Reset PIN belanja koperasi oleh bendahara/admin unit; kasir tidak memegang izin ini (D-209). */
+    public static function aksiPinBelanja(): Action
+    {
+        return Action::make('pinBelanja')
+            ->label('PIN belanja')
+            ->icon(Heroicon::OutlinedKey)
+            ->visible(fn (): bool => Aksi::bisa('koperasi.pin_reset') && app(FeatureFlags::class)->enabled('koperasi'))
+            ->modalHeading(fn (Santri $record): string => 'PIN belanja '.$record->nama)
+            ->modalDescription(fn (Santri $record): string => match (PinBelanja::status(BatasBelanja::query()->where('santri_id', $record->id)->first())) {
+                'terkunci' => 'Status: terkunci karena salah berturut-turut.',
+                'aktif' => 'Status: PIN aktif.',
+                default => 'Status: belum ada PIN.',
+            })
+            ->schema([
+                Select::make('tindakan')->label('Tindakan')->options(ResetPinBelanja::TINDAKAN)->default('buka_kunci')->required()->live(),
+                TextInput::make('pin_baru')->label('PIN baru (6 digit)')->password()->revealable()->autocomplete('off')->length(6)->extraInputAttributes(['inputmode' => 'numeric'])
+                    ->required()->visible(fn (Get $get): bool => $get('tindakan') === 'ganti'),
+            ])
+            ->action(fn (Santri $record, array $data) => Aksi::modal(app(ResetPinBelanja::class), [...Aksi::polos($data), 'santri_id' => $record->id]));
     }
 
     public static function aksiMutasi(): Action

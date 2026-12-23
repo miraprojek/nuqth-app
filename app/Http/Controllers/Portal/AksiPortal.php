@@ -157,7 +157,7 @@ final class AksiPortal extends Controller
     private function tanggapi(Request $request, ActionResult $hasil, string $tujuan): RedirectResponse
     {
         if (! $hasil->isOk()) {
-            return redirect()->to($this->kembali($request))->withInput($request->except(['berkas', 'sandi_lama', 'password', 'password_confirmation']))
+            return redirect()->to($this->kembali($request))->withInput($request->except(['berkas', 'sandi_lama', 'password', 'password_confirmation', 'pin_baru', 'pin_baru_confirmation']))
                 ->with('galat', (string) $hasil->message);
         }
 

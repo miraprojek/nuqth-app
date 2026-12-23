@@ -4,9 +4,12 @@ namespace App\Support\Keuangan;
 
 use App\Enums\JenisOrang;
 use App\Enums\StatusKartuRfid;
+use App\Models\BatasBelanja;
 use App\Models\KartuRfid;
+use App\Models\KelasSantri;
 use App\Models\Santri;
 use App\Queries\KartuSantri as QrSantri;
+use App\Support\Koperasi\PinBelanja;
 
 /**
  * Identifikasi santri di kasir koperasi (D-091): UID kartu RFID aktif, QR berisi UUID santri, atau NIS.
@@ -47,13 +50,15 @@ final class KartuSantri
     /**
      * Ringkasan untuk layar kasir: tanpa data sensitif (NIK tidak pernah ikut).
      *
-     * @return array{santri_id: int, nama: string, nis: string|null, saldo: int, batas_harian: int, sisa_batas: int|null}
+     * @return array{santri_id: int, nama: string, nis: string|null, rombel: string, saldo: int, batas_harian: int, sisa_batas: int|null, pin: string}
      */
     public static function ringkas(Santri $s, string $tanggal): array
     {
         return [
             'santri_id' => $s->id, 'nama' => $s->nama, 'nis' => $s->nis,
+            'rombel' => $s->rombelAktif()->with(['kelas' => fn ($q) => $q->withoutGlobalScopes()])->get()->map(fn (KelasSantri $r): string => $r->kelas->nama)->implode(' · '),
             'saldo' => SaldoSantri::saldo($s->id), 'batas_harian' => SaldoSantri::batasHarian($s->id), 'sisa_batas' => SaldoSantri::sisaBatas($s->id, $tanggal),
+            'pin' => PinBelanja::status(BatasBelanja::query()->where('santri_id', $s->id)->first()),
         ];
     }
 }

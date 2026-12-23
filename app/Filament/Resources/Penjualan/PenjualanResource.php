@@ -75,6 +75,8 @@ class PenjualanResource extends Resource
                     ->visible(fn (): bool => Aksi::bisa('koperasi.kasir'))->url(fn (): string => KasirKoperasi::getUrl()),
             ])
             ->recordActions([
+                Action::make('struk')->label('Struk')->icon(Heroicon::OutlinedPrinter)->color('gray')
+                    ->url(fn (Penjualan $r): string => route('filament.admin.koperasi.struk', ['penjualan' => $r->id]), shouldOpenInNewTab: true),
                 AksiKeuangan::ajukanVoid('penjualan', fn (Penjualan $r): bool => $r->status === StatusDokumen::Selesai, 'Batalkan'),
             ]);
     }

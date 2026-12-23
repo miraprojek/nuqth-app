@@ -42,7 +42,7 @@ final class UbahPengaturan extends Action
     public const KUNCI_DESIMAL = ['absensi.wajah_ambang', 'bantuan.ambang_yakin', 'salat.lintang', 'salat.bujur'];
 
     /** Pengaturan bernilai ya/tidak. */
-    public const KUNCI_BOOLEAN = ['notifikasi.wa_mode_uji', 'potensi.iq_tampil_wali'];
+    public const KUNCI_BOOLEAN = ['notifikasi.wa_mode_uji', 'potensi.iq_tampil_wali', 'koperasi.wajib_shift', 'koperasi.wajib_pin'];
 
     public function __construct(private readonly Settings $settings) {}
 
@@ -156,6 +156,8 @@ final class UbahPengaturan extends Action
             'values.tahfidz.audio_maks_mb' => ['sometimes', 'integer', 'between:1,12'],
             'values.tahfidz.audio_maks_menit' => ['sometimes', 'integer', 'between:1,30'],
             'values.potensi.iq_tampil_wali' => ['sometimes', 'boolean'],
+            'values.koperasi.wajib_shift' => ['sometimes', 'boolean'],
+            'values.koperasi.wajib_pin' => ['sometimes', 'boolean'],
             'values.kinerja.hari_jurnal' => ['sometimes', 'integer', 'between:1,60'],
         ]);
     }

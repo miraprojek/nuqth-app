@@ -15,11 +15,12 @@
                             </x-filament::input.wrapper>
                         </label>
                         <form wire:submit="pindai" class="nq-pos-pindai">
-                            <label for="nq-pos-kode"><span>Pindai kartu / QR / NIS</span></label>
+                            <label for="nq-pos-kode"><span>Pindai barcode barang, kartu, atau NIS</span></label>
                             <div>
                                 <input id="nq-pos-kode" type="text" wire:model="kode" autocomplete="off" autofocus inputmode="text"
-                                       placeholder="Tempelkan kartu ke pembaca…" class="nq-pos-input" />
+                                       placeholder="Pindai di sini…" class="nq-pos-input" />
                                 <button type="submit" class="nq-pos-tombol nq-pos-tombol-primer">Cari</button>
+                                <button type="button" wire:click="pindai(true)" class="nq-pos-tombol" title="Cari kode ini hanya sebagai kartu {{ istilah('santri') }}">Kartu</button>
                             </div>
                         </form>
                     </div>
@@ -43,7 +44,18 @@
                 <aside class="nq-pos-kanan" aria-live="polite">
                     <div class="nq-pos-santri">
                         @if ($santri)
-                            <div class="nq-pos-santri-nama"><strong>{{ $santri['nama'] }}</strong>@if ($santri['nis'])<span class="nq-kode">{{ $santri['nis'] }}</span>@endif</div>
+                            <div class="nq-pos-identitas">
+                                @if ($fotoUrl)
+                                    <img src="{{ $fotoUrl }}" alt="Pas foto {{ $santri['nama'] }}" class="nq-pos-foto" width="72" height="96">
+                                @else
+                                    <span class="nq-pos-foto nq-pos-inisial" aria-hidden="true">{{ mb_strtoupper(mb_substr($santri['nama'], 0, 1)) }}</span>
+                                @endif
+                                <div>
+                                    <strong class="nq-pos-santri-judul">{{ $santri['nama'] }}</strong>
+                                    @if ($santri['nis'])<span class="nq-kode">{{ $santri['nis'] }}</span>@endif
+                                    @if ($santri['rombel'] !== '')<span class="nq-pos-rombel">{{ $santri['rombel'] }}</span>@endif
+                                </div>
+                            </div>
                             <dl class="nq-pos-santri-angka">
                                 <div><dt>Saldo</dt><dd class="nq-angka">{{ $rp($santri['saldo']) }}</dd></div>
                                 <div><dt>Sisa batas hari ini</dt><dd class="nq-angka">{{ $santri['sisa_batas'] === null ? 'Tanpa batas' : $rp($santri['sisa_batas']) }}</dd></div>
@@ -81,6 +93,13 @@
                         </label>
                     </div>
 
+                    @if ($metode === 'saldo' && $santri && $santri['pin'] === 'aktif')
+                        <label class="nq-pos-uang"><span>PIN belanja (6 digit)</span>
+                            <input type="password" wire:model="pin" wire:keydown.enter.prevent="bayar" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"
+                                   class="nq-pos-input nq-pos-pin" />
+                        </label>
+                    @endif
+
                     @if ($metode === 'tunai')
                         <label class="nq-pos-uang"><span>Uang diterima</span>
                             <input type="number" min="0" step="500" wire:model.live.debounce.300ms="uangDiterima" class="nq-pos-input nq-angka" inputmode="numeric" />
@@ -102,6 +121,10 @@
                             <span wire:loading wire:target="bayar">Memproses…</span>
                         </button>
                     </div>
+
+                    @if ($struk)
+                        <a href="{{ route('filament.admin.koperasi.struk', ['penjualan' => $struk['id']]) }}" target="_blank" rel="noopener" class="nq-pos-tombol nq-pos-struk">Cetak struk {{ $struk['nomor'] }}</a>
+                    @endif
                 </aside>
             </div>
 
