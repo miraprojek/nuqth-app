@@ -27,6 +27,7 @@
 | 12E-1 Mesin potensi + Kecerdasan Majemuk | SELESAI | 2026-12-23 | **1237 test hijau** (12.378 asersi, suite paralel penuh), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12e-1-potensi-km`, belum di-push. |
 | 12E-2 EQ, SQ, IQ & Profil Potensi Terpadu | SELESAI | 2026-12-23 | **1276 test hijau** (12.767 asersi, suite paralel penuh), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12e-2-eq-sq-iq-profil`, belum di-push. |
 | 12E-3 Laporan Kepribadian & rekaman setoran | SELESAI | 2026-12-23 | **1302 test hijau** (13.039 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12e-3-kepribadian-audio-tahfidz`, belum di-push. Blok 12E selesai. |
+| 12F-1 Koperasi profesional: operasional | SEDANG DIKERJAKAN | 2026-12-23 | Branch `fase-12f-1-koperasi-operasional`. Cakupan: persediaan persis buku besar, kasir (barcode, PIN, struk), shift, PO & penerimaan, stock opname, batas belanja wali. SHU dan Saldo Reward Asatidz masuk 12F-2. |
 | 13 Pengerasan & rilis | BELUM | | Menunggu 12C-2–12G ([peta jalan](docs/ROADMAP-PRA-FASE-13.md)). |
 
 ## Log sesi

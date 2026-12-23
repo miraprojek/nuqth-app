@@ -6,7 +6,6 @@ use App\Actions\Koperasi\BeliStok;
 use App\Actions\Koperasi\OpnameStok;
 use App\Actions\Koperasi\SimpanOutlet;
 use App\Actions\Koperasi\SimpanProduk;
-use App\Enums\TipeAkun;
 use App\Filament\Resources\Produk\Pages\ManageProduk;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\AksiKeuangan;
@@ -98,8 +97,8 @@ class ProdukResource extends Resource
                     ->schema([Grid::make(2)->schema([
                         TextInput::make('qty')->label('Jumlah')->integer()->minValue(1)->required(),
                         PilihanKeuangan::rupiah('harga_satuan', 'Harga beli satuan')->required()->minValue(1),
-                        Select::make('akun_kredit_id')->label('Dibayar dari / utang')->options(fn (): array => PilihanKeuangan::kasBank() + PilihanKeuangan::akun([TipeAkun::Liabilitas]))
-                            ->placeholder('Kas outlet')->columnSpanFull(),
+                        Select::make('akun_kredit_id')->label('Dibayar dari')->options(fn (): array => PilihanKeuangan::kasBank())
+                            ->placeholder('Kas outlet')->helperText('Pembelian tempo dicatat lewat Pesanan Barang.')->columnSpanFull(),
                         TextInput::make('keterangan')->label('Keterangan')->maxLength(255)->columnSpanFull(),
                     ])])
                     ->action(fn (Produk $r, array $data) => Aksi::modal(app(BeliStok::class), [...Aksi::polos($data), 'produk_id' => $r->id, 'qty' => (int) $data['qty'], 'harga_satuan' => (int) $data['harga_satuan']])),

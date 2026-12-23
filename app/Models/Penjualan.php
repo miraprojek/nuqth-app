@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\StatusDokumen;
 use App\Models\Concerns\HasPembuat;
+use App\Models\Concerns\TerikatOutlet;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,6 +15,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property string $nomor
+ * @property string|null $kunci
  * @property int $outlet_id
  * @property int|null $santri_id
  * @property Carbon $tanggal
@@ -23,6 +25,8 @@ use Illuminate\Support\Carbon;
  * @property int $uang_diterima
  * @property StatusDokumen $status
  * @property int|null $kasir_id
+ * @property int|null $shift_id
+ * @property int|null $batal_shift_id
  * @property int|null $jurnal_id
  * @property int|null $created_by
  * @property int|null $updated_by
@@ -31,11 +35,11 @@ use Illuminate\Support\Carbon;
  */
 class Penjualan extends Model
 {
-    use HasPembuat;
+    use HasPembuat, TerikatOutlet;
 
     protected $table = 'penjualan';
 
-    protected $fillable = ['nomor', 'outlet_id', 'santri_id', 'tanggal', 'metode', 'total', 'total_hpp', 'uang_diterima', 'status', 'kasir_id', 'jurnal_id'];
+    protected $fillable = ['nomor', 'kunci', 'outlet_id', 'santri_id', 'tanggal', 'metode', 'total', 'total_hpp', 'uang_diterima', 'status', 'kasir_id', 'shift_id', 'batal_shift_id', 'jurnal_id'];
 
     /** @return array<string, string> */
     protected function casts(): array

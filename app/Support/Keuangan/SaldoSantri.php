@@ -37,17 +37,29 @@ final class SaldoSantri
         ]);
     }
 
-    /** Batas belanja harian (rupiah); 0 = tanpa batas. */
+    /** Batas belanja harian yang berlaku (rupiah): angka terkecil dari batas pondok dan batas wali; 0 = tanpa batas. */
     public static function batasHarian(int $santriId): int
     {
-        $khusus = BatasBelanja::query()->where('santri_id', $santriId)->value('batas_harian');
+        $b = BatasBelanja::query()->where('santri_id', $santriId)->first(['batas_harian', 'batas_wali']);
+        $pondok = self::batasPondok($b);
 
-        return $khusus !== null ? (int) $khusus : max(0, (int) pengaturan('koperasi.batas_belanja_harian', 50000));
+        return match (true) {
+            $b?->batas_wali === null => $pondok,
+            $pondok === 0 => $b->batas_wali,
+            default => min($pondok, $b->batas_wali),
+        };
+    }
+
+    /** Batas dari pondok: khusus santri atau bawaan pengaturan; 0 = tanpa batas. */
+    public static function batasPondok(?BatasBelanja $b): int
+    {
+        return $b->batas_harian ?? max(0, (int) pengaturan('koperasi.batas_belanja_harian', 50000));
     }
 
     public static function belanjaHariIni(int $santriId, string $tanggal): int
     {
-        return (int) Penjualan::query()->where('santri_id', $santriId)->whereDate('tanggal', $tanggal)->where('status', 'selesai')->sum('total');
+        // Lintas outlet: cakupan unit kasir tidak boleh menyembunyikan belanja di outlet unit lain.
+        return (int) Penjualan::query()->withoutGlobalScopes(['unit'])->where('santri_id', $santriId)->whereDate('tanggal', $tanggal)->where('status', 'selesai')->sum('total');
     }
 
     /** Sisa batas hari ini; null = tanpa batas. */

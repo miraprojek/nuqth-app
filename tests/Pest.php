@@ -12,6 +12,13 @@ use App\Actions\Cbt\SimpanJadwal;
 use App\Actions\Cbt\SimpanSoalBank;
 use App\Actions\Cbt\UbahStatusJadwal;
 use App\Actions\Ijazah\SimpanKomponenUjianPraktik;
+use App\Actions\Keuangan\AjukanPembatalan;
+use App\Actions\Keuangan\PutuskanPersetujuan;
+use App\Actions\Koperasi\AjukanTopup;
+use App\Actions\Koperasi\BeliStok;
+use App\Actions\Koperasi\SimpanOutlet;
+use App\Actions\Koperasi\SimpanProduk;
+use App\Actions\Koperasi\VerifikasiTopup;
 use App\Actions\Lisan\AturUjianLisan;
 use App\Actions\Lisan\SimpanPenguji;
 use App\Actions\Lisan\SimpanPosLisan;
@@ -1137,4 +1144,39 @@ function iqUji(Santri $santri, Actor $konselor, int $skor = 137, ?string $ringka
     }
 
     return $id;
+}
+
+/**
+ * Outlet barang siap pakai (Tahap 12F-1): toko + dua produk berstok lewat pembelian asli.
+ *
+ * @return array{unit: Unit, bendahara: User, kasir: User, toko: int, roti: int, air: int}
+ */
+function tokoUji(): array
+{
+    coaUji();
+    $unit = unit('TMI', 'tmi');
+    $bendahara = pengguna('bendahara');
+    $kasir = pengguna('kasir_koperasi', [$unit]);
+    $toko = jalankan(SimpanOutlet::class, $bendahara, ['kode' => 'KOP', 'nama' => 'Koperasi Putra', 'tipe' => 'barang', 'unit_id' => $unit->id, 'akun_kas_id' => akunUji('1111')->id])->data['id'];
+    $roti = jalankan(SimpanProduk::class, $bendahara, ['outlet_id' => $toko, 'kode' => 'RT01', 'barcode' => '8991234567890', 'nama' => 'Roti cokelat', 'harga_jual' => 5_000])->data['id'];
+    $air = jalankan(SimpanProduk::class, $bendahara, ['outlet_id' => $toko, 'kode' => 'AIR', 'nama' => 'Air mineral', 'harga_jual' => 4_000])->data['id'];
+    jalankan(BeliStok::class, $bendahara, ['produk_id' => $roti, 'qty' => 20, 'harga_satuan' => 3_000]);
+    jalankan(BeliStok::class, $bendahara, ['produk_id' => $air, 'qty' => 20, 'harga_satuan' => 2_000]);
+
+    return compact('unit', 'bendahara', 'kasir', 'toko', 'roti', 'air');
+}
+
+/** Isi saldo belanja santri lewat top-up terverifikasi. */
+function isiSaldoUji(Santri $santri, int $jumlah = 100_000): void
+{
+    $t = jalankan(AjukanTopup::class, Actor::system(), ['santri_id' => $santri->id, 'jumlah' => $jumlah, 'metode' => 'transfer', 'tanggal_transfer' => now()->toDateString()]);
+    jalankan(VerifikasiTopup::class, Actor::system(), ['id' => $t->data['id'], 'setujui' => true, 'akun_kas_id' => akunUji('1112')->id]);
+}
+
+/** Ajukan pembatalan lalu setujui lewat pejabat lain. */
+function batalkanUji(string $tipe, int $id, User $pengaju, ?User $pemutus = null): ActionResult
+{
+    $pid = jalankan(AjukanPembatalan::class, $pengaju, ['subjek_type' => $tipe, 'subjek_id' => $id, 'alasan' => 'Salah catat di kasir uji'])->data['persetujuan_id'];
+
+    return jalankan(PutuskanPersetujuan::class, $pemutus ?? pengguna('mudir'), ['id' => $pid, 'keputusan' => 'setujui']);
 }

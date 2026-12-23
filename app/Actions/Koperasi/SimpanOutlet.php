@@ -18,6 +18,7 @@ use Illuminate\Validation\Rule;
  */
 final class SimpanOutlet extends Action
 {
+    use CakupanOutlet;
     use CakupanUnit;
     use MengubahModel;
 
@@ -45,7 +46,7 @@ final class SimpanOutlet extends Action
 
     public function authorize(Actor $actor, array $input): bool
     {
-        return parent::authorize($actor, $input) && $this->bolehUnitInput($actor, $input);
+        return parent::authorize($actor, $input) && $this->bolehUnitInput($actor, $input) && $this->bolehOutlet($actor, self::id($input, 'id'));
     }
 
     public function rules(array $input): array

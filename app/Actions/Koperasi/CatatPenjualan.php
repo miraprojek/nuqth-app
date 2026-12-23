@@ -13,13 +13,11 @@ use App\Agent\Risk;
 use App\Enums\StatusDokumen;
 use App\Models\Outlet;
 use App\Models\Penjualan;
-use App\Models\Produk;
 use App\Models\Santri;
-use App\Models\StokMutasi;
-use App\Support\AksesUnit;
 use App\Support\Keuangan\KartuSantri;
 use App\Support\Keuangan\Penomoran;
 use App\Support\Keuangan\SaldoSantri;
+use App\Support\Koperasi\Persediaan;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -33,6 +31,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class CatatPenjualan extends Action
 {
+    use CakupanOutlet;
+
     public function __construct(private readonly JurnalPoster $poster) {}
 
     public function risk(): Risk
@@ -57,13 +57,7 @@ final class CatatPenjualan extends Action
 
     public function authorize(Actor $actor, array $input): bool
     {
-        if (! parent::authorize($actor, $input)) {
-            return false;
-        }
-
-        $unitId = Outlet::query()->whereKey(self::id($input, 'outlet_id'))->value('unit_id');
-
-        return $unitId === null || AksesUnit::boleh($actor, (int) $unitId);
+        return parent::authorize($actor, $input) && $this->bolehOutlet($actor, self::id($input, 'outlet_id'));
     }
 
     public function rules(array $input): array
@@ -95,8 +89,10 @@ final class CatatPenjualan extends Action
         $total = 0;
         $hpp = 0;
 
+        $produk = Persediaan::kunci(array_map(fn (array $it): int => (int) $it['produk_id'], array_values((array) $input['item'])));
+
         foreach ((array) $input['item'] as $i => $it) {
-            $p = Produk::query()->lockForUpdate()->findOrFail((int) $it['produk_id']);
+            $p = $produk->get((int) $it['produk_id']) ?? throw ValidationException::withMessages(["item.{$i}.produk_id" => 'Produk tidak ditemukan.']);
             $qty = (int) $it['qty'];
 
             if ($p->outlet_id !== $outlet->id || ! $p->is_aktif) {
@@ -108,7 +104,7 @@ final class CatatPenjualan extends Action
             }
 
             $subtotal = $qty * $p->harga_jual;
-            $hppItem = $outlet->tipe === 'barang' ? $qty * $p->harga_pokok : 0;
+            $hppItem = $outlet->tipe === 'barang' ? Persediaan::nilaiKeluar($p, $qty) : 0;
             $baris[] = [$p, $qty, $subtotal, $hppItem];
             $total += $subtotal;
             $hpp += $hppItem;
@@ -144,9 +140,7 @@ final class CatatPenjualan extends Action
             $pj->item()->create(['produk_id' => $p->id, 'nama' => $p->nama, 'qty' => $qty, 'harga' => $p->harga_jual, 'subtotal' => $subtotal, 'hpp' => $hppItem]);
 
             if ($outlet->tipe === 'barang') {
-                $p->forceFill(['stok' => $p->stok - $qty])->save();
-                StokMutasi::query()->create(['produk_id' => $p->id, 'tanggal' => $tanggal, 'jenis' => 'penjualan', 'qty' => -$qty, 'harga_pokok' => $p->harga_pokok, 'nilai' => -$hppItem,
-                    'referensi_type' => 'penjualan', 'referensi_id' => $pj->id]);
+                Persediaan::keluar($p, $qty, 'penjualan', $tanggal, ['referensi_type' => 'penjualan', 'referensi_id' => $pj->id]);
             }
         }
 

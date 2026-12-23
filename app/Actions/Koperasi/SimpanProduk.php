@@ -13,13 +13,14 @@ use Illuminate\Validation\Rule;
 /**
  * Tambah/ubah barang atau layanan jasa di outlet. Stok & harga pokok tidak diubah di sini (lewat pembelian/opname). R1.
  *
- * Input: id?, outlet_id, kode, nama, satuan?, harga_jual, is_aktif?
+ * Input: id?, outlet_id, kode, barcode?, nama, satuan?, harga_jual, stok_minimum?, is_aktif?
  */
 final class SimpanProduk extends Action
 {
+    use CakupanOutlet;
     use MengubahModel;
 
-    private const KOLOM = ['outlet_id', 'kode', 'nama', 'satuan', 'harga_jual', 'is_aktif'];
+    private const KOLOM = ['outlet_id', 'kode', 'barcode', 'nama', 'satuan', 'harga_jual', 'stok_minimum', 'is_aktif'];
 
     public function risk(): Risk
     {
@@ -41,15 +42,26 @@ final class SimpanProduk extends Action
         return 'koperasi';
     }
 
+    public function authorize(Actor $actor, array $input): bool
+    {
+        return parent::authorize($actor, $input) && $this->bolehOutlet($actor, self::id($input, 'outlet_id'))
+            && $this->bolehOutletDari($actor, 'produk', self::id($input, 'id'));
+    }
+
     public function rules(array $input): array
     {
+        $unik = fn (string $kolom) => Rule::unique('produk', $kolom)->where('outlet_id', $input['outlet_id'] ?? 0)->ignore(self::id($input, 'id'));
+
         return [
             'id' => ['nullable', 'integer', 'exists:produk,id'],
             'outlet_id' => ['required', 'integer', 'exists:outlet,id'],
-            'kode' => ['required', 'string', 'max:40', Rule::unique('produk', 'kode')->where('outlet_id', $input['outlet_id'] ?? 0)->ignore(self::id($input, 'id'))],
+            'kode' => ['required', 'string', 'max:40', $unik('kode')],
+            // Karakter yang dapat dicetak sebagai Code128 dan dibaca pemindai.
+            'barcode' => ['nullable', 'string', 'max:48', 'regex:/^[\x21-\x7E]+$/', $unik('barcode')],
             'nama' => ['required', 'string', 'max:150'],
             'satuan' => ['nullable', 'string', 'max:20'],
             'harga_jual' => ['required', 'integer', 'min:0'],
+            'stok_minimum' => ['sometimes', 'integer', 'min:0', 'max:1000000'],
             'is_aktif' => ['sometimes', 'boolean'],
         ];
     }
@@ -67,7 +79,7 @@ final class SimpanProduk extends Action
             return ActionResult::ok(data: ['id' => $p->id], subject: $p, before: [], after: $this->nilaiModel($p, self::KOLOM), message: "Produk {$p->nama} dibuat.");
         }
 
-        $p = Produk::query()->findOrFail($id);
+        $p = Produk::query()->withoutGlobalScopes()->lockForUpdate()->findOrFail($id);
 
         if ($p->outlet_id !== (int) $data['outlet_id']) {
             return ActionResult::rejected('Produk tidak dapat dipindah ke outlet lain.');

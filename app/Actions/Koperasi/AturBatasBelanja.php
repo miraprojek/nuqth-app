@@ -62,7 +62,8 @@ final class AturBatasBelanja extends Action
         $sebelum = ['batas_harian' => $lama?->batas_harian];
 
         if (($input['batas_harian'] ?? null) === null) {
-            $lama?->delete();
+            // Baris dipertahankan: batas dari wali dan PIN belanja tersimpan di baris yang sama.
+            $lama?->forceFill(['batas_harian' => null, 'catatan' => null])->save();
 
             return ActionResult::ok(data: ['batas_harian' => null], subject: $lama, before: $sebelum, after: ['batas_harian' => null], message: 'Batas belanja kembali ke bawaan pondok.');
         }
@@ -70,6 +71,6 @@ final class AturBatasBelanja extends Action
         $b = BatasBelanja::query()->updateOrCreate(['santri_id' => $santriId], ['batas_harian' => (int) $input['batas_harian'], 'catatan' => $input['catatan'] ?? null]);
 
         return ActionResult::ok(data: ['batas_harian' => $b->batas_harian], subject: $b, before: $sebelum, after: ['batas_harian' => $b->batas_harian],
-            message: $b->batas_harian === 0 ? 'Belanja tanpa batas harian.' : 'Batas belanja harian '.Rupiah::format($b->batas_harian).'.');
+            message: $b->batas_harian === 0 ? 'Belanja tanpa batas harian.' : 'Batas belanja harian '.Rupiah::format((int) $b->batas_harian).'.');
     }
 }

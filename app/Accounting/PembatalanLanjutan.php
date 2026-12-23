@@ -13,7 +13,6 @@ use App\Models\Penjualan;
 use App\Models\Penyusutan;
 use App\Models\PinjamanAngsuran;
 use App\Models\PinjamanPegawai;
-use App\Models\Produk;
 use App\Models\SaldoSantriMutasi;
 use App\Models\StokMutasi;
 use App\Models\TabunganMutasi;
@@ -23,6 +22,7 @@ use App\Models\TopupRequest;
 use App\Models\Utang;
 use App\Models\UtangPembayaran;
 use App\Support\Keuangan\SaldoSantri;
+use App\Support\Koperasi\Persediaan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
@@ -101,7 +101,7 @@ final class PembatalanLanjutan
             $dampak[] = 'Saldo tabungan '.($m->jenis === 'setor' ? 'berkurang ' : 'bertambah ').Rupiah::format($m->jumlah).'.';
         } elseif ($m instanceof Penjualan) {
             $dampak[] = $m->metode === 'saldo' ? 'Saldo '.istilah('santri').' dikembalikan '.Rupiah::format($m->total).'.' : 'Kas outlet berkurang '.Rupiah::format($m->total).'.';
-            if ($m->total_hpp > 0) {
+            if (StokMutasi::query()->where('referensi_type', 'penjualan')->where('referensi_id', $m->id)->exists()) {
                 $dampak[] = 'Stok barang dikembalikan.';
             }
         } elseif ($m instanceof TopupRequest) {
@@ -197,17 +197,13 @@ final class PembatalanLanjutan
 
     private function batalPenjualan(Penjualan $p, string $tanggal): void
     {
-        foreach ($p->item()->get() as $item) {
-            $produk = Produk::query()->lockForUpdate()->findOrFail($item->produk_id);
+        // Dari mutasi stoknya (bukan HPP > 0), supaya barang berharga pokok nol ikut kembali.
+        $keluar = StokMutasi::query()->where('referensi_type', 'penjualan')->where('referensi_id', $p->id)->where('jenis', 'penjualan')->get();
+        $produk = Persediaan::kunci($keluar->pluck('produk_id')->all());
 
-            if ($item->hpp > 0) {
-                $produk->forceFill(['stok' => $produk->stok + $item->qty])->save();
-                StokMutasi::query()->create([
-                    'produk_id' => $produk->id, 'tanggal' => $tanggal, 'jenis' => 'batal', 'qty' => $item->qty,
-                    'harga_pokok' => intdiv($item->hpp, max(1, $item->qty)), 'nilai' => $item->hpp,
-                    'referensi_type' => 'penjualan', 'referensi_id' => $p->id, 'keterangan' => "Batal {$p->nomor}",
-                ]);
-            }
+        foreach ($keluar as $k) {
+            Persediaan::masuk($produk->get($k->produk_id) ?? throw new \LogicException("Produk {$k->produk_id} tidak ditemukan."), -$k->qty, -$k->nilai, 'batal', $tanggal,
+                ['referensi_type' => 'penjualan', 'referensi_id' => $p->id, 'keterangan' => "Batal {$p->nomor}"]);
         }
 
         if ($p->metode === 'saldo' && $p->santri_id !== null) {
