@@ -83,4 +83,12 @@ final class Koperasi
 
         return Sederhana::jurnal(SumberJurnal::Koperasi, $tanggal, $unitId, $keterangan, [[$akun->id(PetaAkun::ASET_NETO_TANPA), array_sum(array_column($kredit, 1))]], $kredit, 'koperasi_shu', $shuId);
     }
+
+    /** Reward disetujui (D-216): beban dan utang saldo pegawai. Dari insentif SHU, pos yang ditetapkan juga dilepas kembali ke aset neto. */
+    public static function reward(PetaAkun $akun, string $tanggal, int $unitId, int $total, bool $dariShu, string $keterangan, int $rewardId): DraftJurnal
+    {
+        return Sederhana::jurnal(SumberJurnal::Koperasi, $tanggal, $unitId, $keterangan,
+            [[$akun->id(PetaAkun::BEBAN_REWARD), $total], [$akun->id(PetaAkun::SHU_INSENTIF), $dariShu ? $total : 0, 'Insentif SHU dipakai']],
+            [[$akun->id(PetaAkun::UTANG_SALDO_PEGAWAI), $total], [$akun->id(PetaAkun::ASET_NETO_TANPA), $dariShu ? $total : 0, 'Insentif SHU dipakai']], 'reward_pegawai', $rewardId);
+    }
 }

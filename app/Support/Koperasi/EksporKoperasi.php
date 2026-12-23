@@ -2,17 +2,22 @@
 
 namespace App\Support\Koperasi;
 
+use App\Enums\StatusDokumen;
 use App\Models\KoperasiOpname;
 use App\Models\KoperasiOpnameItem;
 use App\Models\KoperasiPo;
 use App\Models\KoperasiPoItem;
 use App\Models\KoperasiShift;
+use App\Models\RewardPegawai;
+use App\Models\RewardPegawaiItem;
 use App\Support\Ekspor\SelAman;
+use App\Support\Keuangan\SaldoPegawai;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
 
-/** Ekspor Excel shift, pesanan, opname, dan laporan per rentang tanggal; cakupan unit mengikuti pengguna dan semua sel lewat `SelAman`. */
+/** Ekspor Excel shift, pesanan, opname, reward, dan laporan per rentang tanggal; cakupan unit mengikuti pengguna dan semua sel lewat `SelAman`. */
 final class EksporKoperasi
 {
     /** Path berkas sementara. */
@@ -60,6 +65,19 @@ final class EksporKoperasi
                 yield [$s->nomor, $s->outlet->nama, $s->kasir?->name, $s->dibuka_at->format('Y-m-d H:i'), $s->ditutup_at?->format('Y-m-d H:i'), $s->modal_awal, $s->kas_sistem, $s->kas_fisik, $s->selisih, $s->setoran,
                     $s->status->getLabel(), $s->pemverifikasi?->name, $s->catatan_kasir, $s->catatan_verifikasi];
             }
+
+            return;
+        }
+
+        if ($jenis === 'reward') {
+            yield ['Pegawai', 'NIY', 'Tahun', 'Reward kinerja', 'Reward insentif SHU', 'Jumlah reward', 'Saldo saat ini'];
+
+            // Tanpa NIK dan rekening. Tahun mengikuti tanggal disetujui, sama dengan jurnalnya.
+            $item = RewardPegawai::query()->where('status', StatusDokumen::Disetujui->value)->whereDate('diputus_at', '>=', $dari)->whereDate('diputus_at', '<=', $sampai)->with('item.pegawai.user')->get()
+                ->flatMap(fn (RewardPegawai $r): array => $r->item->map(fn (RewardPegawaiItem $i): array => ['p' => $i->pegawai, 'tahun' => (int) $r->diputus_at?->year, 'sumber' => $r->sumber, 'jumlah' => $i->jumlah])->all());
+
+            yield from $item->groupBy(fn (array $b): string => $b['p']->nama().'|'.$b['p']->id.'|'.$b['tahun'])->sortKeys()
+                ->map(fn (Collection $g): array => [$g[0]['p']->nama(), $g[0]['p']->niy, $g[0]['tahun'], (int) $g->where('sumber', 'kinerja')->sum('jumlah'), (int) $g->where('sumber', 'shu')->sum('jumlah'), (int) $g->sum('jumlah'), SaldoPegawai::saldo($g[0]['p']->id)])->values()->all();
 
             return;
         }

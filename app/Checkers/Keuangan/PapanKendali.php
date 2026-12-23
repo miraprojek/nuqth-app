@@ -65,6 +65,7 @@ final class PapanKendali
         'titipan_subledger' => ['Titipan buku besar = subledger titipan', 'Modul lanjutan', 'titipan'],
         'tabungan_subledger' => ['Tabungan buku besar = saldo rekening', 'Modul lanjutan', 'tabungan'],
         'saldo_santri_subledger' => ['Saldo koperasi buku besar = mutasi saldo', 'Modul lanjutan', 'topup'],
+        'saldo_pegawai_subledger' => ['Saldo pegawai buku besar = mutasi saldo', 'Modul lanjutan', 'reward'],
         'persediaan_subledger' => ['Persediaan buku besar = nilai stok', 'Modul lanjutan', 'produk'],
         'aset_belum_disusutkan' => ['Penyusutan bulan lalu sudah dijurnal', 'Modul lanjutan', 'aset'],
         'gaji_tanpa_jurnal' => ['Setiap penggajian terposting berjurnal', 'Modul lanjutan', 'gaji'],
@@ -504,6 +505,12 @@ final class PapanKendali
     private function cekTabunganSubledger(): array
     {
         return $this->subledgerLiabilitas(PetaAkun::UTANG_TABUNGAN, (int) DB::table('tabungan_rekening')->sum('saldo'), 'tabungan');
+    }
+
+    /** @return array{0: Lampu, 1: string} */
+    private function cekSaldoPegawaiSubledger(): array
+    {
+        return $this->subledgerLiabilitas(PetaAkun::UTANG_SALDO_PEGAWAI, (int) DB::table('saldo_pegawai_mutasi')->sum('jumlah'), 'saldo pegawai');
     }
 
     /** @return array{0: Lampu, 1: string} */

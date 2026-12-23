@@ -20,6 +20,7 @@ use App\Models\Penjualan;
 use App\Models\Penyusutan;
 use App\Models\PinjamanAngsuran;
 use App\Models\PinjamanPegawai;
+use App\Models\RewardPegawai;
 use App\Models\SaldoSantriMutasi;
 use App\Models\StokMutasi;
 use App\Models\TabunganMutasi;
@@ -28,6 +29,7 @@ use App\Models\TitipanMutasi;
 use App\Models\TopupRequest;
 use App\Models\Utang;
 use App\Models\UtangPembayaran;
+use App\Support\Keuangan\SaldoPegawai;
 use App\Support\Keuangan\SaldoSantri;
 use App\Support\Koperasi\DokumenKoperasi;
 use App\Support\Koperasi\Persediaan;
@@ -54,6 +56,7 @@ final class PembatalanLanjutan
         'utang_pembayaran' => [UtangPembayaran::class, 'pembayaran utang'],
         'koperasi_terima' => [KoperasiTerima::class, 'penerimaan barang'],
         'koperasi_shu' => [KoperasiShu::class, 'SHU koperasi'],
+        'reward_pegawai' => [RewardPegawai::class, 'reward pegawai'],
         'pinjaman_pegawai' => [PinjamanPegawai::class, 'pinjaman pegawai'],
         'aset_tetap' => [AsetTetap::class, 'perolehan aset'],
         'bos_realisasi' => [BosRealisasi::class, 'realisasi BOS'],
@@ -150,7 +153,17 @@ final class PembatalanLanjutan
             if ($m->utang !== null) {
                 $dampak[] = "Utang vendor {$m->utang->nomor} ikut dibatalkan.";
             }
+        } elseif ($m instanceof RewardPegawai) {
+            foreach ($m->item()->with('pegawai.user')->get() as $i) {
+                if (SaldoPegawai::saldo($i->pegawai_id) < $i->jumlah) {
+                    $tolak("Saldo {$i->pegawai->nama()} sudah terpakai; reward tidak dapat dibatalkan.");
+                }
+            }
+            $dampak[] = 'Saldo setiap penerima berkurang sebesar rewardnya.';
         } elseif ($m instanceof KoperasiShu) {
+            if (SaldoPegawai::sisaInsentif($m) < $m->alokasi['insentif']['nominal']) {
+                $tolak('Insentif SHU ini sudah dipakai atau diajukan sebagai reward; batalkan atau tolak rewardnya dahulu.');
+            }
             $dampak[] = 'Penetapan aset neto dikembalikan, kode QR dokumennya dicabut, dan SHU tahun '.$m->tahun.' bisa disusun ulang.';
         } elseif ($m instanceof UtangPembayaran) {
             $dampak[] = 'Sisa utang bertambah '.Rupiah::format($m->jumlah).'.';
@@ -212,6 +225,13 @@ final class PembatalanLanjutan
             $this->batalPenjualan($m, $hariIni);
         } elseif ($m instanceof KoperasiTerima && $outlet !== null) {
             $this->batalTerima($m, $outlet, $hariIni);
+        } elseif ($m instanceof RewardPegawai) {
+            $item = $m->item()->orderBy('pegawai_id')->get();
+            SaldoPegawai::kunci($item->pluck('pegawai_id')->all());
+
+            foreach ($item as $i) {
+                SaldoPegawai::mutasi($i->pegawai_id, $hariIni, 'batal', -$i->jumlah, 'reward_pegawai', $m->id, null);
+            }
         } elseif ($m instanceof KoperasiShu) {
             DokumenKoperasi::cabut('shu', $m, $alasan, ActorContext::current()?->userId);
             $m->forceFill(['kunci' => null]);

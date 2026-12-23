@@ -11,6 +11,7 @@ use App\Filament\Support\Aksi;
 use App\Filament\Support\AksiKeuangan;
 use App\Filament\Support\AksiKoperasi;
 use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\PenandaMenu;
 use App\Models\KoperasiShu;
 use App\Models\Unit;
 use App\Queries\Koperasi\HasilUsaha;
@@ -36,6 +37,13 @@ use UnitEnum;
 /** SHU koperasi per unit per tahun: disusun bendahara setelah tutup buku, disahkan pimpinan (D-213, D-214). */
 class ShuKoperasiResource extends Resource
 {
+    use PenandaMenu;
+
+    protected static function kunciPenanda(): array
+    {
+        return ['shu_menunggu'];
+    }
+
     protected static ?string $model = KoperasiShu::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartPie;

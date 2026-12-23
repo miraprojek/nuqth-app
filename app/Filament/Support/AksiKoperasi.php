@@ -22,10 +22,10 @@ final class AksiKoperasi
             ->url(fn (KoperasiShift|KoperasiPo|KoperasiOpname|KoperasiShu $record): string => route('filament.admin.koperasi.dokumen', ['jenis' => $jenis, 'id' => $record->getKey()]), shouldOpenInNewTab: true);
     }
 
-    public static function ekspor(string $jenis): Action
+    public static function ekspor(string $jenis, string $izin = 'koperasi.view'): Action
     {
         return Action::make('ekspor')->label('Ekspor Excel')->icon(Heroicon::OutlinedArrowDownTray)->color('gray')
-            ->visible(fn (): bool => Aksi::bisa('koperasi.view'))
+            ->visible(fn (): bool => Aksi::bisa($izin))
             ->schema([
                 DatePicker::make('dari')->label('Dari')->native(false)->displayFormat('d/m/Y')->default(today()->startOfMonth())->required(),
                 DatePicker::make('sampai')->label('Sampai')->native(false)->displayFormat('d/m/Y')->default(today())->afterOrEqual('dari')->required(),

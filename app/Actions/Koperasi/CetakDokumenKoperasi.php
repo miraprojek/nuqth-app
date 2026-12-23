@@ -19,13 +19,14 @@ use Illuminate\Validation\Rule;
  *
  * Input: jenis (shift|po|opname|shu), id (PDF) | dari, sampai (Excel, paling lama satu tahun)
  *        jenis laporan: dari, sampai, format (pdf|xlsx), unit_id?, outlet_id? (tanpa unit hanya untuk akses semua unit)
+ *        jenis reward: dari, sampai (rekap Excel; barisnya dibatasi ke unit pengguna)
  */
 final class CetakDokumenKoperasi extends Action
 {
     use CakupanOutlet, CakupanUnit;
 
     /** Unduhan berjalan tanpa kode verifikasi → izin. */
-    public const BERJALAN = ['laporan' => 'keuangan.laporan'];
+    public const BERJALAN = ['laporan' => 'keuangan.laporan', 'reward' => 'reward.view'];
 
     public function __construct(private readonly DokumenKoperasi $dokumen) {}
 
@@ -52,7 +53,7 @@ final class CetakDokumenKoperasi extends Action
             $unitId = self::id($input, 'unit_id');
             $outletId = self::id($input, 'outlet_id');
 
-            return ($actor->isSystem() || $actor->can($berjalan)) && AksesUnit::boleh($actor, $unitId)
+            return ($actor->isSystem() || $actor->can($berjalan)) && ($input['jenis'] === 'reward' || AksesUnit::boleh($actor, $unitId))
                 && ($outletId === null || $unitId === null || (int) DB::table('outlet')->where('id', $outletId)->value('unit_id') === $unitId);
         }
 
