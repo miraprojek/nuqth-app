@@ -5,11 +5,13 @@ namespace App\Filament\Pages\Pembinaan;
 use App\Actions\Tahfidz\BatalkanSetoran;
 use App\Actions\Tahfidz\CatatSetoranHafalan;
 use App\Enums\JenisSetoran;
+use App\Filament\Concerns\MerekamSetoran;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
 use App\Models\HalaqahAnggota;
 use App\Models\SetoranHafalan as ModelSetoran;
 use App\Models\TahfidzCapaian;
+use App\Support\Tahfidz\AksesAudio;
 use App\Support\Tahfidz\Mushaf;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -21,6 +23,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Url;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use UnitEnum;
 
 /**
@@ -29,6 +32,8 @@ use UnitEnum;
  */
 class SetoranHafalan extends Page
 {
+    use MerekamSetoran;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPencilSquare;
 
     protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Pembinaan;
@@ -58,6 +63,15 @@ class SetoranHafalan extends Page
     /** @var array<int, string> santri_id => pesan galat */
     public array $galat = [];
 
+    /** @var array<int, TemporaryUploadedFile|null> santri_id => rekaman untuk baris itu */
+    public array $audio = [];
+
+    /** @var array<int, int|null> santri_id => detik */
+    public array $durasi = [];
+
+    /** Naik setiap kali formulir dikosongkan, supaya perekam di layar ikut mulai dari awal. */
+    public int $putaran = 0;
+
     public static function canAccess(): bool
     {
         return Aksi::bisa('tahfidz.setoran');
@@ -84,8 +98,9 @@ class SetoranHafalan extends Page
     /** Isi saran "lanjut dari" untuk ziyadah: ayat setelah hafalan terakhir. */
     public function siapkan(): void
     {
-        $this->isian = [];
+        $this->isian = $this->audio = $this->durasi = [];
         $this->galat = [];
+        $this->putaran++;
 
         foreach ($this->anggota() as $a) {
             $saran = $this->jenis === JenisSetoran::Ziyadah->value ? $this->saranLanjut($a->santri_id) : null;
@@ -126,9 +141,14 @@ class SetoranHafalan extends Page
     {
         $entri = [];
         $urutan = [];
+        $tanpaIsian = [];
 
         foreach ($this->isian as $santriId => $baris) {
             if (blank($baris['ayat_akhir'] ?? null)) {
+                if (($this->audio[$santriId] ?? null) !== null) {
+                    $tanpaIsian[(int) $santriId] = 'Rekaman sudah ada, tetapi ayat akhir belum diisi.';
+                }
+
                 continue;
             }
 
@@ -139,7 +159,13 @@ class SetoranHafalan extends Page
             ];
         }
 
-        $this->galat = [];
+        $this->galat = $tanpaIsian;
+
+        if ($tanpaIsian !== []) {
+            Aksi::beritahuGagal('Ada rekaman tanpa ayat akhir. Lengkapi barisnya atau tekan Rekam ulang untuk membuangnya.');
+
+            return;
+        }
 
         if ($entri === []) {
             Aksi::beritahuGagal('Isi minimal satu baris (ayat akhir dan nilai) sebelum menyimpan.');
@@ -170,7 +196,32 @@ class SetoranHafalan extends Page
         if ($hasil->isOk()) {
             $n = Notification::make()->title((string) $hasil->message);
             ($hasil->warnings !== [] ? $n->warning()->body($hasil->warnings[0]) : $n->success())->send();
+            $this->simpanAudioBaris($urutan, $hasil->data['ids'] ?? []);
             $this->siapkan();
+        }
+    }
+
+    /**
+     * Rekaman disimpan setelah setorannya tercatat; kegagalan audio tidak membatalkan setoran.
+     *
+     * @param  list<int>  $santriIds
+     * @param  list<int>  $setoranIds  urutannya sama dengan `$santriIds`
+     */
+    private function simpanAudioBaris(array $santriIds, array $setoranIds): void
+    {
+        $gagal = [];
+
+        foreach ($santriIds as $i => $santriId) {
+            $berkas = $this->audio[$santriId] ?? null;
+
+            if ($berkas instanceof TemporaryUploadedFile && isset($setoranIds[$i]) && ($galat = $this->kirimAudio($setoranIds[$i], $berkas, is_numeric($this->durasi[$santriId] ?? null) ? (int) $this->durasi[$santriId] : null)) !== null) {
+                $gagal[] = $galat;
+            }
+        }
+
+        if ($gagal !== []) {
+            Notification::make()->title('Setoran tersimpan, tetapi '.count($gagal).' rekaman gagal')->warning()->persistent()
+                ->body(implode(' ', array_unique($gagal)).' Tambahkan ulang dari daftar "Setoran tercatat".')->send();
         }
     }
 
@@ -188,14 +239,18 @@ class SetoranHafalan extends Page
         $anggota = $this->anggota();
         $capaian = TahfidzCapaian::query()->whereIn('santri_id', $anggota->pluck('santri_id'))->get()->keyBy('santri_id');
 
+        $riwayat = $this->halaqahId === null ? collect() : ModelSetoran::query()->with(['santri', 'audio'])
+            ->where('halaqah_id', $this->halaqahId)->whereDate('tanggal', $this->tanggal)->latest('id')->limit(60)->get();
+
         return [
             'halaqahPilihan' => ProgresTahfidz::pilihanHalaqah(),
             'jenisPilihan' => collect(JenisSetoran::cases())->mapWithKeys(fn (JenisSetoran $j): array => [$j->value => $j->getLabel()])->all(),
             'anggota' => $anggota,
             'capaian' => $capaian,
             'surah' => Mushaf::pilihanSurah(),
-            'riwayat' => $this->halaqahId === null ? collect() : ModelSetoran::query()->with('santri')
-                ->where('halaqah_id', $this->halaqahId)->whereDate('tanggal', $this->tanggal)->latest('id')->limit(60)->get(),
+            'riwayat' => $riwayat,
+            'bisaRekam' => AksesAudio::bisaDirekam(Aksi::actor(), $riwayat),
+            'perekam' => Aksi::bisa('tahfidz.rekam'),
             'nilaiLulus' => (int) pengaturan('tahfidz.nilai_lulus', 70),
         ];
     }

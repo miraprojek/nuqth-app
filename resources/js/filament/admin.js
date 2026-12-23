@@ -5,12 +5,17 @@
  */
 
 import { nqGridNilai } from './nilai';
+import { nqPerekam } from './perekam';
 import { mesinTur } from '../tur/mesin.js';
 import { pasangPemandu } from '../pemandu.js';
 
 function daftarkan(Alpine) {
     // Lembar input nilai (Fase 4).
     Alpine.data('nqGridNilai', nqGridNilai);
+
+    // Perekam suara setoran (Tahap 12E-3).
+    Alpine.store('nqRekam', { sibuk: 0 });
+    Alpine.data('nqPerekam', nqPerekam);
 
     // Banner luring: status jaringan perangkat (§15A.6 butir 5).
     Alpine.data('nqJaringan', () => ({

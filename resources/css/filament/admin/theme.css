@@ -27,6 +27,7 @@
 @import '../../keamanan.css';
 @import '../../tur.css';
 @import '../../dua-rombel.css';
+@import '../../rekam.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../app/Providers/Filament/**/*';

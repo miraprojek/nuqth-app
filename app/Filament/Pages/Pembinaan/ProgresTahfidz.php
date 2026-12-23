@@ -3,6 +3,7 @@
 namespace App\Filament\Pages\Pembinaan;
 
 use App\Enums\StatusSantri;
+use App\Filament\Concerns\MerekamSetoran;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
@@ -10,6 +11,7 @@ use App\Models\Halaqah;
 use App\Models\Santri;
 use App\Queries\Pembinaan\ProgresTahfidz as QueryProgres;
 use App\Support\Pembinaan\AksesPembinaan;
+use App\Support\Tahfidz\AksesAudio;
 use App\Support\Tahfidz\HitungTahfidz;
 use App\Support\Tahfidz\Mushaf;
 use BackedEnum;
@@ -21,10 +23,13 @@ use UnitEnum;
 
 /**
  * Progres tahfidz 30 juz (SPEC §6.7, kriteria selesai Fase 5): daftar santri dengan bilah 30 juz & status
- * terhadap target, serta peta 30 juz per santri (juz penuh = zamrud cerah bertinta gelap + ✓, D-114). Hanya membaca.
+ * terhadap target, serta peta 30 juz per santri (juz penuh = zamrud cerah bertinta gelap + ✓, D-114). Hanya membaca, kecuali rekaman
+ * suara setoran yang sudah tercatat (D-202).
  */
 class ProgresTahfidz extends Page
 {
+    use MerekamSetoran;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
 
     protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Pembinaan;
@@ -63,6 +68,7 @@ class ProgresTahfidz extends Page
     public function pilih(?int $santriId): void
     {
         $this->santriId = $santriId;
+        $this->bukaPerekam(null);
     }
 
     /** @return array<int, string> */
@@ -104,6 +110,7 @@ class ProgresTahfidz extends Page
             'kelasPilihan' => Pilihan::kelas(),
             'halaqahPilihan' => self::pilihanHalaqah(),
             'detail' => $detail,
+            'bisaRekam' => $detail === null ? [] : AksesAudio::bisaDirekam(Aksi::actor(), $detail['setoran']),
             'juz' => range(1, Mushaf::JUMLAH_JUZ),
             'bolehCetak' => Aksi::bisa('tahfidz.cetak') || Aksi::bisa('tahfidz.setoran'),
         ];

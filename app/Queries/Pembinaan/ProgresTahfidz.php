@@ -87,7 +87,7 @@ final class ProgresTahfidz
         $ringkas = $this->daftar(collect([$santri]))[$santri->id];
         $ta = PoinDisiplin::tahunAjaranAktif($santri->unit_id);
 
-        $setoran = SetoranHafalan::query()->withoutGlobalScopes(['unit', 'kelas'])->where('santri_id', $santri->id)
+        $setoran = SetoranHafalan::query()->withoutGlobalScopes(['unit', 'kelas'])->with('audio')->where('santri_id', $santri->id)
             ->latest('tanggal')->latest('id')->limit(15)->get();
         $statistik = SetoranHafalan::query()->withoutGlobalScopes(['unit', 'kelas'])->where('santri_id', $santri->id)
             ->selectRaw('jenis, COUNT(*) AS jumlah, SUM(jumlah_ayat) AS ayat, AVG((nilai_kelancaran + nilai_tajwid) / 2) AS rata, SUM(lulus) AS lulus')

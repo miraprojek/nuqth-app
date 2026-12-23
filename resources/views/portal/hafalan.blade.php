@@ -49,8 +49,14 @@
                         @if ($s['surah_arab'])
                             <x-nq.arab class="nq-p-surah">{{ $s['surah_arab'] }}</x-nq.arab>
                         @endif
-                        <x-nq.status :jenis="$s['lulus'] ? 'ok' : 'warn'">{{ $s['lulus'] ? 'Lulus' : 'Ulang' }}</x-nq.status>
+                        <x-nq.status :jenis="$s['lulus'] ? 'ok' : 'warn'">{{ $s['predikat'] }}{{ $s['lulus'] ? '' : ', perlu diulang' }}</x-nq.status>
                     </div>
+                    @if ($s['catatan'] || $s['audio'])
+                        <div class="nq-p-setoran-bukti">
+                            @if ($s['catatan'])<p class="nq-p-redup">Catatan {{ mb_strtolower(istilah('ustadz')) }}: {{ $s['catatan'] }}</p>@endif
+                            @if ($s['audio'])<x-nq.pemutar-audio :url="$s['audio']['url']" :durasi="$s['audio']['durasi']" :label="'Rekaman setoran '.$s['rentang']" />@endif
+                        </div>
+                    @endif
                 </li>
             @empty
                 <li><x-nq.empty-state ikon="centang">Belum ada setoran hafalan.</x-nq.empty-state></li>

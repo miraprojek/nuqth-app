@@ -13,6 +13,7 @@ use App\Filament\Support\Palet;
 use App\Filament\Support\Panduan;
 use App\Filament\Support\TabGrup;
 use App\Http\Controllers\Ai\PemanduDanTur;
+use App\Http\Controllers\AudioSetoran;
 use App\Http\Controllers\CetakDokumen;
 use App\Http\Controllers\FotoBuktiAbsen;
 use App\Http\Controllers\FotoJurnal;
@@ -165,6 +166,7 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('potensi/kelompok/{grouping}.{format}', [UnduhPotensi::class, 'grouping'])->whereNumber('grouping')->whereIn('format', ['xlsx', 'csv'])->name('potensi.grouping');
                 // Dokumen pembinaan (Fase 5) — tercatat lewat CatatUnduhPembinaan.
                 Route::get('pembinaan/surat-panggilan/{surat}', [UnduhPembinaan::class, 'suratPanggilan'])->whereNumber('surat')->name('pembinaan.surat-panggilan');
+                Route::get('pembinaan/setoran/{setoran}/audio', [AudioSetoran::class, 'panel'])->whereNumber('setoran')->name('pembinaan.audio-setoran');
                 Route::get('pembinaan/raport-tahfidz/{santri}', [UnduhPembinaan::class, 'raportTahfidz'])->whereNumber('santri')->name('pembinaan.raport-tahfidz');
 
                 Route::get('keuangan/kwitansi/{pembayaran}', [UnduhKeuangan::class, 'kwitansi'])->whereNumber('pembayaran')->name('keuangan.kwitansi');

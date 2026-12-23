@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Ai\AiTutorPortal;
 use App\Http\Controllers\Ai\PemanduDanTur;
+use App\Http\Controllers\AudioSetoran;
 use App\Http\Controllers\Auth\KeamananAkun;
 use App\Http\Controllers\Auth\MasukGoogle;
 use App\Http\Controllers\Auth\MasukPasskey;
@@ -85,6 +86,7 @@ Route::middleware(AksesPortal::class)->prefix('portal')->group(function (): void
     Route::get('/kehadiran', [HalamanPortal::class, 'kehadiran'])->name('portal.kehadiran');
     Route::post('/izin', [AksiPortal::class, 'izin'])->middleware('throttle:10,1')->name('portal.izin');
     Route::get('/hafalan', [HalamanPortal::class, 'hafalan'])->name('portal.hafalan');
+    Route::get('/hafalan/{setoran}/audio', [AudioSetoran::class, 'portal'])->whereNumber('setoran')->middleware('throttle:120,1')->name('portal.hafalan.audio');
     Route::get('/nilai', [HalamanPortal::class, 'nilai'])->name('portal.nilai');
     Route::get('/rapor/{rapor}', [HalamanPortal::class, 'rapor'])->whereNumber('rapor')->name('portal.rapor');
     Route::get('/dokumen/{jenis}/{id}', [HalamanPortal::class, 'dokumen'])->whereIn('jenis', ['rapor', 'asts', 'khs', 'profil', 'transkrip', 'ijazah', 'ijazah-umum'])->whereNumber('id')->middleware('throttle:20,1')->name('portal.dokumen');

@@ -60,7 +60,7 @@ final class DataPortal
     public function hafalan(Santri $santri): array
     {
         $rinci = $this->tahfidz->rinci($santri);
-        $daftar = SetoranHafalan::query()->withoutGlobalScopes(['unit', 'kelas'])->where('santri_id', $santri->id)
+        $daftar = SetoranHafalan::query()->withoutGlobalScopes(['unit', 'kelas'])->with('audio')->where('santri_id', $santri->id)
             ->latest('tanggal')->latest('id')->limit(15)->get();
         $setoran = $daftar->map(fn (SetoranHafalan $s): array => [
             'tanggal' => $s->tanggal->toDateString(),
@@ -69,6 +69,9 @@ final class DataPortal
             'surah_arab' => Mushaf::surah($s->surah_awal)['nama_arab'] ?? null,
             'jumlah_ayat' => (int) $s->jumlah_ayat,
             'lulus' => (bool) $s->lulus,
+            'predikat' => $s->predikat,
+            'catatan' => $s->catatan,
+            'audio' => $s->audio === null ? null : ['url' => route('portal.hafalan.audio', $s->id).'?v='.$s->audio->id, 'durasi' => $s->audio->durasi()],
         ])->all();
 
         return [...$rinci, 'setoran' => $setoran];
