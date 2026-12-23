@@ -25,9 +25,20 @@
 | 12D-2 Standar PDF, transkrip, ijazah + clearance & alumni | SELESAI | 2026-12-23 | **1162 test** (suite paralel penuh: 1161 lulus, 1 gagal di `DasborDemoTest` karena 4 santri lulusan demo baru; harapan diperbarui & lulus saat dijalankan ulang), Pint & Larastan lolos, `composer audit` 0 advisori, `npm run build` lolos, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12d-2-transkrip-ijazah-alumni`, belum di-push. |
 | 12D-2 lanjutan: Ujian Niha'i & Praktik | SELESAI | 2026-12-23 | Mode Hemat: tes terarah `tests/Feature/Transkrip`, `tests/Feature/Ijazah`, `tests/Feature/SeederTest.php` hijau (26 test), Pint & Larastan lolos. Suite penuh, `npm run build`, dan cek browser tidak dijalankan. Branch `fase-12d-nihai-praktik`, belum di-push. |
 | 12E-1 Mesin potensi + Kecerdasan Majemuk | SELESAI | 2026-12-23 | **1237 test hijau** (12.378 asersi, suite paralel penuh), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12e-1-potensi-km`, belum di-push. |
+| 12E-2 EQ, SQ, IQ & Profil Potensi Terpadu | SELESAI | 2026-12-23 | **1276 test hijau** (12.767 asersi, suite paralel penuh), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12e-2-eq-sq-iq-profil`, belum di-push. |
 | 13 Pengerasan & rilis | BELUM | | Menunggu 12C-2–12G ([peta jalan](docs/ROADMAP-PRA-FASE-13.md)). |
 
 ## Log sesi
+
+### 2026-12-23 — Tahap 12E-2 EQ, SQ, IQ & Profil Potensi Terpadu
+- **Persetujuan wali** (D-194): kartu di Portal, formulir kertas + pindaian oleh Admin/BK, pencabutan yang menyembunyikan hasil. EQ, SQ, penalaran, dan IQ ditolak tanpa izin aktif.
+- **Instrumen** (D-197, D-198): EQ 40, EQ_WALI 10, SQ 36, penalaran 15 butir, semuanya `UJI_COBA` dan nonaktif di awal; Cronbach's Alpha/KR-20 dan validasi ke `BAKU`.
+- **IQ psikolog** (D-196): input dan impor CSV + PDF, terenkripsi, verifikasi BK, audit `potensi.iq.view` di setiap pembukaan. Peran baru `psikolog`.
+- **Profil Terpadu** (D-199): narasi gabungan, aturan silang yang bisa diubah tanpa deploy, `DRAF` → `DISETUJUI_BK`, PDF dua halaman, QR `EQ.`/`SQ.`/`PP.`, ekspor dan hapus data per santri (D-195).
+- **Demo**: `Demo12e2Seeder` (4 sesi, 29 hasil, 2 IQ, 4 profil) dan akun `psikolog@nuqth.test`.
+- **Ditemukan saat cek layar dan diperbaiki**: nama dimensi menempel ke persen di detail profil, tombol aksi tanpa izin tampil sebagai tombol mati, PDF profil gagal dibuka wali karena saringan unit.
+
+**Batas**: butir EQ/SQ/penalaran adalah draf dan wajib ditelaah BK, asatidz, atau psikolog sebelum dipakai (§B6.4). Hapus data = soft delete, jadi pemusnahan menurut UU PDP belum penuh. Profil disusun satu per satu, belum massal. Lembar penalaran yang ditinggalkan tetap berstatus proses sampai sesi ditutup. PDF diperiksa dari render PNG, belum dicetak; QR diuji lewat URL, belum dipindai kamera. Tool MCP potensi (§B9) masuk Fase 13.
 
 ### 2026-12-23 — Tahap 12E-1 Mesin potensi & Kecerdasan Majemuk
 - **Mesin** (D-188): tabel `potensi_*`, `HitungPotensi` 4 metode dengan paritas 24/24 sampel KM, narasi otomatis (D-191), KR-20.
