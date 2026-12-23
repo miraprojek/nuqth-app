@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Baris penerimaan barang.
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $qty
  * @property int $harga
  * @property int $nilai
+ * @property-read Produk $produk
  */
 class KoperasiTerimaItem extends Model
 {
@@ -27,5 +29,11 @@ class KoperasiTerimaItem extends Model
     protected function casts(): array
     {
         return ['qty' => 'integer', 'harga' => 'integer', 'nilai' => 'integer'];
+    }
+
+    /** @return BelongsTo<Produk, $this> */
+    public function produk(): BelongsTo
+    {
+        return $this->belongsTo(Produk::class)->withoutGlobalScopes(['unit']);
     }
 }

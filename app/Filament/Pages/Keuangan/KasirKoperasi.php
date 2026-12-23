@@ -3,16 +3,22 @@
 namespace App\Filament\Pages\Keuangan;
 
 use App\Accounting\Rupiah;
+use App\Actions\Koperasi\BukaShift;
 use App\Actions\Koperasi\CatatPenjualan;
+use App\Filament\Resources\ShiftKasir\ShiftKasirResource;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
+use App\Filament\Support\PilihanKeuangan;
+use App\Models\KoperasiShift;
 use App\Models\Outlet;
 use App\Models\Penjualan;
 use App\Models\Produk;
 use App\Support\AksesUnit;
 use App\Support\FeatureFlags;
 use App\Support\Keuangan\KartuSantri;
+use App\Support\Koperasi\ShiftKasir;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Enums\Width;
@@ -94,6 +100,25 @@ class KasirKoperasi extends Page
     public function getSubheading(): ?string
     {
         return 'Pindai barcode barang atau kartu '.istilah('santri').' di kotak yang sama, lalu bayar.';
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('bukaShift')->label('Buka shift')->icon(Heroicon::OutlinedPlay)
+                ->visible(fn (): bool => $this->outletId !== null && $this->shift() === null)
+                ->modalDescription('Hitung uang yang sudah ada di laci. Satu outlet hanya punya satu shift terbuka.')
+                ->schema([PilihanKeuangan::rupiah('modal_awal', 'Modal awal di laci')->minValue(0)->default(0)->required()])
+                ->action(fn (array $data) => Aksi::modal(app(BukaShift::class), ['outlet_id' => $this->outletId, 'modal_awal' => (int) $data['modal_awal']])),
+            ShiftKasirResource::formTutup(Action::make('tutupShift')->label('Tutup shift'))->color('gray')
+                ->visible(fn (): bool => $this->shift()?->kasir_id === auth()->id())
+                ->action(fn (array $data) => ($s = $this->shift()) === null ? null : ShiftKasirResource::tutup($s->id, $data)),
+        ];
+    }
+
+    private function shift(): ?KoperasiShift
+    {
+        return $this->outletId === null ? null : ShiftKasir::terbuka($this->outletId);
     }
 
     public function updatedOutletId(): void
@@ -252,9 +277,14 @@ class KasirKoperasi extends Page
                 'saldo' => (int) $r->firstWhere('metode', 'saldo')?->jumlah, 'tunai' => (int) $r->firstWhere('metode', 'tunai')?->jumlah, 'n' => (int) $r->sum('n'),
             ])->values();
 
-        $peringatan = null;
+        $shift = $this->shift();
+        $peringatan = match (true) {
+            $shift === null && (bool) pengaturan('koperasi.wajib_shift') => 'Buka shift kasir dulu sebelum menjual.',
+            $shift !== null && $shift->kasir_id !== auth()->id() => 'Shift outlet ini dipegang '.($shift->kasir->name ?? 'kasir lain').'.',
+            default => null,
+        };
 
-        if ($this->santri !== null && $this->metode === 'saldo') {
+        if ($peringatan === null && $this->santri !== null && $this->metode === 'saldo') {
             if ($total > $this->santri['saldo']) {
                 $peringatan = 'Saldo tidak cukup.';
             } elseif ($this->santri['sisa_batas'] !== null && $total > $this->santri['sisa_batas']) {
@@ -268,7 +298,7 @@ class KasirKoperasi extends Page
 
         return [
             'outlets' => $outlets, 'outlet' => $outlet, 'produk' => $produk, 'isi' => $isi, 'total' => $total, 'rekap' => $rekap,
-            'peringatan' => $peringatan, 'kembalian' => $this->metode === 'tunai' && $this->uangDiterima !== null ? $this->uangDiterima - $total : null,
+            'shift' => $shift, 'peringatan' => $peringatan, 'kembalian' => $this->metode === 'tunai' && $this->uangDiterima !== null ? $this->uangDiterima - $total : null,
         ];
     }
 

@@ -11,7 +11,6 @@ use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
 use App\Enums\StatusDokumen;
-use App\Models\Outlet;
 use App\Models\Penjualan;
 use App\Models\Santri;
 use App\Support\Keuangan\KartuSantri;
@@ -19,6 +18,8 @@ use App\Support\Keuangan\Penomoran;
 use App\Support\Keuangan\SaldoSantri;
 use App\Support\Koperasi\Persediaan;
 use App\Support\Koperasi\PinBelanja;
+use App\Support\Koperasi\ShiftKasir;
+use App\Support\Settings;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -82,13 +83,23 @@ final class CatatPenjualan extends Action
     public function handle(Actor $actor, array $input): ActionResult
     {
         // Outlet dikunci dulu: kirim ulang yang serentak menunggu, lalu menemukan transaksi pertamanya.
-        $outlet = Outlet::query()->lockForUpdate()->findOrFail((int) $input['outlet_id']);
+        $outlet = ShiftKasir::kunciOutlet((int) $input['outlet_id']);
         $saldo = $input['metode'] === 'saldo';
         $santri = $this->santri($input);
         $ulang = filled($input['kunci'] ?? null) ? Penjualan::query()->withoutGlobalScopes()->with('item')->where('kunci', $input['kunci'])->first() : null;
 
         if ($ulang !== null) {
             return $this->ulangi($ulang, $input, $santri);
+        }
+
+        $shift = ShiftKasir::terbuka($outlet->id);
+
+        if ($shift === null && app(Settings::class)->get('koperasi.wajib_shift')) {
+            return ActionResult::rejected('Buka shift kasir dulu sebelum menjual.');
+        }
+
+        if ($shift !== null && ! $actor->isSystem() && $shift->kasir_id !== $actor->userId) {
+            return ActionResult::rejected("Shift {$shift->nomor} di outlet ini dipegang ".($shift->kasir->name ?? 'kasir lain').'. Hanya kasir itu yang bisa menjual.');
         }
 
         if ($saldo && $santri === null) {
@@ -149,7 +160,7 @@ final class CatatPenjualan extends Action
         $pj = Penjualan::query()->create([
             'nomor' => Penomoran::berikut('penjualan', $outlet->kode.'-'.Carbon::parse($tanggal)->format('ymd').'-', 4),
             'kunci' => $input['kunci'] ?? null, 'outlet_id' => $outlet->id, 'santri_id' => $santriKunci?->id, 'tanggal' => $tanggal, 'metode' => $input['metode'],
-            'total' => $total, 'total_hpp' => $hpp, 'uang_diterima' => $saldo ? 0 : $uang, 'status' => StatusDokumen::Selesai, 'kasir_id' => $actor->userId,
+            'total' => $total, 'total_hpp' => $hpp, 'uang_diterima' => $saldo ? 0 : $uang, 'status' => StatusDokumen::Selesai, 'kasir_id' => $actor->userId, 'shift_id' => $shift?->id,
         ]);
 
         foreach ($baris as [$p, $qty, $subtotal, $hppItem]) {

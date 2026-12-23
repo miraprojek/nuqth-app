@@ -4,6 +4,15 @@
         @if ($outlets->isEmpty())
             <x-nq.empty-state judul="Belum ada outlet aktif">Tambahkan outlet koperasi atau laundry terlebih dahulu.</x-nq.empty-state>
         @else
+            <div class="nq-pos-shift">
+                @if ($shift)
+                    <x-nq.status jenis="ok">Shift terbuka</x-nq.status>
+                    <span><span class="nq-kode">{{ $shift->nomor }}</span> · {{ $shift->kasir?->name ?? '—' }} · sejak {{ $shift->dibuka_at->format('d/m H.i') }} · modal <span class="nq-angka">{{ $rp($shift->modal_awal) }}</span></span>
+                @else
+                    <x-nq.status jenis="netral">Belum ada shift</x-nq.status>
+                    <span>Penjualan tunai belum tercatat di laci siapa pun.</span>
+                @endif
+            </div>
             <div class="nq-pos-utama">
                 <section class="nq-pos-kiri">
                     <div class="nq-pos-atas">

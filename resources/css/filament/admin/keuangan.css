@@ -90,6 +90,7 @@
 
 /* ---------- Kasir POS koperasi (Fase 7, D-091) — target sentuh ≥ 44 px, rupiah tabular ---------- */
 .nq-pos { display: flex; flex-direction: column; gap: 1rem; }
+.nq-pos-shift { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; font-size: 0.875rem; color: var(--nuqth-ink-muted); }
 .nq-pos-utama { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 @media (min-width: 1024px) { .nq-pos-utama { grid-template-columns: minmax(0, 1fr) 24rem; align-items: start; } }
 .nq-pos-kiri, .nq-pos-kanan {

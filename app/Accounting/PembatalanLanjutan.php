@@ -3,12 +3,17 @@
 namespace App\Accounting;
 
 use App\Enums\StatusDokumen;
+use App\Enums\StatusKoperasi;
 use App\Models\AsetTetap;
 use App\Models\BosRealisasi;
 use App\Models\BuktiPotong;
 use App\Models\Donasi;
 use App\Models\GajiPeriode;
 use App\Models\Jurnal;
+use App\Models\KoperasiPo;
+use App\Models\KoperasiPoItem;
+use App\Models\KoperasiTerima;
+use App\Models\Outlet;
 use App\Models\Penjualan;
 use App\Models\Penyusutan;
 use App\Models\PinjamanAngsuran;
@@ -23,8 +28,10 @@ use App\Models\Utang;
 use App\Models\UtangPembayaran;
 use App\Support\Keuangan\SaldoSantri;
 use App\Support\Koperasi\Persediaan;
+use App\Support\Koperasi\ShiftKasir;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -42,6 +49,7 @@ final class PembatalanLanjutan
         'topup_request' => [TopupRequest::class, 'top-up saldo'],
         'utang' => [Utang::class, 'utang usaha'],
         'utang_pembayaran' => [UtangPembayaran::class, 'pembayaran utang'],
+        'koperasi_terima' => [KoperasiTerima::class, 'penerimaan barang'],
         'pinjaman_pegawai' => [PinjamanPegawai::class, 'pinjaman pegawai'],
         'aset_tetap' => [AsetTetap::class, 'perolehan aset'],
         'bos_realisasi' => [BosRealisasi::class, 'realisasi BOS'],
@@ -73,7 +81,7 @@ final class PembatalanLanjutan
         $tolak = fn (string $pesan) => throw ValidationException::withMessages(['subjek_id' => $pesan]);
         $jurnalId = $m->getAttribute('jurnal_id');
         $status = $m->getAttribute('status');
-        $statusNilai = $status instanceof StatusDokumen ? $status->value : (string) $status;
+        $statusNilai = $status instanceof \BackedEnum ? (string) $status->value : (string) $status;
 
         if ($jurnalId === null || in_array($statusNilai, ['batal', 'ditolak', 'dibatalkan'], true)) {
             $tolak('Transaksi ini belum diposting atau sudah dibatalkan.');
@@ -101,6 +109,9 @@ final class PembatalanLanjutan
             $dampak[] = 'Saldo tabungan '.($m->jenis === 'setor' ? 'berkurang ' : 'bertambah ').Rupiah::format($m->jumlah).'.';
         } elseif ($m instanceof Penjualan) {
             $dampak[] = $m->metode === 'saldo' ? 'Saldo '.istilah('santri').' dikembalikan '.Rupiah::format($m->total).'.' : 'Kas outlet berkurang '.Rupiah::format($m->total).'.';
+            if ($m->metode === 'tunai' && $m->shift_id !== null) {
+                $dampak[] = 'Uang pengembalian keluar dari laci shift yang sedang terbuka saat pembatalan disetujui.';
+            }
             if (StokMutasi::query()->where('referensi_type', 'penjualan')->where('referensi_id', $m->id)->exists()) {
                 $dampak[] = 'Stok barang dikembalikan.';
             }
@@ -118,6 +129,22 @@ final class PembatalanLanjutan
             }
             if (AsetTetap::query()->withoutGlobalScopes()->where('jurnal_id', $m->jurnal_id)->exists()) {
                 $tolak('Utang ini berasal dari pembelian aset; batalkan perolehan asetnya.');
+            }
+            if (KoperasiTerima::query()->withoutGlobalScopes()->where('utang_id', $m->id)->exists()) {
+                $tolak('Utang ini berasal dari penerimaan barang koperasi; batalkan penerimaannya di Pesanan Barang.');
+            }
+        } elseif ($m instanceof KoperasiTerima) {
+            if ($m->utang !== null && $m->utang->terbayar > 0) {
+                $tolak("Utang {$m->utang->nomor} dari penerimaan ini sudah dibayar; batalkan pembayarannya dahulu.");
+            }
+            foreach ($m->item()->with('produk')->get() as $i) {
+                if ($i->produk->stok < $i->qty || $i->produk->nilai_stok < $i->nilai) {
+                    $tolak("Stok {$i->produk->nama} tinggal {$i->produk->stok}; barang dari penerimaan ini sudah terjual atau terpakai.");
+                }
+            }
+            $dampak[] = 'Stok barang berkurang sesuai penerimaan, dan sisa pesanan terbuka kembali.';
+            if ($m->utang !== null) {
+                $dampak[] = "Utang vendor {$m->utang->nomor} ikut dibatalkan.";
             }
         } elseif ($m instanceof UtangPembayaran) {
             $dampak[] = 'Sisa utang bertambah '.Rupiah::format($m->jumlah).'.';
@@ -161,6 +188,10 @@ final class PembatalanLanjutan
     public function laksanakan(string $tipe, int $id, string $alasan): array
     {
         $m = $this->muat($tipe, $id);
+
+        // Urutan kunci sama dengan kasir dan penerimaan: outlet dulu.
+        $outlet = $m instanceof Penjualan ? ShiftKasir::kunciOutlet($m->outlet_id) : ($m instanceof KoperasiTerima ? ShiftKasir::kunciOutlet($m->po->outlet_id) : null);
+
         $m->newQuery()->withoutGlobalScopes()->whereKey($m->getKey())->lockForUpdate()->first();
         $m->refresh();
         $this->periksa($tipe, $m);
@@ -173,6 +204,8 @@ final class PembatalanLanjutan
             $rek->forceFill(['saldo' => $rek->saldo + ($m->jenis === 'setor' ? -$m->jumlah : $m->jumlah)])->save();
         } elseif ($m instanceof Penjualan) {
             $this->batalPenjualan($m, $hariIni);
+        } elseif ($m instanceof KoperasiTerima && $outlet !== null) {
+            $this->batalTerima($m, $outlet, $hariIni);
         } elseif ($m instanceof TopupRequest) {
             SaldoSantri::mutasi($m->santri_id, $m->unit_id, $hariIni, 'batal', -$m->jumlah, 'topup_request', $m->id, null);
             $m->forceFill(['status' => StatusDokumen::Batal])->save();
@@ -195,8 +228,22 @@ final class PembatalanLanjutan
         return $nomor;
     }
 
+    /**
+     * @throws ValidationException
+     */
     private function batalPenjualan(Penjualan $p, string $tanggal): void
     {
+        // Uang kembali keluar dari laci yang sedang terbuka, bukan dari shift yang angkanya sudah beku (D-206).
+        if ($p->metode === 'tunai') {
+            $shift = ShiftKasir::terbuka($p->outlet_id);
+
+            if ($shift === null && $p->shift_id !== null) {
+                throw ValidationException::withMessages(['id' => "Shift penjualan {$p->nomor} sudah ditutup. Buka shift kasir di outlet ini dulu supaya uang pengembaliannya tercatat."]);
+            }
+
+            $p->forceFill(['batal_shift_id' => $shift?->id]);
+        }
+
         // Dari mutasi stoknya (bukan HPP > 0), supaya barang berharga pokok nol ikut kembali.
         $keluar = StokMutasi::query()->where('referensi_type', 'penjualan')->where('referensi_id', $p->id)->where('jenis', 'penjualan')->get();
         $produk = Persediaan::kunci($keluar->pluck('produk_id')->all());
@@ -209,6 +256,34 @@ final class PembatalanLanjutan
         if ($p->metode === 'saldo' && $p->santri_id !== null) {
             $unitId = (int) SaldoSantriMutasi::query()->withoutGlobalScopes()->where('referensi_type', 'penjualan')->where('referensi_id', $p->id)->value('unit_id');
             SaldoSantri::mutasi($p->santri_id, $unitId, $tanggal, 'batal', $p->total, 'penjualan', $p->id, null);
+        }
+    }
+
+    /**
+     * @throws ValidationException
+     */
+    private function batalTerima(KoperasiTerima $t, Outlet $outlet, string $tanggal): void
+    {
+        if ($t->utang_id === null && DB::table('jurnal_baris')->where('jurnal_id', $t->jurnal_id)->where('kredit', '>', 0)->where('akun_id', $outlet->akun_kas_id)->exists()) {
+            ShiftKasir::pastikanBukanLaci($outlet, $outlet->akun_kas_id, 'id');
+        }
+
+        $po = KoperasiPo::query()->withoutGlobalScopes()->lockForUpdate()->findOrFail($t->koperasi_po_id);
+        $item = $t->item()->get();
+        $produk = Persediaan::kunci($item->pluck('produk_id')->all());
+
+        foreach ($item as $i) {
+            Persediaan::keluar($produk->get($i->produk_id) ?? throw new \LogicException("Produk {$i->produk_id} tidak ditemukan."), $i->qty, 'batal', $tanggal,
+                ['referensi_type' => 'koperasi_terima', 'referensi_id' => $t->id, 'keterangan' => "Batal {$t->nomor}"], $i->nilai);
+            KoperasiPoItem::query()->whereKey($i->koperasi_po_item_id)->decrement('qty_terima', $i->qty);
+        }
+
+        if ($po->status !== StatusKoperasi::Ditutup) {
+            $po->forceFill(['status' => $po->item()->where('qty_terima', '>', 0)->exists() ? StatusKoperasi::Sebagian : StatusKoperasi::Dipesan])->save();
+        }
+
+        if ($t->utang_id !== null) {
+            Utang::query()->withoutGlobalScopes()->whereKey($t->utang_id)->update(['status' => StatusDokumen::Batal->value]);
         }
     }
 
