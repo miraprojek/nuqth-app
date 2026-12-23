@@ -37,6 +37,8 @@ class PotensiLembar extends Model
 {
     use HasPembuat, SoftDeletes, TerikatUnit;
 
+    public const TOLERANSI_DETIK = 30;
+
     protected $table = 'potensi_lembar';
 
     protected $fillable = ['unit_id', 'sesi_id', 'santri_id', 'kelas_id', 'responden', 'penilai_user_id', 'slot', 'jawaban', 'urutan', 'progres', 'mulai_at', 'selesai_at', 'durasi_detik', 'status', 'sumber', 'device'];
@@ -65,6 +67,20 @@ class PotensiLembar extends Model
     public static function buatSlot(int $sesiId, int $santriId, RespondenPotensi $responden, ?int $penilaiId): string
     {
         return "{$sesiId}-{$santriId}-{$responden->value}-".($responden === RespondenPotensi::Santri ? 0 : (int) $penilaiId);
+    }
+
+    /** Batas waktu tes (penalaran), dihitung server sejak lembar dimulai; null untuk angket tanpa batas waktu. */
+    public function tenggat(): ?Carbon
+    {
+        $menit = $this->loadMissing('sesi.instrumen')->sesi->instrumen->batas_waktu_menit;
+
+        return $menit === null || $this->mulai_at === null ? null : $this->mulai_at->copy()->addMinutes($menit);
+    }
+
+    /** Lewat tenggat ditambah toleransi jaringan. */
+    public function habisWaktu(): bool
+    {
+        return $this->tenggat()?->addSeconds(self::TOLERANSI_DETIK)->isPast() ?? false;
     }
 
     /** @return HasOne<PotensiHasil, $this> */

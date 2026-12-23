@@ -4,7 +4,7 @@ namespace App\Enums;
 
 use Filament\Support\Contracts\HasLabel;
 
-/** Jenis dokumen ber-QR verifikasi (Tahap 12D-1, D-164). Prefiks kode: R., ASTS., KHS., ANL., PRF., T., IJZ., KM. */
+/** Jenis dokumen ber-QR verifikasi (Tahap 12D-1, D-164). Prefiks kode: R., ASTS., KHS., ANL., PRF., T., IJZ., KM., EQ., SQ., PP. */
 enum JenisDokumenVerifikasi: string implements HasLabel
 {
     case RaporPondok = 'rapor_pondok';
@@ -15,7 +15,10 @@ enum JenisDokumenVerifikasi: string implements HasLabel
     case Profil = 'profil';
     case Transkrip = 'transkrip';
     case Ijazah = 'ijazah';
-    case PotensiKm = 'potensi_km'; // 12E-2 menambah EQ., SQ., PP.; 12E-3 menambah KPR.
+    case PotensiKm = 'potensi_km';
+    case PotensiEq = 'potensi_eq';
+    case PotensiSq = 'potensi_sq';
+    case ProfilPotensi = 'profil_potensi'; // 12E-3 menambah KPR.
 
     public function getLabel(): string
     {
@@ -29,6 +32,9 @@ enum JenisDokumenVerifikasi: string implements HasLabel
             self::Transkrip => 'Transkrip Nilai',
             self::Ijazah => 'Ijazah',
             self::PotensiKm => 'Laporan Kecerdasan Majemuk',
+            self::PotensiEq => 'Laporan Kecerdasan Emosional',
+            self::PotensiSq => 'Laporan Kecerdasan Spiritual',
+            self::ProfilPotensi => 'Profil Potensi Santri',
         };
     }
 
@@ -43,6 +49,9 @@ enum JenisDokumenVerifikasi: string implements HasLabel
             self::Transkrip => 'T',
             self::Ijazah => 'IJZ',
             self::PotensiKm => 'KM',
+            self::PotensiEq => 'EQ',
+            self::PotensiSq => 'SQ',
+            self::ProfilPotensi => 'PP',
         };
     }
 
@@ -53,7 +62,8 @@ enum JenisDokumenVerifikasi: string implements HasLabel
             self::Analitik, self::Profil => 'analitik.cetak',
             self::Transkrip => 'transkrip.cetak',
             self::Ijazah => 'ijazah.setujui',
-            self::PotensiKm => 'potensi.cetak',
+            self::PotensiKm, self::PotensiEq, self::PotensiSq => 'potensi.cetak',
+            self::ProfilPotensi => 'potensi_bk.profil_setujui',
             default => 'rapor.cetak',
         };
     }

@@ -156,6 +156,8 @@ return [
         'bk.jam_panggilan' => '09:00',
         'bk.tempat_panggilan' => 'Ruang Bimbingan Konseling',
 
+        'potensi.iq_tampil_wali' => false, // angka IQ di profil untuk wali; bawaan mati, hasilnya dibahas lewat konsultasi BK (D-196)
+
         // Keuangan (Fase 6, D-072…).
         'keuangan.ambang_transaksi_besar' => 5000000, // rupiah; ≥ ambang wajib persetujuan Mudir
         'keuangan.hari_verifikasi_bukti' => 2, // bukti transfer lebih lama dari N hari = peringatan
