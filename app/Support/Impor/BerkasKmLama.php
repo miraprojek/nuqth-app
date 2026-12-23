@@ -30,7 +30,7 @@ final class BerkasKmLama
         try {
             foreach ($reader->getSheetIterator() as $sheet) {
                 foreach ($sheet->getRowIterator() as $row) {
-                    $sel = array_map(fn (Cell $c): string => self::teks($c->getValue()), $row->getCells());
+                    $sel = array_map(fn (Cell $c): string => self::teks($c->getValue()), $row->cells);
 
                     if ($kolom === null) {
                         $kolom = self::kolom($sel);

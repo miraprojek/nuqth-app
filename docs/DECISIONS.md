@@ -661,3 +661,6 @@ Band terendah SQ tampil "Sedang Tumbuh" di Portal dan PDF; staf melihat label as
 
 ### D-199 · Skor Penalaran dan sumber profil
 Kelompok norma = kode unit + tingkat; di bawah 30 hasil statusnya `NORMA_BELUM_ADA`. Label layar dan PDF selalu "Skor Penalaran (bukan IQ)". Profil memakai hasil terbaru yang masih berizin pada tahun ajaran bernama sama. Menyusun ulang profil yang sudah disetujui mengembalikannya ke `DRAF` dan mencabut QR. `DRAF` tidak bisa dicetak resmi dan tidak terlihat oleh wali kelas maupun wali santri. Aturan silang disimpan di `potensi_teks`, sehingga bisa diubah tanpa deploy.
+
+### D-200 · OpenSpout 5 lewat alias Composer
+Advisori GHSA-84qc-g7hh-cwgg (berkas XLSX/ODS buatan bisa menghabiskan memori) hanya diperbaiki di OpenSpout 5.16.1; seri 4 tidak ditambal. Filament (sampai 5.12.7) masih meminta `^4.23`, jadi `composer.json` memakai `5.16.1 as 4.33.0`. **Batas:** ekspor XLSX bawaan Filament (`ExportAction`/`Exporter`) ditulis untuk OpenSpout 4 dan belum diuji dengan versi 5. Aplikasi ini tidak memakainya; jangan dipakai selama alias ini ada. Karena versinya terkunci, pembaruan OpenSpout harus dilakukan manual. **Tinjau ulang** begitu Filament mendukung OpenSpout 5: ganti alias menjadi `^5.16.1`.

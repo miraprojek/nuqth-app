@@ -51,12 +51,12 @@ final class LaporanKehadiran
         $berkas = tempnam(sys_get_temp_dir(), 'nqk');
         $writer = new Writer;
         $writer->openToFile($berkas);
-        $tebal = (new Style)->setFontBold();
+        $tebal = (new Style)->withFontBold(true);
         $kolom = self::kolom($data['mode']);
 
-        $writer->addRow(Row::fromValues([$data['judul'].' · '.$data['periode']], $tebal));
+        $writer->addRow(Row::fromValuesWithStyle([$data['judul'].' · '.$data['periode']], $tebal));
         $writer->addRow(Row::fromValues(['Hari tanpa catatan dihitung "belum tercatat", bukan alpa. Libur & bukan hari sekolah tidak dihitung.']));
-        $writer->addRow(Row::fromValues(array_column($kolom, 1), $tebal));
+        $writer->addRow(Row::fromValuesWithStyle(array_column($kolom, 1), $tebal));
 
         foreach ($data['baris'] as $b) {
             $writer->addRow(Row::fromValues(array_map(fn (array $k): mixed => $b[$k[0]] ?? null, $kolom)));

@@ -202,7 +202,7 @@ class NilaiEvent extends Page
         File::ensureDirectoryExists(dirname($path));
         $w = new Writer;
         $w->openToFile($path);
-        $w->addRow(Row::fromValues(['No Peserta', 'Nama', 'Kelas', 'Nilai', 'Jawaban'], (new Style)->setFontBold()));
+        $w->addRow(Row::fromValuesWithStyle(['No Peserta', 'Nama', 'Kelas', 'Nilai', 'Jawaban'], (new Style)->withFontBold(true)));
         $hasil = UjianTulisHasil::query()->where('ujian_tulis_jadwal_id', $jadwal->id)->get()->keyBy('ujian_event_peserta_id');
 
         foreach ($this->peserta($jadwal) as $p) {
