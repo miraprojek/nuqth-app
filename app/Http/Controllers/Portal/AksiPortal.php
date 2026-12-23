@@ -6,6 +6,8 @@ use App\Actions\Action;
 use App\Actions\Alumni\ArsipkanRiwayatTracer;
 use App\Actions\Alumni\SimpanRiwayatTracer;
 use App\Actions\Komunikasi\Bantuan\AjukanTiket;
+use App\Actions\Koperasi\AturBatasWali;
+use App\Actions\Koperasi\AturPinBelanja;
 use App\Actions\Portal\AjukanIjazahPortal;
 use App\Actions\Portal\AjukanIzinPulangWali;
 use App\Actions\Portal\KonfirmasiTransferWali;
@@ -94,6 +96,23 @@ final class AksiPortal extends Controller
         return $this->jalankan($request, $action, [...$input, 'cakupan' => (array) $request->input('cakupan', []), 'santri_id' => $s->id], route('portal.potensi').'#persetujuan');
     }
 
+    public function batasBelanja(Request $request): RedirectResponse
+    {
+        $s = $this->konteks()->santri();
+        abort_if($s === null, 404);
+        $angka = preg_replace('/\D+/', '', (string) $request->input('batas_wali'));
+
+        return $this->jalankan($request, app(AturBatasWali::class), ['santri_id' => $s->id, 'batas_wali' => $angka === '' ? null : (int) $angka], route('portal.tagihan').'#belanja');
+    }
+
+    public function pinBelanja(Request $request): RedirectResponse
+    {
+        $s = $this->konteks()->santri();
+        abort_if($s === null, 404);
+
+        return $this->jalankan($request, app(AturPinBelanja::class), [...$request->only(['pin_baru', 'pin_baru_confirmation']), 'santri_id' => $s->id], route('portal.tagihan').'#belanja');
+    }
+
     public function tiket(Request $request): RedirectResponse
     {
         $s = $this->konteks()->santri();
@@ -157,7 +176,7 @@ final class AksiPortal extends Controller
     private function tanggapi(Request $request, ActionResult $hasil, string $tujuan): RedirectResponse
     {
         if (! $hasil->isOk()) {
-            return redirect()->to($this->kembali($request))->withInput($request->except(['berkas', 'sandi_lama', 'password', 'password_confirmation']))
+            return redirect()->to($this->kembali($request))->withInput($request->except(['berkas', 'sandi_lama', 'password', 'password_confirmation', 'pin_baru', 'pin_baru_confirmation']))
                 ->with('galat', (string) $hasil->message);
         }
 

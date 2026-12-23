@@ -68,6 +68,18 @@ final class RegistriTur
                     ...$shell,
                 ],
             ],
+            // Tahap 12F-1: tur kasir (dimulai di halaman Kasir Koperasi); langkah yang targetnya tidak tampil dilewati.
+            'kasir_koperasi' => [
+                'judul' => 'Tur Kasir Koperasi', 'ringkas' => 'Shift, pindai, keranjang, dan pembayaran.',
+                'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'bendahara', 'kasir_koperasi'], 'izin' => 'koperasi.kasir',
+                'langkah' => [
+                    ['target' => 'kasir-shift', 'judul' => 'Shift kasir', 'isi' => 'Buka shift dengan menghitung modal awal. Saat selesai, tutup shift dan hitung uang laci; bendahara memverifikasinya.'],
+                    ['target' => 'kasir-pindai', 'judul' => 'Satu kotak pindai', 'isi' => 'Barcode barang langsung masuk keranjang. Kartu atau NIS menampilkan foto, saldo, dan sisa batas '.$santri.'.'],
+                    ['target' => 'kasir-produk', 'judul' => 'Daftar barang', 'isi' => 'Barang tanpa barcode cukup diketuk. Stok yang tersisa tertulis di kartunya.'],
+                    ['target' => 'kasir-santri', 'judul' => 'Cocokkan wajah', 'isi' => 'Bandingkan pas foto dengan pembawa kartu sebelum memotong saldo.'],
+                    ['target' => 'kasir-bayar', 'judul' => 'Bayar', 'isi' => 'Pilih saldo atau tunai. Bila '.$santri.' memakai PIN, minta ia mengetiknya sendiri.'],
+                ],
+            ],
             // Tahap 12C-2: tur halaman event ujian. Tanpa url: dimulai di halaman event yang sedang dibuka; langkah yang
             // targetnya tidak ada di halaman itu dilewati mesin tur.
             'ujian_tulis' => [

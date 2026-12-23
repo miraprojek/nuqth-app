@@ -4,7 +4,7 @@ namespace App\Enums;
 
 use Filament\Support\Contracts\HasLabel;
 
-/** Jenis dokumen ber-QR verifikasi (Tahap 12D-1, D-164). Prefiks kode: R., ASTS., KHS., ANL., PRF., T., IJZ., KM., EQ., SQ., PP., KPR. */
+/** Jenis dokumen ber-QR verifikasi (Tahap 12D-1, D-164). Prefiks kode: R., ASTS., KHS., ANL., PRF., T., IJZ., KM., EQ., SQ., PP., KPR., SHF., PO., SO. */
 enum JenisDokumenVerifikasi: string implements HasLabel
 {
     case RaporPondok = 'rapor_pondok';
@@ -20,6 +20,9 @@ enum JenisDokumenVerifikasi: string implements HasLabel
     case PotensiSq = 'potensi_sq';
     case ProfilPotensi = 'profil_potensi';
     case LaporanKepribadian = 'laporan_kepribadian';
+    case LaporanShift = 'laporan_shift';
+    case PoKoperasi = 'po_koperasi';
+    case BaOpname = 'ba_opname';
 
     public function getLabel(): string
     {
@@ -37,6 +40,9 @@ enum JenisDokumenVerifikasi: string implements HasLabel
             self::PotensiSq => 'Laporan Kecerdasan Spiritual',
             self::ProfilPotensi => 'Profil Potensi Santri',
             self::LaporanKepribadian => 'Laporan Kepribadian Santri',
+            self::LaporanShift => 'Laporan Shift dan Setoran Kasir',
+            self::PoKoperasi => 'Purchase Order Koperasi',
+            self::BaOpname => 'Berita Acara Stock Opname',
         };
     }
 
@@ -55,6 +61,9 @@ enum JenisDokumenVerifikasi: string implements HasLabel
             self::PotensiSq => 'SQ',
             self::ProfilPotensi => 'PP',
             self::LaporanKepribadian => 'KPR',
+            self::LaporanShift => 'SHF',
+            self::PoKoperasi => 'PO',
+            self::BaOpname => 'SO',
         };
     }
 
@@ -68,6 +77,9 @@ enum JenisDokumenVerifikasi: string implements HasLabel
             self::PotensiKm, self::PotensiEq, self::PotensiSq => 'potensi.cetak',
             self::ProfilPotensi => 'potensi_bk.profil_setujui',
             self::LaporanKepribadian => 'kepribadian.cetak',
+            self::LaporanShift => 'koperasi.shift_verifikasi',
+            self::PoKoperasi => 'koperasi.po_setujui',
+            self::BaOpname => 'koperasi.opname_sahkan',
             default => 'rapor.cetak',
         };
     }

@@ -15,6 +15,7 @@ use App\Filament\Support\TabGrup;
 use App\Http\Controllers\Ai\PemanduDanTur;
 use App\Http\Controllers\AudioSetoran;
 use App\Http\Controllers\CetakDokumen;
+use App\Http\Controllers\CetakKoperasi;
 use App\Http\Controllers\FotoBuktiAbsen;
 use App\Http\Controllers\FotoJurnal;
 use App\Http\Controllers\NotifikasiPeramban;
@@ -171,6 +172,13 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('pembinaan/surat-panggilan/{surat}', [UnduhPembinaan::class, 'suratPanggilan'])->whereNumber('surat')->name('pembinaan.surat-panggilan');
                 Route::get('pembinaan/setoran/{setoran}/audio', [AudioSetoran::class, 'panel'])->whereNumber('setoran')->name('pembinaan.audio-setoran');
                 Route::get('pembinaan/raport-tahfidz/{santri}', [UnduhPembinaan::class, 'raportTahfidz'])->whereNumber('santri')->name('pembinaan.raport-tahfidz');
+
+                // Koperasi (Tahap 12F-1): struk, label barcode, dan pas foto konfirmasi di kasir.
+                Route::get('koperasi/struk/{penjualan}', [CetakKoperasi::class, 'struk'])->whereNumber('penjualan')->name('koperasi.struk');
+                Route::get('koperasi/label', [CetakKoperasi::class, 'label'])->name('koperasi.label');
+                Route::get('koperasi/foto-santri/{santri}', [CetakKoperasi::class, 'foto'])->whereNumber('santri')->middleware('signed')->name('koperasi.foto-santri');
+                Route::get('koperasi/dokumen/{jenis}/{id}', [CetakKoperasi::class, 'dokumen'])->whereIn('jenis', ['shift', 'po', 'opname'])->whereNumber('id')->name('koperasi.dokumen');
+                Route::get('koperasi/ekspor/{jenis}', [CetakKoperasi::class, 'ekspor'])->whereIn('jenis', ['shift', 'po', 'opname'])->name('koperasi.ekspor');
 
                 Route::get('keuangan/kwitansi/{pembayaran}', [UnduhKeuangan::class, 'kwitansi'])->whereNumber('pembayaran')->name('keuangan.kwitansi');
                 Route::get('keuangan/slip-gaji/{slip}', [UnduhKeuangan::class, 'slipGaji'])->whereNumber('slip')->name('keuangan.slip-gaji');

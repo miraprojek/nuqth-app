@@ -18,9 +18,15 @@ trait KepemilikanPortal
             return false;
         }
 
-        return DB::table('santri_wali as sw')->join('wali as w', 'w.id', '=', 'sw.wali_id')
-            ->whereNull('w.deleted_at')->where('w.user_id', $actor->userId)->where('sw.santri_id', $santriId)->exists()
+        return $this->anakWali($actor, $santriId)
             || DB::table('santri')->whereNull('deleted_at')->where('id', $santriId)->where('user_id', $actor->userId)->exists();
+    }
+
+    /** Hanya wali yang terhubung dengan santri ini; santri sendiri tidak termasuk. */
+    protected function anakWali(Actor $actor, ?int $santriId): bool
+    {
+        return $actor->userId !== null && $santriId !== null && DB::table('santri_wali as sw')->join('wali as w', 'w.id', '=', 'sw.wali_id')
+            ->whereNull('w.deleted_at')->where('w.user_id', $actor->userId)->where('sw.santri_id', $santriId)->exists();
     }
 
     protected function waliPortal(Actor $actor): ?Wali

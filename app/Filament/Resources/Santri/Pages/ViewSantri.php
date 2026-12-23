@@ -17,6 +17,7 @@ class ViewSantri extends ViewRecord
             ...SantriResource::aksiCetak(),
             EditAction::make(),
             ActionGroup::make([
+                SantriResource::aksiPinBelanja(),
                 SantriResource::aksiMutasi(),
                 SantriResource::aksiHapus(),
             ]),

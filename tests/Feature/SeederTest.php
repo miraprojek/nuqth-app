@@ -76,6 +76,7 @@ use App\Models\Unit;
 use App\Models\User;
 use App\Models\Wali;
 use App\Models\Yayasan;
+use App\Queries\Keuangan\SaldoAkun;
 use App\Queries\Ujian\RadarUjian;
 use App\Support\Peran;
 use Database\Seeders\DatabaseSeeder;
@@ -84,6 +85,7 @@ use Database\Seeders\Demo12d2Seeder;
 use Database\Seeders\Demo12e1Seeder;
 use Database\Seeders\Demo12e2Seeder;
 use Database\Seeders\Demo12e3Seeder;
+use Database\Seeders\Demo12fSeeder;
 use Database\Seeders\DemoUjianSeeder;
 use Database\Seeders\KurikulumTmiSeeder;
 use Database\Seeders\ProductionSeeder;
@@ -193,6 +195,17 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
         ->and($laporan[2]->santri->user_id)->not->toBeNull();
     $this->seed(Demo12e3Seeder::class);
     expect($hitungKepribadian())->toBe($sebelum);
+
+    // Tahap 12F-1: shift, pesanan, opname, dan batas wali; dijalankan lagi tidak menambah baris, dan persediaan sama dengan akun 1301.
+    $hitungKoperasi = fn (): array => array_map(fn (string $t): int => DB::table($t)->count(), ['koperasi_shift', 'koperasi_po', 'koperasi_terima', 'koperasi_opname', 'penjualan', 'jurnal']);
+    $sebelum = $hitungKoperasi();
+    expect(array_slice($sebelum, 0, 4))->toBe([2, 1, 1, 1])
+        ->and(DB::table('koperasi_shift')->orderBy('id')->get(['status', 'selisih'])->map(fn ($s): array => [$s->status, $s->selisih])->all())->toBe([['diverifikasi', -1_000], ['buka', null]])
+        ->and(DB::table('koperasi_po')->value('status'))->toBe('sebagian')
+        ->and(DB::table('batas_belanja')->whereNotNull('batas_wali')->whereNotNull('pin_hash')->count())->toBe(1)
+        ->and((int) DB::table('produk')->sum('nilai_stok'))->toBe(SaldoAkun::bersih((int) Akun::query()->where('kode', '1301')->value('id')));
+    $this->seed(Demo12fSeeder::class);
+    expect($hitungKoperasi())->toBe($sebelum);
 
     // Tahap 12B: rombel murni dua jalur, X TKJ 1 dihuni santri 4 TMI A (10), 1 Int A (8), dan siswa formal murni (6).
     $isi = ['X TKJ 1' => 24, 'XI TKJ 1' => 6, 'XII TKJ 1' => 6, '7C' => 8, '4 TMI A' => 10, '1 Int A' => 8, '3 Int A' => 6, '6 Int A' => 6];

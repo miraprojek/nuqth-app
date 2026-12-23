@@ -25,6 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->preventRequestForgery(except: ['kiosk/tempel', 'kiosk/wajah']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // PIN belanja tidak boleh ikut tersimpan di sesi sebagai isian lama.
+        $exceptions->dontFlash(['pin_belanja', 'pin_baru', 'pin_baru_confirmation']);
         // REST API v1: semua galat berformat RFC 9457 Problem Details (D-120).
         $exceptions->render(fn (Throwable $e, Request $request) => $request->is('api/v1', 'api/v1/*') ? Masalah::dariException($e) : null);
     })->create();

@@ -65,7 +65,7 @@ final class PapanKendali
         'titipan_subledger' => ['Titipan buku besar = subledger titipan', 'Modul lanjutan', 'titipan'],
         'tabungan_subledger' => ['Tabungan buku besar = saldo rekening', 'Modul lanjutan', 'tabungan'],
         'saldo_santri_subledger' => ['Saldo koperasi buku besar = mutasi saldo', 'Modul lanjutan', 'topup'],
-        'persediaan_subledger' => ['Persediaan buku besar = stok × HPP', 'Modul lanjutan', 'produk'],
+        'persediaan_subledger' => ['Persediaan buku besar = nilai stok', 'Modul lanjutan', 'produk'],
         'aset_belum_disusutkan' => ['Penyusutan bulan lalu sudah dijurnal', 'Modul lanjutan', 'aset'],
         'gaji_tanpa_jurnal' => ['Setiap penggajian terposting berjurnal', 'Modul lanjutan', 'gaji'],
         'webhook_galat' => ['Webhook pembayaran daring tanpa galat (7 hari)', 'Modul lanjutan', 'pembayaran_daring'],
@@ -522,12 +522,12 @@ final class PapanKendali
         }
 
         $gl = SaldoAkun::bersih($peta->id(PetaAkun::PERSEDIAAN));
-        $sub = (int) DB::table('produk')->where('stok', '>', 0)->selectRaw('COALESCE(SUM(stok * harga_pokok), 0) AS s')->value('s');
+        $sub = (int) DB::table('produk')->sum('nilai_stok');
 
-        // Selisih kecil wajar dari pembulatan HPP rata-rata tertimbang; tetap ditandai agar dibereskan lewat opname.
+        // Sejak D-205 nilai stok mengikuti jurnal persis; selisih hanya mungkin dari data lama atau jurnal manual ke akun Persediaan.
         return $gl !== $sub
-            ? [Lampu::Kuning, 'Persediaan buku besar '.Rupiah::format($gl).' ≠ stok × HPP '.Rupiah::format($sub).' (selisih '.Rupiah::format($gl - $sub).'). Lakukan opname stok.']
-            : [Lampu::Hijau, 'Persediaan buku besar = stok × HPP ('.Rupiah::format($gl).').'];
+            ? [Lampu::Kuning, 'Persediaan buku besar '.Rupiah::format($gl).' ≠ nilai stok '.Rupiah::format($sub).' (selisih '.Rupiah::format($gl - $sub).'). Periksa jurnal manual ke akun Persediaan.']
+            : [Lampu::Hijau, 'Persediaan buku besar = nilai stok ('.Rupiah::format($gl).').'];
     }
 
     /** @return array{0: Lampu, 1: string} */

@@ -4,6 +4,15 @@
         @if ($outlets->isEmpty())
             <x-nq.empty-state judul="Belum ada outlet aktif">Tambahkan outlet koperasi atau laundry terlebih dahulu.</x-nq.empty-state>
         @else
+            <div class="nq-pos-shift" data-nq-tur="kasir-shift">
+                @if ($shift)
+                    <x-nq.status jenis="ok">Shift terbuka</x-nq.status>
+                    <span><span class="nq-kode">{{ $shift->nomor }}</span> · {{ $shift->kasir?->name ?? '—' }} · sejak {{ $shift->dibuka_at->format('d/m H.i') }} · modal <span class="nq-angka">{{ $rp($shift->modal_awal) }}</span></span>
+                @else
+                    <x-nq.status jenis="netral">Belum ada shift</x-nq.status>
+                    <span>Penjualan tunai belum tercatat di laci siapa pun.</span>
+                @endif
+            </div>
             <div class="nq-pos-utama">
                 <section class="nq-pos-kiri">
                     <div class="nq-pos-atas">
@@ -14,17 +23,18 @@
                                 </x-filament::input.select>
                             </x-filament::input.wrapper>
                         </label>
-                        <form wire:submit="pindai" class="nq-pos-pindai">
-                            <label for="nq-pos-kode"><span>Pindai kartu / QR / NIS</span></label>
+                        <form wire:submit="pindai" class="nq-pos-pindai" data-nq-tur="kasir-pindai">
+                            <label for="nq-pos-kode"><span>Pindai barcode barang, kartu, atau NIS</span></label>
                             <div>
                                 <input id="nq-pos-kode" type="text" wire:model="kode" autocomplete="off" autofocus inputmode="text"
-                                       placeholder="Tempelkan kartu ke pembaca…" class="nq-pos-input" />
+                                       placeholder="Pindai di sini…" class="nq-pos-input" />
                                 <button type="submit" class="nq-pos-tombol nq-pos-tombol-primer">Cari</button>
+                                <button type="button" wire:click="pindai(true)" class="nq-pos-tombol" title="Cari kode ini hanya sebagai kartu {{ istilah('santri') }}">Kartu</button>
                             </div>
                         </form>
                     </div>
 
-                    <div class="nq-pos-grid" role="list" aria-label="Daftar produk">
+                    <div class="nq-pos-grid" data-nq-tur="kasir-produk" role="list" aria-label="Daftar produk">
                         @forelse ($produk as $p)
                             @php($habis = $outlet?->tipe === 'barang' && $p->stok <= ($this->keranjang[$p->id] ?? 0))
                             <button type="button" role="listitem" wire:key="p-{{ $p->id }}" wire:click="tambah({{ $p->id }})" class="nq-pos-produk" @disabled($habis)>
@@ -41,9 +51,20 @@
                 </section>
 
                 <aside class="nq-pos-kanan" aria-live="polite">
-                    <div class="nq-pos-santri">
+                    <div class="nq-pos-santri" data-nq-tur="kasir-santri">
                         @if ($santri)
-                            <div class="nq-pos-santri-nama"><strong>{{ $santri['nama'] }}</strong>@if ($santri['nis'])<span class="nq-kode">{{ $santri['nis'] }}</span>@endif</div>
+                            <div class="nq-pos-identitas">
+                                @if ($fotoUrl)
+                                    <img src="{{ $fotoUrl }}" alt="Pas foto {{ $santri['nama'] }}" class="nq-pos-foto" width="72" height="96">
+                                @else
+                                    <span class="nq-pos-foto nq-pos-inisial" aria-hidden="true">{{ mb_strtoupper(mb_substr($santri['nama'], 0, 1)) }}</span>
+                                @endif
+                                <div>
+                                    <strong class="nq-pos-santri-judul">{{ $santri['nama'] }}</strong>
+                                    @if ($santri['nis'])<span class="nq-kode">{{ $santri['nis'] }}</span>@endif
+                                    @if ($santri['rombel'] !== '')<span class="nq-pos-rombel">{{ $santri['rombel'] }}</span>@endif
+                                </div>
+                            </div>
                             <dl class="nq-pos-santri-angka">
                                 <div><dt>Saldo</dt><dd class="nq-angka">{{ $rp($santri['saldo']) }}</dd></div>
                                 <div><dt>Sisa batas hari ini</dt><dd class="nq-angka">{{ $santri['sisa_batas'] === null ? 'Tanpa batas' : $rp($santri['sisa_batas']) }}</dd></div>
@@ -81,6 +102,13 @@
                         </label>
                     </div>
 
+                    @if ($metode === 'saldo' && $santri && $santri['pin'] === 'aktif')
+                        <label class="nq-pos-uang"><span>PIN belanja (6 digit)</span>
+                            <input type="password" wire:model="pin" wire:keydown.enter.prevent="bayar" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"
+                                   class="nq-pos-input nq-pos-pin" />
+                        </label>
+                    @endif
+
                     @if ($metode === 'tunai')
                         <label class="nq-pos-uang"><span>Uang diterima</span>
                             <input type="number" min="0" step="500" wire:model.live.debounce.300ms="uangDiterima" class="nq-pos-input nq-angka" inputmode="numeric" />
@@ -94,7 +122,7 @@
                         <x-nq.status jenis="danger">{{ $peringatan }}</x-nq.status>
                     @endif
 
-                    <div class="nq-pos-aksi">
+                    <div class="nq-pos-aksi" data-nq-tur="kasir-bayar">
                         <button type="button" wire:click="kosongkan" class="nq-pos-tombol">Batal</button>
                         <button type="button" wire:click="bayar" wire:loading.attr="disabled" class="nq-pos-tombol nq-pos-tombol-primer nq-pos-bayar"
                                 @disabled($isi->isEmpty() || $peringatan || ($metode === 'saldo' && ! $santri))>
@@ -102,6 +130,10 @@
                             <span wire:loading wire:target="bayar">Memproses…</span>
                         </button>
                     </div>
+
+                    @if ($struk)
+                        <a href="{{ route('filament.admin.koperasi.struk', ['penjualan' => $struk['id']]) }}" target="_blank" rel="noopener" class="nq-pos-tombol nq-pos-struk">Cetak struk {{ $struk['nomor'] }}</a>
+                    @endif
                 </aside>
             </div>
 

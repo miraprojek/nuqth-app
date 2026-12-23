@@ -11,15 +11,15 @@ use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
 use App\Enums\StatusDokumen;
-use App\Models\Outlet;
 use App\Models\Penjualan;
-use App\Models\Produk;
 use App\Models\Santri;
-use App\Models\StokMutasi;
-use App\Support\AksesUnit;
 use App\Support\Keuangan\KartuSantri;
 use App\Support\Keuangan\Penomoran;
 use App\Support\Keuangan\SaldoSantri;
+use App\Support\Koperasi\Persediaan;
+use App\Support\Koperasi\PinBelanja;
+use App\Support\Koperasi\ShiftKasir;
+use App\Support\Settings;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -29,10 +29,13 @@ use Illuminate\Validation\ValidationException;
  * saldo cukup, dan tidak melampaui batas belanja harian. Bayar tunai: uang diterima ≥ total. Stok barang berkurang
  * dengan harga pokok rata-rata; jasa tanpa stok. R2.
  *
- * Input: outlet_id, metode (saldo|tunai), item: [{produk_id, qty}], kode_kartu?, santri_id?, uang_diterima?
+ * Input: outlet_id, metode (saldo|tunai), item: [{produk_id, qty}], kode_kartu?, santri_id?, uang_diterima?,
+ *        kunci? (idempoten: klik/kirim ulang dengan kunci sama = satu transaksi), pin_belanja? (bayar saldo)
  */
 final class CatatPenjualan extends Action
 {
+    use CakupanOutlet;
+
     public function __construct(private readonly JurnalPoster $poster) {}
 
     public function risk(): Risk
@@ -57,13 +60,7 @@ final class CatatPenjualan extends Action
 
     public function authorize(Actor $actor, array $input): bool
     {
-        if (! parent::authorize($actor, $input)) {
-            return false;
-        }
-
-        $unitId = Outlet::query()->whereKey(self::id($input, 'outlet_id'))->value('unit_id');
-
-        return $unitId === null || AksesUnit::boleh($actor, (int) $unitId);
+        return parent::authorize($actor, $input) && $this->bolehOutlet($actor, self::id($input, 'outlet_id'));
     }
 
     public function rules(array $input): array
@@ -77,17 +74,41 @@ final class CatatPenjualan extends Action
             'kode_kartu' => ['nullable', 'string', 'max:64'],
             'santri_id' => ['nullable', 'integer', 'exists:santri,id'],
             'uang_diterima' => ['nullable', 'integer', 'min:0'],
+            'kunci' => ['nullable', 'string', 'max:64'],
+            // Bentuk tidak diperiksa di sini: PIN yang salah format pun harus dihitung sebagai percobaan salah.
+            'pin_belanja' => ['nullable', 'string', 'max:20'],
         ];
     }
 
     public function handle(Actor $actor, array $input): ActionResult
     {
-        $outlet = Outlet::query()->findOrFail((int) $input['outlet_id']);
+        // Outlet dikunci dulu: kirim ulang yang serentak menunggu, lalu menemukan transaksi pertamanya.
+        $outlet = ShiftKasir::kunciOutlet((int) $input['outlet_id']);
         $saldo = $input['metode'] === 'saldo';
         $santri = $this->santri($input);
+        $ulang = filled($input['kunci'] ?? null) ? Penjualan::query()->withoutGlobalScopes()->with('item')->where('kunci', $input['kunci'])->first() : null;
+
+        if ($ulang !== null) {
+            return $this->ulangi($ulang, $input, $santri);
+        }
+
+        $shift = ShiftKasir::terbuka($outlet->id);
+
+        if ($shift === null && app(Settings::class)->get('koperasi.wajib_shift')) {
+            return ActionResult::rejected('Buka shift kasir dulu sebelum menjual.');
+        }
+
+        if ($shift !== null && ! $actor->isSystem() && $shift->kasir_id !== $actor->userId) {
+            return ActionResult::rejected("Shift {$shift->nomor} di outlet ini dipegang ".($shift->kasir->name ?? 'kasir lain').'. Hanya kasir itu yang bisa menjual.');
+        }
 
         if ($saldo && $santri === null) {
             throw ValidationException::withMessages(['kode_kartu' => 'Kartu/QR '.istilah('santri').' tidak dikenali. Pembayaran saldo memerlukan kartu aktif.']);
+        }
+
+        // PIN salah = ditolak tanpa exception, supaya hitungan salahnya tersimpan.
+        if ($saldo && ($tolak = PinBelanja::periksa($santri->id, $input['pin_belanja'] ?? null)) !== null) {
+            return ActionResult::rejected($tolak);
         }
 
         $tanggal = Carbon::today()->toDateString();
@@ -95,8 +116,10 @@ final class CatatPenjualan extends Action
         $total = 0;
         $hpp = 0;
 
+        $produk = Persediaan::kunci(array_map(fn (array $it): int => (int) $it['produk_id'], array_values((array) $input['item'])));
+
         foreach ((array) $input['item'] as $i => $it) {
-            $p = Produk::query()->lockForUpdate()->findOrFail((int) $it['produk_id']);
+            $p = $produk->get((int) $it['produk_id']) ?? throw ValidationException::withMessages(["item.{$i}.produk_id" => 'Produk tidak ditemukan.']);
             $qty = (int) $it['qty'];
 
             if ($p->outlet_id !== $outlet->id || ! $p->is_aktif) {
@@ -108,7 +131,7 @@ final class CatatPenjualan extends Action
             }
 
             $subtotal = $qty * $p->harga_jual;
-            $hppItem = $outlet->tipe === 'barang' ? $qty * $p->harga_pokok : 0;
+            $hppItem = $outlet->tipe === 'barang' ? Persediaan::nilaiKeluar($p, $qty) : 0;
             $baris[] = [$p, $qty, $subtotal, $hppItem];
             $total += $subtotal;
             $hpp += $hppItem;
@@ -136,17 +159,15 @@ final class CatatPenjualan extends Action
 
         $pj = Penjualan::query()->create([
             'nomor' => Penomoran::berikut('penjualan', $outlet->kode.'-'.Carbon::parse($tanggal)->format('ymd').'-', 4),
-            'outlet_id' => $outlet->id, 'santri_id' => $santriKunci?->id, 'tanggal' => $tanggal, 'metode' => $input['metode'],
-            'total' => $total, 'total_hpp' => $hpp, 'uang_diterima' => $saldo ? 0 : $uang, 'status' => StatusDokumen::Selesai, 'kasir_id' => $actor->userId,
+            'kunci' => $input['kunci'] ?? null, 'outlet_id' => $outlet->id, 'santri_id' => $santriKunci?->id, 'tanggal' => $tanggal, 'metode' => $input['metode'],
+            'total' => $total, 'total_hpp' => $hpp, 'uang_diterima' => $saldo ? 0 : $uang, 'status' => StatusDokumen::Selesai, 'kasir_id' => $actor->userId, 'shift_id' => $shift?->id,
         ]);
 
         foreach ($baris as [$p, $qty, $subtotal, $hppItem]) {
             $pj->item()->create(['produk_id' => $p->id, 'nama' => $p->nama, 'qty' => $qty, 'harga' => $p->harga_jual, 'subtotal' => $subtotal, 'hpp' => $hppItem]);
 
             if ($outlet->tipe === 'barang') {
-                $p->forceFill(['stok' => $p->stok - $qty])->save();
-                StokMutasi::query()->create(['produk_id' => $p->id, 'tanggal' => $tanggal, 'jenis' => 'penjualan', 'qty' => -$qty, 'harga_pokok' => $p->harga_pokok, 'nilai' => -$hppItem,
-                    'referensi_type' => 'penjualan', 'referensi_id' => $pj->id]);
+                Persediaan::keluar($p, $qty, 'penjualan', $tanggal, ['referensi_type' => 'penjualan', 'referensi_id' => $pj->id]);
             }
         }
 
@@ -165,6 +186,28 @@ final class CatatPenjualan extends Action
             data: ['id' => $pj->id, 'nomor' => $pj->nomor, 'total' => $total, 'kembalian' => $saldo ? 0 : $uang - $total, 'santri' => $info],
             subject: $pj, before: [], after: ['nomor' => $pj->nomor, 'metode' => $pj->metode, 'total' => $total, 'item' => count($baris)],
             message: "Transaksi {$pj->nomor} ".Rupiah::format($total).' berhasil.'.($info ? ' Sisa saldo '.Rupiah::format($info['saldo']).'.' : ''),
+        );
+    }
+
+    /**
+     * Kunci sudah dipakai: isi sama → kembalikan transaksi pertama; isi berbeda → tolak.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    private function ulangi(Penjualan $p, array $input, ?Santri $santri): ActionResult
+    {
+        $isi = collect((array) $input['item'])->mapWithKeys(fn (array $it): array => [(int) $it['produk_id'] => (int) $it['qty']])->sortKeys()->all();
+        $sama = $p->outlet_id === (int) $input['outlet_id'] && $p->metode === $input['metode'] && $p->santri_id === $santri?->id
+            && $p->item->pluck('qty', 'produk_id')->sortKeys()->all() === $isi;
+
+        if (! $sama) {
+            return ActionResult::rejected("Transaksi sebelumnya sudah tercatat ({$p->nomor}). Muat ulang halaman kasir sebelum mencatat transaksi baru.");
+        }
+
+        return ActionResult::ok(
+            data: ['id' => $p->id, 'nomor' => $p->nomor, 'total' => $p->total, 'kembalian' => $p->metode === 'saldo' ? 0 : $p->uang_diterima - $p->total,
+                'santri' => $santri === null ? null : KartuSantri::ringkas($santri, Carbon::today()->toDateString())],
+            message: "Transaksi {$p->nomor} sudah tercatat.",
         );
     }
 

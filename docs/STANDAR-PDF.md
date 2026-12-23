@@ -27,8 +27,8 @@ Dokumen baru memakai `@extends('dokumen._layout-dokumen')` lalu mengisi `@sectio
 - **Angka** lewat `AngkaId` (koma desimal), nomor pegawai `NomorPegawai`, telepon `Telepon`, Arab `ArabPdf::tampil($teks, $maks)` + `FontArab`.
 - **Status** selalu ikon atau teks, tidak hanya warna.
 - **Strip QR**: satu kali per dokumen, di bawah tanda tangan. QR 17 mm, kalimat "Pindai QR untuk verifikasi keaslian dokumen ini di situs resmi lembaga", kode JetBrains Mono satu baris, lencana `✓ TERVERIFIKASI DIGITAL`. URL tidak dicetak. Sampul dan halaman identitas tanpa QR.
-- **Halaman**: tidak boleh ada halaman yang hanya berisi tanda tangan/QR, dan tidak ada halaman kosong.
-- **Dokumen beku**: dokumen terbit yang menyimpan isi di kolom `data` (transkrip, ijazah, Laporan Kepribadian) selalu dirender dari `data`. Pratinjau draf memakai tanda air `.draf` dan tanpa QR.
+- **Halaman**: tidak boleh ada halaman yang hanya berisi tanda tangan/QR, dan tidak ada halaman kosong. Pada tabel panjang, satukan tiga baris terakhir, total, dan tanda tangan dalam satu blok `.utuh` (contoh `dokumen/koperasi/po`).
+- **Dokumen beku**: dokumen terbit yang menyimpan isi di kolom `data` (transkrip, ijazah, Laporan Kepribadian, dokumen koperasi) selalu dirender dari `data`. Pratinjau draf memakai tanda air `.draf` dan tanpa QR.
 - **Warna** hanya dari palet cetak SPEC §15A.7. Warna baru wajib didaftarkan di SPEC dan `tests/Feature/Desain/SesiBTest.php`.
 
 ## Daftar periksa sebelum merge

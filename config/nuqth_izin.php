@@ -484,7 +484,10 @@ return [
         'koperasi' => [
             'label' => 'Koperasi & Laundry',
             'aksi' => ['view' => 'Lihat outlet, stok & laporan', 'kasir' => 'Transaksi di Kasir POS', 'kelola' => 'Kelola outlet, produk, stok & batas belanja',
-                'topup_ajukan' => 'Ajukan top-up saldo santri', 'topup_verifikasi' => 'Verifikasi top-up saldo'],
+                'topup_ajukan' => 'Ajukan top-up saldo santri', 'topup_verifikasi' => 'Verifikasi top-up saldo',
+                'shift_verifikasi' => 'Verifikasi shift kasir & setoran', 'po' => 'Buat pesanan barang & terima barang', 'po_setujui' => 'Setujui pesanan barang',
+                'opname' => 'Hitung stock opname', 'opname_sahkan' => 'Sahkan stock opname',
+                'batas_wali' => 'Atur batas & PIN belanja anak (Portal Wali)', 'pin_reset' => 'Reset & buka kunci PIN belanja'],
         ],
         // Fase 8 — Komunikasi & Layanan.
         'notifikasi' => [
@@ -648,7 +651,7 @@ return [
                 'notifikasi.*', 'pengumuman.*', 'pesan.*', 'tiket.*', 'surat.*', 'rapat.*', 'survei.*', 'evoting.*', 'buku_tamu.*',
                 'perpustakaan.view', 'sarpras.*', 'bel.*', 'alumni.*',
                 'kinerja.view', 'kinerja.tugas', 'mutu.view', 'mutu.kelola', 'mutu.dokumen', 'mutu.akreditasi',
-                'cms.*', 'spmb.*', 'agent.view', 'agent.setujui', 'ai.pantau', 'ai_tutor.lihat_riwayat', 'potensi.*', 'kepribadian.*'],
+                'cms.*', 'spmb.*', 'agent.view', 'agent.setujui', 'ai.pantau', 'ai_tutor.lihat_riwayat', 'potensi.*', 'kepribadian.*', 'koperasi.pin_reset'],
         ],
         'mudir' => [
             'label' => 'Mudir / Pimpinan',
@@ -656,7 +659,7 @@ return [
             'panel' => true,
             'istimewa' => true,
             'izin' => ['*.view', 'unit.akses_semua', 'rencana_ajar.setujui', 'absensi_wajah.mandiri', 'absensi_wajah.putuskan', 'bk.kirim',
-                'keuangan.laporan', 'keuangan.persetujuan', 'keuangan.tutup_buku_setujui', 'pembatalan.setujui', 'anggaran.sahkan', 'cuti.setujui',
+                'keuangan.laporan', 'keuangan.persetujuan', 'keuangan.tutup_buku_setujui', 'pembatalan.setujui', 'anggaran.sahkan', 'cuti.setujui', 'koperasi.po_setujui', 'koperasi.opname_sahkan',
                 'surat.disposisi', 'rapat.kelola', 'pengumuman.publish', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
                 'kinerja.verifikasi', 'kinerja.supervisi', 'kinerja.pkg', 'mutu.kelola', 'mutu.akreditasi', 'mutu.evaluasi', 'mutu.analitik', 'verifikasi_dokumen.cabut', 'analitik.cetak', 'ijazah.setujui', 'ijazah.dispensasi',
                 'potensi.hasil_semua', 'potensi.cetak', 'potensi_bk.iq_lihat', 'kepribadian.semua', 'kepribadian.cetak', 'cms.terbit', 'spmb.tetapkan', 'agent.setujui', 'ai.pantau', 'ai_tutor.lihat_riwayat'],
@@ -755,13 +758,13 @@ return [
             'izin' => ['unit.view', 'unit.akses_semua', 'tahun_ajaran.view', 'kalender.view', 'santri.view', 'wali.view', 'pegawai.view', 'pegawai.lihat_rekening', 'absensi_wajah.mandiri', 'ujian_event.view', 'ujian_event.honor', 'ijazah.view', 'ijazah.verifikasi_keuangan', 'ijazah.dispensasi',
                 'keuangan.view', 'keuangan.laporan', 'keuangan.akun', 'keuangan.jurnal', 'keuangan.tutup_buku', 'tagihan.*', 'pembayaran.*', 'kas.*', 'pembatalan.ajukan',
                 'gaji.*', 'cuti.view', 'cuti.ajukan', 'utang.*', 'aset.*', 'anggaran.view', 'anggaran.kelola', 'bos.*', 'pajak.*', 'tabungan.*', 'donasi.*',
-                'koperasi.view', 'koperasi.kelola', 'koperasi.topup_verifikasi', 'agent.setujui', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
+                'koperasi.view', 'koperasi.kelola', 'koperasi.topup_verifikasi', 'koperasi.shift_verifikasi', 'koperasi.po', 'koperasi.po_setujui', 'koperasi.opname', 'koperasi.opname_sahkan', 'koperasi.pin_reset', 'agent.setujui', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'kasir_koperasi' => [
             'label' => 'Kasir Koperasi',
             'panel' => true,
             'istimewa' => false,
-            'izin' => ['absensi_wajah.mandiri', 'koperasi.view', 'koperasi.kasir', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
+            'izin' => ['absensi_wajah.mandiri', 'koperasi.view', 'koperasi.kasir', 'koperasi.po', 'koperasi.opname', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'pustakawan' => [
             'label' => 'Pustakawan',
@@ -787,7 +790,7 @@ return [
             'istilah' => 'wali',
             'panel' => false,
             'istimewa' => false,
-            'izin' => ['koperasi.topup_ajukan', 'pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih', 'portal.akses', 'portal.izin_ajukan', 'portal.transfer', 'portal.profil', 'portal.ijazah_ajukan', 'portal.potensi'],
+            'izin' => ['koperasi.topup_ajukan', 'koperasi.batas_wali', 'pesan.kirim', 'tiket.ajukan', 'survei.isi', 'evoting.pilih', 'portal.akses', 'portal.izin_ajukan', 'portal.transfer', 'portal.profil', 'portal.ijazah_ajukan', 'portal.potensi'],
         ],
         'alumni' => [
             'label' => 'Alumni',

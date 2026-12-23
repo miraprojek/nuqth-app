@@ -278,7 +278,7 @@ Data pegawai (ustadz/tendik, status: tetap yayasan, kontrak, honorer, PNS/PPPK d
 | Anggaran | RAPBS/RKAS, BKU & buku pembantu, Dana BOS ⚙ `bos` (batas komponen honor sesuai status negeri/swasta), Pusat Pajak (PPh 21/23, bukti potong). | 
 | Persetujuan & Tutup Buku | Persetujuan transaksi di atas ambang, persetujuan pembatalan (void), tutup buku bulanan/tahunan (kunci periode). | 
 | Tabungan & Donasi | Tabungan santri (setor/tarik, saldo), donasi & infak (donatur, kampanye, kwitansi). | 
-| Koperasi & Laundry ⚙ `koperasi` | Multi-outlet (tipe **barang** dengan stok, tipe **jasa** tanpa stok), kasir (scan kartu santri, saldo santri), top-up saldo oleh wali (verifikasi), **batas belanja harian** per santri, pembelian stok, koreksi & stok opname, laporan per outlet. | 
+| Koperasi & Laundry ⚙ `koperasi` | Multi-outlet (tipe **barang** dengan stok, tipe **jasa** tanpa stok), kasir (scan kartu santri, saldo santri), top-up saldo oleh wali (verifikasi), **batas belanja harian** per santri, pembelian stok, koreksi & stok opname, laporan per outlet. Sejak Tahap 12F-1: barcode, foto dan PIN belanja di kasir, shift kasir, pesanan dan penerimaan barang, stock opname per sesi, serta batas belanja dari wali (D-205…D-211). | 
 | Laporan Keuangan | Format **ISAK 35 (entitas berorientasi nonlaba)**: Laporan Posisi Keuangan, Penghasilan Komprehensif, Perubahan Aset Neto, Arus Kas, CALK; Neraca Saldo, Umur Piutang/Utang, Penyusutan, Realisasi Anggaran, Laporan Dana BOS, Riwayat Pembatalan, Laporan Lengkap (cetak). | 
 
 ### 6.12 Komunikasi, Surat & Layanan
@@ -412,7 +412,7 @@ Berita, galeri foto, agenda (kalender), halaman statis (profil, visi misi, progr
 
 * `tabungan_rekening`, `tabungan_mutasi`, `donasi`, `kampanye_donasi`.
 
-* Koperasi: `outlet` (tipe `barang|jasa`), `produk`, `stok_mutasi`, `penjualan`, `penjualan_item`, `saldo_santri_mutasi`, `topup_request`, `batas_belanja`.
+* Koperasi: `outlet` (tipe `barang|jasa`), `produk`, `stok_mutasi`, `penjualan`, `penjualan_item`, `saldo_santri_mutasi`, `topup_request`, `batas_belanja`, `koperasi_shift`, `koperasi_po` (+`_item`), `koperasi_terima` (+`_item`), `koperasi_opname` (+`_item`).
 
 ### 7.7 Komunikasi, layanan, sistem
 

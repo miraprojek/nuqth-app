@@ -36,6 +36,7 @@ use App\Queries\Akademik\JadwalGabungan;
 use App\Queries\Alumni\BrankasBerkas;
 use App\Queries\Cbt\UjianSantri;
 use App\Queries\Ijazah\PeriksaClearance;
+use App\Queries\Portal\BelanjaSantri;
 use App\Queries\Portal\DataPortal;
 use App\Queries\Potensi\AngketSaya;
 use App\Support\Akademik\AnggotaRombel;
@@ -43,6 +44,7 @@ use App\Support\Dokumen\DokumenAkademik;
 use App\Support\Dokumen\DokumenKelulusan;
 use App\Support\Dokumen\DokumenKepribadian;
 use App\Support\Dokumen\DokumenRapor;
+use App\Support\FeatureFlags;
 use App\Support\Portal\KonteksPortal;
 use App\Support\Portal\MenuPortal;
 use App\Support\Potensi\PersetujuanPotensi;
@@ -289,6 +291,7 @@ final class HalamanPortal extends Controller
 
         return $this->tampil('portal.tagihan', 'portal.tagihan', [
             'keuangan' => $s === null ? null : $this->data->keuangan($s),
+            'belanja' => $s === null || ! app(FeatureFlags::class)->enabled('koperasi') ? null : BelanjaSantri::untuk($s),
             'tujuan' => KonfirmasiTransferWali::TUJUAN,
         ]);
     }

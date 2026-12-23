@@ -1,0 +1,1 @@
+<thead><tr><th style="width: 7%">No</th><th style="width: 14%">Kode</th><th style="width: 35%; text-align: left">Barang</th><th style="width: 12%">Jumlah</th><th style="width: 15%">Harga</th><th style="width: 17%">Subtotal</th></tr></thead>

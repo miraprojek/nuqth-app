@@ -9,7 +9,7 @@ use App\Enums\SumberJurnal;
 /**
  * Koperasi & laundry (SPEC §9 butir 1): top-up saldo (D Kas / K Utang Saldo Santri), penjualan tunai/saldo
  * (D Kas atau Utang Saldo / K Pendapatan Koperasi + D HPP / K Persediaan untuk outlet barang),
- * pembelian stok (D Persediaan / K Kas atau Utang Usaha), selisih stok opname.
+ * pembelian stok (D Persediaan / K Kas atau Utang Usaha), selisih stok opname, selisih & setoran shift kasir.
  */
 final class Koperasi
 {
@@ -33,20 +33,35 @@ final class Koperasi
         return Sederhana::jurnal(SumberJurnal::Koperasi, $tanggal, $unitId, $keterangan, $debit, $kredit, 'penjualan', $penjualanId, santriId: $santriId);
     }
 
-    public static function pembelianStok(PetaAkun $akun, string $tanggal, ?int $unitId, int $akunKreditId, int $nilai, string $keterangan, int $mutasiId): DraftJurnal
+    public static function pembelianStok(PetaAkun $akun, string $tanggal, ?int $unitId, int $akunKreditId, int $nilai, string $keterangan, int $sumberId, string $sumber = 'stok_mutasi'): DraftJurnal
     {
         return Sederhana::jurnal(SumberJurnal::Koperasi, $tanggal, $unitId, $keterangan,
-            [[$akun->id(PetaAkun::PERSEDIAAN), $nilai]], [[$akunKreditId, $nilai]], 'stok_mutasi', $mutasiId);
+            [[$akun->id(PetaAkun::PERSEDIAAN), $nilai]], [[$akunKreditId, $nilai]], $sumber, $sumberId);
+    }
+
+    /**
+     * Satu jurnal shift: selisih kas ke Beban Selisih Kas (kurang = debit, lebih = kredit) dan setoran ke kas/bank tujuan.
+     *
+     * @param  int  $selisih  uang fisik − kas seharusnya
+     */
+    public static function shift(PetaAkun $akun, string $tanggal, ?int $unitId, int $akunKasId, ?int $akunTujuanId, int $selisih, int $setoran, string $keterangan, int $shiftId): DraftJurnal
+    {
+        $beban = $akun->id(PetaAkun::BEBAN_SELISIH_KAS);
+
+        return Sederhana::jurnal(SumberJurnal::Koperasi, $tanggal, $unitId, $keterangan,
+            [[$beban, max(0, -$selisih), 'Kas laci kurang'], [$akunKasId, max(0, $selisih), 'Kas laci lebih'], [$akunTujuanId ?? $akunKasId, $setoran, 'Setoran shift']],
+            [[$akunKasId, max(0, -$selisih), 'Kas laci kurang'], [$beban, max(0, $selisih), 'Kas laci lebih'], [$akunKasId, $setoran, 'Setoran shift']],
+            'koperasi_shift', $shiftId);
     }
 
     /** @param  int  $selisih  nilai fisik − buku (negatif = kurang) */
-    public static function selisihOpname(PetaAkun $akun, string $tanggal, ?int $unitId, int $selisih, string $keterangan, int $mutasiId): DraftJurnal
+    public static function selisihOpname(PetaAkun $akun, string $tanggal, ?int $unitId, int $selisih, string $keterangan, int $sumberId, string $sumber = 'stok_mutasi'): DraftJurnal
     {
         $persediaan = $akun->id(PetaAkun::PERSEDIAAN);
         $beban = $akun->id(PetaAkun::BEBAN_SELISIH_PERSEDIAAN);
         $nilai = abs($selisih);
 
         return Sederhana::jurnal(SumberJurnal::Koperasi, $tanggal, $unitId, $keterangan,
-            [[$selisih < 0 ? $beban : $persediaan, $nilai]], [[$selisih < 0 ? $persediaan : $beban, $nilai]], 'stok_mutasi', $mutasiId);
+            [[$selisih < 0 ? $beban : $persediaan, $nilai]], [[$selisih < 0 ? $persediaan : $beban, $nilai]], $sumber, $sumberId);
     }
 }

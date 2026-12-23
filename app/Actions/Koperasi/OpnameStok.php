@@ -11,8 +11,7 @@ use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
 use App\Models\Outlet;
-use App\Models\Produk;
-use App\Models\StokMutasi;
+use App\Support\Koperasi\Persediaan;
 use Illuminate\Support\Carbon;
 
 /**
@@ -22,6 +21,8 @@ use Illuminate\Support\Carbon;
  */
 final class OpnameStok extends Action
 {
+    use CakupanOutlet;
+
     public function __construct(private readonly JurnalPoster $poster) {}
 
     public function risk(): Risk
@@ -44,6 +45,11 @@ final class OpnameStok extends Action
         return 'koperasi';
     }
 
+    public function authorize(Actor $actor, array $input): bool
+    {
+        return parent::authorize($actor, $input) && $this->bolehOutletDari($actor, 'produk', self::id($input, 'produk_id'));
+    }
+
     public function rules(array $input): array
     {
         return [
@@ -56,31 +62,29 @@ final class OpnameStok extends Action
 
     public function handle(Actor $actor, array $input): ActionResult
     {
-        $p = Produk::query()->lockForUpdate()->findOrFail((int) $input['produk_id']);
-        $outlet = Outlet::query()->findOrFail($p->outlet_id);
-        $selisihQty = (int) $input['stok_fisik'] - $p->stok;
+        $p = Persediaan::kunci([(int) $input['produk_id']])->firstOrFail();
+        $outlet = Outlet::query()->withoutGlobalScopes()->findOrFail($p->outlet_id);
+        $sebelum = $p->stok;
+        $selisihQty = (int) $input['stok_fisik'] - $sebelum;
 
         if ($outlet->tipe !== 'barang') {
             return ActionResult::rejected('Outlet jasa tidak memiliki stok.');
         }
 
-        if ($selisihQty === 0) {
+        $tanggal = (string) ($input['tanggal'] ?? Carbon::today()->toDateString());
+        $m = Persediaan::sesuaikan($p, (int) $input['stok_fisik'], $tanggal, ['keterangan' => $input['keterangan'] ?? 'Stok opname']);
+
+        if ($m === null) {
             return ActionResult::ok(data: ['selisih' => 0], message: "Stok {$p->nama} sesuai; tidak ada penyesuaian.");
         }
 
-        $tanggal = (string) ($input['tanggal'] ?? Carbon::today()->toDateString());
-        $nilai = $selisihQty * $p->harga_pokok;
-        $m = StokMutasi::query()->create(['produk_id' => $p->id, 'tanggal' => $tanggal, 'jenis' => 'opname', 'qty' => $selisihQty, 'harga_pokok' => $p->harga_pokok,
-            'nilai' => $nilai, 'keterangan' => $input['keterangan'] ?? 'Stok opname']);
+        $nilai = $m->nilai;
 
         if ($nilai !== 0) {
             $jurnal = $this->poster->posting(Koperasi::selisihOpname(PetaAkun::muat(), $tanggal, $outlet->unit_id, $nilai,
                 "Opname {$p->nama}: selisih {$selisihQty} {$p->satuan}", $m->id));
             $m->forceFill(['jurnal_id' => $jurnal->id])->save();
         }
-
-        $sebelum = $p->stok;
-        $p->forceFill(['stok' => (int) $input['stok_fisik']])->save();
 
         return ActionResult::ok(data: ['selisih' => $selisihQty, 'nilai' => $nilai], subject: $p, before: ['stok' => $sebelum], after: ['stok' => $p->stok],
             message: "Opname {$p->nama}: selisih {$selisihQty} ({$this->tanda($nilai)}".Rupiah::format(abs($nilai)).').');

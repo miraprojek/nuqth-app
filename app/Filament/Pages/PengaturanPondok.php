@@ -287,6 +287,10 @@ class PengaturanPondok extends Page
                                 TextInput::make('keuangan.gateway_kedaluwarsa_jam')->label('Masa berlaku VA/QRIS')->numeric()->minValue(1)->maxValue(168)->required()->suffix('jam'),
                                 TextInput::make('koperasi.batas_belanja_harian')->label(fn (): string => 'Batas belanja harian '.istilah('santri'))->numeric()->minValue(0)->maxValue(10000000)->required()->prefix('Rp')
                                     ->helperText('Berlaku di Kasir Koperasi bila tidak ada batas khusus. 0 = tanpa batas.'),
+                                Toggle::make('koperasi.wajib_shift')->label('Wajib buka shift kasir')
+                                    ->helperText('Bila dinyalakan, kasir koperasi tidak bisa menjual sebelum membuka shift.'),
+                                Toggle::make('koperasi.wajib_pin')->label('Wajib PIN belanja')
+                                    ->helperText(fn (): string => 'Bila dinyalakan, '.istilah('santri').' tanpa PIN tidak bisa membayar dengan saldo. Pembayaran tunai tidak terpengaruh.'),
                                 TextInput::make('bos.batas_honor_persen_negeri')->label('Batas honor BOS (negeri)')->numeric()->minValue(0)->maxValue(100)->required()->suffix('%'),
                                 TextInput::make('bos.batas_honor_persen_swasta')->label('Batas honor BOS (swasta)')->numeric()->minValue(0)->maxValue(100)->required()->suffix('%')
                                     ->helperText('Sesuaikan dengan juknis BOS terbaru; status pondok diambil dari Identitas.'),

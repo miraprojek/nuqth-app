@@ -109,6 +109,9 @@ Route::middleware(AksesPortal::class)->prefix('portal')->group(function (): void
     Route::post('/potensi/persetujuan/cabut', [AksiPortal::class, 'cabutPotensi'])->middleware('throttle:20,10')->name('portal.potensi.cabut');
     Route::get('/tagihan', [HalamanPortal::class, 'tagihan'])->name('portal.tagihan');
     Route::post('/transfer', [AksiPortal::class, 'transfer'])->middleware('throttle:6,10')->name('portal.transfer');
+    // Tahap 12F-1: wali mengatur batas belanja harian dan PIN belanja anak.
+    Route::post('/belanja/batas', [AksiPortal::class, 'batasBelanja'])->middleware('throttle:12,10')->name('portal.belanja.batas');
+    Route::post('/belanja/pin', [AksiPortal::class, 'pinBelanja'])->middleware('throttle:6,10')->name('portal.belanja.pin');
     Route::get('/pesan', [HalamanPortal::class, 'pesan'])->name('portal.pesan');
     Route::post('/tiket', [AksiPortal::class, 'tiket'])->middleware('throttle:6,10')->name('portal.tiket');
     Route::get('/jadwal', [HalamanPortal::class, 'jadwal'])->name('portal.jadwal');
