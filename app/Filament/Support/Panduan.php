@@ -20,8 +20,11 @@ use App\Filament\Pages\NaskahSaya;
 use App\Filament\Pages\Pembinaan\DasborPotensi;
 use App\Filament\Pages\Pembinaan\HasilPotensi;
 use App\Filament\Pages\Pembinaan\InstrumenPotensi;
+use App\Filament\Pages\Pembinaan\IqEksternal;
 use App\Filament\Pages\Pembinaan\KelompokPotensi;
+use App\Filament\Pages\Pembinaan\PersetujuanPotensi;
 use App\Filament\Pages\Pembinaan\PresensiAsrama;
+use App\Filament\Pages\Pembinaan\ProfilTerpadu;
 use App\Filament\Pages\Pembinaan\SesiPotensi;
 use App\Filament\Pages\Pembinaan\SetoranHafalan;
 use App\Filament\Pages\PengajuanIjazah;
@@ -194,6 +197,10 @@ final class Panduan
         HasilPotensi::class => ['judul' => 'Analisis Potensi', 'view' => 'panduan.analisis-potensi'],
         KelompokPotensi::class => ['judul' => 'Analisis Potensi', 'view' => 'panduan.analisis-potensi'],
         InstrumenPotensi::class => ['judul' => 'Analisis Potensi', 'view' => 'panduan.analisis-potensi'],
+        // Tahap 12E-2 — persetujuan wali, IQ psikolog, dan profil terpadu
+        PersetujuanPotensi::class => ['judul' => 'Persetujuan & Profil Potensi', 'view' => 'panduan.profil-potensi'],
+        IqEksternal::class => ['judul' => 'Persetujuan & Profil Potensi', 'view' => 'panduan.profil-potensi'],
+        ProfilTerpadu::class => ['judul' => 'Persetujuan & Profil Potensi', 'view' => 'panduan.profil-potensi'],
     ];
 
     /**

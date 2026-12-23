@@ -109,13 +109,13 @@ it('memberi wali kelas ringkasan tanpa angka IQ dan tanpa penalaran, di layar da
     iqUji($this->santri, $this->konselor);
     $p = susunUji($this);
 
-    $html = $this->actingAs($this->wali->user)->get(ProfilTerpadu::getUrl(['profil' => $p->id]))->assertOk()->assertSee('Ananda cepat memahami pola')->assertDontSee('Lihat angka IQ')->assertDontSee('soal benar')->getContent();
+    $html = $this->actingAs($this->wali->user)->get(ProfilTerpadu::getUrl(['profil' => $p->id]))->assertOk()->assertSee('Ananda cepat memahami pola')->assertDontSee('Lihat angka IQ')->assertDontSee('Susun ulang')->assertDontSee('soal benar')->getContent();
     expect($html)->not->toContain('Klasifikasi Rahasia Uji')->not->toContain('Rekomendasi Rahasia Uji');
     [, $pdf] = htmlPdf(fn () => $this->get(route('filament.admin.potensi.profil', $p->id))->assertOk());
     expect($pdf)->toContain('Ananda cepat memahami pola')->not->toContain('Skor IQ')->not->toContain('Klasifikasi Rahasia Uji')->not->toContain('Skor Penalaran');
     expect(AuditLog::query()->where('action', 'potensi.iq.view')->count())->toBe(0)->and(AuditLog::query()->where('action', 'potensi.profil.view')->count())->toBe(2);
 
-    $bk = $this->actingAs($this->bk)->get(ProfilTerpadu::getUrl(['profil' => $p->id]))->assertOk()->assertSee('Lihat angka IQ')->assertSee('soal benar')->getContent();
+    $bk = $this->actingAs($this->bk)->get(ProfilTerpadu::getUrl(['profil' => $p->id]))->assertOk()->assertSee('Lihat angka IQ')->assertSee('Susun ulang')->assertSee('soal benar')->getContent();
     expect($bk)->not->toContain('Klasifikasi Rahasia Uji');
     $this->actingAs(pengguna('wali_kelas', [$this->unit]))->get(ProfilTerpadu::getUrl(['profil' => $p->id]))->assertOk()->assertDontSee('Ahmad Fauzi Ramadhan');
 });

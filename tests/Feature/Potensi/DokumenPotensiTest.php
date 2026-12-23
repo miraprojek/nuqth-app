@@ -61,7 +61,7 @@ it('merender rekap, konsep, angket, dan kartu, dengan 403 di luar kelasnya', fun
 
 it('tidak mencetak dimensi butir di angket kertas', function () {
     $html = view('dokumen.potensi.angket', ['sesi' => $this->sesi, 'instrumen' => $this->sesi->instrumen, 'kop' => ['unit' => 'U', 'yayasan' => 'Y', 'npsn' => null, 'alamat' => '', 'kontak' => ''],
-        'butir' => $this->sesi->instrumen->butirPakai()->pluck('teks')->all(), 'pondok' => [], 'fontArab' => ['regular' => '', 'bold' => '']])->render();
+        'butir' => $this->sesi->instrumen->butirPakai()->map(fn ($b): array => ['teks' => $b->teks, 'opsi' => []])->all(), 'pilihan' => ['Ya', 'Tidak'], 'pondok' => [], 'fontArab' => ['regular' => '', 'bold' => '']])->render();
 
     expect($html)->toContain('Terkadang tanpa sadar')->not->toContain('KM-0')->not->toContain('Naturalis')->not->toContain('Interpersonal');
 });

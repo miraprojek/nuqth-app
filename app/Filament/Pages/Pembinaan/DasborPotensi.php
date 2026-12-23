@@ -40,7 +40,8 @@ class DasborPotensi extends Page
 
     public static function canAccess(): bool
     {
-        return Aksi::bisa('potensi.view');
+        // Musyrif hanya memegang `hasil_kamar`, jadi cukup Hasil Individu dan Profil Terpadu.
+        return Aksi::bisa('potensi.view') && (Aksi::bisa('potensi.hasil_semua') || Aksi::bisa('potensi.hasil_kelas') || Aksi::bisa('potensi.sesi'));
     }
 
     public function updatedUnit(): void

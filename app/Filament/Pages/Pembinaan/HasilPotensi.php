@@ -25,8 +25,6 @@ class HasilPotensi extends Page
 
     protected static string|UnitEnum|null $navigationGroup = GrupNavigasi::Pembinaan;
 
-    protected static ?string $navigationParentItem = 'Analisis Potensi';
-
     protected static ?string $navigationLabel = 'Hasil Individu';
 
     protected static ?string $title = 'Hasil & Narasi Individu';
@@ -46,9 +44,15 @@ class HasilPotensi extends Page
     #[Url(as: 'hasil')]
     public ?int $hasilId = null;
 
+    /** Filament membuang item yang induknya tidak terlihat, jadi musyrif mendapat menu ini tanpa induk. */
+    public static function getNavigationParentItem(): ?string
+    {
+        return DasborPotensi::canAccess() ? 'Analisis Potensi' : null;
+    }
+
     public static function canAccess(): bool
     {
-        return Aksi::bisa('potensi.hasil_semua') || Aksi::bisa('potensi.hasil_kelas');
+        return Aksi::bisa('potensi.hasil_semua') || Aksi::bisa('potensi.hasil_kelas') || Aksi::bisa('potensi.hasil_kamar');
     }
 
     public function updated(string $properti): void
@@ -70,7 +74,7 @@ class HasilPotensi extends Page
         $h = $this->hasilId === null ? null : AksesPotensi::hasil($actor)->with(['santri', 'kelas', 'sesi.tahunAjaran', 'instrumen', 'verifikasi'])->find($this->hasilId);
 
         if ($h !== null) {
-            return ['h' => $h, 'banding' => ProfilPotensi::perbandingan($h), 'tri' => ProfilPotensi::triangulasi($h), 'riwayat' => ProfilPotensi::riwayat($h)];
+            return ['h' => $h, 'km' => $h->jenis_analisis === 'KM', 'banding' => ProfilPotensi::perbandingan($h), 'tri' => ProfilPotensi::triangulasi($h), 'riwayat' => ProfilPotensi::riwayat($h)];
         }
 
         return [

@@ -136,7 +136,7 @@ final class RegistriTur
             // Tahap 12E-1: langkah yang targetnya tidak ada di halaman yang sedang dibuka dilewati mesin tur.
             'potensi' => [
                 'judul' => 'Tur Analisis Potensi', 'ringkas' => 'Sesi angket, rekap kelas, hasil individu, dan kelompok belajar.',
-                'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'mudir', 'admin_unit', 'konselor', 'wali_kelas'], 'izin' => 'potensi.view',
+                'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'mudir', 'admin_unit', 'konselor', 'wali_kelas', 'musyrif', 'psikolog'], 'izin' => 'potensi.view',
                 'langkah' => [
                     ['target' => 'potensi-saring', 'judul' => 'Pilih cakupan', 'isi' => 'Saring dasbor menurut unit atau kelas.'],
                     ['target' => 'potensi-kpi', 'judul' => 'Angka utama', 'isi' => 'Yang dihitung adalah hasil terbaru tiap '.$santri.' pada tahun ajaran aktif.'],
@@ -145,6 +145,9 @@ final class RegistriTur
                     ['target' => 'potensi-tab', 'judul' => 'Monitor, rekap, kualitas', 'isi' => 'Pantau peserta, baca heatmap kelas, dan periksa mutu butir.'],
                     ['target' => 'potensi-cetak', 'judul' => 'Cetak & ekspor', 'isi' => 'Pilih satu kelas untuk mencetak rekap, laporan sekelas, angket kertas, dan kartu akses.'],
                     ['target' => 'potensi-pdf', 'judul' => 'Laporan individu', 'isi' => 'Unduh laporan PDF ber-QR untuk orang tua.'],
+                    ['target' => 'potensi-persetujuan', 'judul' => 'Persetujuan', 'isi' => 'EQ, SQ, IQ, dan penalaran terkunci sampai '.mb_strtolower(istilah('wali')).' menyetujui. Formulir kertas dicatat di sini.'],
+                    ['target' => 'potensi-iq', 'judul' => 'Hasil psikolog', 'isi' => 'BK mencocokkan dengan PDF asli, lalu menulis ringkasan tanpa angka untuk wali kelas.'],
+                    ['target' => 'potensi-profil', 'judul' => 'Profil terpadu', 'isi' => 'Profil disusun sebagai draf. Setelah disetujui BK, profil bisa dicetak dan dibaca wali kelas.'],
                     ['target' => 'potensi-kelompok-atur', 'judul' => 'Bagi kelompok', 'isi' => 'Pilih kelas dan cara membagi, lalu tekan Bagi kelompok.'],
                     ['target' => 'potensi-kelompok-simpan', 'judul' => 'Simpan', 'isi' => 'Kelompok tersimpan bisa dibuka lagi, diekspor, dan disalin ke WhatsApp.'],
                 ],
