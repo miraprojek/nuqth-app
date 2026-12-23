@@ -133,6 +133,22 @@ final class RegistriTur
                     ['target' => 'portal-bantuan', 'judul' => 'Butuh bantuan?', 'isi' => 'Tanya Pemandu AI, ulangi tur ini, atau kirim tiket bantuan ke pondok.'],
                 ],
             ],
+            // Tahap 12E-1: langkah yang targetnya tidak ada di halaman yang sedang dibuka dilewati mesin tur.
+            'potensi' => [
+                'judul' => 'Tur Analisis Potensi', 'ringkas' => 'Sesi angket, rekap kelas, hasil individu, dan kelompok belajar.',
+                'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'mudir', 'admin_unit', 'konselor', 'wali_kelas'], 'izin' => 'potensi.view',
+                'langkah' => [
+                    ['target' => 'potensi-saring', 'judul' => 'Pilih cakupan', 'isi' => 'Saring dasbor menurut unit atau kelas.'],
+                    ['target' => 'potensi-kpi', 'judul' => 'Angka utama', 'isi' => 'Yang dihitung adalah hasil terbaru tiap '.$santri.' pada tahun ajaran aktif.'],
+                    ['target' => 'potensi-sebaran', 'judul' => 'Sebaran kecerdasan', 'isi' => 'Rata-rata, jumlah dominan, perbandingan putra-putri, dan progres kelas.'],
+                    ['target' => 'potensi-aksi', 'judul' => 'Kelola sesi', 'isi' => 'Buka atau tutup sesi, ketik angket kertas, dan impor hasil lama.'],
+                    ['target' => 'potensi-tab', 'judul' => 'Monitor, rekap, kualitas', 'isi' => 'Pantau peserta, baca heatmap kelas, dan periksa mutu butir.'],
+                    ['target' => 'potensi-cetak', 'judul' => 'Cetak & ekspor', 'isi' => 'Pilih satu kelas untuk mencetak rekap, laporan sekelas, angket kertas, dan kartu akses.'],
+                    ['target' => 'potensi-pdf', 'judul' => 'Laporan individu', 'isi' => 'Unduh laporan PDF ber-QR untuk orang tua.'],
+                    ['target' => 'potensi-kelompok-atur', 'judul' => 'Bagi kelompok', 'isi' => 'Pilih kelas dan cara membagi, lalu tekan Bagi kelompok.'],
+                    ['target' => 'potensi-kelompok-simpan', 'judul' => 'Simpan', 'isi' => 'Kelompok tersimpan bisa dibuka lagi, diekspor, dan disalin ke WhatsApp.'],
+                ],
+            ],
             'alumni' => [
                 'judul' => 'Tur Portal Alumni', 'ringkas' => 'Berkas digital, ijazah, dan tracer study.',
                 'zona' => 'portal', 'peran' => ['alumni'], 'url' => '/portal',

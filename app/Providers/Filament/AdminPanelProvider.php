@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Actions\Potensi\Cetak\CatatUnduhPotensi;
 use App\Filament\Pages\Auth\MasukTerpadu;
 use App\Filament\Pages\Auth\Profil;
 use App\Filament\Pages\PengaturanPondok;
@@ -22,6 +23,7 @@ use App\Http\Controllers\UnduhKeuangan;
 use App\Http\Controllers\UnduhLaporanKehadiran;
 use App\Http\Controllers\UnduhLayanan;
 use App\Http\Controllers\UnduhPembinaan;
+use App\Http\Controllers\UnduhPotensi;
 use App\Http\Controllers\UnduhUjian;
 use App\Http\Middleware\PastikanKeamananAkun;
 use App\Http\Middleware\WajibkanDuaLangkah;
@@ -153,6 +155,11 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('akademik/cbt/{ujian}/rekap.{format}', [UnduhAkademik::class, 'rekapCbt'])->whereNumber('ujian')->whereIn('format', ['pdf', 'xlsx'])->name('akademik.rekap-cbt');
                 Route::get('akademik/cbt/{ujian}/leger/{kelas}.{format}', [UnduhAkademik::class, 'legerCbt'])->whereNumber(['ujian', 'kelas'])->whereIn('format', ['pdf', 'xlsx'])->name('akademik.leger-cbt');
                 Route::get('akademik/rencana-ajar/{rencanaAjar}', [UnduhAkademik::class, 'rencanaAjar'])->whereNumber('rencanaAjar')->name('akademik.rencana-ajar');
+                // Analisis Potensi (Tahap 12E-1) — hak dan catatan unduhan lewat CatatUnduhPotensi.
+                Route::get('potensi/hasil/{hasil}/pdf', [UnduhPotensi::class, 'individu'])->whereNumber('hasil')->name('potensi.individu');
+                Route::get('potensi/sesi/{sesi}/{kelas}/{jenis}', [UnduhPotensi::class, 'kelas'])->whereNumber(['sesi', 'kelas'])->whereIn('jenis', CatatUnduhPotensi::KELAS)->name('potensi.kelas');
+                Route::get('potensi/cetak/{cetak}', [UnduhPotensi::class, 'massal'])->whereNumber('cetak')->name('potensi.massal');
+                Route::get('potensi/kelompok/{grouping}.{format}', [UnduhPotensi::class, 'grouping'])->whereNumber('grouping')->whereIn('format', ['xlsx', 'csv'])->name('potensi.grouping');
                 // Dokumen pembinaan (Fase 5) — tercatat lewat CatatUnduhPembinaan.
                 Route::get('pembinaan/surat-panggilan/{surat}', [UnduhPembinaan::class, 'suratPanggilan'])->whereNumber('surat')->name('pembinaan.surat-panggilan');
                 Route::get('pembinaan/raport-tahfidz/{santri}', [UnduhPembinaan::class, 'raportTahfidz'])->whereNumber('santri')->name('pembinaan.raport-tahfidz');

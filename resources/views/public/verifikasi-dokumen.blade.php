@@ -47,6 +47,7 @@
                     @if ($dok->jalur)<div><dt>Jalur</dt><dd>{{ $dok->jalur->getLabel() }}</dd></div>@endif
                     <div><dt>Lembaga</dt><dd>{{ $meta['lembaga'] ?? $dok->unit?->nama }}</dd></div>
                     @isset($meta['pemilik'])<div><dt>Pemilik</dt><dd>{{ $meta['pemilik'] }}</dd></div>@endisset
+                    @isset($meta['nis'])<div><dt>NIS</dt><dd class="nq-kode">{{ $meta['nis'] }}</dd></div>@endisset
                     @isset($meta['kelas'])<div><dt>Kelas</dt><dd>{{ $meta['kelas'] }}</dd></div>@endisset
                     @isset($meta['cakupan'])<div><dt>Cakupan</dt><dd>{{ $meta['cakupan'] }}</dd></div>@endisset
                     <div><dt>Periode</dt><dd>{{ $dok->periode_label }}</dd></div>

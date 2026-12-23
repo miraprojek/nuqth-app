@@ -24,9 +24,20 @@
 | 12D-1 Mesin QR dokumen, rapor 2 versi, KHS & analitik | SELESAI | 2026-12-22 | **1105 test** (suite paralel penuh: 1104 lulus, 1 gagal di `SeederTest` karena 3 kelas riwayat demo baru — harapan diperbarui & lulus saat dijalankan ulang), Pint & Larastan lolos, `composer audit` 0 advisori, `npm run build` lolos, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375 (wali kelas 3A/11A demo diberi peran `wali_kelas` + sandi demo karena akun istimewa wajib 2FA). Mesin QR verifikasi terpadu (R./ASTS./KHS./ANL./PRF.), Buku Rapor Pondok TMI 3 bahasa + ASTS + KHS berbobot, Rapor Kurikulum Merdeka SMP/SMA/SMK, Analitik Hasil Belajar & Profil Perkembangan + EWS, unduhan portal aman (D-164…D-171). Branch `fase-12d-1-rapor-khs-analitik`, 8 commit, belum di-push. |
 | 12D-2 Standar PDF, transkrip, ijazah + clearance & alumni | SELESAI | 2026-12-23 | **1162 test** (suite paralel penuh: 1161 lulus, 1 gagal di `DasborDemoTest` karena 4 santri lulusan demo baru; harapan diperbarui & lulus saat dijalankan ulang), Pint & Larastan lolos, `composer audit` 0 advisori, `npm run build` lolos, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12d-2-transkrip-ijazah-alumni`, belum di-push. |
 | 12D-2 lanjutan: Ujian Niha'i & Praktik | SELESAI | 2026-12-23 | Mode Hemat: tes terarah `tests/Feature/Transkrip`, `tests/Feature/Ijazah`, `tests/Feature/SeederTest.php` hijau (26 test), Pint & Larastan lolos. Suite penuh, `npm run build`, dan cek browser tidak dijalankan. Branch `fase-12d-nihai-praktik`, belum di-push. |
+| 12E-1 Mesin potensi + Kecerdasan Majemuk | SELESAI | 2026-12-23 | **1237 test hijau** (12.378 asersi, suite paralel penuh), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12e-1-potensi-km`, belum di-push. |
 | 13 Pengerasan & rilis | BELUM | | Menunggu 12C-2–12G ([peta jalan](docs/ROADMAP-PRA-FASE-13.md)). |
 
 ## Log sesi
+
+### 2026-12-23 — Tahap 12E-1 Mesin potensi & Kecerdasan Majemuk
+- **Mesin** (D-188): tabel `potensi_*`, `HitungPotensi` 4 metode dengan paritas 24/24 sampel KM, narasi otomatis (D-191), KR-20.
+- **Pengisian** (D-190, D-192): santri dan wali di `/portal/potensi`, guru di `/angket-guru`, autosave, tanpa kode dimensi atau kunci di peramban.
+- **Panel**: Dasbor, Sesi & Monitor (rekap, heatmap, kualitas, input kertas, impor hasil lama), Hasil & Narasi, Auto-Grouping, Master Instrumen.
+- **PDF** (D-189, D-193): laporan individu ber-QR `KM.` (2 halaman, paling banyak 3), massal lewat antrean, rekap lanskap, konsep, angket kertas, kartu akses.
+- **Demo**: `Demo12e1Seeder` (4 sesi, 57 hasil, 1 pembagian kelompok).
+- **Ditemukan saat cek layar dan diperbaiki**: kolom santri di Triangulasi memuat angka pengamat, urutan paragraf narasi teracak oleh JSON MySQL, radar melewati kartu di 375 px, pas foto keluar bingkai PDF.
+
+**Batas**: kesamaan kata per kata narasi dengan aplikasi lama tidak bisa dibuktikan karena `Narasi.gs` tidak tersedia. PDF diperiksa di layar, belum dicetak; QR diuji lewat URL, belum dipindai kamera. Impor hasil lama diuji dengan berkas buatan tes, belum dengan ekspor asli. Tes seeder ditambah setelah suite penuh dan dijalankan tersendiri (5/5 lulus). Tool MCP potensi masuk Fase 13.
 
 ### 2026-12-23 — Lanjutan 12D-2: Ujian Niha'i & Ujian Praktik kelas akhir
 - **Niha'i** (D-186): `nilai_ujian_sekolah.jalur`, isian/tarikan untuk rombel pondok tingkat 6, mode kolom terpisah berbobot atau mengisi semester akhir.

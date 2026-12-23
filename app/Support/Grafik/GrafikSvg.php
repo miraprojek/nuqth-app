@@ -78,18 +78,19 @@ final class GrafikSvg
     }
 
     /**
-     * Batang mendatar per mapel: merah bila di bawah KKM, angka selalu tertulis.
+     * Batang mendatar per mapel: merah bila di bawah KKM, angka selalu tertulis. `$awal` memaksa awal sumbu; 0 = skala persen, angka dibulatkan.
      *
      * @param  list<array{label: string, nilai: float|null, kkm?: float|null}>  $data
      */
-    public static function batang(array $data, int $w = 520): string
+    public static function batang(array $data, int $w = 520, ?int $awal = null): string
     {
+        $persen = $awal === 0;
         [$kiri, $atas, $baris] = [150, 18, 18];
         $lebar = $w - $kiri - 52;
         $tinggi = max(count($data), 1) * $baris;
         $ada = array_filter(array_column($data, 'nilai'), fn (?float $v): bool => $v !== null);
         // Sumbu mulai 50 (atau puluhan di bawah nilai terendah) agar selisih antarmapel terbaca.
-        $awal = $ada === [] ? 50 : (int) min(50, floor(min($ada) / 10) * 10);
+        $awal ??= $ada === [] ? 50 : (int) min(50, floor(min($ada) / 10) * 10);
         $x = fn (float $v): float => $kiri + $lebar * ($v - $awal) / (self::MAKS - $awal);
         $isi = '';
 
@@ -105,7 +106,7 @@ final class GrafikSvg
             $merah = $kkm !== null && $v !== null && $v < $kkm;
             $isi .= self::teks($kiri - 6, $y + 12, mb_strimwidth($d['label'], 0, 28, '…'), 9, 'end')
                 .($v === null ? '' : sprintf('<rect x="%d" y="%d" width="%.1f" height="12" fill="%s"/>', $kiri, $y + 3, $x($v) - $kiri, $merah ? self::MERAH : self::ZAMRUD))
-                .self::teks(($v === null ? $kiri : $x($v)) + 4, $y + 12, $v === null ? '–' : self::angka($v).($merah ? ' ▼' : ''), 8.5, 'start', $merah ? self::MERAH : self::TEKS);
+                .self::teks(($v === null ? $kiri : $x($v)) + 4, $y + 12, $v === null ? '–' : ($persen ? AngkaId::nilai($v, 0) : self::angka($v)).($merah ? ' ▼' : ''), 8.5, 'start', $merah ? self::MERAH : self::TEKS);
 
             if ($kkm !== null && $kkm >= $awal) {
                 $isi .= sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="1.2" stroke-dasharray="3 2"/>', $x($kkm), $y, $x($kkm), $y + $baris, self::KUNINGAN);
