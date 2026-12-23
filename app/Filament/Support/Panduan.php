@@ -13,6 +13,7 @@ use App\Filament\Pages\InputNilai;
 use App\Filament\Pages\IsiJurnal;
 use App\Filament\Pages\Keuangan\KasirKoperasi;
 use App\Filament\Pages\Keuangan\LaporanKeuangan;
+use App\Filament\Pages\Keuangan\LaporanKoperasi;
 use App\Filament\Pages\Keuangan\PapanKendaliKeuangan;
 use App\Filament\Pages\Keuangan\TutupBuku;
 use App\Filament\Pages\Mutu\RaporPondokPage;
@@ -34,6 +35,7 @@ use App\Filament\Pages\Pesan as HalamanPesan;
 use App\Filament\Pages\PusatImpor;
 use App\Filament\Pages\RaporKelas;
 use App\Filament\Pages\Ringkasan;
+use App\Filament\Pages\SaldoSaya;
 use App\Filament\Pages\SilabusTingkat;
 use App\Filament\Pages\TranskripNilai;
 use App\Filament\Resources\AbsensiWajah\AbsensiWajahResource;
@@ -62,7 +64,9 @@ use App\Filament\Resources\PerangkatAbsen\PerangkatAbsenResource;
 use App\Filament\Resources\PerpustakaanPinjam\PerpustakaanPinjamResource;
 use App\Filament\Resources\PesananBarang\PesananBarangResource;
 use App\Filament\Resources\RencanaAjar\RencanaAjarResource;
+use App\Filament\Resources\RewardPegawai\RewardPegawaiResource;
 use App\Filament\Resources\ShiftKasir\ShiftKasirResource;
+use App\Filament\Resources\ShuKoperasi\ShuKoperasiResource;
 use App\Filament\Resources\Silabus\SilabusResource;
 use App\Filament\Resources\Soal\SoalResource;
 use App\Filament\Resources\Sop\SopResource;
@@ -172,6 +176,10 @@ final class Panduan
         ShiftKasirResource::class => ['judul' => 'Shift kasir', 'view' => 'panduan.koperasi-shift'],
         PesananBarangResource::class => ['judul' => 'Pesanan & penerimaan barang', 'view' => 'panduan.koperasi-pesanan'],
         StockOpnameResource::class => ['judul' => 'Stock opname', 'view' => 'panduan.koperasi-opname'],
+        LaporanKoperasi::class => ['judul' => 'Laporan koperasi', 'view' => 'panduan.koperasi-laporan'],
+        ShuKoperasiResource::class => ['judul' => 'SHU koperasi', 'view' => 'panduan.koperasi-shu'],
+        RewardPegawaiResource::class => ['judul' => 'Reward pegawai', 'view' => 'panduan.sdm-reward'],
+        SaldoSaya::class => ['judul' => 'Saldo saya', 'view' => 'panduan.saldo-saya'],
         TitipanMutasiResource::class => ['judul' => 'Titipan lebih bayar', 'view' => 'panduan.keuangan-titipan'],
         // Fase 8 — Komunikasi & Layanan
         HalamanPesan::class => ['judul' => 'Pesan & grup kelas', 'view' => 'panduan.layanan-pesan'],

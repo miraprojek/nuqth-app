@@ -114,7 +114,7 @@ class ShuKoperasiResource extends Resource
                     TextInput::make('tahun')->label('Tahun buku')->integer()->minValue(2000)->maxValue(fn (): int => now()->year)->required()->live(onBlur: true),
                 ]),
                 Text::make(fn (Get $get): string => self::pratinjau((int) $get('unit_id'), (int) $get('tahun'))),
-                Grid::make(['default' => 2, 'sm' => 4])->schema(array_map(
+                Grid::make(['default' => 1, 'sm' => 2])->schema(array_map(
                     fn (string $k): TextInput => TextInput::make('persen.'.$k)->label(AlokasiShu::POS[$k]['nama'])->numeric()->step(0.01)->minValue(0)->maxValue(100)->suffix('%')->required()
                         ->extraInputAttributes(['class' => 'nq-angka', 'style' => 'text-align:right', 'inputmode' => 'decimal'])->live(onBlur: true),
                     array_keys(AlokasiShu::POS),

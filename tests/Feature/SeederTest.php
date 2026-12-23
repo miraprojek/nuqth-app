@@ -2,6 +2,7 @@
 
 use App\Accounting\CoaBawaan;
 use App\Enums\StatusEvent;
+use App\Enums\StatusKoperasi;
 use App\Enums\StatusPeserta;
 use App\Enums\StatusRapor;
 use App\Enums\StatusUjian;
@@ -35,6 +36,7 @@ use App\Models\KartuRfid;
 use App\Models\KedatanganSantri;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
+use App\Models\KoperasiShu;
 use App\Models\LaporanKepribadian;
 use App\Models\LaporanPerundungan;
 use App\Models\Mapel;
@@ -42,6 +44,7 @@ use App\Models\Nilai;
 use App\Models\Pegawai;
 use App\Models\Pembayaran;
 use App\Models\PengaturanRapor;
+use App\Models\Penjualan;
 use App\Models\PerangkatAbsen;
 use App\Models\PeriodeAkuntansi;
 use App\Models\Persetujuan;
@@ -49,6 +52,7 @@ use App\Models\PersetujuanData;
 use App\Models\Rapor;
 use App\Models\Remedial;
 use App\Models\RencanaAjar;
+use App\Models\RewardPegawai;
 use App\Models\Santri;
 use App\Models\SetoranHafalan;
 use App\Models\Setting;
@@ -311,6 +315,14 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
         ->and(AiTutorSesi::query()->where('ditandai', true)->count())->toBe(1)
         ->and(AiTutorPesan::query()->where('isi', 'like', '%'.PenyediaPalsu::AYAT_CONTOH.'%')->exists())->toBeTrue()
         ->and(TurProgres::query()->count())->toBe(1);
+
+    // Tahap 12F-2: SHU disahkan, dua reward disetujui, satu menunggu, dan satu belanja dengan saldo pegawai.
+    expect(KoperasiShu::query()->withoutGlobalScopes()->sole()->status)->toBe(StatusKoperasi::Disahkan)
+        ->and(RewardPegawai::query()->withoutGlobalScopes()->where('status', 'disetujui')->count())->toBe(2)
+        ->and(RewardPegawai::query()->withoutGlobalScopes()->where('status', 'menunggu')->count())->toBe(1)
+        ->and(Penjualan::query()->withoutGlobalScopes()->where('metode', 'saldo_pegawai')->count())->toBe(1)
+        ->and((int) DB::table('saldo_pegawai_mutasi')->sum('jumlah'))->toBe(SaldoAkun::saldo(akunUji('2108')))
+        ->and((int) DB::table('produk')->sum('nilai_stok'))->toBe(SaldoAkun::saldo(akunUji('1301')));
 });
 
 it('ProductionSeeder memasang bagan akun ISAK 35 bawaan beserta akun sistem, idempoten', function () {

@@ -11,7 +11,7 @@ use OpenSpout\Reader\XLSX\Reader;
 /** Tahap 12F-2 M2: laporan koperasi, Excel, dan PDF (D-215). */
 
 /** @return array<string, mixed> tokoUji dengan dua penjualan tunai (roti ×2, roti ×1) dan satu yang dibatalkan */
-function laporanUji(): array
+function laporanKoperasiUji(): array
 {
     $k = tokoUji();
     $jual = fn (int $qty) => jalankan(CatatPenjualan::class, $k['kasir'], ['outlet_id' => $k['toko'], 'metode' => 'tunai', 'item' => [['produk_id' => $k['roti'], 'qty' => $qty]]])->data['id'];
@@ -29,7 +29,7 @@ function tabelLaporan(array $laporan): array
 }
 
 it('menghitung penjualan, margin, dan persediaan, serta cocok dengan buku besar', function () {
-    $k = laporanUji();
+    $k = laporanKoperasiUji();
     $t = tabelLaporan(LaporanKoperasi::untuk(now()->startOfMonth()->toDateString(), now()->toDateString(), $k['unit']->id));
 
     expect($t['Penjualan per outlet']['total'])->toBe(['Jumlah', 2, 15_000, 0, 0, 15_000, 9_000, 6_000])
@@ -44,7 +44,7 @@ it('menghitung penjualan, margin, dan persediaan, serta cocok dengan buku besar'
 });
 
 it('diunduh sebagai PDF dan Excel, diaudit, dan menolak di luar cakupan', function () {
-    $k = laporanUji();
+    $k = laporanKoperasiUji();
     $smp = unit('SMP', 'smp');
     $rentang = ['dari' => now()->startOfMonth()->toDateString(), 'sampai' => now()->toDateString()];
     masukSebagai($k['bendahara']);
@@ -83,7 +83,7 @@ it('diunduh sebagai PDF dan Excel, diaudit, dan menolak di luar cakupan', functi
 });
 
 it('tampil di layar dan mengikuti saringan', function () {
-    $k = laporanUji();
+    $k = laporanKoperasiUji();
     masukSebagai($k['bendahara']);
     Livewire::test(Halaman::class)->assertOk()->assertSee('Hasil usaha')->assertSee('Rp15.000')
         ->set('outletId', $k['toko'])->assertDontSee('Hasil usaha dari buku besar')

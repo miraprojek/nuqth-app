@@ -92,6 +92,7 @@ Dikerjakan dalam dua sesi.
   - akun COA baru Beban Reward dan Liabilitas Saldo Pegawai, dengan jurnal otomatis ISAK 35;
   - metode bayar **Saldo Pegawai** di POS Kasir tanpa mencampuri kas fisik shift;
   - riwayat reward dan belanja di akun pegawai.
+- Keputusan: D-213…D-218.
 
 ## 12G · Organisasi & Surat Menyurat
 - Struktur organisasi, SOP, tupoksi.
