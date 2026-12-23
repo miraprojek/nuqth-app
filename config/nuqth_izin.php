@@ -487,7 +487,12 @@ return [
                 'topup_ajukan' => 'Ajukan top-up saldo santri', 'topup_verifikasi' => 'Verifikasi top-up saldo',
                 'shift_verifikasi' => 'Verifikasi shift kasir & setoran', 'po' => 'Buat pesanan barang & terima barang', 'po_setujui' => 'Setujui pesanan barang',
                 'opname' => 'Hitung stock opname', 'opname_sahkan' => 'Sahkan stock opname',
-                'batas_wali' => 'Atur batas & PIN belanja anak (Portal Wali)', 'pin_reset' => 'Reset & buka kunci PIN belanja'],
+                'batas_wali' => 'Atur batas & PIN belanja anak (Portal Wali)', 'pin_reset' => 'Reset & buka kunci PIN belanja',
+                'shu_susun' => 'Susun SHU koperasi tahunan', 'shu_sahkan' => 'Sahkan SHU koperasi'],
+        ],
+        'reward' => [
+            'label' => 'Reward Asatidz & Pegawai',
+            'aksi' => ['view' => 'Lihat reward & saldo pegawai', 'ajukan' => 'Ajukan reward', 'setujui' => 'Setujui reward'],
         ],
         // Fase 8 — Komunikasi & Layanan.
         'notifikasi' => [
@@ -659,7 +664,7 @@ return [
             'panel' => true,
             'istimewa' => true,
             'izin' => ['*.view', 'unit.akses_semua', 'rencana_ajar.setujui', 'absensi_wajah.mandiri', 'absensi_wajah.putuskan', 'bk.kirim',
-                'keuangan.laporan', 'keuangan.persetujuan', 'keuangan.tutup_buku_setujui', 'pembatalan.setujui', 'anggaran.sahkan', 'cuti.setujui', 'koperasi.po_setujui', 'koperasi.opname_sahkan',
+                'keuangan.laporan', 'keuangan.persetujuan', 'keuangan.tutup_buku_setujui', 'pembatalan.setujui', 'anggaran.sahkan', 'cuti.setujui', 'koperasi.po_setujui', 'koperasi.opname_sahkan', 'koperasi.shu_sahkan', 'reward.setujui',
                 'surat.disposisi', 'rapat.kelola', 'pengumuman.publish', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
                 'kinerja.verifikasi', 'kinerja.supervisi', 'kinerja.pkg', 'mutu.kelola', 'mutu.akreditasi', 'mutu.evaluasi', 'mutu.analitik', 'verifikasi_dokumen.cabut', 'analitik.cetak', 'ijazah.setujui', 'ijazah.dispensasi',
                 'potensi.hasil_semua', 'potensi.cetak', 'potensi_bk.iq_lihat', 'kepribadian.semua', 'kepribadian.cetak', 'cms.terbit', 'spmb.tetapkan', 'agent.setujui', 'ai.pantau', 'ai_tutor.lihat_riwayat'],
@@ -758,7 +763,7 @@ return [
             'izin' => ['unit.view', 'unit.akses_semua', 'tahun_ajaran.view', 'kalender.view', 'santri.view', 'wali.view', 'pegawai.view', 'pegawai.lihat_rekening', 'absensi_wajah.mandiri', 'ujian_event.view', 'ujian_event.honor', 'ijazah.view', 'ijazah.verifikasi_keuangan', 'ijazah.dispensasi',
                 'keuangan.view', 'keuangan.laporan', 'keuangan.akun', 'keuangan.jurnal', 'keuangan.tutup_buku', 'tagihan.*', 'pembayaran.*', 'kas.*', 'pembatalan.ajukan',
                 'gaji.*', 'cuti.view', 'cuti.ajukan', 'utang.*', 'aset.*', 'anggaran.view', 'anggaran.kelola', 'bos.*', 'pajak.*', 'tabungan.*', 'donasi.*',
-                'koperasi.view', 'koperasi.kelola', 'koperasi.topup_verifikasi', 'koperasi.shift_verifikasi', 'koperasi.po', 'koperasi.po_setujui', 'koperasi.opname', 'koperasi.opname_sahkan', 'koperasi.pin_reset', 'agent.setujui', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
+                'koperasi.view', 'koperasi.kelola', 'koperasi.topup_verifikasi', 'koperasi.shift_verifikasi', 'koperasi.po', 'koperasi.po_setujui', 'koperasi.opname', 'koperasi.opname_sahkan', 'koperasi.pin_reset', 'koperasi.shu_susun', 'reward.view', 'reward.ajukan', 'agent.setujui', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'kasir_koperasi' => [
             'label' => 'Kasir Koperasi',

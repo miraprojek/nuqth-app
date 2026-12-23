@@ -56,7 +56,7 @@ final class AturPinBelanja extends Action
     {
         $id = (int) $input['santri_id'];
         $sebelum = PinBelanja::status(BatasBelanja::query()->where('santri_id', $id)->lockForUpdate()->first());
-        $b = PinBelanja::pasang($id, (string) $input['pin_baru'], $actor->userId);
+        $b = PinBelanja::pasang(BatasBelanja::query()->firstOrCreate(['santri_id' => $id]), (string) $input['pin_baru'], $actor->userId);
 
         return ActionResult::ok(data: ['status_pin' => 'aktif'], subject: $b, before: ['status_pin' => $sebelum], after: ['status_pin' => 'aktif'], message: 'PIN belanja tersimpan.');
     }

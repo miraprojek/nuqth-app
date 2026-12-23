@@ -22,7 +22,7 @@ post_max_size=14M
 ```
 Tanpa itu aplikasi tetap berjalan, tetapi batas rekaman mengikuti PHP (bawaan 2 MB). Nginx: `client_max_body_size 14M`. Mikrofon hanya aktif di HTTPS atau `localhost`.
 
-Setelah memperbarui kode di server yang sudah berisi data: `php artisan migrate --force`, lalu `php artisan db:seed --class=PeranSeeder --force` supaya izin baru terdaftar.
+Setelah memperbarui kode di server yang sudah berisi data: `php artisan migrate --force`, lalu `php artisan db:seed --class=PeranSeeder --force` supaya izin baru terdaftar. Bila bagan akun bawaan bertambah (misalnya Tahap 12F-2), jalankan juga `php artisan db:seed --class=KeuanganBawaanSeeder --force`; akun yang sudah ada tidak ditimpa.
 
 Akun demo: `admin@nuqth.test`, sandi dari `DEMO_ADMIN_PASSWORD` di `.env`.
 

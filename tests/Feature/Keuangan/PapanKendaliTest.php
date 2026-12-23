@@ -66,11 +66,11 @@ function lampu(string $kunci): HasilPemeriksaan
     return app(PapanKendali::class)->periksa($kunci);
 }
 
-it('data sehat: ke-35 pemeriksaan hijau, masing-masing berjudul, berkategori, dan berpesan', function () {
+it('data sehat: ke-36 pemeriksaan hijau, masing-masing berjudul, berkategori, dan berpesan', function () {
     papanHijau();
     $hasil = app(PapanKendali::class)->jalankan(true);
 
-    expect($hasil)->toHaveCount(35)
+    expect($hasil)->toHaveCount(36)
         ->and(count(PapanKendali::PEMERIKSAAN))->toBeGreaterThanOrEqual(25);
 
     foreach ($hasil as $h) {
@@ -141,6 +141,7 @@ dataset('kerusakan', [
     'titipan dijurnal tanpa subledger' => ['titipan_subledger', Lampu::Merah, fn () => jurnalMentah('2026-12-10', [['1111', 50_000, 0], ['2104', 0, 50_000]])],
     'tabungan dijurnal tanpa rekening' => ['tabungan_subledger', Lampu::Merah, fn () => jurnalMentah('2026-12-10', [['1111', 75_000, 0], ['2106', 0, 75_000]])],
     'saldo koperasi dijurnal tanpa mutasi' => ['saldo_santri_subledger', Lampu::Merah, fn () => jurnalMentah('2026-12-10', [['1111', 40_000, 0], ['2107', 0, 40_000]])],
+    'saldo pegawai dijurnal tanpa mutasi' => ['saldo_pegawai_subledger', Lampu::Merah, fn () => jurnalMentah('2026-12-10', [['1111', 25_000, 0], ['2108', 0, 25_000]])],
     'persediaan dijurnal tanpa stok' => ['persediaan_subledger', Lampu::Kuning, fn () => jurnalMentah('2026-12-10', [['1301', 30_000, 0], ['1111', 0, 30_000]])],
     'aset belum disusutkan' => ['aset_belum_disusutkan', Lampu::Kuning, fn () => DB::table('aset_tetap')->insert([
         'kode' => 'AT-UJI', 'nama' => 'Proyektor', 'kategori' => 'peralatan', 'akun_aset_id' => akunUji('1504')->id, 'tanggal_perolehan' => '2026-09-10',

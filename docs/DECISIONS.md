@@ -704,3 +704,23 @@ Laporan Shift (`SHF.`), Purchase Order (`PO.`), dan Berita Acara Stock Opname (`
 
 ### D-212 · Batas memori tes 2 GB
 `ArchTest` ("tidak ada fungsi debug yang tertinggal") mengurai seluruh kode, dan Pest Arch menyimpan hasilnya di cache statis sampai proses selesai: ±740 MB, terus bertambah bersama kode. Worker yang mendapat berkas itu melewati batas 1 GB beberapa ratus tes kemudian, di tes yang tidak bersalah. `phpunit.xml` kini menetapkan `memory_limit` 2 GB. Hanya satu worker yang memakainya; tiga lainnya di bawah ±250 MB. Batas memori aplikasi tidak berubah.
+
+## Tahap 12F-2 (2026-12-23): SHU, Laporan Koperasi & Saldo Pegawai
+
+### D-213 · SHU dihitung dari buku besar setelah tahun ditutup
+SHU per unit per tahun = pendapatan koperasi (4303) − HPP (5208) − selisih persediaan (5209) − selisih kas shift (5206, hanya jurnal shift) − beban operasional koperasi (5210), dibaca dari `jurnal_baris` tanpa jurnal penutupan. SHU hanya bisa disusun setelah Desember ditutup dan tidak ada periode terbuka di tahun itu. Penyusun (bendahara, R2) bukan pengesah (mudir, R3); saat disahkan angkanya dihitung ulang dan ditolak bila berubah. Laundry ikut karena akun pendapatannya sama. **Konsekuensi:** biaya koperasi yang dicatat di akun lain (listrik 5202, gaji 5201) tidak mengurangi SHU; mulai sekarang gunakan 5210. Pendapatan outlet tanpa unit tidak masuk SHU unit mana pun dan ditampilkan sebagai peringatan.
+
+### D-214 · Pembagian SHU = pemindahan antarpos aset neto
+Bawaan: cadangan usaha 40%, pengembangan pondok 30%, insentif asatidz dan pegawai 20%, dana sosial santri 10%. Persentase bisa diubah per SHU dan disimpan dalam basis poin dengan jumlah tepat 10.000. Tiap pos dibulatkan ke bawah; sisa rupiah dicatat di `sisa_pembulatan` dan masuk Cadangan Usaha sebagai baris tersendiri. Surplus tahun lalu sudah berada di 3101 setelah tutup buku, jadi pengesahan mendebit 3101 dan mengkredit 3102–3105 pada tanggal pengesahan. Total aset neto tidak berubah. SHU yang sah dibekukan di `data`, ber-QR `SHU.`, dan hanya bisa dibatalkan lewat antrean persetujuan.
+
+### D-215 · Laporan koperasi tanpa QR
+Isi laporan masih bisa berubah selama periode terbuka, jadi PDF-nya berkop tanpa QR dan menyebut dirinya laporan berjalan. Layar, PDF, dan Excel memakai satu sumber (`LaporanKoperasi::untuk`). Rentang paling lama satu tahun. Izinnya `keuangan.laporan`, bukan `koperasi.view`, karena kasir memegang izin itu. Gabungan semua unit hanya untuk pengguna dengan akses semua unit. Setiap unduhan diaudit.
+
+### D-216 · Reward dan saldo pegawai
+Reward yang disetujui mendebit 5107 dan mengkredit utang saldo pegawai 2108. Bila sumbernya insentif SHU, pos 3104 juga dilepas kembali ke 3101, dan jumlahnya tidak boleh melebihi sisa pos termasuk pengajuan yang masih menunggu. Pemutus bukan pengaju dan bukan penerima. Penerima harus pegawai aktif di unit itu atau pegawai yayasan tanpa unit. Reward dicatat bruto tanpa potongan PPh 21; rekap Excel per pegawai per tahun disediakan untuk perhitungan pajak di luar aplikasi. Pembatalan ditolak bila saldo salah satu penerima sudah kurang dari rewardnya, dan SHU tidak bisa dibatalkan selama insentifnya dipakai. **Batas:** saldo tidak dapat diuangkan; saldo pegawai yang nonaktif tetap tercatat sebagai utang.
+
+### D-217 · Bayar dengan Saldo Pegawai
+Kasir mengenali pegawai dari kartu RFID aktif atau NIY. PIN 6 digit selalu wajib, tidak bergantung pada `koperasi.wajib_pin`, karena NIY bukan rahasia dan kasir tidak melihat foto pegawai. Aturan hash, 5 kali salah, dan kunci 15 menit dipakai bersama dengan PIN santri (`PinBelanja`). Tidak ada batas belanja harian. Pembayaran ini mendebit 2108, tidak masuk kas shift, dan tampil sebagai baris tersendiri di Laporan Shift. Pembatalan penjualan mengembalikan saldo dan stok.
+
+### D-218 · Halaman Saldo Saya
+Setiap akun yang terhubung ke data pegawai aktif melihat saldo, riwayat reward, dan riwayat belanjanya sendiri tanpa izin khusus; identitas selalu diambil dari akun yang masuk. PIN hanya dipasang pemilik akun. Bendahara membuka kunci atau menghapus PIN, tidak pernah menetapkannya.

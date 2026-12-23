@@ -24,12 +24,12 @@
                             </x-filament::input.wrapper>
                         </label>
                         <form wire:submit="pindai" class="nq-pos-pindai" data-nq-tur="kasir-pindai">
-                            <label for="nq-pos-kode"><span>Pindai barcode barang, kartu, atau NIS</span></label>
+                            <label for="nq-pos-kode"><span>Pindai barcode barang, kartu, NIS, atau NIY</span></label>
                             <div>
                                 <input id="nq-pos-kode" type="text" wire:model="kode" autocomplete="off" autofocus inputmode="text"
                                        placeholder="Pindai di sini…" class="nq-pos-input" />
                                 <button type="submit" class="nq-pos-tombol nq-pos-tombol-primer">Cari</button>
-                                <button type="button" wire:click="pindai(true)" class="nq-pos-tombol" title="Cari kode ini hanya sebagai kartu {{ istilah('santri') }}">Kartu</button>
+                                <button type="button" wire:click="pindai(true)" class="nq-pos-tombol" title="Cari kode ini hanya sebagai kartu {{ istilah('santri') }} atau pegawai">Kartu</button>
                             </div>
                         </form>
                     </div>
@@ -70,6 +70,17 @@
                                 <div><dt>Sisa batas hari ini</dt><dd class="nq-angka">{{ $santri['sisa_batas'] === null ? 'Tanpa batas' : $rp($santri['sisa_batas']) }}</dd></div>
                             </dl>
                             <button type="button" wire:click="lepasSantri" class="nq-pos-tautan">Lepas kartu</button>
+                        @elseif ($pegawai)
+                            <div class="nq-pos-identitas">
+                                <span class="nq-pos-foto nq-pos-inisial" aria-hidden="true">{{ mb_strtoupper(mb_substr($pegawai['nama'], 0, 1)) }}</span>
+                                <div>
+                                    <strong class="nq-pos-santri-judul">{{ $pegawai['nama'] }}</strong>
+                                    @if ($pegawai['niy'])<span class="nq-kode">{{ $pegawai['niy'] }}</span>@endif
+                                    <span class="nq-pos-rombel">Pegawai</span>
+                                </div>
+                            </div>
+                            <dl class="nq-pos-santri-angka"><div><dt>Saldo pegawai</dt><dd class="nq-angka">{{ $rp($pegawai['saldo']) }}</dd></div></dl>
+                            <button type="button" wire:click="lepasSantri" class="nq-pos-tautan">Lepas kartu</button>
                         @else
                             <p class="nq-pos-santri-kosong">Belum ada kartu dipindai. Transaksi tunai tetap bisa.</p>
                         @endif
@@ -94,15 +105,15 @@
                     <div class="nq-pos-total"><span>Total</span><strong class="nq-angka">{{ $rp($total) }}</strong></div>
 
                     <div class="nq-pos-metode" role="radiogroup" aria-label="Metode bayar">
-                        <label @class(['nq-pos-pilih', 'is-aktif' => $metode === 'saldo'])>
-                            <input type="radio" wire:model.live="metode" value="saldo" @disabled(! $santri)> Saldo
+                        <label @class(['nq-pos-pilih', 'is-aktif' => $metode !== 'tunai'])>
+                            <input type="radio" wire:model.live="metode" value="{{ $pegawai ? 'saldo_pegawai' : 'saldo' }}" @disabled(! $santri && ! $pegawai)> {{ $pegawai ? 'Saldo pegawai' : 'Saldo' }}
                         </label>
                         <label @class(['nq-pos-pilih', 'is-aktif' => $metode === 'tunai'])>
                             <input type="radio" wire:model.live="metode" value="tunai"> Tunai
                         </label>
                     </div>
 
-                    @if ($metode === 'saldo' && $santri && $santri['pin'] === 'aktif')
+                    @if ($metode !== 'tunai' && ($santri['pin'] ?? $pegawai['pin'] ?? null) === 'aktif')
                         <label class="nq-pos-uang"><span>PIN belanja (6 digit)</span>
                             <input type="password" wire:model="pin" wire:keydown.enter.prevent="bayar" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"
                                    class="nq-pos-input nq-pos-pin" />
@@ -125,7 +136,7 @@
                     <div class="nq-pos-aksi" data-nq-tur="kasir-bayar">
                         <button type="button" wire:click="kosongkan" class="nq-pos-tombol">Batal</button>
                         <button type="button" wire:click="bayar" wire:loading.attr="disabled" class="nq-pos-tombol nq-pos-tombol-primer nq-pos-bayar"
-                                @disabled($isi->isEmpty() || $peringatan || ($metode === 'saldo' && ! $santri))>
+                                @disabled($isi->isEmpty() || $peringatan || ($metode === 'saldo' && ! $santri) || ($metode === 'saldo_pegawai' && ! $pegawai))>
                             <span wire:loading.remove wire:target="bayar">Bayar {{ $rp($total) }}</span>
                             <span wire:loading wire:target="bayar">Memproses…</span>
                         </button>
@@ -142,11 +153,11 @@
                     <p class="nq-pos-santri-kosong">Belum ada transaksi hari ini.</p>
                 @else
                     <table class="nq-pb-tabel">
-                        <thead><tr><th>Outlet</th><th class="nq-pb-num">Transaksi</th><th class="nq-pb-num">Saldo</th><th class="nq-pb-num">Tunai</th><th class="nq-pb-num">Jumlah</th></tr></thead>
+                        <thead><tr><th>Outlet</th><th class="nq-pb-num">Transaksi</th><th class="nq-pb-num">Saldo</th><th class="nq-pb-num">Saldo pegawai</th><th class="nq-pb-num">Tunai</th><th class="nq-pb-num">Jumlah</th></tr></thead>
                         <tbody>
                             @foreach ($rekap as $r)
-                                <tr><td>{{ $r['outlet'] }}</td><td class="nq-pb-num">{{ $r['n'] }}</td><td class="nq-pb-num">{{ $rp($r['saldo']) }}</td>
-                                    <td class="nq-pb-num">{{ $rp($r['tunai']) }}</td><td class="nq-pb-num"><strong>{{ $rp($r['saldo'] + $r['tunai']) }}</strong></td></tr>
+                                <tr><td>{{ $r['outlet'] }}</td><td class="nq-pb-num">{{ $r['n'] }}</td><td class="nq-pb-num">{{ $rp($r['saldo']) }}</td><td class="nq-pb-num">{{ $rp($r['pegawai']) }}</td>
+                                    <td class="nq-pb-num">{{ $rp($r['tunai']) }}</td><td class="nq-pb-num"><strong>{{ $rp($r['saldo'] + $r['pegawai'] + $r['tunai']) }}</strong></td></tr>
                             @endforeach
                         </tbody>
                     </table>

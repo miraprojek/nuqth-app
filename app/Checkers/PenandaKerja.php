@@ -22,7 +22,9 @@ use App\Checkers\Kerja\PembatalanJurnalMenunggu;
 use App\Checkers\Kerja\PemberitahuanBelumDibaca;
 use App\Checkers\Kerja\PendaftarSpmbBelumDiverifikasi;
 use App\Checkers\Kerja\PesanBelumDibaca;
+use App\Checkers\Kerja\RewardMenunggu;
 use App\Checkers\Kerja\SesiBelumDiabsen;
+use App\Checkers\Kerja\ShuMenunggu;
 use App\Checkers\Kerja\SuratMasukBaru;
 use App\Checkers\Kerja\TiketBelumDijawab;
 use App\Checkers\Kerja\TopupKoperasiMenunggu;
@@ -57,6 +59,8 @@ final class PenandaKerja
         IzinSantriMenunggu::class,
         BuktiTransferMenunggu::class,
         TopupKoperasiMenunggu::class,
+        ShuMenunggu::class,
+        RewardMenunggu::class,
         OpnameKasBulanIni::class,
         CutiMenunggu::class,
         AbsenLuarPondokMenunggu::class,
