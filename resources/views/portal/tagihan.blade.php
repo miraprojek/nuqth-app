@@ -43,10 +43,12 @@
     <section class="nq-portal-kartu" aria-labelledby="judul-saldo">
         <h2 id="judul-saldo" class="nq-p-judul">Saldo</h2>
         <dl class="nq-p-ringkas">
-            <div><dt>Saldo koperasi</dt><dd class="nq-angka">{{ Rupiah::format($k['saldo_koperasi']) }}</dd></div>
+            @if (! $belanja)<div><dt>Saldo koperasi</dt><dd class="nq-angka">{{ Rupiah::format($k['saldo_koperasi']) }}</dd></div>@endif
             <div><dt>Tabungan</dt><dd class="nq-angka">{{ $k['saldo_tabungan'] === null ? 'Belum dibuka' : Rupiah::format((int) $k['saldo_tabungan']) }}</dd></div>
         </dl>
     </section>
+
+    @includeWhen($belanja, 'portal.belanja')
 
     <section class="nq-portal-kartu" aria-labelledby="judul-cara">
         <h2 id="judul-cara" class="nq-p-judul">Cara membayar</h2>

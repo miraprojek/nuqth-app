@@ -88,6 +88,21 @@
     .nq-ku-tab button, .nq-ku-cek { transition: none; }
 }
 
+/* ---------- Lembar hitung stock opname (Tahap 12F-1), dipakai dari HP ---------- */
+.nq-op-isi { display: flex; flex-direction: column; gap: 0.75rem; }
+.nq-op-isi .nq-pos-input { flex: none; }
+.nq-op-saring { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.nq-op-daftar { display: grid; gap: 0.5rem; }
+@media (min-width: 1024px) { .nq-op-daftar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.nq-op-daftar button {
+    display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.5rem; padding: 0.625rem 0.875rem; text-align: left;
+    border: 1px solid transparent; border-radius: 1rem; background: var(--nuqth-surface-2); transition: border-color var(--nq-dur-2) var(--nq-ease);
+}
+.nq-op-daftar button:hover:not(:disabled), .nq-op-daftar button:focus-visible { border-color: var(--nuqth-primary); outline: none; }
+.nq-op-nama { display: flex; flex-direction: column; min-width: 0; color: var(--nuqth-ink); overflow-wrap: anywhere; }
+.nq-op-nama small, .nq-op-hasil small { color: var(--nuqth-ink-muted); font-size: 0.75rem; }
+.nq-op-hasil { display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem; flex: none; }
+
 /* ---------- Kasir POS koperasi (Fase 7, D-091) — target sentuh ≥ 44 px, rupiah tabular ---------- */
 .nq-pos { display: flex; flex-direction: column; gap: 1rem; }
 .nq-pos-shift { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; font-size: 0.875rem; color: var(--nuqth-ink-muted); }
