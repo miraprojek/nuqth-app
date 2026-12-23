@@ -8,6 +8,7 @@ use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Agent\Channel;
 use App\Models\User;
+use App\Support\AksesUnit;
 use Filament\Notifications\Notification;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -123,6 +124,12 @@ final class Aksi
     public static function bisa(string $izin): bool
     {
         return auth()->user()?->can($izin) ?? false;
+    }
+
+    /** Izin dan cakupan unit data (null = tingkat pondok), untuk visibilitas tombol per baris. */
+    public static function bisaDiUnit(string $izin, ?int $unitId): bool
+    {
+        return self::bisa($izin) && AksesUnit::boleh(self::actor(), $unitId);
     }
 
     public static function beritahuGagal(string $pesan): void

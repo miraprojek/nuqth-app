@@ -25,6 +25,7 @@ use App\Http\Controllers\UnduhKepribadian;
 use App\Http\Controllers\UnduhKeuangan;
 use App\Http\Controllers\UnduhLaporanKehadiran;
 use App\Http\Controllers\UnduhLayanan;
+use App\Http\Controllers\UnduhOrganisasi;
 use App\Http\Controllers\UnduhPembinaan;
 use App\Http\Controllers\UnduhPotensi;
 use App\Http\Controllers\UnduhUjian;
@@ -193,6 +194,8 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('layanan/kartu-pemilih/{evoting}', [UnduhLayanan::class, 'kartuPemilih'])->whereNumber('evoting')->name('layanan.kartu-pemilih');
                 Route::get('layanan/buku-digital/{buku}', [UnduhLayanan::class, 'bukuDigital'])->whereNumber('buku')->name('layanan.buku-digital');
                 Route::get('layanan/foto-kerusakan/{laporan}', [UnduhLayanan::class, 'fotoKerusakan'])->whereNumber('laporan')->name('layanan.foto-kerusakan');
+                // Organisasi (Tahap 12G-1): ekspor susunan pengurus, tercatat lewat CatatEksporPengurus.
+                Route::get('organisasi/pengurus/{masa}.xlsx', [UnduhOrganisasi::class, 'pengurus'])->whereNumber('masa')->name('organisasi.pengurus');
                 // Web Push tickle (D-095).
                 Route::get('notifikasi/terbaru', [NotifikasiPeramban::class, 'terbaru'])->name('notifikasi.terbaru');
                 Route::post('notifikasi/langganan', [NotifikasiPeramban::class, 'langganan'])->middleware('throttle:20,1')->name('notifikasi.langganan');

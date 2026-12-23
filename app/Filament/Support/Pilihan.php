@@ -11,6 +11,7 @@ use App\Models\Santri;
 use App\Models\TahunAjaran;
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\AksesUnit;
 use App\Support\Peran;
 use Filament\Forms\Components\Select;
 
@@ -23,6 +24,14 @@ final class Pilihan
     public static function unit(): array
     {
         return Unit::query()->orderBy('kode')->pluck('nama', 'id')->all();
+    }
+
+    /** Unit pemilik data organisasi: kosong = tingkat pondok, hanya untuk pengguna dengan akses semua unit (D-219). */
+    public static function penerbit(): Select
+    {
+        $semua = fn (): bool => AksesUnit::ids(Aksi::actor()) === null;
+
+        return Select::make('unit_id')->label('Unit')->options(fn (): array => self::unit())->placeholder(fn (): string => $semua() ? 'Pondok' : 'Pilih unit')->required(fn (): bool => ! $semua());
     }
 
     /** @return array<int, string> */

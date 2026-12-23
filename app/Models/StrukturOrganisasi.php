@@ -85,4 +85,10 @@ class StrukturOrganisasi extends Model
     {
         return $this->hasMany(PenugasanPengurus::class);
     }
+
+    /** @return HasMany<PenugasanPengurus, $this> */
+    public function penugasanBerlaku(): HasMany
+    {
+        return $this->penugasan()->berlaku();
+    }
 }
