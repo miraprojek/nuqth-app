@@ -355,6 +355,18 @@ return [
                 'halaqah' => 'Kelola halaqah, anggota & setoran semua halaqah',
                 'btq' => 'Kelola level BTQ & kenaikan level',
                 'cetak' => 'Cetak raport tahfidz',
+                'rekam' => 'Rekam, ganti & hapus bukti suara setoran santri binaan',
+            ],
+        ],
+        // Tahap 12E-3 (D-202). Tanpa `semua`, cakupannya kelas perwalian dan kamar binaan.
+        'kepribadian' => [
+            'label' => 'Laporan Kepribadian',
+            'aksi' => [
+                'view' => 'Lihat laporan kepribadian santri binaan',
+                'semua' => 'Cakupan semua santri di unitnya',
+                'kelola' => 'Isi catatan pembina',
+                'terbit' => 'Terbitkan & tarik laporan',
+                'cetak' => 'Cetak & unduh PDF',
             ],
         ],
         'asrama' => [
@@ -636,7 +648,7 @@ return [
                 'notifikasi.*', 'pengumuman.*', 'pesan.*', 'tiket.*', 'surat.*', 'rapat.*', 'survei.*', 'evoting.*', 'buku_tamu.*',
                 'perpustakaan.view', 'sarpras.*', 'bel.*', 'alumni.*',
                 'kinerja.view', 'kinerja.tugas', 'mutu.view', 'mutu.kelola', 'mutu.dokumen', 'mutu.akreditasi',
-                'cms.*', 'spmb.*', 'agent.view', 'agent.setujui', 'ai.pantau', 'ai_tutor.lihat_riwayat', 'potensi.*'],
+                'cms.*', 'spmb.*', 'agent.view', 'agent.setujui', 'ai.pantau', 'ai_tutor.lihat_riwayat', 'potensi.*', 'kepribadian.*'],
         ],
         'mudir' => [
             'label' => 'Mudir / Pimpinan',
@@ -647,7 +659,7 @@ return [
                 'keuangan.laporan', 'keuangan.persetujuan', 'keuangan.tutup_buku_setujui', 'pembatalan.setujui', 'anggaran.sahkan', 'cuti.setujui',
                 'surat.disposisi', 'rapat.kelola', 'pengumuman.publish', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
                 'kinerja.verifikasi', 'kinerja.supervisi', 'kinerja.pkg', 'mutu.kelola', 'mutu.akreditasi', 'mutu.evaluasi', 'mutu.analitik', 'verifikasi_dokumen.cabut', 'analitik.cetak', 'ijazah.setujui', 'ijazah.dispensasi',
-                'potensi.hasil_semua', 'potensi.cetak', 'potensi_bk.iq_lihat', 'cms.terbit', 'spmb.tetapkan', 'agent.setujui', 'ai.pantau', 'ai_tutor.lihat_riwayat'],
+                'potensi.hasil_semua', 'potensi.cetak', 'potensi_bk.iq_lihat', 'kepribadian.semua', 'kepribadian.cetak', 'cms.terbit', 'spmb.tetapkan', 'agent.setujui', 'ai.pantau', 'ai_tutor.lihat_riwayat'],
         ],
         'wakil_kurikulum' => [
             'label' => 'Wakil Bidang Kurikulum',
@@ -666,7 +678,7 @@ return [
             'izin' => ['unit.view', 'tahun_ajaran.view', 'kalender.view', 'santri.view', 'santri.update', 'santri.cetak', 'wali.view', 'wali.update', 'kelas.view', 'mutasi.view',
                 'absensi.view', 'absensi.koreksi', 'izin_santri.*', 'piket.view', 'keamanan_kelas.*',
                 'absensi_wajah.mandiri', 'rfid.view', 'kedatangan.*', 'persetujuan_data.*',
-                'tahfidz.view', 'asrama.*', 'bk.*', 'konseling.view', 'uks.view', 'kesiswaan.*', 'ekskul.*', 'bsan.*', 'cuti.ajukan',
+                'tahfidz.view', 'asrama.*', 'bk.*', 'konseling.view', 'uks.view', 'kesiswaan.*', 'kepribadian.*', 'ekskul.*', 'bsan.*', 'cuti.ajukan',
                 'pengumuman.view', 'pengumuman.create', 'pesan.moderasi', 'evoting.*', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'wakil_sarpras' => [
@@ -690,7 +702,7 @@ return [
             'izin' => ['kalender.view', 'santri.view_kelas', 'kelas.view', 'mapel.view', 'jadwal.view',
                 'absensi.view', 'absensi.catat_sesi', 'jurnal.view', 'jurnal.isi', 'silabus.view', 'rencana_ajar.view', 'rencana_ajar.buat', 'capaian_kurikulum.view', 'piket.view', 'keamanan_kelas.lapor', 'absensi_wajah.mandiri',
                 'nilai.input', 'nilai.finalkan', 'nilai.remedial', 'bank_soal.*', 'ujian.view', 'ujian.kelola', 'ujian.awasi', 'ujian.koreksi', 'ujian_naskah.susun', 'tugas.*',
-                'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'bk.catat', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
+                'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'tahfidz.rekam', 'bk.catat', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
                 'kinerja.mandiri'],
         ],
         'wali_kelas' => [
@@ -702,9 +714,9 @@ return [
                 'izin_santri.view', 'izin_santri.create', 'piket.view', 'keamanan_kelas.lapor', 'absensi_wajah.mandiri',
                 'nilai.input', 'nilai.finalkan', 'nilai.remedial', 'bank_soal.*', 'ujian.view', 'ujian.kelola', 'ujian.awasi', 'ujian.koreksi', 'ujian_naskah.susun', 'tugas.*',
                 'rapor.view', 'rapor.wali_kelas', 'rapor.cetak', 'analitik.view', 'analitik.cetak',
-                'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'tahfidz.cetak', 'bk.view', 'bk.catat', 'kesiswaan.view', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi', 'cuti.ajukan',
+                'tahfidz.view', 'tahfidz.setoran', 'tahfidz.tasmi', 'tahfidz.rekam', 'tahfidz.cetak', 'bk.view', 'bk.catat', 'kesiswaan.view', 'kesiswaan.kebiasaan', 'ekskul.view', 'ekskul.presensi', 'cuti.ajukan',
                 'pesan.grup', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
-                'kinerja.mandiri', 'ai_tutor.lihat_riwayat', 'potensi.view', 'potensi.hasil_kelas', 'potensi.grouping', 'potensi.cetak'],
+                'kinerja.mandiri', 'ai_tutor.lihat_riwayat', 'potensi.view', 'potensi.hasil_kelas', 'potensi.grouping', 'potensi.cetak', 'kepribadian.view', 'kepribadian.kelola', 'kepribadian.terbit', 'kepribadian.cetak'],
         ],
         'musyrif' => [
             'label' => 'Musyrif / Pembina Asrama',
@@ -713,8 +725,8 @@ return [
             'izin' => ['kalender.view', 'santri.view', 'wali.view',
                 'absensi.view', 'izin_santri.view', 'izin_santri.create', 'izin_santri.gerbang',
                 'absensi_wajah.mandiri', 'rfid.view', 'kedatangan.*', 'persetujuan_data.*',
-                'tahfidz.view', 'asrama.view', 'asrama.presensi', 'asrama.kejadian', 'bk.catat', 'kesiswaan.kebiasaan', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view', 'ai_tutor.lihat_riwayat',
-                'potensi.view', 'potensi.hasil_kamar', 'potensi.cetak'],
+                'tahfidz.view', 'tahfidz.rekam', 'asrama.view', 'asrama.presensi', 'asrama.kejadian', 'bk.catat', 'kesiswaan.kebiasaan', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view', 'ai_tutor.lihat_riwayat',
+                'potensi.view', 'potensi.hasil_kamar', 'potensi.cetak', 'kepribadian.view', 'kepribadian.kelola', 'kepribadian.cetak'],
         ],
         'konselor' => [
             'label' => 'Konselor / BK',
