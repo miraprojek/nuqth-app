@@ -25,6 +25,7 @@ use App\Checkers\Kerja\PesanBelumDibaca;
 use App\Checkers\Kerja\RewardMenunggu;
 use App\Checkers\Kerja\SesiBelumDiabsen;
 use App\Checkers\Kerja\ShuMenunggu;
+use App\Checkers\Kerja\SopBelumDikonfirmasi;
 use App\Checkers\Kerja\SuratMasukBaru;
 use App\Checkers\Kerja\TiketBelumDijawab;
 use App\Checkers\Kerja\TopupKoperasiMenunggu;
@@ -70,6 +71,7 @@ final class PenandaKerja
         TiketBelumDijawab::class,
         KerusakanTerbuka::class,
         BukuTerlambat::class,
+        SopBelumDikonfirmasi::class,
         PesanBelumDibaca::class,
         PemberitahuanBelumDibaca::class,
     ];

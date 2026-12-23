@@ -196,6 +196,7 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('layanan/foto-kerusakan/{laporan}', [UnduhLayanan::class, 'fotoKerusakan'])->whereNumber('laporan')->name('layanan.foto-kerusakan');
                 // Organisasi (Tahap 12G-1): ekspor susunan pengurus, tercatat lewat CatatEksporPengurus.
                 Route::get('organisasi/pengurus/{masa}.xlsx', [UnduhOrganisasi::class, 'pengurus'])->whereNumber('masa')->name('organisasi.pengurus');
+                Route::get('organisasi/sop/{versi}/berkas', [UnduhOrganisasi::class, 'sop'])->whereNumber('versi')->name('organisasi.sop');
                 // Web Push tickle (D-095).
                 Route::get('notifikasi/terbaru', [NotifikasiPeramban::class, 'terbaru'])->name('notifikasi.terbaru');
                 Route::post('notifikasi/langganan', [NotifikasiPeramban::class, 'langganan'])->middleware('throttle:20,1')->name('notifikasi.langganan');

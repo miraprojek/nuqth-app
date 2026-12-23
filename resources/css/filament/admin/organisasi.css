@@ -35,6 +35,17 @@
 .nq-org-tupoksi h3 { font-weight: 700; margin-top: 0.5rem; }
 .nq-org-tupoksi ul { list-style: disc; padding-left: 1.25rem; }
 
+.nq-org-isi { white-space: pre-line; line-height: 1.7; color: var(--nuqth-ink); overflow-wrap: anywhere; }
+.nq-org-bagian { display: flex; flex-direction: column; gap: 0.625rem; }
+.nq-org-bagian > h2 { font-size: 1rem; font-weight: 700; color: var(--nuqth-ink); }
+.nq-org-amanah { background: var(--nuqth-surface); border-radius: var(--nuqth-radius-card); box-shadow: var(--nq-elev-1); padding: 0.875rem 1rem; }
+.nq-org-amanah summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; min-height: var(--nq-touch); cursor: pointer; color: var(--nuqth-ink); list-style: none; }
+.nq-org-amanah summary::-webkit-details-marker { display: none; }
+.nq-org-amanah summary:focus-visible { outline: none; box-shadow: var(--nq-fokus); border-radius: var(--nuqth-radius-control); }
+.nq-org-amanah summary .nq-ku-dampak-catatan, .nq-org-sop .nq-ku-dampak-catatan { display: block; }
+.nq-org-amanah .nq-org-tupoksi { border-top: 1px solid var(--nuqth-border); margin-top: 0.75rem; padding-top: 0.75rem; }
+.nq-org-sop { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; background: var(--nuqth-surface); box-shadow: var(--nq-elev-1); padding: 0.75rem 1rem; }
+
 @media (max-width: 767px) {
     .nq-org-atas { grid-template-columns: minmax(0, 1fr); }
     .nq-org-divisi { grid-template-columns: minmax(0, 1fr); }

@@ -47,6 +47,12 @@ class Sop extends Model
         return true;
     }
 
+    /** @return BelongsTo<Unit, $this> */
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class);
+    }
+
     /** @return BelongsTo<User, $this> */
     public function pemilik(): BelongsTo
     {

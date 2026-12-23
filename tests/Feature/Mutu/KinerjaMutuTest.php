@@ -8,6 +8,7 @@ use App\Actions\Kinerja\SimpanPenilaianKinerja;
 use App\Actions\Kinerja\SimpanPortofolio;
 use App\Actions\Kinerja\SimpanTugasTambahan;
 use App\Actions\Kinerja\VerifikasiAdministrasiUstadz;
+use App\Actions\Mutu\CabutSop;
 use App\Actions\Mutu\LampirkanBuktiAkreditasi;
 use App\Actions\Mutu\MajukanTahapSpmi;
 use App\Actions\Mutu\PerbaruiProgresRkt;
@@ -148,7 +149,7 @@ it('SOP berversi: versi baru berlaku tanpa menghapus versi lama, lalu dapat dica
     $sop = Sop::query()->findOrFail($d['sop']);
     expect($sop->versi_berlaku)->toBe(2)->and($sop->status)->toBe(StatusSop::Berlaku)->and($sop->versi()->count())->toBe(2);
 
-    okMutu(SimpanSop::class, $d['admin'], ['sop_id' => $sop->id, 'kode' => $sop->kode, 'judul' => $sop->judul, 'bidang' => $sop->bidang, 'cabut' => true]);
+    okMutu(CabutSop::class, $d['admin'], ['sop_id' => $sop->id, 'alasan' => 'Digabung ke SOP UKS baru']);
     expect($sop->fresh()?->status)->toBe(StatusSop::Dicabut)->and($sop->versi()->count())->toBe(2);
 });
 

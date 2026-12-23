@@ -14,6 +14,8 @@ final class BerkasPrivat
 
     public const MAKS_KB = 8192;
 
+    private const NAMA = ['application/pdf' => 'PDF', 'image/jpeg' => 'JPG', 'image/png' => 'PNG'];
+
     /**
      * @param  list<string>  $mime
      * @return array{path: string, mime: string, ukuran: int, sha256: string}
@@ -37,7 +39,7 @@ final class BerkasPrivat
         }
 
         if (! in_array($asli, $mime, true) || (str_starts_with($asli, 'image/') && @getimagesize($disk->path($path)) === false)) {
-            throw $gagal('Isi berkas bukan '.(in_array('application/pdf', $mime, true) ? 'PDF, JPG, atau PNG' : 'JPG atau PNG').' yang sah.');
+            throw $gagal('Isi berkas bukan '.collect($mime)->map(fn (string $m): string => self::NAMA[$m] ?? $m)->join(', ', count($mime) > 2 ? ', atau ' : ' atau ').' yang sah.');
         }
 
         return ['path' => $path, 'mime' => $asli, 'ukuran' => $ukuran, 'sha256' => (string) hash_file('sha256', $disk->path($path))];
