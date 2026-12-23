@@ -28,9 +28,22 @@
 | 12E-2 EQ, SQ, IQ & Profil Potensi Terpadu | SELESAI | 2026-12-23 | **1276 test hijau** (12.767 asersi, suite paralel penuh), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12e-2-eq-sq-iq-profil`, belum di-push. |
 | 12E-3 Laporan Kepribadian & rekaman setoran | SELESAI | 2026-12-23 | **1302 test hijau** (13.039 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12e-3-kepribadian-audio-tahfidz`, belum di-push. Blok 12E selesai. |
 | 12F-1 Koperasi profesional: operasional | SELESAI | 2026-12-23 | **1358 test hijau** (13.686 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12f-1-koperasi-operasional`, belum di-push. SHU dan Saldo Reward Asatidz masuk 12F-2. D-205…D-212. |
-| 13 Pengerasan & rilis | BELUM | | Menunggu 12F-2–12G ([peta jalan](docs/ROADMAP-PRA-FASE-13.md)). |
+| 12F-2 SHU, laporan koperasi & Saldo Pegawai | SELESAI | 2026-12-23 | **1380 test hijau** (13.986 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12f-2-shu-reward`, belum di-push. D-213…D-218. Blok 12F selesai. |
+| 13 Pengerasan & rilis | BELUM | | Menunggu 12G ([peta jalan](docs/ROADMAP-PRA-FASE-13.md)). |
 
 ## Log sesi
+
+### 2026-12-23 — Tahap 12F-2 SHU, laporan koperasi & Saldo Pegawai
+- **Akun** : tujuh akun baru (2108, 3102–3105, 5107, 5210); COA kini 75 akun, 38 di antaranya akun sistem.
+- **SHU** (D-213, D-214): per unit per tahun dari buku besar, hanya setelah tahun ditutup, penyusun bukan pengesah, sisa pembulatan tercatat, PDF ber-QR `SHU.`, pembatalan lewat antrean persetujuan.
+- **Laporan koperasi** (D-215): hasil usaha, penjualan per outlet dan cara bayar, barang terlaris, nilai persediaan, dan pencocokan buku besar dengan kasir; layar, Excel, dan PDF tanpa QR.
+- **Reward pegawai** (D-216): satuan atau massal, sumber kinerja atau insentif SHU dengan pagu, pemutus terpisah, rekap Excel per pegawai per tahun.
+- **Saldo Pegawai di kasir** (D-217): kartu RFID atau NIY dengan PIN wajib, tidak masuk kas shift, pembatalan mengembalikan saldo dan stok.
+- **Saldo Saya** (D-218): saldo, riwayat reward dan belanja, serta PIN milik sendiri.
+- **Papan Kendali**: pemeriksaan ke-36, saldo pegawai buku besar = mutasi. Penanda kerja mudir untuk SHU dan reward yang menunggu.
+- **Demo**: `Demo12f2Seeder` (penjualan Desember tahun lalu, tutup buku, SHU sah, tiga reward, satu belanja saldo pegawai).
+
+**Batas**: PDF diperiksa dari render PNG, belum dicetak; QR diuji lewat URL, belum dipindai kamera; kartu RFID pegawai belum dicoba dengan pembaca nyata. Basis data lama perlu `db:seed --class=PeranSeeder` (izin baru) dan `db:seed --class=KeuanganBawaanSeeder` (akun baru). Biaya koperasi yang dulu dicatat di 5201/5202 tidak mengurangi SHU. PPh 21 atas reward dihitung di luar aplikasi. Saldo pegawai tidak dapat diuangkan.
 
 ### 2026-12-23 — Tahap 12F-1 Koperasi profesional: operasional
 - **Persediaan** (D-205): `nilai_stok` persis sama dengan akun 1301, isolasi unit di semua Action koperasi, belanja tempo hanya lewat penerimaan barang.

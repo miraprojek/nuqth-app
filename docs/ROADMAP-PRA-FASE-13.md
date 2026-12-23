@@ -16,7 +16,7 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 | **12E-2** | EQ, SQ, dan IQ terenkripsi + Profil Potensi Terpadu | SELESAI (2026-12-23) |
 | **12E-3** | Laporan Kepribadian Santri Non-Akademik + Rekaman Suara Bukti Setoran Tahfidz | SELESAI (2026-12-23) — blok 12E selesai |
 | **12F-1** | Koperasi Profesional: operasional (persediaan, kasir, shift, PO, opname, batas dan PIN belanja) | SELESAI (2026-12-23) |
-| **12F-2** | Koperasi Profesional: SHU, laporan, ekspor, dan Saldo Reward Kinerja Asatidz & Ustadzah | BELUM |
+| **12F-2** | Koperasi Profesional: SHU, laporan, ekspor, dan Saldo Reward Kinerja Asatidz & Ustadzah | SELESAI (2026-12-23) |
 | **12G** | Struktur Organisasi, SOP, Tupoksi + Sistem Surat Menyurat | BELUM |
 
 ## 12A · Portal Login Terpadu & Perbaikan Bug `FileUpload`
