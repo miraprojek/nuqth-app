@@ -80,6 +80,7 @@ use App\Support\Peran;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\Demo12d1Seeder;
 use Database\Seeders\Demo12d2Seeder;
+use Database\Seeders\Demo12e1Seeder;
 use Database\Seeders\DemoUjianSeeder;
 use Database\Seeders\KurikulumTmiSeeder;
 use Database\Seeders\ProductionSeeder;
@@ -170,6 +171,13 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
         ->and(Alumni::query()->whereHas('user', fn ($q) => $q->where('email', 'alumni@nuqth.test'))->sole()->santri_id)->toBeNull();
     $this->seed(Demo12d2Seeder::class);
     expect($hitungIjazah())->toBe($sebelum);
+
+    // Tahap 12E-1: sesi, hasil, dan kelompok potensi; dijalankan lagi tidak menambah baris.
+    $hitungPotensi = fn (): array => array_map(fn (string $t): int => DB::table($t)->count(), ['potensi_sesi', 'potensi_grouping', 'potensi_hasil', 'potensi_lembar', 'potensi_instrumen', 'potensi_butir', 'dokumen_verifikasi']);
+    $sebelum = $hitungPotensi();
+    expect(array_slice($sebelum, 0, 3))->toBe([4, 1, 57])->and(DB::table('dokumen_verifikasi')->where('kode', 'like', 'KM.%')->count())->toBeGreaterThan(0);
+    $this->seed(Demo12e1Seeder::class);
+    expect($hitungPotensi())->toBe($sebelum);
 
     // Tahap 12B: rombel murni dua jalur, X TKJ 1 dihuni santri 4 TMI A (10), 1 Int A (8), dan siswa formal murni (6).
     $isi = ['X TKJ 1' => 24, 'XI TKJ 1' => 6, 'XII TKJ 1' => 6, '7C' => 8, '4 TMI A' => 10, '1 Int A' => 8, '3 Int A' => 6, '6 Int A' => 6];

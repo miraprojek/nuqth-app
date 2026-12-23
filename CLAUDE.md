@@ -74,3 +74,10 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - Ornamen contoh hanya untuk pratinjau; penerbitan resmi wajib ornamen unggahan lembaga. Scan dan ornamen di disk `local` lewat `BerkasPrivat`, dikirim `UnduhIjazah::kirim()` (`private, no-store`) dan diaudit.
 - `alumni.angkatan` = tahun lulus, `alumni.angkatan_ke` = nomor angkatan. Alumni boleh tanpa `santri_id`: di Portal pakai `KonteksPortal::alumni()`, jangan menganggap `santri()` selalu ada. Halaman Portal baru untuk alumni didaftarkan di `AksesPortal::RUTE_ALUMNI`.
 - Menjalankan beberapa proses tes sekaligus di luar `--parallel` WAJIB memberi `TEST_TOKEN` dan basis data berbeda; tanpa itu `Storage::fake` saling menghapus.
+
+## Analisis Potensi (Tahap 12E-1, D-188…D-193)
+- Acuan: `docs/SPEK-ANALISIS-POTENSI.md` + `database/data/km_master_data.json`. Skor hanya lewat `HitungPotensi` (murni; paritas 24 sampel di `tests/Unit/Potensi`), penyimpanan hasil hanya lewat `PengolahHasil`.
+- `kode_dimensi` dan `kunci` DILARANG sampai ke HTML/snapshot Livewire pengisi. Kode dimensi KM-001…080 terkunci.
+- Cakupan data lewat `AksesPotensi` (`hasil`, `sesi`, `kelasSesi`), bukan `where('unit_id', …)`; peserta lewat `PotensiSesi::peserta()` (unik per santri).
+- Instrumen baru (EQ/SQ/IQ, 12E-2): tambah baris master + case `JenisDokumenVerifikasi`, bukan tabel atau mesin baru.
+- Halaman publik QR tidak menampilkan kecerdasan dominan; ekspor tetap lewat `SelAman`.

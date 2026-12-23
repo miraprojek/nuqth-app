@@ -621,3 +621,23 @@ Tidak ada status antara "disetujui" dan "terbit". Satu transaksi mengunci `Seria
 
 ### D-187 · Ujian Praktik kelas akhir
 Komponen per unit diubah lewat `id` dan tidak pernah dihapus, cukup dinonaktifkan. Satu komponen `masuk_kumulatif` berbobot setara satu mapel pada rata-rata kumulatif, IPK, dan `مجموعة النتائج` ijazah. Tarikan dari event membaca `GabunganNilai` (majelis final/lembar terkunci) dan tidak menimpa isian manual. Clearance memeriksa Niha'i dan praktik hanya bila `wajib_nihai`/`wajib_praktik` dinyalakan (bawaan mati). Niha'i dinilai tuntas bila semua mapel yang diujikan di rombel akhir bernilai dan mencapai KKM.
+
+## Tahap 12E-1 (2026-12-23): Mesin Potensi & Kecerdasan Majemuk
+
+### D-188 · Mesin instrumen generik `potensi_*`
+Sembilan tabel dari §B4 ditambah `potensi_cetak` (status antrean cetak massal, pola `rapor_cetak`). `periode_id` pada spesifikasi diganti `tahun_ajaran_id` + `semester` karena NUQTH tidak punya tabel periode. Empat metode skor ada di satu fungsi murni `HitungPotensi`. Kolom `slot` (unik, boleh kosong) mencegah lembar ganda; reset mengosongkannya dan menyimpan lembar lama. Instrumen dan teks bawaan (`unit_id` kosong) hanya bisa diubah pemegang akses semua unit; unit lain bekerja di salinannya. Kode dimensi KM-001…080 terkunci. Hanya KM yang aktif di awal; VAK, KM_ORTU, dan KM_GURU dinyalakan pondok. Tabel norma, persetujuan, IQ, dan profil masuk 12E-2; persetujuan wali tidak diwajibkan untuk KM (§B2). Tool MCP (§B9) masuk Fase 13.
+
+### D-189 · QR `KM.` dan kode lama `KM-XXXX-XXXX`
+Laporan KM memakai mesin `dokumen_verifikasi`. Halaman publik menampilkan nama dan NIS tersamar, kelas, sesi, dan tanggal. Kecerdasan dominan **tidak** ditampilkan walau §A10 menyebutnya, karena itu profil psikologis anak. `METADATA_PUBLIK` bertambah kunci `nis` yang ditolak bila belum disamarkan. Kode lama tidak memuat HMAC, jadi hanya sah bila barisnya ada, berjenis `potensi_km`, dan tanda tangan barisnya cocok.
+
+### D-190 · Peserta sesi unik per santri
+Sesi boleh memilih rombel pondok dan formal sekaligus. Santri yang ada di keduanya dihitung sekali dan hanya punya satu lembar; kelas yang dibekukan di lembar adalah rombel pertama yang cocok.
+
+### D-191 · Ambang narasi dan pembagi kelompok
+Sumber `Narasi.gs` dan `Grouping.gs` tidak tersedia; acuannya §A6, §A8, dan template JSON. Skor terbukti sama (24/24 sampel), kesamaan kata per kata narasi dengan aplikasi lama tidak bisa dibuktikan. Konstanta yang tidak tertulis di spesifikasi: `SELISIH_POSISI=10` poin, `MAKS_POSISI=3`, `MIN_RATA_KELAS=5` hasil, `SELISIH_GAYA=10` poin, `PERCOBAAN=1500` susunan, `BOBOT_JK=0,5`, `BOBOT_RAGAM=0,3`. Pembagian heterogen deterministik menurut seed (`mulberry32`).
+
+### D-192 · Cakupan data dan pengisi
+`potensi.view` hanya membuka menu. Isi hasil butuh `hasil_semua` (di unitnya) atau `hasil_kelas` (hanya kelas perwalian). Guru mengisi KM_GURU lewat penugasan di `/angket-guru`, tanpa izin panel. Kode dimensi dan kunci tidak pernah dikirim ke peramban pengisi. Autosave tidak diaudit (pola D-060); mulai, selesai, cetak, dan unduh diaudit.
+
+### D-193 · Analitik dan cetak
+Dasbor memakai hasil terbaru per santri pada tahun ajaran aktif. Triangulasi mengambil pengamat terbaru pada tahun ajaran bernama sama; beberapa guru dirata-ratakan dan sebuah kecerdasan dianggap dominan bila minimal separuhnya sepakat. Cetak sekelas sampai 10 santri langsung, lebih dari itu lewat antrean. Rekap kelas tanpa QR karena bukan dokumen perorangan. Warna dimensi dari JSON disimpan tetapi tidak dipakai, agar tampilan mengikuti palet §15A. Kartu Akses Tes memuat NIS, identitas masuk, dan QR ke `/portal/potensi`, tanpa kata sandi atau token.
