@@ -4,13 +4,18 @@ namespace App\Support\Potensi;
 
 use App\Agent\Actor;
 use App\Enums\RespondenPotensi;
+use App\Enums\StatusProfilPotensi;
+use App\Models\KamarPenghuni;
 use App\Models\PotensiHasil;
 use App\Models\PotensiLembar;
+use App\Models\PotensiProfil;
 use App\Models\PotensiSesi;
 use App\Models\Santri;
+use App\Models\User;
 use App\Support\Akademik\AnggotaRombel;
 use App\Support\AksesKelas;
 use App\Support\AksesUnit;
+use App\Support\Pembinaan\AksesPembinaan;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -20,6 +25,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class AksesPotensi
 {
+    public const PERAN_IQ = ['konselor', 'mudir', 'psikolog'];
+
     /** @return list<int> */
     public static function kelasWali(Actor $actor): array
     {
@@ -29,10 +36,33 @@ final class AksesPotensi
             ->pluck('id')->map(fn (mixed $id): int => (int) $id)->values()->all();
     }
 
-    /** @return Builder<PotensiHasil> */
+    /**
+     * Santri penghuni kamar binaan (musyrif). Pemegang `asrama.kelola` tidak dibatasi kamar, jadi tetap dibatasi unitnya.
+     *
+     * @return list<int>
+     */
+    public static function santriKamar(Actor $actor): array
+    {
+        $kamar = AksesPembinaan::kamar($actor);
+        $unit = $kamar === null ? AksesUnit::ids($actor) : null;
+
+        return KamarPenghuni::query()->whereNull('selesai')->when($kamar !== null, fn (Builder $q) => $q->whereIn('kamar_id', (array) $kamar))
+            ->when($unit !== null, fn (Builder $q) => $q->whereIn('santri_id', Santri::query()->withoutGlobalScopes()->whereIn('unit_id', (array) $unit)->select('id')))
+            ->pluck('santri_id')->map(fn (mixed $id): int => (int) $id)->unique()->values()->all();
+    }
+
+    /**
+     * Hasil yang boleh dibaca Actor dan persetujuan walinya masih berlaku. Skor penalaran hanya untuk BK, psikolog, dan pimpinan (§B8).
+     *
+     * @return Builder<PotensiHasil>
+     */
     public static function hasil(Actor $actor): Builder
     {
-        $q = PotensiHasil::query()->withoutGlobalScope('unit');
+        $q = PersetujuanPotensi::saring(PotensiHasil::query()->withoutGlobalScope('unit'));
+
+        if (! self::bolehPenalaran($actor)) {
+            $q->where('potensi_hasil.jenis_analisis', '!=', 'PENALARAN');
+        }
 
         if ($actor->isSystem() || $actor->can('potensi.hasil_semua')) {
             $unit = AksesUnit::ids($actor);
@@ -40,7 +70,56 @@ final class AksesPotensi
             return $unit === null ? $q : $q->whereIn('potensi_hasil.unit_id', $unit);
         }
 
-        return $actor->can('potensi.hasil_kelas') ? $q->rombel(self::kelasWali($actor)) : $q->whereRaw('1 = 0');
+        return $q->where(fn (Builder $w) => $w->whereRaw('1 = 0')
+            ->when($actor->can('potensi.hasil_kelas'), fn (Builder $x) => $x->orWhere(fn (Builder $y) => $y->rombel(self::kelasWali($actor))))
+            ->when($actor->can('potensi.hasil_kamar'), fn (Builder $x) => $x->orWhereIn('potensi_hasil.santri_id', self::santriKamar($actor))));
+    }
+
+    /**
+     * Profil terpadu dengan cakupan yang sama. Draf hanya untuk pemegang `hasil_semua`; wali kelas dan musyrif melihat yang sudah disetujui BK.
+     *
+     * @return Builder<PotensiProfil>
+     */
+    public static function profil(Actor $actor): Builder
+    {
+        $q = PotensiProfil::query()->withoutGlobalScope('unit');
+
+        if ($actor->isSystem() || $actor->can('potensi.hasil_semua')) {
+            $unit = AksesUnit::ids($actor);
+
+            return $unit === null ? $q : $q->whereIn('unit_id', $unit);
+        }
+
+        return $q->where('status', StatusProfilPotensi::DisetujuiBk->value)->where(fn (Builder $w) => $w->whereRaw('1 = 0')
+            ->when($actor->can('potensi.hasil_kelas'), fn (Builder $x) => $x->orWhereIn('santri_id', AnggotaRombel::saring(DB::table('santri'), self::kelasWali($actor))->select('santri.id')))
+            ->when($actor->can('potensi.hasil_kamar'), fn (Builder $x) => $x->orWhereIn('santri_id', self::santriKamar($actor))));
+    }
+
+    /** Punya salah satu peran ini. Dipakai saat izin saja tidak cukup: Super Admin memegang semua izin, tetapi bukan BK. */
+    public static function berperan(Actor $actor, string ...$peran): bool
+    {
+        return $actor->userId !== null && ! $actor->isAgent() && ! $actor->isApi() && DB::table('model_has_roles')
+            ->join('roles', 'roles.id', '=', 'model_has_roles.role_id')
+            ->where('model_has_roles.model_id', $actor->userId)->where('model_has_roles.model_type', (new User)->getMorphClass())
+            ->whereIn('roles.name', $peran)->exists();
+    }
+
+    /** Angka IQ dan PDF psikolog: BK, psikolog, dan pimpinan saja (§B8, D-196). Super Admin, Admin Unit, agent, dan token API ditolak. */
+    public static function bolehIq(Actor $actor, ?int $unitId = null): bool
+    {
+        return $actor->isSystem() || ($actor->can('potensi_bk.iq_lihat') && self::berperan($actor, ...self::PERAN_IQ) && ($unitId === null || AksesUnit::boleh($actor, $unitId)));
+    }
+
+    public static function bolehPenalaran(Actor $actor): bool
+    {
+        return $actor->isSystem() || ($actor->can('potensi.hasil_semua') && self::berperan($actor, ...self::PERAN_IQ));
+    }
+
+    /** Akun wali yang terhubung dengan santri ini. */
+    public static function waliDari(Actor $actor, int $santriId): bool
+    {
+        return $actor->userId !== null && ! $actor->isAgent() && $actor->can('portal.potensi') && DB::table('santri_wali as sw')->join('wali as w', 'w.id', '=', 'sw.wali_id')
+            ->whereNull('w.deleted_at')->where('w.user_id', $actor->userId)->where('sw.santri_id', $santriId)->exists();
     }
 
     public static function bolehHasil(Actor $actor, int $hasilId): bool
@@ -102,11 +181,22 @@ final class AksesPotensi
 
         return match ($sesi->responden) {
             RespondenPotensi::Santri => $actor->can('portal.potensi') && Santri::query()->withoutGlobalScopes()->whereKey($santriId)->where('user_id', $actor->userId)->exists(),
-            RespondenPotensi::WaliSantri => $actor->can('portal.potensi') && DB::table('santri_wali as sw')->join('wali as w', 'w.id', '=', 'sw.wali_id')
-                ->whereNull('w.deleted_at')->where('w.user_id', $actor->userId)->where('sw.santri_id', $santriId)->exists(),
+            RespondenPotensi::WaliSantri => self::waliDari($actor, $santriId),
             RespondenPotensi::Guru => $actor->permissions !== [] && Santri::query()->withoutGlobalScopes()->whereKey($santriId)
                 ->anggotaRombel(array_values(array_intersect($sesi->kelas_ids, AksesKelas::kelasMilik($actor->userId))))->exists(),
+            RespondenPotensi::WaliAsuh => $actor->permissions !== [] && (in_array($santriId, self::santriBinaan($actor), true) || Santri::query()->withoutGlobalScopes()->whereKey($santriId)
+                ->anggotaRombel(array_values(array_intersect($sesi->kelas_ids, self::kelasWali($actor))))->exists()),
         };
+    }
+
+    /**
+     * Santri kamar yang benar-benar dibina Actor. Pengelola asrama (`kamar()` null) bukan wali asuh, jadi tidak ikut mengisi EQ_WALI.
+     *
+     * @return list<int>
+     */
+    public static function santriBinaan(Actor $actor): array
+    {
+        return AksesPembinaan::kamar($actor) === null ? [] : self::santriKamar($actor);
     }
 
     /** Lembar milik pengisi ini sendiri (dipakai autosave & selesai). */

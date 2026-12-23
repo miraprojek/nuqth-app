@@ -57,6 +57,7 @@ final class SimpanInstrumen extends Action
             'butir' => ['sometimes', 'array', 'max:500'],
             'butir.*.id' => ['required', 'integer', Rule::exists('potensi_butir', 'id')->where('instrumen_id', $id)],
             'butir.*.teks' => ['required', 'string', 'max:1000'],
+            'butir.*.aktif' => ['sometimes', 'boolean'],
             'dimensi' => ['sometimes', 'array', 'max:50'],
             'dimensi.*.id' => ['required', 'integer', Rule::exists('potensi_dimensi', 'id')->where('instrumen_id', $id)],
             'dimensi.*.nama' => ['required', 'string', 'max:100'],
@@ -85,6 +86,15 @@ final class SimpanInstrumen extends Action
 
         foreach ($input['butir'] ?? [] as $b) {
             $butir = PotensiButir::query()->findOrFail($b['id'])->fill(['teks' => trim($b['teks'])]);
+
+            if (array_key_exists('aktif', $b) && (bool) $b['aktif'] !== $butir->aktif) {
+                if ($instrumen->status_validasi !== 'UJI_COBA') {
+                    throw ValidationException::withMessages(['butir' => 'Butir hanya bisa dinonaktifkan selama instrumen berstatus uji coba.']);
+                }
+
+                $butir->fill(['aktif' => (bool) $b['aktif']]);
+            }
+
             $ubah += $butir->isDirty() ? 1 : 0;
             $butir->save();
         }

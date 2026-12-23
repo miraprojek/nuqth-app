@@ -17,7 +17,7 @@
                     <tbody>@foreach ($daftar as $x)
                         <tr wire:key="h-{{ $x->id }}"><td><button type="button" class="nq-pot-tautan" wire:click="buka({{ $x->id }})">{{ $x->santri->nama }}</button><br><span class="nq-pot-redup nq-angka">{{ $x->santri->nis }}</span></td>
                             <td>{{ $x->kelas?->nama ?? '–' }}</td><td>{{ $x->sesi->nama }}<br><span class="nq-pot-redup">{{ $x->responden->getLabel() }}</span></td>
-                            <td>{{ $x->label_profil ?? '–' }} @if ($x->flag_kualitas !== [])<x-nq.status jenis="warn">Tinjau</x-nq.status>@endif</td><td>{{ $x->dihitung_at->translatedFormat('j M Y') }}</td></tr>
+                            <td>{{ $x->label_profil ?? ($x->skor_total === null ? '–' : ($x->jenis_analisis === 'PENALARAN' ? 'Skor Penalaran (bukan IQ): '.$f($x->skor_total).' benar' : $x->jenis_analisis.' '.$f($x->skor_total).'%')) }} @if ($x->flag_kualitas !== [])<x-nq.status jenis="warn">Tinjau</x-nq.status>@endif</td><td>{{ $x->dihitung_at->translatedFormat('j M Y') }}</td></tr>
                     @endforeach</tbody>
                 </table></div>
                 {{ $daftar->links() }}
@@ -43,23 +43,23 @@
         </x-filament::section>
         <div class="nq-an-grid">
             <x-filament::section heading="Profil" class="nq-an-radar">{!! \App\Support\Grafik\GrafikSvg::radar(array_column($banding, 'nama'), [['nama' => 'Skor', 'nilai' => array_column($banding, 'persen')], ...(in_array(null, array_column($banding, 'rata'), true) ? [] : [['nama' => 'Rata-rata kelas', 'nilai' => array_column($banding, 'rata')]])]) !!}</x-filament::section>
-            <x-filament::section heading="Skor dan posisi di kelas">
+            <x-filament::section :heading="$km ? 'Skor dan posisi di kelas' : ($h->jenis_analisis === 'PENALARAN' ? 'Skor Penalaran (bukan IQ)' : 'Skor per bidang')" :description="$h->jenis_analisis === 'PENALARAN' ? ($h->persentil === null ? 'Norma kelompok belum tersedia (minimal 30 peserta).' : 'Persentil '.$f($h->persentil).' pada kelompok norma pondok.') : null">
                 <div class="nq-akd-gulir"><table class="nq-akd-tabel-biasa">
-                    <thead><tr><th>Kecerdasan</th><th class="nq-akd-num">Skor</th><th class="nq-akd-num">Persen</th><th>Kategori</th><th class="nq-akd-num">Selisih kelas</th><th class="nq-akd-num">Persentil</th></tr></thead>
-                    <tbody>@foreach (collect($banding)->sortBy(fn ($b) => array_search($b['kode'], $h->urutan, true)) as $b)<tr><td>{{ $b['nama'] }} @if ($b['dominan'])<x-nq.status jenis="ok">Dominan</x-nq.status>@endif</td><td class="nq-akd-num">{{ $f($b['skor']) }}/{{ $f($b['maks']) }}</td><td class="nq-akd-num">{{ $f($b['persen']) }}</td><td>{{ $b['band'] }}</td><td class="nq-akd-num">{{ $b['selisih'] === null ? '–' : ($b['selisih'] > 0 ? '+' : '').$f($b['selisih'], 1) }}</td><td class="nq-akd-num">{{ $f($b['persentil']) }}</td></tr>@endforeach</tbody>
+                    <thead><tr><th>{{ $km ? 'Kecerdasan' : 'Bidang' }}</th><th class="nq-akd-num">Skor</th><th class="nq-akd-num">Persen</th><th>Kategori</th>@if ($km)<th class="nq-akd-num">Selisih kelas</th><th class="nq-akd-num">Persentil</th>@endif</tr></thead>
+                    <tbody>@foreach (collect($banding)->sortBy(fn ($b) => array_search($b['kode'], $h->urutan, true)) as $b)<tr><td>{{ $b['nama'] }} @if ($b['dominan'])<x-nq.status jenis="ok">Dominan</x-nq.status>@endif</td><td class="nq-akd-num">{{ $f($b['skor']) }}/{{ $f($b['maks']) }}</td><td class="nq-akd-num">{{ $f($b['persen']) }}</td><td>{{ $b['band'] }}</td>@if ($km)<td class="nq-akd-num">{{ $b['selisih'] === null ? '–' : ($b['selisih'] > 0 ? '+' : '').$f($b['selisih'], 1) }}</td><td class="nq-akd-num">{{ $f($b['persentil']) }}</td>@endif</tr>@endforeach</tbody>
                 </table></div>
             </x-filament::section>
         </div>
         @if (($h->narasi['paragraf'] ?? []) !== [])
-            <x-filament::section heading="Narasi"><div class="nq-pot-narasi">{{-- MySQL mengurutkan ulang kunci JSON, jadi urutan baca ditulis tetap (sama dengan PDF). --}}@foreach (['ringkasan', 'intensitas', 'kombinasi', 'posisi', 'pengembangan', 'gaya', 'ortu', 'guru', 'penutup'] as $k)@isset($h->narasi['paragraf'][$k])<p>{{ $h->narasi['paragraf'][$k] }}</p>@endisset @endforeach<p class="nq-pot-redup">{{ $h->narasi['disclaimer'] ?? $h->instrumen->disclaimer }}</p></div></x-filament::section>
+            <x-filament::section heading="Narasi"><div class="nq-pot-narasi">{{-- MySQL mengurutkan ulang kunci JSON, jadi urutan baca ditulis tetap (sama dengan PDF). --}}@foreach (['ringkasan', 'intensitas', 'kombinasi', 'posisi', 'kekuatan', 'pengembangan', 'gaya', 'ortu', 'guru', 'penutup'] as $k)@isset($h->narasi['paragraf'][$k])<p>{{ $h->narasi['paragraf'][$k] }}</p>@endisset @endforeach<p class="nq-pot-redup">{{ $h->narasi['disclaimer'] ?? $h->instrumen->disclaimer }}</p></div></x-filament::section>
         @endif
         <div class="nq-an-grid">
-            <x-filament::section heading="Triangulasi" description="Kecerdasan yang disepakati minimal dua sumber lebih dapat dipercaya.">
+            <x-filament::section heading="Triangulasi" description="Bidang yang disepakati minimal dua sumber lebih dapat dipercaya.">
                 @if (count($tri['sumber']) < 2)
-                    <p class="nq-pot-redup">Belum ada angket orang tua atau guru pada tahun ajaran ini.</p>
+                    <p class="nq-pot-redup">Belum ada angket dari pengamat lain pada tahun ajaran ini.</p>
                 @else
                     <div class="nq-akd-gulir"><table class="nq-akd-tabel-biasa">
-                        <thead><tr><th>Kecerdasan</th>@foreach ($tri['sumber'] as $r => $x)<th class="nq-akd-num">{{ \App\Enums\RespondenPotensi::from($r)->getLabel() }}{{ $x['n'] > 1 ? ' ('.$x['n'].')' : '' }}</th>@endforeach<th>Sepakat</th></tr></thead>
+                        <thead><tr><th>Bidang</th>@foreach ($tri['sumber'] as $r => $x)<th class="nq-akd-num">{{ \App\Enums\RespondenPotensi::from($r)->getLabel() }}{{ $x['n'] > 1 ? ' ('.$x['n'].')' : '' }}</th>@endforeach<th>Sepakat</th></tr></thead>
                         <tbody>@foreach ($nama as $k => $l)<tr><td>{{ $l }}</td>@foreach ($tri['sumber'] as $x)<td class="nq-akd-num">{{ $f($x['persen'][$k] ?? null) }}{{ in_array($k, $x['dominan'], true) ? ' ★' : '' }}</td>@endforeach<td>@if (in_array($k, $tri['sepakat'], true))<x-nq.status jenis="ok">Sepakat</x-nq.status>@else – @endif</td></tr>@endforeach</tbody>
                     </table></div>
                     <p class="nq-pot-redup">★ = dominan menurut sumber itu.</p>

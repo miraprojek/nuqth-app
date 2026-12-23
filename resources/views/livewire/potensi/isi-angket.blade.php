@@ -8,19 +8,20 @@
         <section class="cbt-kartu pot-pembuka">
             <h2>Sebelum mulai</h2>
             <p>{!! nl2br(e($instrumen->petunjuk)) !!}</p>
-            <p class="tgs-redup"><span class="nq-angka">{{ $jumlah }}</span> pernyataan. Jawaban tersimpan otomatis, jadi boleh dilanjutkan nanti selama sesi masih dibuka.</p>
+            <p class="tgs-redup"><span class="nq-angka">{{ $jumlah }}</span> {{ $instrumen->batas_waktu_menit ? 'soal, waktu '.$instrumen->batas_waktu_menit.' menit. Jawaban tersimpan otomatis.' : 'pernyataan. Jawaban tersimpan otomatis, jadi boleh dilanjutkan nanti selama sesi masih dibuka.' }}</p>
             <p class="tgs-redup">{{ $instrumen->disclaimer }}</p>
             <button type="button" class="cbt-tombol cbt-tombol-utama tgs-penuh" wire:click="mulai" wire:loading.attr="disabled">Mulai mengisi</button>
         </section>
     @else
         <div wire:ignore x-data="{
-            butir: @js($butir), jawab: Object.assign({}, @js($jawaban)), hal: 0, per: 10, status: 'tersimpan', pesan: '', jadwal: null, kirim: false, konfirmasi: false, versi: 0,
+            butir: @js($butir), skala: @js($skala), sisa: @js($sisa), jawab: Object.assign({}, @js($jawaban)), hal: 0, per: 10, status: 'tersimpan', pesan: '', jadwal: null, kirim: false, konfirmasi: false, versi: 0,
             get jumlah() { return this.butir.length },
             get terjawab() { return this.butir.filter(b => this.jawab[b.id] !== undefined).length },
             get persen() { return Math.floor(this.terjawab * 100 / this.jumlah) },
             get jumlahHal() { return Math.ceil(this.jumlah / this.per) },
             get tampil() { return this.butir.slice(this.hal * this.per, (this.hal + 1) * this.per) },
-            init() { const i = this.butir.findIndex(b => this.jawab[b.id] === undefined); this.hal = i < 0 ? this.jumlahHal - 1 : Math.floor(i / this.per) },
+            get jam() { return `${Math.floor(this.sisa / 60)}:${String(this.sisa % 60).padStart(2, '0')}` },
+            init() { if (this.sisa !== null) { const batas = Date.now() + this.sisa * 1000; const detak = setInterval(() => { this.sisa = Math.max(0, Math.ceil((batas - Date.now()) / 1000)); if (this.sisa === 0) { clearInterval(detak); this.selesai() } }, 1000) } const i = this.butir.findIndex(b => this.jawab[b.id] === undefined); this.hal = i < 0 ? this.jumlahHal - 1 : Math.floor(i / this.per) },
             pilih(id, v) { this.jawab[id] = v; this.status = 'menunggu'; this.versi++; clearTimeout(this.jadwal); this.jadwal = setTimeout(() => this.simpan(), 700) },
             async simpan() {
                 clearTimeout(this.jadwal); if (this.kirim) return; const v = this.versi; this.status = 'menyimpan';
@@ -40,14 +41,16 @@
                     <div class="pot-bilah" role="progressbar" aria-label="Progres pengisian" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="persen"><span :style="`width: ${persen}%`"></span></div>
                     <span class="nq-angka tgs-redup" x-text="`${terjawab}/${jumlah} · ${persen}%`"></span>
                 </div>
+                @if ($sisa !== null)<p class="tgs-redup nq-angka" role="timer">Sisa waktu <strong x-text="jam"></strong></p>@endif
             </header>
             <ol class="pot-daftar" :start="hal * per + 1">
                 <template x-for="(b, i) in tampil" :key="b.id">
                     <li class="cbt-kartu pot-butir" role="group" :aria-labelledby="`t-${b.id}`">
                         <p :id="`t-${b.id}`"><span class="nq-angka tgs-redup" x-text="`${hal * per + i + 1}.`"></span> <span x-text="b.teks"></span></p>
-                        <div class="pot-pilih">
-                            <button type="button" :class="{ 'is-aktif': jawab[b.id] === 1 }" :aria-pressed="jawab[b.id] === 1" x-on:click="pilih(b.id, 1)"><span aria-hidden="true" x-show="jawab[b.id] === 1">✓</span> Ya</button>
-                            <button type="button" :class="{ 'is-aktif': jawab[b.id] === 0 }" :aria-pressed="jawab[b.id] === 0" x-on:click="pilih(b.id, 0)"><span aria-hidden="true" x-show="jawab[b.id] === 0">✓</span> Tidak</button>
+                        <div @class(['pot-pilih', 'pot-pilih-empat' => str_starts_with($instrumen->skala, 'LIKERT'), 'pot-pilih-satu' => $instrumen->skala === 'PILIHAN_GANDA'])>
+                            <template x-for="o in (b.opsi ?? skala)" :key="o.v">
+                                <button type="button" :class="{ 'is-aktif': jawab[b.id] === o.v }" :aria-pressed="jawab[b.id] === o.v" x-on:click="pilih(b.id, o.v)"><span aria-hidden="true" x-show="jawab[b.id] === o.v">✓</span> <span x-text="o.t"></span></button>
+                            </template>
                         </div>
                     </li>
                 </template>

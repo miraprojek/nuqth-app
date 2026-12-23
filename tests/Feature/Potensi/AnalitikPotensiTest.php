@@ -118,9 +118,10 @@ it('membatasi wali kelas ke kelas perwaliannya dan menutup halaman bagi peran la
     $this->get(InstrumenPotensi::getUrl())->assertForbidden();
 
     $this->actingAs(pengguna('musyrif', [$this->unit]));
-    foreach ([DasborPotensi::class, SesiPotensi::class, HasilPotensi::class, KelompokPotensi::class, InstrumenPotensi::class] as $halaman) {
+    foreach ([DasborPotensi::class, SesiPotensi::class, KelompokPotensi::class, InstrumenPotensi::class] as $halaman) {
         $this->get($halaman::getUrl())->assertForbidden();
     }
+    $this->get(HasilPotensi::getUrl())->assertOk()->assertSee('Tidak ada hasil'); // hanya kamar binaan (12E-2)
 });
 
 it('membaca berkas hasil lama berkolom JAWABAN atau KM-001 dan menolak judul lain', function () {

@@ -9,6 +9,7 @@ use App\Agent\Risk;
 use App\Models\PotensiCetak;
 use App\Models\PotensiGrouping;
 use App\Models\PotensiHasil;
+use App\Models\PotensiSesi;
 use App\Models\User;
 use App\Queries\Potensi\AngketSaya;
 use App\Support\Portal\KonteksPortal;
@@ -52,9 +53,17 @@ final class CatatUnduhPotensi extends Action
 
         return match (true) {
             $jenis === 'individu' => $id !== null && AksesPotensi::bolehHasil($actor, $id),
-            in_array($jenis, self::KELAS, true) => AksesPotensi::bolehKelas($actor, self::id($input, 'sesi_id'), self::id($input, 'kelas_id')),
+            in_array($jenis, self::KELAS, true) => AksesPotensi::bolehKelas($actor, self::id($input, 'sesi_id'), self::id($input, 'kelas_id')) && self::cocokJenis($actor, $jenis, self::id($input, 'sesi_id')),
             default => $induk !== null && AksesPotensi::bolehKelas($actor, $induk->sesi_id, $induk->kelas_id),
         };
+    }
+
+    /** Rekap PDF dan lampiran konsep hanya ada untuk KM; rekap skor penalaran hanya untuk BK, psikolog, dan pimpinan (§B8). */
+    private static function cocokJenis(Actor $actor, string $jenis, ?int $sesiId): bool
+    {
+        $analisis = PotensiSesi::query()->withoutGlobalScope('unit')->find($sesiId)?->instrumen->jenis_analisis;
+
+        return (! in_array($jenis, ['rekap', 'konsep'], true) || $analisis === 'KM') && (! str_starts_with($jenis, 'rekap') || $analisis !== 'PENALARAN' || AksesPotensi::bolehPenalaran($actor));
     }
 
     public function rules(array $input): array
@@ -78,13 +87,13 @@ final class CatatUnduhPotensi extends Action
         ]), message: 'Unduhan dicatat.');
     }
 
-    /** Portal: hanya hasil KM santri/anak akun ini, dan hanya bila sesinya membuka hasil. */
+    /** Portal: laporan KM santri/anak akun ini, atau laporan EQ/SQ milik santri sendiri, dan hanya bila sesinya membuka hasil. */
     private static function pemilik(Actor $actor, ?int $hasilId): bool
     {
         $user = $actor->userId === null ? null : User::query()->find($actor->userId);
         $h = $hasilId === null ? null : PotensiHasil::query()->withoutGlobalScope('unit')->find($hasilId);
 
-        return $user !== null && $h !== null && $actor->can('portal.potensi') && $h->jenis_analisis === 'KM'
-            && (new KonteksPortal($user))->milik($h->santri_id) && AngketSaya::hasil($h->santri_id)->contains('id', $h->id);
+        return $user !== null && $h !== null && $actor->can('portal.potensi') && $h->dokumen_verifikasi_id !== null
+            && ($k = new KonteksPortal($user))->milik($h->santri_id) && AngketSaya::hasil($h->santri_id, $k->isWali())->contains('id', $h->id);
     }
 }

@@ -10,10 +10,13 @@ use App\Actions\Portal\AjukanIjazahPortal;
 use App\Actions\Portal\AjukanIzinPulangWali;
 use App\Actions\Portal\KonfirmasiTransferWali;
 use App\Actions\Portal\PerbaruiProfilPortal;
+use App\Actions\Potensi\Persetujuan\CabutPersetujuanPotensi;
+use App\Actions\Potensi\Persetujuan\SimpanPersetujuanPotensi;
 use App\Agent\ActionResult;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Agent\Channel;
+use App\Enums\CaraPersetujuanPotensi;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Portal\KonteksPortal;
@@ -69,6 +72,26 @@ final class AksiPortal extends Controller
         }
 
         return $this->tanggapi($request, $hasil, route('portal.tagihan').'#riwayat-transfer');
+    }
+
+    /** Persetujuan mandiri wali untuk asesmen potensi (UU PDP); hanya cakupan yang dicentang. */
+    public function setujuiPotensi(Request $request): RedirectResponse
+    {
+        return $this->persetujuanPotensi($request, app(SimpanPersetujuanPotensi::class), ['cara' => CaraPersetujuanPotensi::Aplikasi->value]);
+    }
+
+    public function cabutPotensi(Request $request): RedirectResponse
+    {
+        return $this->persetujuanPotensi($request, app(CabutPersetujuanPotensi::class), $request->only('alasan'));
+    }
+
+    /** @param  array<string, mixed>  $input */
+    private function persetujuanPotensi(Request $request, Action $action, array $input): RedirectResponse
+    {
+        $s = $this->konteks()->santri();
+        abort_if($s === null, 404);
+
+        return $this->jalankan($request, $action, [...$input, 'cakupan' => (array) $request->input('cakupan', []), 'santri_id' => $s->id], route('portal.potensi').'#persetujuan');
     }
 
     public function tiket(Request $request): RedirectResponse

@@ -10,6 +10,7 @@ use App\Enums\StatusLembarPotensi;
 use App\Models\PotensiLembar;
 use App\Support\Potensi\AksesPotensi;
 use App\Support\Potensi\PengolahHasil;
+use App\Support\Potensi\PersetujuanPotensi;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -47,10 +48,11 @@ final class SimpanAutosavePotensi extends Action
             throw ValidationException::withMessages(['lembar_id' => 'Angket ini sudah dikirim atau direset.']);
         }
 
-        if ($lembar->sesi->jendela() !== 'BERLANGSUNG') {
+        if ($lembar->sesi->jendela() !== 'BERLANGSUNG' || $lembar->habisWaktu()) {
             throw ValidationException::withMessages(['lembar_id' => 'Waktu pengisian sudah berakhir.']);
         }
 
+        PersetujuanPotensi::pastikan($lembar->santri_id, $lembar->sesi->instrumen->jenis_analisis, 'lembar_id');
         $jawaban = PengolahHasil::bersihkan($lembar->sesi->instrumen, $input['jawaban']);
         $progres = (int) floor(count($jawaban) * 100 / max(1, count($lembar->urutan)));
         $lembar->update(['jawaban' => $jawaban, 'progres' => min(100, $progres)]);

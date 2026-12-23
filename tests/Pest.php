@@ -19,6 +19,9 @@ use App\Actions\Lisan\SimpanTemplateLisan;
 use App\Actions\Lisan\SusunKelompok;
 use App\Actions\Lisan\SusunPengujiOtomatis;
 use App\Actions\Lisan\SusunRotasi;
+use App\Actions\Potensi\Iq\InputIqEksternal;
+use App\Actions\Potensi\Iq\VerifikasiIqEksternal;
+use App\Actions\Potensi\Persetujuan\SimpanPersetujuanPotensi;
 use App\Actions\Potensi\Portal\MulaiLembarPotensi;
 use App\Actions\Potensi\Portal\SelesaikanLembarPotensi;
 use App\Actions\Sistem\UbahPengaturan;
@@ -61,6 +64,7 @@ use App\Models\Mapel;
 use App\Models\MapelKelas;
 use App\Models\Pegawai;
 use App\Models\PerangkatAbsen;
+use App\Models\PotensiButir;
 use App\Models\PotensiHasil;
 use App\Models\PotensiInstrumen;
 use App\Models\PotensiSesi;
@@ -78,6 +82,7 @@ use App\Models\UjianPeserta;
 use App\Models\UjianTulisJadwal;
 use App\Models\Unit;
 use App\Models\User;
+use App\Models\Wali;
 use App\Support\Cbt\TokenCbt;
 use App\Support\Cbt\UrutanBeku;
 use App\Support\Peran;
@@ -90,6 +95,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Laravel\Mcp\Server\Testing\TestResponse as McpTestResponse;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
@@ -1080,4 +1086,55 @@ function jawabUntuk(PotensiSesi $sesi, array $ya): array
 function santriAkun(Unit $unit, Kelas $kelas, array $attrs = []): Santri
 {
     return santriUji($unit, $kelas, ['user_id' => pengguna('santri')->id, ...$attrs]);
+}
+
+/** Persetujuan wali lewat formulir kertas untuk asesmen lanjutan (12E-2). */
+function setujuiUji(Santri $santri, array $cakupan = ['EQ', 'SQ', 'IQ', 'PENALARAN']): void
+{
+    Storage::disk('local')->put('potensi/persetujuan/uji.pdf', "%PDF-1.4\n%uji\n%%EOF");
+    jalankan(SimpanPersetujuanPotensi::class, Actor::system(), ['santri_id' => $santri->id, 'cakupan' => $cakupan, 'cara' => 'FORMULIR_KERTAS', 'bukti_path' => 'potensi/persetujuan/uji.pdf']);
+}
+
+/** Jawaban Likert: `$nilai[kode dimensi]` = nilai skala 1–4 sesudah butir negatif dibalik. */
+function jawabLikertUji(PotensiSesi $sesi, array $nilai, int $bawaan = 3): array
+{
+    return $sesi->instrumen->butirPakai()->mapWithKeys(function (PotensiButir $b) use ($nilai, $bawaan): array {
+        $v = $nilai[$b->kode_dimensi] ?? $bawaan;
+
+        return [$b->kode_butir => $b->arah === 'NEGATIF' ? 5 - $v : $v];
+    })->all();
+}
+
+/** Isi EQ, EQ_WALI, SQ, atau penalaran sampai selesai lewat Action asli. */
+function isiLembarUji(PotensiSesi $sesi, Santri $santri, array $jawaban, ?Actor $actor = null): PotensiHasil
+{
+    $actor ??= Actor::system();
+    $lembar = jalankan(MulaiLembarPotensi::class, $actor, ['sesi_id' => $sesi->id, 'santri_id' => $santri->id])->data['lembar_id'];
+    $id = jalankan(SelesaikanLembarPotensi::class, $actor, ['lembar_id' => $lembar, 'jawaban' => $jawaban, 'tetap_kirim' => true])->data['hasil_id'];
+
+    return PotensiHasil::query()->withoutGlobalScopes()->findOrFail($id);
+}
+
+/** Akun wali yang terhubung dengan santri ini. */
+function waliUji(Santri $santri): Actor
+{
+    $u = pengguna('wali_santri');
+    Wali::query()->create(['user_id' => $u->id, 'nama' => 'Bapak Uji', 'hubungan' => 'ayah'])->santri()->attach($santri->id, ['hubungan' => 'ayah']);
+
+    return Actor::fromUser($u);
+}
+
+/** Hasil IQ psikolog lewat Action asli; mengembalikan id. Ringkasan null = belum diverifikasi. */
+function iqUji(Santri $santri, Actor $konselor, int $skor = 137, ?string $ringkasan = 'Ananda cepat memahami pola dan nyaman dengan contoh nyata.'): int
+{
+    $path = 'potensi/iq-unggahan/'.Str::random(8).'.pdf';
+    Storage::disk('local')->put($path, "%PDF-1.4\n%laporan-asli-psikolog\n%%EOF");
+    $id = jalankan(InputIqEksternal::class, $konselor, ['santri_id' => $santri->id, 'lampiran_path' => $path, 'tanggal_tes' => '2026-08-01', 'alat_tes' => 'CFIT 3A', 'skor_iq' => $skor,
+        'klasifikasi_iq' => 'Klasifikasi Rahasia Uji', 'aspek_iq' => [['nama' => 'Daya tangkap', 'nilai' => 'Aspek Rahasia Uji']], 'rekomendasi_psikolog' => 'Rekomendasi Rahasia Uji', 'psikolog_nama' => 'Psikolog Uji'])->data['iq_id'];
+
+    if ($ringkasan !== null) {
+        jalankan(VerifikasiIqEksternal::class, $konselor, ['iq_id' => $id, 'ringkasan_untuk_wali_kelas' => $ringkasan]);
+    }
+
+    return $id;
 }

@@ -157,6 +157,9 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('akademik/rencana-ajar/{rencanaAjar}', [UnduhAkademik::class, 'rencanaAjar'])->whereNumber('rencanaAjar')->name('akademik.rencana-ajar');
                 // Analisis Potensi (Tahap 12E-1) — hak dan catatan unduhan lewat CatatUnduhPotensi.
                 Route::get('potensi/hasil/{hasil}/pdf', [UnduhPotensi::class, 'individu'])->whereNumber('hasil')->name('potensi.individu');
+                Route::get('potensi/profil/{profil}/pdf', [UnduhPotensi::class, 'profil'])->whereNumber('profil')->name('potensi.profil');
+                Route::get('potensi/iq/{iq}/laporan', [UnduhPotensi::class, 'iq'])->whereNumber('iq')->name('potensi.iq');
+                Route::get('potensi/data/{santri}', [UnduhPotensi::class, 'data'])->whereNumber('santri')->name('potensi.data');
                 Route::get('potensi/sesi/{sesi}/{kelas}/{jenis}', [UnduhPotensi::class, 'kelas'])->whereNumber(['sesi', 'kelas'])->whereIn('jenis', CatatUnduhPotensi::KELAS)->name('potensi.kelas');
                 Route::get('potensi/cetak/{cetak}', [UnduhPotensi::class, 'massal'])->whereNumber('cetak')->name('potensi.massal');
                 Route::get('potensi/kelompok/{grouping}.{format}', [UnduhPotensi::class, 'grouping'])->whereNumber('grouping')->whereIn('format', ['xlsx', 'csv'])->name('potensi.grouping');

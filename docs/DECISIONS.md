@@ -641,3 +641,26 @@ Sumber `Narasi.gs` dan `Grouping.gs` tidak tersedia; acuannya §A6, §A8, dan te
 
 ### D-193 · Analitik dan cetak
 Dasbor memakai hasil terbaru per santri pada tahun ajaran aktif. Triangulasi mengambil pengamat terbaru pada tahun ajaran bernama sama; beberapa guru dirata-ratakan dan sebuah kecerdasan dianggap dominan bila minimal separuhnya sepakat. Cetak sekelas sampai 10 santri langsung, lebih dari itu lewat antrean. Rekap kelas tanpa QR karena bukan dokumen perorangan. Warna dimensi dari JSON disimpan tetapi tidak dipakai, agar tampilan mengikuti palet §15A. Kartu Akses Tes memuat NIS, identitas masuk, dan QR ke `/portal/potensi`, tanpa kata sandi atau token.
+
+## Tahap 12E-2 (2026-12-23): EQ, SQ, IQ & Profil Potensi Terpadu
+
+### D-194 · Satu gerbang persetujuan wali
+`App\Support\Potensi\PersetujuanPotensi` adalah satu-satunya pemeriksa izin untuk EQ (termasuk EQ_WALI), SQ, PENALARAN, dan IQ. KM dan VAK tidak memerlukannya (§B2, D-188). Satu santri punya paling banyak satu baris aktif: persetujuan baru menggabungkan dan menutup yang lama, pencabutan sebagian menulis baris baru berisi sisa cakupan. Pencabutan **menyembunyikan** hasil di semua halaman, mengembalikan profil ke `DRAF`, dan mencabut QR; data tidak dihapus dan muncul lagi bila wali menyetujui kembali. Bukti formulir kertas disimpan di disk `local`.
+
+### D-195 · Hapus data per santri = soft delete
+Mengikuti aturan "jangan hapus permanen data santri". `HapusDataPotensiSantri` menghapus lunak hasil, lembar, IQ, dan profil, mengosongkan `slot`, serta mencabut QR. **Konsekuensi:** isi masih bisa dipulihkan dari basis data, jadi permintaan pemusnahan menurut UU PDP belum terpenuhi sepenuhnya. Modal konfirmasi menyebutkan ini. Tinjau ulang bila lembaga menetapkan masa simpan.
+
+### D-196 · Angka IQ dibatasi peran, bukan izin saja
+`admin_unit` memegang `potensi.*` dan Super Admin lolos `Gate::before`, jadi izin saja tidak cukup. `AksesPotensi::bolehIq()` memeriksa peran `konselor`/`mudir`/`psikolog`, izin `potensi_bk.iq_lihat`, dan unit, serta menolak agent dan token API (pola D-068). Skor, klasifikasi, aspek, rekomendasi, dan PDF psikolog dienkripsi. Angka hanya dibaca lewat Action yang mencatat audit `potensi.iq.view` (kolom `action` pada `audit_logs`), dan tidak pernah masuk ke `ringkasan` profil, properti publik Livewire, payload QR, maupun isi audit. Wali kelas hanya menerima `ringkasan_untuk_wali_kelas`, yang ditolak bila memuat bilangan 2–3 digit ≥ 40 atau kata IQ/skor/nilai yang diikuti angka. Wali santri mengikuti setelan `potensi.iq_tampil_wali` (bawaan mati). Musyrif membaca KM/EQ/SQ santri kamar binaannya, tanpa IQ dan tanpa penalaran.
+
+### D-197 · BAKU adalah versi baru
+Validasi menyalin instrumen ke `versi + 1` berstatus `BAKU` dan menonaktifkan versi lama; hasil lama tetap menunjuk versi `UJI_COBA`. Bila n < 100 atau ada alpha < 0,70, validasi tetap boleh dengan alasan wajib yang masuk audit.
+
+### D-198 · Bahasa hasil EQ dan SQ
+Band terendah SQ tampil "Sedang Tumbuh" di Portal dan PDF; staf melihat label asli. EQ dan SQ tidak memakai persentil atau perbandingan kelas (§B2). Wali santri membaca EQ/SQ hanya lewat profil yang sudah disetujui BK.
+
+### D-199 · Skor Penalaran dan sumber profil
+Kelompok norma = kode unit + tingkat; di bawah 30 hasil statusnya `NORMA_BELUM_ADA`. Label layar dan PDF selalu "Skor Penalaran (bukan IQ)". Profil memakai hasil terbaru yang masih berizin pada tahun ajaran bernama sama. Menyusun ulang profil yang sudah disetujui mengembalikannya ke `DRAF` dan mencabut QR. `DRAF` tidak bisa dicetak resmi dan tidak terlihat oleh wali kelas maupun wali santri. Aturan silang disimpan di `potensi_teks`, sehingga bisa diubah tanpa deploy.
+
+### D-200 · OpenSpout 5 lewat alias Composer
+Advisori GHSA-84qc-g7hh-cwgg (berkas XLSX/ODS buatan bisa menghabiskan memori) hanya diperbaiki di OpenSpout 5.16.1; seri 4 tidak ditambal. Filament (sampai 5.12.7) masih meminta `^4.23`, jadi `composer.json` memakai `5.16.1 as 4.33.0`. **Batas:** ekspor XLSX bawaan Filament (`ExportAction`/`Exporter`) ditulis untuk OpenSpout 4 dan belum diuji dengan versi 5. Aplikasi ini tidak memakainya; jangan dipakai selama alias ini ada. Karena versinya terkunci, pembaruan OpenSpout harus dilakukan manual. **Tinjau ulang** begitu Filament mendukung OpenSpout 5: ganti alias menjadi `^5.16.1`.

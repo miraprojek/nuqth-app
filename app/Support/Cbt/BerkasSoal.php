@@ -28,8 +28,8 @@ final class BerkasSoal
 
     public static function tulisTemplate(string $path): void
     {
-        $judul = (new Style)->setFontBold()->setBackgroundColor('D1FAE5');
-        $teks = (new Style)->setFormat('@')->setShouldWrapText();
+        $judul = (new Style)->withFontBold(true)->withBackgroundColor('D1FAE5');
+        $teks = (new Style)->withFormat('@')->withShouldWrapText(true);
         $contoh = [
             ['PG', 'Ibu kota Indonesia yang ditetapkan dalam UU No. 3 Tahun 2022 adalah …', 'Jakarta', 'Nusantara', 'Surabaya', 'Medan', '', '', 'B', '', '1', 'C1', '', ''],
             ['PGK', 'مَا هِيَ أَرْكَانُ الْإِسْلَامِ؟', 'الصَّلَاةُ', 'الْجِهَادُ', 'الصَّوْمُ', 'السَّفَرُ', '', '', 'A,C', '', '2', 'C2', 'PARSIAL', ''],
@@ -41,10 +41,10 @@ final class BerkasSoal
         $writer = new Writer;
         $writer->openToFile($path);
         $writer->getCurrentSheet()->setName('Soal');
-        $writer->addRow(Row::fromValues(self::KOLOM, $judul));
+        $writer->addRow(Row::fromValuesWithStyle(self::KOLOM, $judul));
 
         foreach ($contoh as $baris) {
-            $writer->addRow(Row::fromValues(SelAman::baris($baris), $teks));
+            $writer->addRow(Row::fromValuesWithStyle(SelAman::baris($baris), $teks));
         }
 
         $writer->addNewSheetAndMakeItCurrent()->setName('Petunjuk');
@@ -59,7 +59,7 @@ final class BerkasSoal
             ['level / mode_skor', 'C1–C6 / PARSIAL atau MUTLAK'],
             ['Catatan', 'Hapus baris contoh sebelum mengunggah. Satu baris salah berarti tidak ada soal yang disimpan. Maksimal '.self::MAKS_BARIS.' soal.'],
         ] as $i => $baris) {
-            $writer->addRow(Row::fromValues($baris, $i === 0 ? $judul : null));
+            $writer->addRow($i === 0 ? Row::fromValuesWithStyle($baris, $judul) : Row::fromValues($baris));
         }
 
         $writer->close();

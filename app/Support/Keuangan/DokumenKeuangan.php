@@ -66,15 +66,15 @@ final class DokumenKeuangan
         $berkas = (string) tempnam(sys_get_temp_dir(), 'nqku');
         $writer = new Writer;
         $writer->openToFile($berkas);
-        $tebal = (new Style)->setFontBold();
+        $tebal = (new Style)->withFontBold(true);
 
-        $writer->addRow(Row::fromValues([self::LAPORAN[$jenis]], $tebal));
+        $writer->addRow(Row::fromValuesWithStyle([self::LAPORAN[$jenis]], $tebal));
         $writer->addRow(Row::fromValues([$f->label()]));
         $writer->addRow(Row::fromValues(['Nilai dalam rupiah penuh (bilangan bulat).']));
         $writer->addRow(Row::fromValues([]));
 
         foreach ($this->baris($jenis, $this->data($jenis, $f)) as [$nilai, $gaya]) {
-            $writer->addRow(Row::fromValues($nilai, $gaya ? $tebal : null));
+            $writer->addRow($gaya ? Row::fromValuesWithStyle($nilai, $tebal) : Row::fromValues($nilai));
         }
 
         $writer->close();

@@ -22,21 +22,21 @@ final class BerkasImpor
     public static function tulisTemplate(JenisImpor $jenis, string $path): void
     {
         $kolom = TemplateImpor::kolom($jenis);
-        $teks = (new Style)->setFormat('@');
-        $judul = (new Style)->setFontBold()->setBackgroundColor('D1FAE5');
+        $teks = (new Style)->withFormat('@');
+        $judul = (new Style)->withFontBold(true)->withBackgroundColor('D1FAE5');
 
         $writer = new Writer;
         $writer->openToFile($path);
         $writer->getCurrentSheet()->setName('Data');
-        $writer->addRow(Row::fromValues(array_map(fn (array $k): string => $k['judul'], array_values($kolom)), $judul));
+        $writer->addRow(Row::fromValuesWithStyle(array_map(fn (array $k): string => $k['judul'], array_values($kolom)), $judul));
 
         // Baris kosong bertipe teks agar NIK/NISN/HP tidak berubah jadi angka ilmiah.
         for ($i = 0; $i < 5; $i++) {
-            $writer->addRow(Row::fromValues(array_fill(0, count($kolom), ''), $teks));
+            $writer->addRow(Row::fromValuesWithStyle(array_fill(0, count($kolom), ''), $teks));
         }
 
         $writer->addNewSheetAndMakeItCurrent()->setName('Petunjuk');
-        $writer->addRow(Row::fromValues(['Kolom', 'Wajib', 'Contoh isian', 'Keterangan'], $judul));
+        $writer->addRow(Row::fromValuesWithStyle(['Kolom', 'Wajib', 'Contoh isian', 'Keterangan'], $judul));
 
         foreach ($kolom as $k) {
             $writer->addRow(Row::fromValues([$k['judul'], $k['wajib'] ? 'Ya' : 'Tidak', $k['contoh'], $k['keterangan']]));
@@ -73,7 +73,7 @@ final class BerkasImpor
         try {
             foreach ($reader->getSheetIterator() as $sheet) {
                 foreach ($sheet->getRowIterator() as $nomor => $row) {
-                    $nilai = array_map(fn (Cell $c): mixed => self::nilaiSel($c->getValue()), $row->getCells());
+                    $nilai = array_map(fn (Cell $c): mixed => self::nilaiSel($c->getValue()), $row->cells);
 
                     if ($kolomIndeks === null) {
                         $kolomIndeks = self::indeksKolom($nilai, $peta, $jenis);

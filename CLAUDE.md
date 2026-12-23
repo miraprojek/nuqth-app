@@ -81,3 +81,9 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - Cakupan data lewat `AksesPotensi` (`hasil`, `sesi`, `kelasSesi`), bukan `where('unit_id', …)`; peserta lewat `PotensiSesi::peserta()` (unik per santri).
 - Instrumen baru (EQ/SQ/IQ, 12E-2): tambah baris master + case `JenisDokumenVerifikasi`, bukan tabel atau mesin baru.
 - Halaman publik QR tidak menampilkan kecerdasan dominan; ekspor tetap lewat `SelAman`.
+
+## EQ, SQ, IQ & Profil Terpadu (Tahap 12E-2, D-194…D-199)
+- Izin wali hanya lewat `PersetujuanPotensi` (`pastikan`/`saring`); Action baru untuk EQ/SQ/PENALARAN/IQ WAJIB memanggilnya.
+- Angka dan PDF IQ hanya lewat `BukaIqEksternal` / `BukaProfilPotensi` (audit `potensi.iq.view`) dan `AksesPotensi::bolehIq()`. DILARANG menaruhnya di `ringkasan`, properti publik Livewire, metadata QR, log, atau API/MCP.
+- Label penalaran selalu "Skor Penalaran (bukan IQ)"; jangan dikonversi ke angka atau klasifikasi IQ.
+- Profil `DRAF` tidak dicetak dan tidak tampil ke wali. Hapus data santri = soft delete (D-195).

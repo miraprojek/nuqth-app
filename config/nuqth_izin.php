@@ -321,8 +321,23 @@ return [
                 'sesi' => 'Kelola sesi, input kertas, impor, dan hitung ulang',
                 'hasil_semua' => 'Lihat hasil semua santri di unitnya',
                 'hasil_kelas' => 'Lihat hasil kelas perwalian',
+                'hasil_kamar' => 'Lihat hasil santri kamar binaan',
                 'grouping' => 'Bagi kelompok belajar',
                 'cetak' => 'Cetak & ekspor laporan potensi',
+                'persetujuan' => 'Catat & cabut persetujuan wali untuk asesmen',
+            ],
+        ],
+        // Tahap 12E-2 — modul sendiri supaya `potensi.*` milik Admin Unit tidak ikut membuka IQ dan profil (D-196). Angka IQ juga diperiksa menurut peran.
+        'potensi_bk' => [
+            'label' => 'Asesmen BK: IQ & Profil Terpadu',
+            'aksi' => [
+                'iq_lihat' => 'Buka angka IQ & laporan psikolog (khusus BK, psikolog, pimpinan)',
+                'iq_input' => 'Input & impor hasil IQ dari psikolog',
+                'iq_verifikasi' => 'Verifikasi hasil IQ (khusus BK)',
+                'profil_susun' => 'Susun profil potensi terpadu',
+                'profil_setujui' => 'Setujui profil potensi terpadu (khusus BK)',
+                'data_ekspor' => 'Ekspor seluruh data potensi satu santri',
+                'data_hapus' => 'Hapus data potensi satu santri',
             ],
         ],
         'analitik' => [
@@ -632,7 +647,7 @@ return [
                 'keuangan.laporan', 'keuangan.persetujuan', 'keuangan.tutup_buku_setujui', 'pembatalan.setujui', 'anggaran.sahkan', 'cuti.setujui',
                 'surat.disposisi', 'rapat.kelola', 'pengumuman.publish', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
                 'kinerja.verifikasi', 'kinerja.supervisi', 'kinerja.pkg', 'mutu.kelola', 'mutu.akreditasi', 'mutu.evaluasi', 'mutu.analitik', 'verifikasi_dokumen.cabut', 'analitik.cetak', 'ijazah.setujui', 'ijazah.dispensasi',
-                'potensi.hasil_semua', 'potensi.cetak', 'cms.terbit', 'spmb.tetapkan', 'agent.setujui', 'ai.pantau', 'ai_tutor.lihat_riwayat'],
+                'potensi.hasil_semua', 'potensi.cetak', 'potensi_bk.iq_lihat', 'cms.terbit', 'spmb.tetapkan', 'agent.setujui', 'ai.pantau', 'ai_tutor.lihat_riwayat'],
         ],
         'wakil_kurikulum' => [
             'label' => 'Wakil Bidang Kurikulum',
@@ -698,14 +713,22 @@ return [
             'izin' => ['kalender.view', 'santri.view', 'wali.view',
                 'absensi.view', 'izin_santri.view', 'izin_santri.create', 'izin_santri.gerbang',
                 'absensi_wajah.mandiri', 'rfid.view', 'kedatangan.*', 'persetujuan_data.*',
-                'tahfidz.view', 'asrama.view', 'asrama.presensi', 'asrama.kejadian', 'bk.catat', 'kesiswaan.kebiasaan', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view', 'ai_tutor.lihat_riwayat'],
+                'tahfidz.view', 'asrama.view', 'asrama.presensi', 'asrama.kejadian', 'bk.catat', 'kesiswaan.kebiasaan', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view', 'ai_tutor.lihat_riwayat',
+                'potensi.view', 'potensi.hasil_kamar', 'potensi.cetak'],
         ],
         'konselor' => [
             'label' => 'Konselor / BK',
             'panel' => true,
             'istimewa' => false,
             'izin' => ['kalender.view', 'santri.view', 'wali.view', 'absensi.view', 'keamanan_kelas.view', 'keamanan_kelas.tindak_lanjut', 'absensi_wajah.mandiri',
-                'asrama.view', 'bk.*', 'konseling.*', 'potensi.*', 'kesiswaan.view', 'ekskul.view', 'bsan.*', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
+                'asrama.view', 'bk.*', 'konseling.*', 'potensi.*', 'potensi_bk.*', 'kesiswaan.view', 'ekskul.view', 'bsan.*', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
+        ],
+        // Psikolog dari biro luar (12E-2): hanya hasil potensi unit yang ditugaskan dan input IQ; tanpa data santri lain.
+        'psikolog' => [
+            'label' => 'Psikolog (eksternal)',
+            'panel' => true,
+            'istimewa' => true,
+            'izin' => ['potensi.view', 'potensi.hasil_semua', 'potensi.cetak', 'potensi_bk.iq_lihat', 'potensi_bk.iq_input'],
         ],
         'petugas_uks' => [
             'label' => 'Petugas UKS',

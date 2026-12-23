@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Action;
 use App\Actions\Potensi\Cetak\CatatUnduhPotensi;
 use App\Actions\Potensi\Cetak\ProsesCetakPotensi;
+use App\Actions\Potensi\Data\EksporDataPotensiSantri;
+use App\Actions\Potensi\Iq\BukaIqEksternal;
+use App\Actions\Potensi\Profil\BukaProfilPotensi;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
 use App\Agent\Channel;
@@ -22,6 +26,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 /** Unduhan dokumen potensi untuk panel dan Portal: hak diperiksa dan dicatat `CatatUnduhPotensi`, respons tidak disimpan cache. */
@@ -75,13 +80,35 @@ final class UnduhPotensi extends Controller
         return $this->berkas(EksporPotensi::kelompok($g, $format), 'kelompok-'.$g->id.'.'.$format);
     }
 
+    /** Profil terpadu untuk staf dan wali; draf ditolak, dan angka IQ ikut tercetak hanya untuk pembaca yang berhak. */
+    public function profil(Request $request, int $profil): Response
+    {
+        $d = $this->jalankan($request, BukaProfilPotensi::class, ['profil_id' => $profil, 'cetak' => true, 'iq' => true]);
+
+        return UnduhIjazah::kirim($this->dokumen->profil($d['profil'], $d['isi'], $d['iq']), 'application/pdf', 'profil-potensi-'.Str::slug($d['profil']->santri->nama).'-'.$profil.'.pdf');
+    }
+
+    /** PDF asli psikolog, didekripsi saat diunduh (§B8). */
+    public function iq(Request $request, int $iq): Response
+    {
+        return UnduhIjazah::kirim($this->jalankan($request, BukaIqEksternal::class, ['iq_id' => $iq, 'berkas' => true])['berkas'], 'application/pdf', "laporan-psikolog-{$iq}.pdf");
+    }
+
+    /** Salinan seluruh data potensi satu santri (ZIP). */
+    public function data(Request $request, int $santri): Response
+    {
+        $d = $this->jalankan($request, EksporDataPotensiSantri::class, ['santri_id' => $santri]);
+
+        return $this->berkas($d['path'], $d['nama']);
+    }
+
     private function laporan(Request $request, string $jenis, int $id): Response
     {
         $this->catat($request, ['jenis' => $jenis, 'id' => $id]);
         $h = PotensiHasil::query()->withoutGlobalScope('unit')->with('verifikasi')->findOrFail($id);
         abort_if($h->dokumen_verifikasi_id === null || $h->verifikasi->status === StatusDokumenVerifikasi::Dicabut, 404);
 
-        return UnduhIjazah::kirim($this->dokumen->individu($h), 'application/pdf', 'laporan-km-'.Str::slug($h->santri->nama).'-'.$h->id.'.pdf');
+        return UnduhIjazah::kirim($this->dokumen->laporan($h), 'application/pdf', 'laporan-'.Str::lower($h->jenis_analisis).'-'.Str::slug($h->santri->nama).'-'.$h->id.'.pdf');
     }
 
     private function berkas(string $path, string $nama): Response
@@ -92,13 +119,25 @@ final class UnduhPotensi extends Controller
     /** @param  array<string, mixed>  $input */
     private function catat(Request $request, array $input): void
     {
+        $this->jalankan($request, CatatUnduhPotensi::class, $input);
+    }
+
+    /**
+     * @param  class-string<Action>  $aksi
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    private function jalankan(Request $request, string $aksi, array $input): array
+    {
         /** @var User $user */
         $user = $request->user();
 
         try {
-            $this->runner->run(app(CatatUnduhPotensi::class), Actor::fromUser($user, Channel::Web, $request->ip(), $request->userAgent()), $input);
+            return $this->runner->run(app($aksi), Actor::fromUser($user, Channel::Web, $request->ip(), $request->userAgent()), $input)->data ?? [];
         } catch (AuthorizationException) {
             abort(403, 'Anda tidak berhak membuka dokumen ini.');
+        } catch (ValidationException $e) {
+            abort(422, $e->getMessage()); // mis. profil draf atau persetujuan sudah dicabut
         }
     }
 }

@@ -20,7 +20,7 @@
         "laravel/sanctum": "^4.5",
         "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.0",
-        "openspout/openspout": "^4.33",
+        "openspout/openspout": "5.16.1 as 4.33.0",
         "spatie/laravel-passkeys": "^1.8",
         "spatie/laravel-permission": "^8.6",
         "symfony/html-sanitizer": "^8.1.12"

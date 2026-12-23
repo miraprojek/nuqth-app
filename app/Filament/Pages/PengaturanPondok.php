@@ -19,6 +19,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -194,6 +195,12 @@ class PengaturanPondok extends Page
                                 TextInput::make('istilah.mudir')->label('Sebutan pimpinan')->helperText('mis. "Mudir" atau "Kepala Sekolah".')->required()->maxLength(50),
                                 TextInput::make('istilah.wali')->label('Sebutan orang tua/wali')->helperText('mis. "Wali Santri" atau "Orang Tua".')->required()->maxLength(50),
                                 TextInput::make('istilah.musyrif')->label('Sebutan pembina asrama')->helperText('mis. "Musyrif" atau "Wali Asrama".')->required()->maxLength(50),
+                            ]),
+                        Tab::make('Potensi')
+                            ->icon(Heroicon::OutlinedLightBulb)
+                            ->schema([
+                                Toggle::make('potensi.iq_tampil_wali')->label(istilah('wali').' boleh membaca hasil IQ')
+                                    ->helperText('Bawaan mati: hasil IQ disampaikan lewat konsultasi BK. Bila dinyalakan, ringkasan dan angka IQ muncul di PDF profil yang sudah disetujui, dan setiap pembukaan tercatat di audit.'),
                             ]),
                         Tab::make('Kehadiran')
                             ->icon(Heroicon::OutlinedClipboardDocumentCheck)

@@ -18,7 +18,7 @@ use LogicException;
  * @property string $teks
  * @property string $kode_dimensi
  * @property string $arah
- * @property array<string, mixed>|null $opsi
+ * @property list<array{id: string, teks: string}>|null $opsi
  * @property string|null $kunci
  * @property string|null $media_url
  * @property bool $aktif

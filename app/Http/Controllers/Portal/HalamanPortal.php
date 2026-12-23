@@ -15,6 +15,7 @@ use App\Enums\KegiatanAlumni;
 use App\Enums\RespondenPotensi;
 use App\Enums\StatusDokumenVerifikasi;
 use App\Enums\StatusKelasSantri;
+use App\Enums\StatusProfilPotensi;
 use App\Enums\StatusRapor;
 use App\Enums\TipeRombel;
 use App\Http\Controllers\Controller;
@@ -26,6 +27,7 @@ use App\Models\IjazahClearance;
 use App\Models\IjazahPengajuan;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
+use App\Models\PotensiProfil;
 use App\Models\Rapor;
 use App\Models\Transkrip;
 use App\Queries\Akademik\JadwalGabungan;
@@ -40,6 +42,7 @@ use App\Support\Dokumen\DokumenKelulusan;
 use App\Support\Dokumen\DokumenRapor;
 use App\Support\Portal\KonteksPortal;
 use App\Support\Portal\MenuPortal;
+use App\Support\Potensi\PersetujuanPotensi;
 use App\Support\Tur\RegistriTur;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -241,7 +244,9 @@ final class HalamanPortal extends Controller
 
         return $this->tampil('portal.potensi', 'portal.potensi', [
             'sesi' => $s === null || $k->isAlumni() ? [] : AngketSaya::portal($s, $k->isWali() ? RespondenPotensi::WaliSantri : RespondenPotensi::Santri, $k->isWali() ? $k->user->id : null),
-            'hasil' => $s === null ? collect() : AngketSaya::hasil($s->id),
+            'hasil' => $s === null ? collect() : AngketSaya::hasil($s->id, $k->isWali()),
+            'izin' => $s === null || ! $k->isWali() ? null : PersetujuanPotensi::berlaku($s->id),
+            'profil' => $s === null || ! $k->isWali() ? collect() : PotensiProfil::query()->withoutGlobalScope('unit')->with('tahunAjaran')->where('santri_id', $s->id)->where('status', StatusProfilPotensi::DisetujuiBk->value)->latest('disetujui_at')->get(),
         ]);
     }
 

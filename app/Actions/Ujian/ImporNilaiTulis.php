@@ -133,7 +133,7 @@ final class ImporNilaiTulis extends Action
                         $t = trim($v instanceof DateTimeInterface ? $v->format('Y-m-d') : (string) $v);
 
                         return $t === '' ? null : $t;
-                    }, $row->getCells());
+                    }, $row->cells);
 
                     if ($kolom === null) {
                         $judul = array_map(fn (?string $j): string => Str::of((string) $j)->lower()->replaceMatches('/[^a-z]/', '')->value(), $sel);

@@ -81,7 +81,7 @@ class SesiPotensi extends Page
 
     public static function canAccess(): bool
     {
-        return Aksi::bisa('potensi.view');
+        return DasborPotensi::canAccess();
     }
 
     public function buka(?int $id): void
@@ -144,7 +144,12 @@ class SesiPotensi extends Page
     public function kertasAction(): Action
     {
         return Action::make('kertas')->label('Input kertas')->icon(Heroicon::OutlinedDocumentText)->color('gray')
-            ->modalDescription('Ketik jawaban berurutan dari nomor 1: 1 untuk Ya, 0 untuk Tidak, titik untuk yang kosong. Spasi diabaikan.')
+            ->modalDescription(fn (): string => 'Ketik jawaban berurutan dari nomor 1: '.match ($this->sesi()?->instrumen->skala) {
+                'PILIHAN_GANDA' => 'huruf pilihannya (a, b, c, …)',
+                'LIKERT_4' => 'angka 1 (Sangat Tidak Sesuai) sampai 4 (Sangat Sesuai)',
+                'LIKERT_5' => 'angka 1 (Sangat Tidak Sesuai) sampai 5 (Sangat Sesuai)',
+                default => '1 untuk Ya, 0 untuk Tidak',
+            }.', titik untuk yang kosong. Spasi diabaikan.')
             ->visible(fn (): bool => Aksi::bisa('potensi.sesi') && $this->sesi() !== null && $this->sesi()->status !== StatusSesiPotensi::Draft)
             ->schema([
                 Select::make('santri_id')->label(istilah('santri'))->required()->searchable()->options(fn (): array => $this->sesi()?->peserta()->mapWithKeys(fn (Santri $s): array => [$s->id => "{$s->nis} — {$s->nama}"])->all() ?? []),
@@ -225,7 +230,7 @@ class SesiPotensi extends Page
     /** @return list<string> */
     private static function pecahJawaban(string $teks): array
     {
-        return mb_str_split((string) preg_replace('/\s+/', '', $teks));
+        return mb_str_split(mb_strtolower((string) preg_replace('/\s+/', '', $teks)));
     }
 
     /** @return array{tahun_ajaran_id: int|null, semester: int} */
@@ -280,11 +285,14 @@ class SesiPotensi extends Page
         $kelas = isset($pilihan[(int) $this->kelas]) ? [(int) $this->kelas] : $boleh;
         $tab = isset(self::TAB[$this->tab]) ? $this->tab : 'monitor';
 
+        // Skor penalaran hanya untuk BK, psikolog, dan pimpinan (§B8); pengelola sesi tetap bisa memantau pesertanya.
+        $lihat = $s->instrumen->jenis_analisis !== 'PENALARAN' || AksesPotensi::bolehPenalaran($actor);
+
         return [
-            's' => $s, 'pilihanKelas' => $pilihan, 'satu' => count($kelas) === 1 ? $kelas[0] : null, 'tabAktif' => $tab,
+            's' => $s, 'lihat' => $lihat, 'pilihanKelas' => $pilihan, 'satu' => count($kelas) === 1 ? $kelas[0] : null, 'tabAktif' => $tab,
             'monitor' => $tab === 'monitor' ? RekapPotensi::monitor($s, $kelas) : [],
-            'rekap' => $tab === 'rekap' ? RekapPotensi::sesi($s, $kelas) : null,
-            'kualitas' => $tab === 'kualitas' ? RekapPotensi::kualitas($s, $kelas) : null,
+            'rekap' => $lihat && $tab === 'rekap' ? RekapPotensi::sesi($s, $kelas) : null,
+            'kualitas' => $lihat && $tab === 'kualitas' ? RekapPotensi::kualitas($s, $kelas) : null,
             'cetakan' => count($kelas) === 1 && Aksi::bisa('potensi.cetak') ? PotensiCetak::query()->withoutGlobalScope('unit')->where('sesi_id', $s->id)->where('kelas_id', $kelas[0])->latest('id')->limit(3)->get() : collect(),
         ];
     }

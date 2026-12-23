@@ -100,6 +100,9 @@ Route::middleware(AksesPortal::class)->prefix('portal')->group(function (): void
     Route::get('/potensi', [HalamanPortal::class, 'potensi'])->name('portal.potensi');
     Route::livewire('/potensi/isi/{sesi}', IsiAngket::class)->whereNumber('sesi')->name('portal.potensi.isi');
     Route::get('/potensi/{hasil}/pdf', [UnduhPotensi::class, 'portal'])->whereNumber('hasil')->middleware('throttle:20,1')->name('portal.potensi.pdf');
+    Route::get('/potensi/profil/{profil}/pdf', [UnduhPotensi::class, 'profil'])->whereNumber('profil')->middleware('throttle:20,1')->name('portal.potensi.profil');
+    Route::post('/potensi/persetujuan', [AksiPortal::class, 'setujuiPotensi'])->middleware('throttle:20,10')->name('portal.potensi.setujui');
+    Route::post('/potensi/persetujuan/cabut', [AksiPortal::class, 'cabutPotensi'])->middleware('throttle:20,10')->name('portal.potensi.cabut');
     Route::get('/tagihan', [HalamanPortal::class, 'tagihan'])->name('portal.tagihan');
     Route::post('/transfer', [AksiPortal::class, 'transfer'])->middleware('throttle:6,10')->name('portal.transfer');
     Route::get('/pesan', [HalamanPortal::class, 'pesan'])->name('portal.pesan');

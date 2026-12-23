@@ -12,6 +12,7 @@ use App\Models\PotensiLembar;
 use App\Models\PotensiSesi;
 use App\Models\Santri;
 use App\Support\Potensi\AksesPotensi;
+use App\Support\Potensi\PersetujuanPotensi;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -48,6 +49,7 @@ final class MulaiLembarPotensi extends Action
         // Kunci sesi: dua ketukan "Mulai" bersamaan tidak membuat dua lembar.
         $sesi = PotensiSesi::query()->withoutGlobalScope('unit')->lockForUpdate()->findOrFail($input['sesi_id']);
         $santri = Santri::query()->withoutGlobalScopes()->findOrFail($input['santri_id']);
+        PersetujuanPotensi::pastikan($santri->id, $sesi->instrumen->jenis_analisis);
         $penilai = $sesi->responden === RespondenPotensi::Santri ? null : $actor->userId;
         $slot = PotensiLembar::buatSlot($sesi->id, $santri->id, $sesi->responden, $penilai);
         $lembar = PotensiLembar::query()->withoutGlobalScope('unit')->where('slot', $slot)->first();

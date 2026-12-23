@@ -3,15 +3,19 @@
 namespace App\Support\Potensi;
 
 use App\Enums\JenisDokumenVerifikasi;
+use App\Enums\MetodeSkorPotensi;
 use App\Enums\RespondenPotensi;
 use App\Enums\Semester;
+use App\Models\Kelas;
 use App\Models\PotensiButir;
 use App\Models\PotensiDimensi;
 use App\Models\PotensiHasil;
 use App\Models\PotensiInstrumen;
 use App\Models\PotensiKategori;
 use App\Models\PotensiLembar;
+use App\Models\PotensiNorma;
 use App\Models\PotensiTeks;
+use App\Models\Unit;
 use App\Support\Verifikasi\VerifikasiDokumenService;
 
 /**
@@ -22,6 +26,8 @@ final class PengolahHasil
 {
     /** Rata-rata kelas baru dipakai di narasi setelah cukup banyak yang selesai (D-191). */
     public const MIN_RATA_KELAS = 5;
+
+    private const DOKUMEN = ['KM' => JenisDokumenVerifikasi::PotensiKm, 'EQ' => JenisDokumenVerifikasi::PotensiEq, 'SQ' => JenisDokumenVerifikasi::PotensiSq];
 
     public function __construct(private readonly VerifikasiDokumenService $verifikasi) {}
 
@@ -46,7 +52,7 @@ final class PengolahHasil
                 'YA_TIDAK' => ($ya = HitungPotensi::normalisasi($v)) === null ? null : (int) $ya,
                 'LIKERT_4' => in_array((int) $v, range(1, 4), true) ? (int) $v : null,
                 'LIKERT_5' => in_array((int) $v, range(1, 5), true) ? (int) $v : null,
-                default => mb_substr((string) $v, 0, 10),
+                default => in_array((string) $v, array_column($b->opsi ?? [], 'id'), true) ? (string) $v : null,
             };
 
             if ($nilai !== null && $nilai !== '') {
@@ -73,7 +79,23 @@ final class PengolahHasil
             'kategori' => array_values($instrumen->kategori()->get()->map(fn (PotensiKategori $k): array => ['dimensi_kode' => $k->dimensi_kode, 'batas_atas' => $k->batas_atas, 'label' => $k->label])->all()),
             'durasi' => $lembar->durasi_detik,
             'kosong_tidak' => $lembar->sumber === 'IMPOR',
+            'norma' => $instrumen->metode_skor === MetodeSkorPotensi::JumlahBenar ? self::norma($instrumen, $lembar->sesi->unit_id, $lembar->kelas_id) : [],
         ]);
+    }
+
+    /** Kelompok norma lokal: kode unit + tingkat rombel, misalnya `TMI-1` atau `SMP-7` (D-199). */
+    public static function kelompokNorma(int $unitId, ?int $kelasId): string
+    {
+        $kelas = $kelasId === null ? null : Kelas::query()->withoutGlobalScopes()->find($kelasId);
+
+        return mb_substr(Unit::query()->withoutGlobalScopes()->whereKey($unitId)->value('kode').'-'.($kelas->tingkat ?? 'UMUM'), 0, 40);
+    }
+
+    /** @return list<array{skor_mentah: int, persentil: float, n_sampel: int}> */
+    private static function norma(PotensiInstrumen $instrumen, int $unitId, ?int $kelasId): array
+    {
+        return array_values(PotensiNorma::query()->withoutGlobalScope('unit')->where('unit_id', $unitId)->where('instrumen_id', $instrumen->id)->where('kelompok', self::kelompokNorma($unitId, $kelasId))->get()
+            ->map(fn (PotensiNorma $n): array => ['skor_mentah' => $n->skor_mentah, 'persentil' => $n->persentil, 'n_sampel' => $n->n_sampel])->all());
     }
 
     /** Hitung di server lalu simpan hasil, narasi, dan QR satu lembar yang sudah selesai. */
@@ -94,17 +116,25 @@ final class PengolahHasil
 
         $this->narasikan($hasil, $lembar);
 
-        if ($instrumen->jenis_analisis === 'KM' && $lembar->responden === RespondenPotensi::Santri) {
-            $hasil->update(['dokumen_verifikasi_id' => $this->terbitkan($hasil, $userId, $kodeLama)]);
-        }
+        $this->pasangQr($hasil, $userId, $kodeLama);
 
         return $hasil;
     }
 
-    /** Susun ulang narasi KM memakai rata-rata kelas saat ini. Angket pengamat hanya menjadi bahan triangulasi, tanpa narasi. */
+    /** Terbitkan QR laporan bila jenisnya punya laporan ber-QR dan diisi santri sendiri. */
+    public function pasangQr(PotensiHasil $hasil, ?int $userId, ?string $kodeLama = null): void
+    {
+        $jenis = self::DOKUMEN[$hasil->jenis_analisis] ?? null;
+
+        if ($jenis !== null && $hasil->responden === RespondenPotensi::Santri) {
+            $hasil->update(['dokumen_verifikasi_id' => $this->terbitkan($hasil, $jenis, $userId, $kodeLama)]);
+        }
+    }
+
+    /** Susun ulang narasi KM, EQ, atau SQ. Hanya KM yang memakai rata-rata kelas saat ini. Angket pengamat hanya menjadi bahan triangulasi, tanpa narasi. */
     public function narasikan(PotensiHasil $hasil, PotensiLembar $lembar): void
     {
-        if ($hasil->jenis_analisis !== 'KM' || $hasil->responden !== RespondenPotensi::Santri) {
+        if (! isset(self::DOKUMEN[$hasil->jenis_analisis]) || $hasil->responden !== RespondenPotensi::Santri) {
             return;
         }
 
@@ -115,7 +145,21 @@ final class PengolahHasil
             $dimensi[$d->kode] = ['nama' => $d->nama, 'deskripsi' => array_map(strval(...), $d->deskripsi)];
         }
 
-        $teks = fn (string $kategori) => PotensiTeks::untuk($hasil->unit_id, $kategori);
+        $teks = fn (string $kategori) => PotensiTeks::untuk($hasil->unit_id, $kategori, $hasil->jenis_analisis);
+
+        if ($hasil->jenis_analisis !== 'KM') {
+            $label = LabelPotensi::peta($instrumen);
+            $n = SusunNarasiEqSq::susun(
+                [...$hasil->only(['persen', 'urutan', 'flag_kualitas']), 'kategori_total' => $label(LabelPotensi::total($instrumen, $hasil->skor_total))],
+                $dimensi,
+                ['template' => $teks('template_narasi')->map(fn (PotensiTeks $t): string => $t->isi)->all(), 'flag' => $teks('flag')->map(fn (PotensiTeks $t): string => $t->isi)->all(), 'disclaimer' => $instrumen->disclaimer],
+                $lembar->santri->nama,
+            );
+            $hasil->update(['narasi' => $n, 'label_profil' => null]);
+
+            return;
+        }
+
         $n = SusunNarasiKm::susun(
             [...$hasil->only(['persen', 'kategori', 'dominan', 'dasar_dominan', 'urutan', 'gaya_belajar', 'flag_kualitas']), 'ambang' => (float) ($instrumen->ambang_dominan ?? 70)],
             $dimensi,
@@ -145,14 +189,14 @@ final class PengolahHasil
             : array_map(fn (string $k): float => StatistikPotensi::rata(array_values($kelas->map(fn (PotensiHasil $h): float => (float) ($h->persen[$k] ?? 0))->all())), array_combine($hasil->urutan, $hasil->urutan));
     }
 
-    private function terbitkan(PotensiHasil $hasil, ?int $userId, ?string $kodeLama): int
+    private function terbitkan(PotensiHasil $hasil, JenisDokumenVerifikasi $jenis, ?int $userId, ?string $kodeLama): int
     {
         $sesi = $hasil->sesi;
         $santri = $hasil->santri;
         $ta = $sesi->tahunAjaran;
 
         return $this->verifikasi->terbitkan([
-            'jenis' => JenisDokumenVerifikasi::PotensiKm,
+            'jenis' => $jenis,
             'unit_id' => $sesi->unit_id,
             'subjek_type' => 'santri',
             'subjek_id' => $santri->id,

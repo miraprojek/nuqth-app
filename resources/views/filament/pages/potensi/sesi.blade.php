@@ -37,7 +37,7 @@
                 <x-nq.status :jenis="$lencana($s->status)">{{ $s->status->getLabel() }}</x-nq.status>
             </div>
             <div class="nq-pot-aksi" style="margin-top: 1rem" data-nq-tur="potensi-aksi">
-                {{ $this->statusAction }} {{ $this->ubahAction }} {{ $this->kertasAction }} {{ $this->imporAction }} {{ $this->hitungAction }}
+                @foreach (['status', 'ubah', 'kertas', 'impor', 'hitung'] as $a)@if ($this->{$a.'Action'}->isVisible()) {{ $this->{$a.'Action'} }} @endif @endforeach
             </div>
         </x-filament::section>
 
@@ -50,12 +50,13 @@
             </div>
             @if ($satu !== null && \App\Filament\Support\Aksi::bisa('potensi.cetak'))
                 <div class="nq-pot-aksi" style="margin-top: 1rem" data-nq-tur="potensi-cetak">
-                    @if ($s->responden === \App\Enums\RespondenPotensi::Santri && $s->instrumen->jenis_analisis === 'KM')
+                    @php($km = $s->instrumen->jenis_analisis === 'KM')
+                    @if ($s->responden === \App\Enums\RespondenPotensi::Santri && $lihat)
                         @if ($this->kelas !== '' || count($pilihanKelas) === 1)
-                            @foreach (['rekap' => 'Rekap kelas (PDF)', 'konsep' => 'Sampul & lampiran', 'rekap-xlsx' => 'Excel', 'rekap-csv' => 'CSV'] as $jenis => $l)
+                            @foreach ([...($km ? ['rekap' => 'Rekap kelas (PDF)', 'konsep' => 'Sampul & lampiran'] : []), 'rekap-xlsx' => 'Excel', 'rekap-csv' => 'CSV'] as $jenis => $l)
                                 <x-filament::button tag="a" size="sm" color="gray" :href="route('filament.admin.potensi.kelas', [$s->id, $satu, $jenis])" target="_blank">{{ $l }}</x-filament::button>
                             @endforeach
-                            @if ($this->kelas !== '') {{ $this->cetakAction }} @endif
+                            @if ($km && $this->kelas !== '') {{ $this->cetakAction }} @endif
                         @endif
                     @endif
                     @foreach (['angket' => 'Angket kertas', 'kartu' => 'Kartu akses'] as $jenis => $l)
@@ -101,6 +102,8 @@
                     </tbody>
                 </table></div>
             </x-filament::section>
+        @elseif (! $lihat)
+            <x-filament::section><x-nq.empty-state ikon="kosong" judul="Skor hanya untuk BK">Hasil tes penalaran dibaca konselor, psikolog, dan pimpinan.</x-nq.empty-state></x-filament::section>
         @elseif ($rekap !== null)
             @if ($rekap['selesai'] === 0)
                 <x-filament::section><x-nq.empty-state ikon="kosong" judul="Belum ada hasil">Rekap muncul setelah ada angket yang selesai.</x-nq.empty-state></x-filament::section>
@@ -116,23 +119,24 @@
                         </tbody>
                     </table></div>
                 </x-filament::section>
-                <x-filament::section heading="Statistik per kecerdasan">
+                <x-filament::section heading="Statistik per bidang">
                     <div class="nq-akd-gulir"><table class="nq-akd-tabel-biasa">
-                        <thead><tr><th>Kecerdasan</th><th class="nq-akd-num">Rata-rata</th><th class="nq-akd-num">Simpangan baku</th><th class="nq-akd-num">Dominan</th>@foreach (array_keys($rekap['dimensi'][0]['band']) as $b)<th class="nq-akd-num">{{ $b }}</th>@endforeach</tr></thead>
+                        <thead><tr><th>Bidang</th><th class="nq-akd-num">Rata-rata</th><th class="nq-akd-num">Simpangan baku</th><th class="nq-akd-num">Dominan</th>@foreach (array_keys($rekap['dimensi'][0]['band']) as $b)<th class="nq-akd-num">{{ $b }}</th>@endforeach</tr></thead>
                         <tbody>@foreach ($rekap['dimensi'] as $x)<tr><td>{{ $x['nama'] }}</td><td class="nq-akd-num">{{ $f($x['rata'], 1) }}</td><td class="nq-akd-num">{{ $f($x['sb'], 1) }}</td><td class="nq-akd-num">{{ $x['dominan'] }}</td>@foreach ($x['band'] as $n)<td class="nq-akd-num">{{ $n }}</td>@endforeach</tr>@endforeach</tbody>
                     </table></div>
                 </x-filament::section>
-                <x-filament::section heading="Strategi mengajar yang disarankan" description="Dari tiga kecerdasan dengan rata-rata tertinggi.">
+                <x-filament::section heading="Strategi mengajar yang disarankan" description="Dari tiga bidang dengan rata-rata tertinggi.">
                     <div class="nq-pot-narasi">@foreach ($rekap['teratas'] as $x)<p><strong>{{ $x['nama'] }} ({{ $f($x['rata'], 1) }}).</strong> {{ $x['strategi'] }}</p>@endforeach</div>
                 </x-filament::section>
             @endif
         @elseif ($kualitas !== null)
-            <x-filament::section heading="Kualitas instrumen (KR-20)" :description="'Dari '.$kualitas['n'].' lembar lengkap. Hasil baru cukup stabil bila respondennya minimal 30.'">
+            @php($alpha = str_starts_with($s->instrumen->skala, 'LIKERT') ? "Cronbach's Alpha" : 'KR-20')
+            <x-filament::section :heading="'Kualitas instrumen ('.$alpha.')'" :description="'Dari '.$kualitas['n'].' lembar lengkap. Hasil baru cukup stabil bila respondennya minimal 30.'">
                 @foreach ($kualitas['dimensi'] as $x)
                     <details class="nq-pot-kelompok" style="margin-bottom: .5rem">
-                        <summary><strong>{{ $x['nama'] }}</strong> · KR-20 <span class="nq-angka">{{ $f($x['kr20'], 2) }}</span> · {{ $x['tafsir'] }}</summary>
+                        <summary><strong>{{ $x['nama'] }}</strong> · {{ $alpha }} <span class="nq-angka">{{ $f($x['kr20'], 2) }}</span> · {{ $x['tafsir'] }}</summary>
                         <div class="nq-akd-gulir"><table class="nq-akd-tabel-biasa">
-                            <thead><tr><th>Butir</th><th>Pernyataan</th><th class="nq-akd-num">p (Ya)</th><th class="nq-akd-num">Korelasi butir-sisa</th><th>Catatan</th></tr></thead>
+                            <thead><tr><th>Butir</th><th>Pernyataan</th><th class="nq-akd-num">{{ $alpha === 'KR-20' ? 'p (benar/Ya)' : 'Rata-rata' }}</th><th class="nq-akd-num">Korelasi butir-sisa</th><th>Catatan</th></tr></thead>
                             <tbody>@foreach ($x['butir'] as $b)<tr><td class="nq-kode">{{ $b['kode'] }}</td><td>{{ $b['teks'] }}</td><td class="nq-akd-num">{{ $f($b['p'], 2) }}</td><td class="nq-akd-num">{{ $f($b['r'], 2) }}</td><td>{{ $b['catatan'] }}</td></tr>@endforeach</tbody>
                         </table></div>
                     </details>

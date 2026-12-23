@@ -10,6 +10,7 @@ use App\Enums\StatusLembarPotensi;
 use App\Models\PotensiLembar;
 use App\Support\Potensi\AksesPotensi;
 use App\Support\Potensi\PengolahHasil;
+use App\Support\Potensi\PersetujuanPotensi;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -54,16 +55,18 @@ final class SelesaikanLembarPotensi extends Action
             throw ValidationException::withMessages(['lembar_id' => 'Waktu pengisian sudah berakhir atau lembar direset.']);
         }
 
-        $jawaban = isset($input['jawaban']) ? PengolahHasil::bersihkan($lembar->sesi->instrumen, $input['jawaban']) : $lembar->jawaban;
+        PersetujuanPotensi::pastikan($lembar->santri_id, $lembar->sesi->instrumen->jenis_analisis, 'lembar_id');
+        $habis = $lembar->habisWaktu(); // jawaban yang datang sesudah tenggat tidak dipakai
+        $jawaban = isset($input['jawaban']) && ! $habis ? PengolahHasil::bersihkan($lembar->sesi->instrumen, $input['jawaban']) : $lembar->jawaban;
         $kosong = count($lembar->urutan) - count($jawaban);
 
-        if ($jawaban === [] || ($kosong > 0 && ! ($input['tetap_kirim'] ?? false))) {
+        if (! $habis && ($jawaban === [] || ($kosong > 0 && ! ($input['tetap_kirim'] ?? false)))) {
             throw ValidationException::withMessages(['jawaban' => "Masih ada {$kosong} pernyataan yang belum dijawab."]);
         }
 
         $lembar->update([
             'jawaban' => $jawaban, 'progres' => (int) floor(count($jawaban) * 100 / max(1, count($lembar->urutan))), 'status' => StatusLembarPotensi::Selesai,
-            'selesai_at' => now(), 'durasi_detik' => $lembar->mulai_at === null ? null : (int) abs($lembar->mulai_at->diffInSeconds(now())),
+            'selesai_at' => now(), 'durasi_detik' => $lembar->mulai_at === null ? null : (int) abs($lembar->mulai_at->diffInSeconds($habis ? $lembar->tenggat() : now())),
         ]);
         $hasil = $this->pengolah->simpan($lembar, $actor->userId);
 

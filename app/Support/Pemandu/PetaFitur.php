@@ -29,7 +29,7 @@ final class PetaFitur
         ['portal.nilai', 'Nilai & rapor', 'Nilai per mata pelajaran dan unduhan rapor yang sudah terbit.', 'wali|santri'],
         ['portal.tagihan', 'Tagihan & konfirmasi transfer', 'Daftar tagihan, riwayat pembayaran, dan unggah bukti transfer.', 'wali'],
         ['portal.pesan', 'Pesan, pengumuman & tiket bantuan', 'Pesan dari wali kelas, pengumuman pondok, dan formulir tiket bantuan.', 'wali|santri|alumni'],
-        ['portal.potensi', 'Angket potensi', 'Isi angket kecerdasan majemuk, lihat profil, dan unduh laporan PDF bila hasil dibuka pondok.', 'wali|santri'],
+        ['portal.potensi', 'Angket potensi', 'Isi angket potensi, lihat hasilnya, dan unduh laporan PDF bila hasil dibuka pondok. Wali memberi atau mencabut persetujuan EQ, SQ, IQ, dan penalaran di sini.', 'wali|santri'],
         ['portal.jadwal', 'Jadwal & tugas', 'Jadwal pelajaran mingguan dan tugas yang harus dikumpulkan.', 'santri'],
         ['portal.tutor', 'AI Tutor', 'Teman belajar: tanya materi, latihan kilat, dan uji hafalan, dengan pengawasan ustadz.', 'santri'],
         ['portal.berkas', 'Brankas berkas digital', 'Unduh rapor, transkrip, ijazah, dan scan berkas yang sudah terbit.', 'wali|santri|alumni'],

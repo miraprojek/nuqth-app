@@ -41,7 +41,7 @@ final class UbahPengaturan extends Action
     public const KUNCI_DESIMAL = ['absensi.wajah_ambang', 'bantuan.ambang_yakin', 'salat.lintang', 'salat.bujur'];
 
     /** Pengaturan bernilai ya/tidak. */
-    public const KUNCI_BOOLEAN = ['notifikasi.wa_mode_uji'];
+    public const KUNCI_BOOLEAN = ['notifikasi.wa_mode_uji', 'potensi.iq_tampil_wali'];
 
     public function __construct(private readonly Settings $settings) {}
 
@@ -152,6 +152,7 @@ final class UbahPengaturan extends Action
             'values.salat.ihtiyat_menit' => ['sometimes', 'integer', 'between:0,10'],
             'values.tracer.masa_berlaku_hari' => ['sometimes', 'integer', 'between:7,365'],
             'values.nilai.tenggat_input' => ['nullable', 'date_format:Y-m-d'],
+            'values.potensi.iq_tampil_wali' => ['sometimes', 'boolean'],
             'values.kinerja.hari_jurnal' => ['sometimes', 'integer', 'between:1,60'],
         ]);
     }
