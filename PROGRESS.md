@@ -29,6 +29,8 @@
 | 12E-3 Laporan Kepribadian & rekaman setoran | SELESAI | 2026-12-23 | **1302 test hijau** (13.039 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12e-3-kepribadian-audio-tahfidz`, belum di-push. Blok 12E selesai. |
 | 12F-1 Koperasi profesional: operasional | SELESAI | 2026-12-23 | **1358 test hijau** (13.686 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12f-1-koperasi-operasional`, belum di-push. SHU dan Saldo Reward Asatidz masuk 12F-2. D-205…D-212. |
 | 12F-2 SHU, laporan koperasi & Saldo Pegawai | SELESAI | 2026-12-23 | **1380 test hijau** (13.986 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12f-2-shu-reward`, belum di-push. D-213…D-218. Blok 12F selesai. |
+| 12G-1 Struktur organisasi, tupoksi & SOP | SEDANG DIKERJAKAN | 2026-12-24 | Branch `fase-12g-1-organisasi-sop`, bercabang dari ujung 12F-2. |
+| 12G-2 Surat resmi (SK, SPA, surat tugas, disposisi) | BELUM | | Setelah 12G-1. |
 | 13 Pengerasan & rilis | BELUM | | Menunggu 12G ([peta jalan](docs/ROADMAP-PRA-FASE-13.md)). |
 
 ## Log sesi

@@ -26,6 +26,11 @@ use App\Actions\Lisan\SimpanTemplateLisan;
 use App\Actions\Lisan\SusunKelompok;
 use App\Actions\Lisan\SusunPengujiOtomatis;
 use App\Actions\Lisan\SusunRotasi;
+use App\Actions\Mutu\SimpanStrukturOrganisasi;
+use App\Actions\Organisasi\AktifkanMasaKhidmat;
+use App\Actions\Organisasi\SimpanDivisi;
+use App\Actions\Organisasi\SimpanMasaKhidmat;
+use App\Actions\Organisasi\TugaskanPengurus;
 use App\Actions\Potensi\Iq\InputIqEksternal;
 use App\Actions\Potensi\Iq\VerifikasiIqEksternal;
 use App\Actions\Potensi\Persetujuan\SimpanPersetujuanPotensi;
@@ -1179,4 +1184,39 @@ function batalkanUji(string $tipe, int $id, User $pengaju, ?User $pemutus = null
     $pid = jalankan(AjukanPembatalan::class, $pengaju, ['subjek_type' => $tipe, 'subjek_id' => $id, 'alasan' => 'Salah catat di kasir uji'])->data['persetujuan_id'];
 
     return jalankan(PutuskanPersetujuan::class, $pemutus ?? pengguna('mudir'), ['id' => $pid, 'keputusan' => 'setujui']);
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helper Tahap 12G-1 (organisasi & SOP)
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * Struktur tingkat pondok lewat Action: 2 divisi, 3 jabatan, masa khidmat aktif, dan 2 pegawai tanpa penugasan.
+ *
+ * @return array{sekretaris: User, unit: Unit, masa: int, divisi: array<string, int>, jabatan: array<string, int>, pegawai: list<Pegawai>}
+ */
+function organisasiUji(): array
+{
+    hariUji('2026-08-03 08:00:00');
+    $unit = unit();
+    $sekretaris = pengguna('kesekretariatan', attributes: ['name' => 'Sekretaris Pondok']);
+    $id = fn (string $aksi, array $input): int => (int) jalankan($aksi, $sekretaris, $input)->data['id'];
+
+    $divisi = ['pimpinan' => $id(SimpanDivisi::class, ['nama' => 'Pimpinan Pondok', 'urutan' => 1]), 'pendidikan' => $id(SimpanDivisi::class, ['nama' => 'Pendidikan', 'urutan' => 2])];
+    $pimpinan = $id(SimpanStrukturOrganisasi::class, ['divisi_id' => $divisi['pimpinan'], 'jabatan' => 'Pimpinan', 'urutan' => 1]);
+    $direktur = $id(SimpanStrukturOrganisasi::class, ['divisi_id' => $divisi['pendidikan'], 'jabatan' => 'Direktur TMI', 'atasan_id' => $pimpinan, 'urutan' => 1]);
+    $staf = $id(SimpanStrukturOrganisasi::class, ['divisi_id' => $divisi['pendidikan'], 'jabatan' => 'Staf TMI', 'atasan_id' => $direktur, 'formasi' => 2, 'urutan' => 2]);
+    $masa = $id(SimpanMasaKhidmat::class, ['nama' => '2026/2027', 'mulai_at' => '2026-07-06', 'selesai_at' => '2027-06-30']);
+    jalankan(AktifkanMasaKhidmat::class, $sekretaris, ['masa_khidmat_id' => $masa]);
+
+    return ['sekretaris' => $sekretaris, 'unit' => $unit, 'masa' => $masa, 'divisi' => $divisi, 'jabatan' => ['pimpinan' => $pimpinan, 'direktur' => $direktur, 'staf' => $staf],
+        'pegawai' => [ustadzUji($unit, 'Ust. Salman'), ustadzUji($unit, 'Ust. Hudzaifah')]];
+}
+
+/** @param  array{sekretaris: User, masa: int, jabatan: array<string, int>}  $o */
+function tugaskanUji(array $o, string $jabatan, Pegawai $pegawai): int
+{
+    return (int) jalankan(TugaskanPengurus::class, $o['sekretaris'], ['masa_khidmat_id' => $o['masa'], 'struktur_organisasi_id' => $o['jabatan'][$jabatan], 'pegawai_id' => $pegawai->id])->data['id'];
 }

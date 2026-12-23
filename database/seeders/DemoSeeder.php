@@ -45,6 +45,7 @@ class DemoSeeder extends Seeder
         'kasir_koperasi' => 'Rizki Ramadhan',
         'pustakawan' => 'Lutfi Hakim',
         'tendik' => 'Bambang Sutrisno',
+        'kesekretariatan' => 'Ust. Ilham Maulana',
         'santri' => 'Muhammad Iqbal',
         'wali_santri' => 'Slamet Riyadi',
         'alumni' => 'Ahmad Zaki',

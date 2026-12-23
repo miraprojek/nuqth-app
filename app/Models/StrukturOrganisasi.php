@@ -2,23 +2,30 @@
 
 namespace App\Models;
 
+use App\Enums\CakupanJabatan;
 use App\Models\Concerns\HasPembuat;
 use App\Models\Concerns\TerikatUnit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 /**
- * Struktur organisasi pondok/unit (SPEC §6.9 Administrasi Pondok).
+ * Master jabatan pondok/unit beserta divisi, formasi, dan tupoksi (SPEC §6.9, D-219). Pejabatnya ada di `penugasan_pengurus`;
+ * kolom user_id, nama_pejabat, nomor_sk, mulai, dan selesai hanya data lama.
  *
  * @property int $id
  * @property int|null $unit_id
+ * @property int|null $divisi_id
  * @property string $jabatan
+ * @property CakupanJabatan $cakupan
+ * @property int $formasi
  * @property int|null $user_id
  * @property string|null $nama_pejabat
  * @property int|null $atasan_id
  * @property int $urutan
+ * @property array{tugas_pokok?: string|null, fungsi?: list<string>, wewenang?: list<string>, tanggung_jawab?: list<string>}|null $tupoksi
  * @property string|null $nomor_sk
  * @property Carbon|null $mulai
  * @property Carbon|null $selesai
@@ -31,14 +38,17 @@ class StrukturOrganisasi extends Model
 {
     use HasPembuat, SoftDeletes, TerikatUnit;
 
+    /** Bagian tupoksi berbentuk daftar → labelnya. */
+    public const DAFTAR_TUPOKSI = ['fungsi' => 'Fungsi', 'wewenang' => 'Wewenang', 'tanggung_jawab' => 'Tanggung jawab'];
+
     protected $table = 'struktur_organisasi';
 
-    protected $fillable = ['unit_id', 'jabatan', 'user_id', 'nama_pejabat', 'atasan_id', 'urutan', 'nomor_sk', 'mulai', 'selesai'];
+    protected $fillable = ['unit_id', 'divisi_id', 'jabatan', 'cakupan', 'formasi', 'atasan_id', 'urutan', 'tupoksi'];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['mulai' => 'date', 'selesai' => 'date', 'urutan' => 'integer'];
+        return ['mulai' => 'date', 'selesai' => 'date', 'urutan' => 'integer', 'formasi' => 'integer', 'cakupan' => CakupanJabatan::class, 'tupoksi' => 'array'];
     }
 
     public static function termasukSemuaUnit(): bool
@@ -62,5 +72,17 @@ class StrukturOrganisasi extends Model
     public function unit(): BelongsTo
     {
         return $this->belongsTo(Unit::class);
+    }
+
+    /** @return BelongsTo<Divisi, $this> */
+    public function divisi(): BelongsTo
+    {
+        return $this->belongsTo(Divisi::class)->withoutGlobalScope('unit')->withTrashed();
+    }
+
+    /** @return HasMany<PenugasanPengurus, $this> */
+    public function penugasan(): HasMany
+    {
+        return $this->hasMany(PenugasanPengurus::class);
     }
 }
