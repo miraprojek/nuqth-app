@@ -7,14 +7,14 @@ use App\Actions\Concerns\CakupanUnit;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
-use App\Enums\TipeRombel;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
 use App\Models\NilaiUjianSekolah;
+use App\Queries\Transkrip\NilaiKelasAkhir;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-/** Isi Nilai Ujian Sekolah satu mapel untuk satu rombel formal (Tahap 12D-2). Kosong = tidak diujikan. R1. */
+/** Isi nilai ujian akhir satu mapel untuk satu rombel: Ujian Sekolah (formal) atau Niha'i (pondok tingkat 6, D-186). Kosong = tidak diujikan. R1. */
 final class SimpanNilaiUjianSekolah extends Action
 {
     use CakupanUnit;
@@ -26,7 +26,7 @@ final class SimpanNilaiUjianSekolah extends Action
 
     public function title(): string
     {
-        return 'Simpan nilai ujian sekolah';
+        return 'Simpan nilai ujian sekolah / niha\'i';
     }
 
     public function permission(): string
@@ -42,7 +42,7 @@ final class SimpanNilaiUjianSekolah extends Action
     public function rules(array $input): array
     {
         return [
-            'kelas_id' => ['required', 'integer', Rule::exists('kelas', 'id')->where('tipe_rombel', TipeRombel::Formal->value)->whereNull('deleted_at')],
+            'kelas_id' => ['required', 'integer', Rule::exists('kelas', 'id')->where(NilaiKelasAkhir::rombel(...))->whereNull('deleted_at')],
             'mapel_id' => ['required', 'integer', Rule::exists('mapel_kelas', 'mapel_id')->where('kelas_id', self::id($input, 'kelas_id'))],
             'nilai' => ['required', 'array', 'min:1', 'max:200'],
             'nilai.*.santri_id' => ['required', 'integer', 'distinct'],
@@ -59,7 +59,7 @@ final class SimpanNilaiUjianSekolah extends Action
             throw ValidationException::withMessages(['nilai' => 'Ada '.istilah('santri').' yang bukan anggota rombel ini.']);
         }
 
-        $ada = NilaiUjianSekolah::query()->withoutGlobalScopes()->where('mapel_id', $input['mapel_id'])->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)
+        $ada = NilaiUjianSekolah::query()->withoutGlobalScopes()->where('jalur', $kelas->tipe_rombel->value)->where('mapel_id', $input['mapel_id'])->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)
             ->whereIn('santri_id', $anggota === [] ? [0] : $anggota)->get()->keyBy('santri_id');
         $before = $after = [];
 
@@ -73,7 +73,7 @@ final class SimpanNilaiUjianSekolah extends Action
 
             $before[$b['santri_id']] = $baris?->nilai;
             $after[$b['santri_id']] = $baru;
-            $baris ??= new NilaiUjianSekolah(['santri_id' => $b['santri_id'], 'unit_id' => $kelas->unit_id, 'mapel_id' => $input['mapel_id'], 'tahun_ajaran_id' => $kelas->tahun_ajaran_id]);
+            $baris ??= new NilaiUjianSekolah(['santri_id' => $b['santri_id'], 'unit_id' => $kelas->unit_id, 'jalur' => $kelas->tipe_rombel->value, 'mapel_id' => $input['mapel_id'], 'tahun_ajaran_id' => $kelas->tahun_ajaran_id]);
             $baris->fill(['nilai' => $baru, 'sumber' => 'manual', 'ujian_event_id' => null])->save();
         }
 
@@ -82,7 +82,7 @@ final class SimpanNilaiUjianSekolah extends Action
             subject: $after === [] ? null : $kelas,
             before: $before === [] ? [] : ['mapel_id' => $input['mapel_id'], 'nilai' => $before],
             after: $after === [] ? [] : ['mapel_id' => $input['mapel_id'], 'nilai' => $after],
-            message: $after === [] ? 'Tidak ada nilai yang berubah.' : count($after).' nilai ujian sekolah tersimpan.',
+            message: $after === [] ? 'Tidak ada nilai yang berubah.' : count($after).' nilai ujian tersimpan.',
         );
     }
 }

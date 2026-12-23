@@ -613,3 +613,11 @@ Tidak ada status antara "disetujui" dan "terbit". Satu transaksi mengunci `Seria
 - `AktifkanAkunAlumni` tidak menautkan email/HP yang sudah dipakai akun lain; hasilnya dilaporkan untuk diperiksa manusia.
 - Berkas alumni diperiksa per kepemilikan (`403`). Scan yang menjadi Arsip Ijazah Umum baru bisa diunduh setelah diverifikasi.
 - Relasi `unit()` pada transkrip, ijazah, pengajuan, dan alumni melewati cakupan unit, karena wali dan alumni tidak bertugas di unit mana pun. Pembatasan akses tetap di Action, Policy, dan `KonteksPortal`.
+
+## Lanjutan 12D-2 (2026-12-23): Ujian Niha'i & Ujian Praktik
+
+### D-186 · Ujian Niha'i di Transkrip Pondok
+`nilai_ujian_sekolah.jalur` membedakan Ujian Sekolah (`formal`) dan Niha'i (`pondok_tmi`); nilainya diturunkan dari tipe rombel, bukan dari input. Niha'i hanya untuk rombel pondok tingkat 6 (Biasa dan Int). Mode bawaan `kolom`: nilai akhir mapel = bobot rapor + Niha'i (bawaan 60/40, bobot 0 = 100% Niha'i); mapel tanpa Niha'i memakai rerata rapor. Mode `semester_akhir`: Niha'i menggantikan nilai semester terakhir, juga bila rapor semester itu belum final. Mapel yang tidak pernah ada di rapor final tidak muncul, sama seperti Ujian Sekolah. Kunci baru pada isi transkrip hanya ditulis bila datanya ada, supaya QR transkrip lama tidak berubah.
+
+### D-187 · Ujian Praktik kelas akhir
+Komponen per unit diubah lewat `id` dan tidak pernah dihapus, cukup dinonaktifkan. Satu komponen `masuk_kumulatif` berbobot setara satu mapel pada rata-rata kumulatif, IPK, dan `مجموعة النتائج` ijazah. Tarikan dari event membaca `GabunganNilai` (majelis final/lembar terkunci) dan tidak menimpa isian manual. Clearance memeriksa Niha'i dan praktik hanya bila `wajib_nihai`/`wajib_praktik` dinyalakan (bawaan mati). Niha'i dinilai tuntas bila semua mapel yang diujikan di rombel akhir bernilai dan mencapai KKM.

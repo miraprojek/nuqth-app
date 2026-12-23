@@ -9,12 +9,14 @@ use App\Actions\Ijazah\AjukanIjazah;
 use App\Actions\Ijazah\ArsipkanIjazahUmum;
 use App\Actions\Ijazah\BeriDispensasiIjazah;
 use App\Actions\Ijazah\SetujuiTerbitkanIjazah;
+use App\Actions\Ijazah\SimpanKomponenUjianPraktik;
 use App\Actions\Ijazah\SimpanPengaturanIjazah;
 use App\Actions\Ijazah\VerifikasiAkademikIjazah;
 use App\Actions\Ijazah\VerifikasiIjazahUmum;
 use App\Actions\Ijazah\VerifikasiKeuanganIjazah;
 use App\Actions\Keuangan\TerbitkanTagihanMassal;
 use App\Actions\Komunikasi\Alumni\SimpanAlumni;
+use App\Actions\Transkrip\SimpanNilaiUjianPraktik;
 use App\Actions\Transkrip\SimpanNilaiUjianSekolah;
 use App\Actions\Transkrip\TerbitkanTranskrip;
 use App\Agent\ActionResult;
@@ -34,8 +36,10 @@ use App\Models\Alumni;
 use App\Models\IjazahPengajuan;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
+use App\Models\KomponenUjianPraktik;
 use App\Models\Mapel;
 use App\Models\MapelKelas;
+use App\Models\NilaiUjianPraktik;
 use App\Models\PengaturanIjazah;
 use App\Models\PengaturanRapor;
 use App\Models\Rapor;
@@ -80,6 +84,7 @@ class Demo12d2Seeder extends Seeder
 
         DB::transaction(function (): void {
             $this->lulusan();
+            $this->praktik();
             $this->transkrip();
             $this->pengaturan();
             $this->pengajuan();
@@ -173,12 +178,16 @@ class Demo12d2Seeder extends Seeder
             }
         }
 
-        if (! $pondok && $kelas !== null) {
+        if ($kelas !== null) {
             $this->ujianSekolah($santri, $kelas, $mapel->all(), $dasar);
         }
     }
 
-    /** @param list<Mapel> $mapel mapel ke-3 dst. sengaja ada yang tidak diujikan */
+    /**
+     * Ujian Sekolah (formal) atau Niha'i (pondok).
+     *
+     * @param  list<Mapel>  $mapel  mapel ke-3 dst. sengaja ada yang tidak diujikan
+     */
     private function ujianSekolah(Santri $santri, Kelas $kelas, array $mapel, int $dasar): void
     {
         foreach ($mapel as $i => $m) {
@@ -188,6 +197,37 @@ class Demo12d2Seeder extends Seeder
 
             MapelKelas::query()->withoutGlobalScopes()->firstOrCreate(['kelas_id' => $kelas->id, 'mapel_id' => $m->id], ['jam_per_minggu' => 2]);
             $this->jalankan(SimpanNilaiUjianSekolah::class, ['kelas_id' => $kelas->id, 'mapel_id' => $m->id, 'nilai' => [['santri_id' => $santri->id, 'nilai' => min(98, $dasar + $i % 8 - 2)]]]);
+        }
+    }
+
+    /** Lima komponen Ujian Praktik dan nilainya untuk empat lulusan (D-187). */
+    private function praktik(): void
+    {
+        $tmi = $this->unit('TMI');
+
+        if (KomponenUjianPraktik::query()->withoutGlobalScopes()->where('unit_id', $tmi->id)->doesntExist()) {
+            $this->jalankan(SimpanKomponenUjianPraktik::class, ['unit_id' => $tmi->id, 'komponen' => array_map(fn (array $k, int $i): array => [
+                'kode' => $k[0], 'nama_id' => $k[1], 'nama_ar' => $k[2], 'nama_en' => $k[3], 'kkm' => 70, 'urutan' => $i + 1, 'aktif' => true, 'wajib_lulus' => $k[4], 'masuk_kumulatif' => true,
+            ], $k = [
+                ['AMT', 'Amaliyatut Tadris', 'عملية التدريس', 'Teaching Practice', true],
+                ['FTK', 'Fathul Kutub', 'فتح الكتب', 'Classical Text Reading', true],
+                ['IBA', 'Ibadah Amaliyah', 'العبادة العملية', 'Practical Worship', true],
+                ['KHT', 'Khithabah', 'الخطابة', 'Public Speaking', false],
+                ['KTI', 'Karya Tulis Ilmiah', 'كتابة البحث العلمي', 'Scientific Paper', true],
+            ], array_keys($k))]);
+        }
+
+        $komponen = KomponenUjianPraktik::query()->withoutGlobalScopes()->where('unit_id', $tmi->id)->where('aktif', true)->orderBy('urutan')->pluck('id');
+
+        foreach (Santri::query()->withoutGlobalScopes()->whereIn('nis', array_keys(self::LULUSAN))->get() as $s) {
+            if (NilaiUjianPraktik::query()->withoutGlobalScopes()->where('santri_id', $s->id)->exists()) {
+                continue;
+            }
+
+            $kelas = KelasSantri::query()->where('santri_id', $s->id)->where('tipe_rombel', TipeRombel::PondokTmi->value)->where('status', StatusKelasSantri::Lulus->value)->firstOrFail()->kelas_id;
+            $this->jalankan(SimpanNilaiUjianPraktik::class, ['kelas_id' => $kelas, 'nilai' => $komponen->map(fn (int $id, int $i): array => [
+                'santri_id' => $s->id, 'komponen_id' => $id, 'nilai' => min(98, self::LULUSAN[$s->nis][4] + $i * 3 % 7 - 2), 'catatan' => $i === 0 ? 'Praktik mengajar di kelas 2 (contoh).' : null,
+            ])->all()]);
         }
     }
 
@@ -221,7 +261,7 @@ class Demo12d2Seeder extends Seeder
         $this->jalankan(SimpanPengaturanIjazah::class, [
             'unit_id' => $tmi->id, 'ornamen_unggah' => $unggah, 'nomor_sk' => '04/SKL/PP-DN/VI/2026', 'nspp' => '510035020001', 'nama_arab' => 'معهد دار النقط الإسلامي',
             'lokasi_arab' => 'ملارك بونوروغو جاوى الشرقية', 'kota_arab' => 'بونوروغو', 'kode_serial' => 'PPDN/04/RG',
-            'direktur_nama' => 'كياهي الحاج أحمد فوزي', 'kepala_nama' => 'الأستاذ محمد رضوان',
+            'direktur_nama' => 'كياهي الحاج أحمد فوزي', 'kepala_nama' => 'الأستاذ محمد رضوان', 'wajib_nihai' => true, 'wajib_praktik' => true,
         ]);
     }
 

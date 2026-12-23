@@ -162,7 +162,7 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
         ->and($santriInt->fresh()->only(['nama_arab', 'asal_sekolah']))->toBe(['nama_arab' => 'اسم من المستخدم', 'asal_sekolah' => 'Isian pengguna']);
 
     // Tahap 12D-2: transkrip & ijazah ber-QR, empat keadaan pengajuan, alumni lama tanpa santri_id.
-    $hitungIjazah = fn (): array => array_map(fn (string $t): int => DB::table($t)->count(), ['transkrip', 'ijazah', 'ijazah_pengajuan', 'alumni', 'alumni_berkas', 'tracer_study', 'nilai_ujian_sekolah', 'tagihan', 'dokumen_verifikasi']);
+    $hitungIjazah = fn (): array => array_map(fn (string $t): int => DB::table($t)->count(), ['transkrip', 'ijazah', 'ijazah_pengajuan', 'alumni', 'alumni_berkas', 'tracer_study', 'nilai_ujian_sekolah', 'nilai_ujian_praktik', 'komponen_ujian_praktik', 'tagihan', 'dokumen_verifikasi']);
     $sebelum = $hitungIjazah();
     expect(array_slice($sebelum, 0, 6))->toBe([10, 2, 4, 24, 3, 2])
         ->and(IjazahPengajuan::query()->withoutGlobalScopes()->pluck('status')->countBy(fn ($s) => $s->value)->all())->toEqual(['terbit' => 1, 'terverifikasi' => 1, 'diajukan' => 2])

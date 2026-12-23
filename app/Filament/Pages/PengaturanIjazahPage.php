@@ -2,11 +2,14 @@
 
 namespace App\Filament\Pages;
 
+use App\Actions\Ijazah\SimpanKomponenUjianPraktik;
 use App\Actions\Ijazah\SimpanPengaturanIjazah;
+use App\Enums\ModeNihai;
 use App\Enums\SyaratIjazah;
 use App\Filament\Support\Aksi;
 use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
+use App\Models\KomponenUjianPraktik;
 use App\Models\PengaturanIjazah;
 use App\Queries\Ijazah\DataIjazah;
 use App\Support\Ijazah\OrnamenIjazah;
@@ -15,8 +18,11 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -25,6 +31,7 @@ use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\DB;
 use UnitEnum;
 
 /**
@@ -64,7 +71,8 @@ class PengaturanIjazahPage extends Page
     private function isi(?int $unitId): void
     {
         $p = $unitId === null ? new PengaturanIjazah : PengaturanIjazah::untukUnit($unitId);
-        $this->form->fill([...$p->only(PengaturanIjazah::KOLOM), 'unit_id' => $unitId, 'syarat' => $p->syarat ?? [], 'ornamen_unggah' => null]);
+        $this->form->fill([...$p->only(PengaturanIjazah::KOLOM), 'unit_id' => $unitId, 'syarat' => $p->syarat ?? [], 'ornamen_unggah' => null,
+            'komponen' => $unitId === null ? [] : KomponenUjianPraktik::query()->where('unit_id', $unitId)->orderBy('urutan')->orderBy('id')->get(['id', ...KomponenUjianPraktik::KOLOM])->toArray()]);
     }
 
     public function form(Schema $schema): Schema
@@ -78,6 +86,28 @@ class PengaturanIjazahPage extends Page
                 TextInput::make('bobot_rapor')->label('Bobot rata-rata rapor')->numeric()->minValue(0)->maxValue(100)->suffix('%')->required()
                     ->helperText('Sisanya bobot Nilai Ujian Sekolah. Dipakai transkrip jalur Formal.'),
                 Select::make('skala_hasil')->label('Skala nilai di ijazah')->options([10 => '0–10 (mis. 8,6)', 100 => '0–100 (mis. 86)'])->required()->selectablePlaceholder(false),
+            ]),
+            Section::make("Ujian Niha'i (Pondok, kelas akhir)")->columns(2)->schema([
+                Select::make('mode_nihai')->label("Nilai Niha'i di transkrip")->options(ModeNihai::class)->required()->selectablePlaceholder(false)->live(),
+                TextInput::make('bobot_rapor_nihai')->label('Bobot rata-rata rapor')->numeric()->integer()->minValue(0)->maxValue(100)->suffix('%')->required()
+                    ->helperText("Sisanya bobot Niha'i; 0 = nilai akhir 100% Niha'i. Hanya dipakai pada mode kolom terpisah."),
+                Toggle::make('wajib_nihai')->label("Niha'i wajib tuntas sebelum ijazah")->helperText('Semua mapel yang diujikan di rombel akhir harus bernilai dan mencapai KKM.'),
+                Toggle::make('wajib_praktik')->label('Ujian praktik wajib tuntas sebelum ijazah')->helperText('Berlaku untuk komponen aktif bertanda wajib lulus.'),
+            ]),
+            Section::make('Komponen ujian praktik')->description('Seret untuk mengubah urutan. Komponen tidak dihapus; matikan "Aktif" bila tidak dipakai lagi.')->schema([
+                Repeater::make('komponen')->hiddenLabel()->addActionLabel('Tambah komponen')->deletable(false)->defaultItems(0)->maxItems(30)->columns(4)
+                    ->itemLabel(fn (array $state): ?string => $state['nama_id'] ?? null)
+                    ->schema([
+                        Hidden::make('id'),
+                        TextInput::make('kode')->label('Kode')->required()->maxLength(20)->regex('/^[A-Za-z0-9_-]+$/'),
+                        TextInput::make('nama_id')->label('Nama (Indonesia)')->required()->maxLength(100),
+                        TextInput::make('nama_ar')->label('Nama (Arab)')->maxLength(100)->extraInputAttributes($arab),
+                        TextInput::make('nama_en')->label('Nama (Inggris)')->maxLength(100),
+                        TextInput::make('kkm')->label('KKM')->numeric()->integer()->minValue(0)->maxValue(100)->default(70)->required(),
+                        Toggle::make('aktif')->label('Aktif')->default(true)->inline(false),
+                        Toggle::make('wajib_lulus')->label('Wajib lulus')->default(true)->inline(false),
+                        Toggle::make('masuk_kumulatif')->label('Masuk rata-rata & IPK')->default(true)->inline(false),
+                    ]),
             ]),
             Section::make('Ornamen ijazah pondok')
                 ->description(fn (): string => OrnamenIjazah::resmi(PengaturanIjazah::untukUnit((int) ($this->data['unit_id'] ?? 0)))
@@ -135,7 +165,14 @@ class PengaturanIjazahPage extends Page
     public function simpan(): void
     {
         $data = $this->form->getState();
-        Aksi::jalankan(app(SimpanPengaturanIjazah::class), $data);
+        // Baris dicocokkan lewat `id`; urutan mengikuti posisi di layar.
+        $komponen = array_map(fn (array $k, int $i): array => [...$k, 'urutan' => $i + 1], $k = array_values($data['komponen'] ?? []), array_keys($k));
+        unset($data['komponen']);
+
+        DB::transaction(function () use ($data, $komponen): void {
+            Aksi::jalankan(app(SimpanPengaturanIjazah::class), $data);
+            Aksi::jalankan(app(SimpanKomponenUjianPraktik::class), ['unit_id' => $data['unit_id'], 'komponen' => $komponen]);
+        });
         Notification::make()->title('Pengaturan ijazah tersimpan')->success()->send();
         $this->isi((int) $data['unit_id']);
     }

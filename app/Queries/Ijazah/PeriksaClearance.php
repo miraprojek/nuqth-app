@@ -17,6 +17,7 @@ use App\Models\SarprasPeminjaman;
 use App\Models\Tagihan;
 use App\Models\Unit;
 use App\Queries\Transkrip\DataTranskrip;
+use App\Queries\Transkrip\NilaiKelasAkhir;
 use App\Support\Keuangan\SaldoSantri;
 
 /**
@@ -26,7 +27,7 @@ use App\Support\Keuangan\SaldoSantri;
  */
 final class PeriksaClearance
 {
-    public function __construct(private readonly DataTranskrip $transkrip) {}
+    public function __construct(private readonly DataTranskrip $transkrip, private readonly NilaiKelasAkhir $akhir) {}
 
     /**
      * @param  array{nama_ayah?: string|null, tempat_lahir?: string|null}|null  $arab
@@ -87,6 +88,17 @@ final class PeriksaClearance
 
         if ($t === null || $t['semester_terisi'] < $wajib) {
             $rincian[] = $t === null ? 'Belum ada rapor final.' : "Rapor final baru {$t['semester_terisi']} dari {$wajib} semester yang ditempuh.";
+        }
+
+        $p = PengaturanIjazah::untukUnit($unit->id);
+        $kelas = $riwayat->filter(fn (KelasSantri $k): bool => $k->kelas->tingkat === NilaiKelasAkhir::TINGKAT)->sortBy('mulai')->last()?->kelas;
+
+        if ($p->wajib_nihai) {
+            array_push($rincian, ...($kelas === null ? ["Belum menempuh kelas akhir untuk Ujian Niha'i."] : $this->akhir->nihaiBelumTuntas($santri->id, $kelas)));
+        }
+
+        if ($p->wajib_praktik) {
+            array_push($rincian, ...($kelas === null ? ['Belum menempuh kelas akhir untuk Ujian Praktik.'] : $this->akhir->praktikBelumTuntas($santri->id, $kelas)));
         }
 
         return self::hasil($rincian);

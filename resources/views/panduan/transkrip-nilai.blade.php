@@ -11,4 +11,11 @@
     <li>Kosongkan bila tidak diujikan. Nilai akhir lalu memakai rata-rata rapor.</li>
 </ul>
 <div class="nq-panduan-contoh"><strong>Contoh:</strong> rata-rata rapor 80 dan nilai ujian 90 → nilai akhir 60% × 80 + 40% × 90 = 84,00.</div>
+<h3>Ujian Niha'i dan Ujian Praktik (Pondok, kelas 6 dan 6 Int)</h3>
+<ul>
+    <li>Tab <strong>Nilai Ujian Niha'i</strong> diisi per mata pelajaran. Tab <strong>Nilai Ujian Praktik</strong> diisi per komponen, lengkap dengan catatan.</li>
+    <li>Keduanya bisa ditarik dari event ujian. Nilai yang diketik manual tidak ditimpa.</li>
+    <li>Bobot Niha'i, komponen praktik, KKM, dan syarat ijazah diatur di <strong>Pengaturan Ijazah</strong>.</li>
+    <li>Komponen bertanda "Masuk rata-rata &amp; IPK" dihitung setara satu mata pelajaran.</li>
+</ul>
 <p>Terbit ulang setelah nilai dikoreksi memakai nomor yang sama. Kode QR lama ditandai "diganti".</p>

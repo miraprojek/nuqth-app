@@ -11,6 +11,7 @@ use App\Actions\Cbt\MulaiUjian;
 use App\Actions\Cbt\SimpanJadwal;
 use App\Actions\Cbt\SimpanSoalBank;
 use App\Actions\Cbt\UbahStatusJadwal;
+use App\Actions\Ijazah\SimpanKomponenUjianPraktik;
 use App\Actions\Lisan\AturUjianLisan;
 use App\Actions\Lisan\SimpanPenguji;
 use App\Actions\Lisan\SimpanPosLisan;
@@ -52,6 +53,7 @@ use App\Models\JamPelajaran;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
 use App\Models\KomponenNilai;
+use App\Models\KomponenUjianPraktik;
 use App\Models\Mapel;
 use App\Models\MapelKelas;
 use App\Models\Pegawai;
@@ -953,4 +955,37 @@ function lulusanUji(Unit $unit, array $tahun, array $mapel, ?ProgramTmi $program
     }
 
     return $santri;
+}
+
+/**
+ * Komponen Ujian Praktik unit (D-187): kode → atribut pengganti.
+ *
+ * @param  array<string, array<string, mixed>>  $komponen
+ * @return array<string, int> kode → id
+ */
+function komponenPraktikUji(Unit $unit, array $komponen): array
+{
+    $baris = [];
+
+    foreach ($komponen as $kode => $attrs) {
+        $baris[] = ['kode' => $kode, 'nama_id' => "Praktik {$kode}", 'nama_ar' => 'عملية التدريس', 'nama_en' => "Practice {$kode}", 'kkm' => 70, 'urutan' => count($baris) + 1,
+            'aktif' => true, 'wajib_lulus' => true, 'masuk_kumulatif' => true, ...$attrs];
+    }
+
+    jalankan(SimpanKomponenUjianPraktik::class, Actor::system(), ['unit_id' => $unit->id, 'komponen' => $baris]);
+
+    return KomponenUjianPraktik::query()->withoutGlobalScopes()->where('unit_id', $unit->id)->pluck('id', 'kode')->all();
+}
+
+/** Rombel kelas akhir pondok santri ini; mapel didaftarkan supaya Niha'i bisa diisi. */
+function kelasAkhirUji(Santri $santri, array $mapel): Kelas
+{
+    $kelas = Kelas::query()->withoutGlobalScopes()->where('tipe_rombel', 'pondok_tmi')->where('tingkat', 6)
+        ->whereIn('id', KelasSantri::query()->where('santri_id', $santri->id)->select('kelas_id'))->firstOrFail();
+
+    foreach ($mapel as $m) {
+        MapelKelas::query()->firstOrCreate(['kelas_id' => $kelas->id, 'mapel_id' => $m->id], ['jam_per_minggu' => 2]);
+    }
+
+    return $kelas;
 }

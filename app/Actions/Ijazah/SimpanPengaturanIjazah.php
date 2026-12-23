@@ -8,6 +8,7 @@ use App\Actions\Concerns\MengubahModel;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
+use App\Enums\ModeNihai;
 use App\Enums\SyaratIjazah;
 use App\Models\PengaturanIjazah;
 use App\Support\Dokumen\BerkasPrivat;
@@ -57,6 +58,10 @@ final class SimpanPengaturanIjazah extends Action
             'redaksi_mengajar' => ['sometimes', 'nullable', 'string', 'max:120'],
             'kode_serial' => ['sometimes', 'nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9.\/-]+$/'],
             'bobot_rapor' => ['sometimes', 'integer', 'between:0,100'],
+            'mode_nihai' => ['sometimes', Rule::enum(ModeNihai::class)],
+            'bobot_rapor_nihai' => ['sometimes', 'integer', 'between:0,100'],
+            'wajib_nihai' => ['sometimes', 'boolean'],
+            'wajib_praktik' => ['sometimes', 'boolean'],
             'skala_hasil' => ['sometimes', Rule::in([10, 100])],
             'syarat' => ['sometimes', 'nullable', 'array'],
             'syarat.*' => [Rule::enum(SyaratIjazah::class)],
