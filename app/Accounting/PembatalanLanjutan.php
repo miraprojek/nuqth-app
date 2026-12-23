@@ -2,6 +2,7 @@
 
 namespace App\Accounting;
 
+use App\Agent\ActorContext;
 use App\Enums\StatusDokumen;
 use App\Enums\StatusKoperasi;
 use App\Models\AsetTetap;
@@ -12,6 +13,7 @@ use App\Models\GajiPeriode;
 use App\Models\Jurnal;
 use App\Models\KoperasiPo;
 use App\Models\KoperasiPoItem;
+use App\Models\KoperasiShu;
 use App\Models\KoperasiTerima;
 use App\Models\Outlet;
 use App\Models\Penjualan;
@@ -27,6 +29,7 @@ use App\Models\TopupRequest;
 use App\Models\Utang;
 use App\Models\UtangPembayaran;
 use App\Support\Keuangan\SaldoSantri;
+use App\Support\Koperasi\DokumenKoperasi;
 use App\Support\Koperasi\Persediaan;
 use App\Support\Koperasi\ShiftKasir;
 use Illuminate\Database\Eloquent\Model;
@@ -50,6 +53,7 @@ final class PembatalanLanjutan
         'utang' => [Utang::class, 'utang usaha'],
         'utang_pembayaran' => [UtangPembayaran::class, 'pembayaran utang'],
         'koperasi_terima' => [KoperasiTerima::class, 'penerimaan barang'],
+        'koperasi_shu' => [KoperasiShu::class, 'SHU koperasi'],
         'pinjaman_pegawai' => [PinjamanPegawai::class, 'pinjaman pegawai'],
         'aset_tetap' => [AsetTetap::class, 'perolehan aset'],
         'bos_realisasi' => [BosRealisasi::class, 'realisasi BOS'],
@@ -146,6 +150,8 @@ final class PembatalanLanjutan
             if ($m->utang !== null) {
                 $dampak[] = "Utang vendor {$m->utang->nomor} ikut dibatalkan.";
             }
+        } elseif ($m instanceof KoperasiShu) {
+            $dampak[] = 'Penetapan aset neto dikembalikan, kode QR dokumennya dicabut, dan SHU tahun '.$m->tahun.' bisa disusun ulang.';
         } elseif ($m instanceof UtangPembayaran) {
             $dampak[] = 'Sisa utang bertambah '.Rupiah::format($m->jumlah).'.';
             $unitId = Utang::query()->withoutGlobalScopes()->whereKey($m->utang_id)->value('unit_id');
@@ -206,6 +212,9 @@ final class PembatalanLanjutan
             $this->batalPenjualan($m, $hariIni);
         } elseif ($m instanceof KoperasiTerima && $outlet !== null) {
             $this->batalTerima($m, $outlet, $hariIni);
+        } elseif ($m instanceof KoperasiShu) {
+            DokumenKoperasi::cabut('shu', $m, $alasan, ActorContext::current()?->userId);
+            $m->forceFill(['kunci' => null]);
         } elseif ($m instanceof TopupRequest) {
             SaldoSantri::mutasi($m->santri_id, $m->unit_id, $hariIni, 'batal', -$m->jumlah, 'topup_request', $m->id, null);
             $m->forceFill(['status' => StatusDokumen::Batal])->save();

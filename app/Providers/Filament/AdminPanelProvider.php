@@ -177,7 +177,7 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('koperasi/struk/{penjualan}', [CetakKoperasi::class, 'struk'])->whereNumber('penjualan')->name('koperasi.struk');
                 Route::get('koperasi/label', [CetakKoperasi::class, 'label'])->name('koperasi.label');
                 Route::get('koperasi/foto-santri/{santri}', [CetakKoperasi::class, 'foto'])->whereNumber('santri')->middleware('signed')->name('koperasi.foto-santri');
-                Route::get('koperasi/dokumen/{jenis}/{id}', [CetakKoperasi::class, 'dokumen'])->whereIn('jenis', ['shift', 'po', 'opname'])->whereNumber('id')->name('koperasi.dokumen');
+                Route::get('koperasi/dokumen/{jenis}/{id}', [CetakKoperasi::class, 'dokumen'])->whereIn('jenis', ['shift', 'po', 'opname', 'shu'])->whereNumber('id')->name('koperasi.dokumen');
                 Route::get('koperasi/ekspor/{jenis}', [CetakKoperasi::class, 'ekspor'])->whereIn('jenis', ['shift', 'po', 'opname'])->name('koperasi.ekspor');
 
                 Route::get('keuangan/kwitansi/{pembayaran}', [UnduhKeuangan::class, 'kwitansi'])->whereNumber('pembayaran')->name('keuangan.kwitansi');

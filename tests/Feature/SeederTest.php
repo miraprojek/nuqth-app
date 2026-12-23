@@ -318,8 +318,8 @@ it('ProductionSeeder memasang bagan akun ISAK 35 bawaan beserta akun sistem, ide
     $this->seed(ProductionSeeder::class);
 
     expect(Akun::query()->count())->toBe(count(CoaBawaan::daftar()))
-        ->and(Akun::query()->count())->toBe(68)
-        ->and(Akun::query()->whereNotNull('kode_sistem')->count())->toBe(31)
+        ->and(Akun::query()->count())->toBe(75)
+        ->and(Akun::query()->whereNotNull('kode_sistem')->count())->toBe(38)
         ->and(Akun::query()->where('is_kas_bank', true)->count())->toBe(5)
         ->and(Akun::query()->where('kode', '3201')->value('kode_sistem'))->toBe('aset_neto_dengan')
         ->and(GajiKomponen::query()->count())->toBe(4)

@@ -3,9 +3,11 @@
 namespace App\Actions\Koperasi;
 
 use App\Actions\Action;
+use App\Actions\Concerns\CakupanUnit;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
+use App\Models\KoperasiShu;
 use App\Support\Koperasi\DokumenKoperasi;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
@@ -13,11 +15,11 @@ use Illuminate\Validation\Rule;
 /**
  * Terbitkan kode verifikasi dokumen koperasi (sekali per dokumen) dan catat setiap unduhan PDF atau Excel (D-211). R1.
  *
- * Input: jenis (shift|po|opname), id (PDF) | dari, sampai (Excel, paling lama satu tahun)
+ * Input: jenis (shift|po|opname|shu), id (PDF) | dari, sampai (Excel, paling lama satu tahun)
  */
 final class CetakDokumenKoperasi extends Action
 {
-    use CakupanOutlet;
+    use CakupanOutlet, CakupanUnit;
 
     public function __construct(private readonly DokumenKoperasi $dokumen) {}
 
@@ -31,11 +33,6 @@ final class CetakDokumenKoperasi extends Action
         return 'Cetak dokumen koperasi';
     }
 
-    public function permission(): string
-    {
-        return 'koperasi.view';
-    }
-
     public function feature(): string
     {
         return 'koperasi';
@@ -46,7 +43,8 @@ final class CetakDokumenKoperasi extends Action
         $jenis = DokumenKoperasi::JENIS[$input['jenis'] ?? ''] ?? null;
         $id = self::id($input, 'id');
 
-        return parent::authorize($actor, $input) && $jenis !== null && ($id === null || $this->bolehOutletDari($actor, $jenis['tabel'], $id));
+        return $jenis !== null && ($actor->isSystem() || $actor->can($jenis['izin']))
+            && ($id === null || ($jenis['model'] === KoperasiShu::class ? $this->bolehUnitTarget($actor, KoperasiShu::class, $id) : $this->bolehOutletDari($actor, $jenis['tabel'], $id)));
     }
 
     public function rules(array $input): array
@@ -74,7 +72,7 @@ final class CetakDokumenKoperasi extends Action
             return ActionResult::rejected("Dokumen {$m->nomor} belum bisa dicetak karena belum final.");
         }
 
-        if ($m->unit_id === null) {
+        if (! $m instanceof KoperasiShu && $m->unit_id === null) {
             return ActionResult::rejected("Outlet {$m->outlet->nama} belum punya unit. Isi unitnya supaya dokumen memakai kop yang benar.");
         }
 

@@ -5,6 +5,7 @@ namespace App\Accounting\PostingRules;
 use App\Accounting\DraftJurnal;
 use App\Accounting\PetaAkun;
 use App\Enums\SumberJurnal;
+use App\Support\Koperasi\AlokasiShu;
 
 /**
  * Koperasi & laundry (SPEC §9 butir 1): top-up saldo (D Kas / K Utang Saldo Santri), penjualan tunai/saldo
@@ -63,5 +64,23 @@ final class Koperasi
 
         return Sederhana::jurnal(SumberJurnal::Koperasi, $tanggal, $unitId, $keterangan,
             [[$selisih < 0 ? $beban : $persediaan, $nilai]], [[$selisih < 0 ? $persediaan : $beban, $nilai]], $sumber, $sumberId);
+    }
+
+    /**
+     * SHU disahkan (D-213): surplus tahun lalu sudah di aset neto, jadi hanya dipindah ke pos yang ditetapkan. Total aset neto tetap.
+     *
+     * @param  array<string, array{bp: int, nominal: int}>  $pos  kunci `AlokasiShu::POS`
+     */
+    public static function shu(PetaAkun $akun, string $tanggal, int $unitId, array $pos, int $sisa, string $keterangan, int $shuId): DraftJurnal
+    {
+        $kredit = [];
+
+        foreach ($pos as $kunci => $p) {
+            $kredit[] = [$akun->id(AlokasiShu::POS[$kunci]['akun']), $p['nominal'], AlokasiShu::POS[$kunci]['nama']];
+        }
+
+        $kredit[] = [$akun->id(PetaAkun::SHU_CADANGAN), $sisa, 'Sisa pembulatan alokasi SHU'];
+
+        return Sederhana::jurnal(SumberJurnal::Koperasi, $tanggal, $unitId, $keterangan, [[$akun->id(PetaAkun::ASET_NETO_TANPA), array_sum(array_column($kredit, 1))]], $kredit, 'koperasi_shu', $shuId);
     }
 }

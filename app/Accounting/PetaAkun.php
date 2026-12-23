@@ -74,6 +74,21 @@ final class PetaAkun
 
     public const BEBAN_SELISIH_PERSEDIAAN = 'beban_selisih_persediaan';
 
+    // Tahap 12F-2 — SHU unit usaha dan saldo pegawai (D-213, D-216).
+    public const UTANG_SALDO_PEGAWAI = 'utang_saldo_pegawai';
+
+    public const SHU_CADANGAN = 'shu_cadangan';
+
+    public const SHU_PENGEMBANGAN = 'shu_pengembangan';
+
+    public const SHU_INSENTIF = 'shu_insentif';
+
+    public const SHU_SOSIAL = 'shu_sosial';
+
+    public const BEBAN_REWARD = 'beban_reward';
+
+    public const BEBAN_OPERASIONAL_KOPERASI = 'beban_operasional_koperasi';
+
     /** @param  array<string, int>  $peta */
     public function __construct(private readonly array $peta) {}
 

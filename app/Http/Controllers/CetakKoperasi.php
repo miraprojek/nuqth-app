@@ -55,7 +55,7 @@ final class CetakKoperasi extends Controller
         return response((string) base64_decode(substr($uri, (int) strpos($uri, ',') + 1)), 200, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, no-store']);
     }
 
-    /** PDF resmi ber-QR (shift, PO, opname) dari isi beku; hak, unit, dan audit lewat `CetakDokumenKoperasi`. */
+    /** PDF resmi ber-QR (shift, PO, opname, SHU) dari isi beku; hak, unit, dan audit lewat `CetakDokumenKoperasi`. */
     public function dokumen(Request $request, DokumenKoperasi $dokumen, string $jenis, int $id): Response
     {
         $hasil = $this->catat($request, ['jenis' => $jenis, 'id' => $id]);
