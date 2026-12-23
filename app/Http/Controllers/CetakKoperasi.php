@@ -12,6 +12,7 @@ use App\Models\Penjualan;
 use App\Models\Produk;
 use App\Models\Santri;
 use App\Models\User;
+use App\Queries\Koperasi\LaporanKoperasi;
 use App\Support\Dokumen\FotoSantriPdf;
 use App\Support\FeatureFlags;
 use App\Support\Koperasi\DokumenKoperasi;
@@ -72,6 +73,19 @@ final class CetakKoperasi extends Controller
         $this->catat($request, ['jenis' => $jenis, ...$v]);
 
         return response()->download(EksporKoperasi::buat($jenis, $v['dari'], $v['sampai']), "koperasi-{$jenis}-{$v['dari']}-{$v['sampai']}.xlsx")->deleteFileAfterSend();
+    }
+
+    /** Laporan berjalan (D-215): PDF berkop tanpa QR, atau Excel. */
+    public function laporan(Request $request, DokumenKoperasi $dokumen, string $format): Response|BinaryFileResponse
+    {
+        $v = $request->only(['dari', 'sampai', 'unit_id', 'outlet_id']);
+        $this->catat($request, ['jenis' => 'laporan', 'format' => $format, 'dari' => null, ...$v]);
+        $unitId = filled($v['unit_id'] ?? null) ? (int) $v['unit_id'] : null;
+        $l = LaporanKoperasi::untuk($v['dari'], $v['sampai'], $unitId, filled($v['outlet_id'] ?? null) ? (int) $v['outlet_id'] : null);
+        $nama = "laporan-koperasi-{$v['dari']}-{$v['sampai']}";
+
+        return $format === 'xlsx' ? response()->download(EksporKoperasi::laporan($l), $nama.'.xlsx')->deleteFileAfterSend()
+            : UnduhIjazah::kirim($dokumen->laporan($l, $unitId), 'application/pdf', $nama.'.pdf');
     }
 
     /** @param  array<string, mixed>  $input */

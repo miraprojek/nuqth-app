@@ -12,18 +12,36 @@ use Illuminate\Support\Facades\File;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
 
-/** Ekspor Excel shift, pesanan, dan opname per rentang tanggal; cakupan unit mengikuti pengguna dan semua sel lewat `SelAman`. */
+/** Ekspor Excel shift, pesanan, opname, dan laporan per rentang tanggal; cakupan unit mengikuti pengguna dan semua sel lewat `SelAman`. */
 final class EksporKoperasi
 {
     /** Path berkas sementara. */
     public static function buat(string $jenis, string $dari, string $sampai): string
+    {
+        return self::tulis(self::baris($jenis, $dari, $sampai));
+    }
+
+    /** @param  array<string, mixed>  $l  hasil `LaporanKoperasi::untuk()`; angka tetap angka supaya bisa dijumlah di Excel */
+    public static function laporan(array $l): string
+    {
+        $baris = [['Laporan Koperasi'], [$l['periode']], [$l['cakupan']], ...$l['angka']];
+
+        foreach ($l['tabel'] as $t) {
+            array_push($baris, [''], [$t['judul']], array_column($t['kolom'], 0), ...$t['baris'], ...($t['total'] === null ? [] : [$t['total']]), ...($t['catatan'] === null ? [] : [[$t['catatan']]]));
+        }
+
+        return self::tulis($baris);
+    }
+
+    /** @param  iterable<list<mixed>>  $baris */
+    private static function tulis(iterable $baris): string
     {
         $path = storage_path('app/private/tmp/koperasi-'.uniqid('', true).'.xlsx');
         File::ensureDirectoryExists(dirname($path));
         $w = new Writer;
         $w->openToFile($path);
 
-        foreach (self::baris($jenis, $dari, $sampai) as $b) {
+        foreach ($baris as $b) {
             $w->addRow(Row::fromValues(SelAman::baris($b)));
         }
 

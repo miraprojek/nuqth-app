@@ -11,6 +11,7 @@ use App\Models\KoperasiPo;
 use App\Models\KoperasiShift;
 use App\Models\KoperasiShu;
 use App\Models\Unit;
+use App\Models\Yayasan;
 use App\Support\Dokumen\DokumenAkademik;
 use App\Support\Dokumen\KopLembaga;
 use App\Support\Verifikasi\VerifikasiDokumenService;
@@ -75,6 +76,21 @@ final class DokumenKoperasi
     public function pdf(string $jenis, KoperasiShift|KoperasiPo|KoperasiOpname|KoperasiShu $m, DokumenVerifikasi $dok): string
     {
         return $this->pdf->pdf('dokumen.koperasi.'.$jenis, ['d' => $m->data, 'kop' => KopLembaga::untuk(Unit::query()->findOrFail($m->unit_id)), 'qr' => ['kode' => $dok->kode, 'url' => $dok->url()]]);
+    }
+
+    /**
+     * Laporan berjalan tanpa QR (D-215). Tanpa unit, kopnya memakai nama yayasan.
+     *
+     * @param  array<string, mixed>  $l
+     */
+    public function laporan(array $l, ?int $unitId): string
+    {
+        $kop = $unitId === null
+            ? ['unit' => (string) (Yayasan::query()->value('nama') ?: pengaturan('pondok.nama', 'Pondok Pesantren')), 'yayasan' => null, 'npsn' => null,
+                'alamat' => (string) pengaturan('pondok.alamat', ''), 'kontak' => KopLembaga::kontak(pengaturan('pondok.telepon'), pengaturan('pondok.email'))]
+            : KopLembaga::untuk(Unit::query()->withoutGlobalScopes()->findOrFail($unitId));
+
+        return $this->pdf->pdf('dokumen.koperasi.laporan', ['l' => $l, 'kop' => $kop]);
     }
 
     /** @return Builder<DokumenVerifikasi> */
