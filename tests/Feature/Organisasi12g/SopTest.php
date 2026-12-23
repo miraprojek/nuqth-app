@@ -26,10 +26,10 @@ function sopUji(array $o, array $input = [], ?string $berkas = null): array
 {
     $sop = (int) jalankan(SimpanSop::class, $o['sekretaris'], ['kode' => 'SOP-'.(Sop::query()->count() + 1), 'judul' => 'Penerimaan tamu', 'bidang' => 'kesiswaan', ...$input])->data['id'];
 
-    return ['sop' => $sop, 'versi' => terbitUji($o, $sop, $berkas)];
+    return ['sop' => $sop, 'versi' => terbitSopUji($o, $sop, $berkas)];
 }
 
-function terbitUji(array $o, int $sop, ?string $berkas = null): int
+function terbitSopUji(array $o, int $sop, ?string $berkas = null): int
 {
     return (int) jalankan(TerbitkanVersiSop::class, $o['sekretaris'], ['sop_id' => $sop, 'isi' => 'Sambut tamu.', 'berlaku_mulai' => '2026-08-03', ...($berkas === null ? [] : ['berkas' => $berkas])])->data['id'];
 }
@@ -68,7 +68,7 @@ it('konfirmasi teraudit sekali, idempoten, dan gugur saat versi baru terbit', fu
         ->and(SopKonfirmasi::query()->count())->toBe(1)->and(AuditLog::query()->where('action', 'mutu.konfirmasi_sop')->count())->toBe(1)
         ->and(SopPegawai::rekap(Sop::query()->findOrFail($sop))->pluck('dikonfirmasi', 'nama')->map(fn (?string $x): bool => $x !== null)->all())->toBe(['Ust. Hudzaifah' => false, 'Ust. Salman' => true]);
 
-    $v2 = terbitUji($o, $sop);
+    $v2 = terbitSopUji($o, $sop);
     expect($hitung())->toBe(1)->and($konfirmasi($v1)->status)->toBe(ResultStatus::Rejected)->and($konfirmasi($v2)->isOk())->toBeTrue();
 
     jalankan(CabutSop::class, $o['sekretaris'], ['sop_id' => $sop, 'alasan' => 'Diganti SOP baru']);
@@ -116,8 +116,8 @@ it('berkas SOP privat: isi wajib PDF, tidak bisa memakai berkas SOP lain, dan ha
     ['sop' => $sop, 'versi' => $v] = sopUji($o, ['jabatan_ids' => [$o['jabatan']['direktur']]], 'sop-berkas/a.pdf');
     tugaskanUji($o, 'direktur', $o['pegawai'][0]);
 
-    expect(fn () => terbitUji($o, $sop, 'sop-berkas/b.pdf'))->toThrow(ValidationException::class, 'bukan PDF yang sah')
-        ->and(fn () => terbitUji($o, $sop, 'sop-berkas/a.pdf'))->toThrow(ValidationException::class);
+    expect(fn () => terbitSopUji($o, $sop, 'sop-berkas/b.pdf'))->toThrow(ValidationException::class, 'bukan PDF yang sah')
+        ->and(fn () => terbitSopUji($o, $sop, 'sop-berkas/a.pdf'))->toThrow(ValidationException::class);
 
     $url = route('filament.admin.organisasi.sop', ['versi' => $v]);
     masukSebagai($o['pegawai'][0]->user);

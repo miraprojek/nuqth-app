@@ -110,8 +110,10 @@ it('menerbitkan ijazah pondok bertahap dengan Serial No unik, kode IJZ., dan sat
         ->and($i->verifikasi->kode)->toStartWith('IJZ.')->and($i->data['hasil'])->toBe('٨٫٦')->and($i->data['nama_ayah'])->toBe('عبد الله')
         ->and(halamanPdf(app(DokumenKelulusan::class)->ijazah($i)))->toBe(1);
 
-    $publik = $this->get($i->verifikasi->url())->assertOk()->assertDontSee($s->nama)->assertDontSee('عبد الله')->assertDontSee('86');
-    expect($publik->getContent())->not->toContain((string) $s->nisn);
+    $publik = $this->get($i->verifikasi->url())->assertOk()->assertDontSee($s->nama)->assertDontSee('عبد الله');
+    expect($publik->getContent())->not->toContain((string) $s->nisn)
+        // Kode dan sidik QR acak bisa kebetulan memuat "86"; buang dulu supaya yang diperiksa hanya nilainya.
+        ->and(preg_replace('/[0-9a-f]{6,}/', '', strip_tags((string) $publik->getContent())))->not->toContain('86');
 
     // Terbit = selesai: tidak bisa diajukan atau disetujui lagi.
     expect(fn () => ajukanUji($s))->toThrow(ValidationException::class);

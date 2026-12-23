@@ -29,11 +29,23 @@
 | 12E-3 Laporan Kepribadian & rekaman setoran | SELESAI | 2026-12-23 | **1302 test hijau** (13.039 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12e-3-kepribadian-audio-tahfidz`, belum di-push. Blok 12E selesai. |
 | 12F-1 Koperasi profesional: operasional | SELESAI | 2026-12-23 | **1358 test hijau** (13.686 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12f-1-koperasi-operasional`, belum di-push. SHU dan Saldo Reward Asatidz masuk 12F-2. D-205…D-212. |
 | 12F-2 SHU, laporan koperasi & Saldo Pegawai | SELESAI | 2026-12-23 | **1380 test hijau** (13.986 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12f-2-shu-reward`, belum di-push. D-213…D-218. Blok 12F selesai. |
-| 12G-1 Struktur organisasi, tupoksi & SOP | SEDANG DIKERJAKAN | 2026-12-24 | Branch `fase-12g-1-organisasi-sop`, bercabang dari ujung 12F-2. |
+| 12G-1 Struktur organisasi, tupoksi & SOP | SELESAI | 2026-12-24 | **1406 test hijau** (suite paralel penuh, 4 proses: 1405 lolos dan 1 gagal acak di `IjazahTest`; penyebabnya angka pada kode QR acak, tesnya diperbaiki lalu lolos saat diulang), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, `Demo12gSeeder` idempoten, dicek di browser 1440 & 375. Branch `fase-12g-1-organisasi-sop`, belum di-push. D-219…D-223. |
 | 12G-2 Surat resmi (SK, SPA, surat tugas, disposisi) | BELUM | | Setelah 12G-1. |
 | 13 Pengerasan & rilis | BELUM | | Menunggu 12G ([peta jalan](docs/ROADMAP-PRA-FASE-13.md)). |
 
 ## Log sesi
+
+### 2026-12-24 — Tahap 12G-1 Struktur organisasi, tupoksi & SOP
+- **Divisi dan jabatan** (D-219): `struktur_organisasi` menjadi master jabatan dengan divisi, atasan, cakupan, formasi, dan tupoksi. Pondok = unit kosong. Pejabat lama dipindahkan migrasi ke masa khidmat "Data awal".
+- **Masa khidmat dan penugasan** (D-220): satu masa aktif per penerbit, rangkap jabatan lintas divisi dengan tepat satu jabatan utama, ganti dan cabut beralasan, formasi dijaga di basis data.
+- **Bagan dan ekspor** (D-221): bagan per divisi di desktop dan HP, tupoksi di slide-over, posisi kosong bertanda, ekspor Excel. Sumbernya `SusunanPengurus`, yang juga akan dipakai Lampiran SK dan SPA.
+- **SOP** (D-222): sasaran divisi atau jabatan, berkas PDF privat, penerbitan dan pencabutan R2, konfirmasi per versi, rekap siapa yang belum membaca.
+- **Amanah & SOP Saya**: jabatan, tupoksi, dan SOP milik sendiri. Penanda kerja untuk SOP yang belum dikonfirmasi.
+- **Izin** (D-223): modul `organisasi` dan peran `kesekretariatan`.
+- **Demo**: `Demo12gSeeder` (8 divisi, 31 posisi, 3 rangkap, 1 kosong, 3 SOP pondok, 9 konfirmasi; nama fiktif).
+- **Perbaikan lama yang ditemukan**: modal dan slide-over panel tertutup bilah atas karena animasi masuk halaman tertahan; diperbaiki di `theme.css`.
+
+**Batas**: belum ada PDF baru di 12G-1. Konfirmasi SOP membuktikan tombol ditekan, bukan bahwa isinya dipahami. Basis data lama perlu `php artisan migrate` lalu `php artisan db:seed --class=PeranSeeder`. Pejabat lama tanpa data pegawai aktif tidak ikut dipindahkan dan perlu ditugaskan ulang. Tool MCP ditunda ke Fase 13. Untuk 12G-2: tanggal Hijriah aplikasi berbeda satu hari dari dokumen contoh, jadi perlu pengaturan koreksi.
 
 ### 2026-12-23 — Tahap 12F-2 SHU, laporan koperasi & Saldo Pegawai
 - **Akun** : tujuh akun baru (2108, 3102–3105, 5107, 5210); COA kini 75 akun, 38 di antaranya akun sistem.

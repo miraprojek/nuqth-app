@@ -202,9 +202,10 @@ kbd {
 }
 
 /* Konten halaman masuk halus (juga setelah wire:navigate).
-   Hanya opacity: transform di leluhur merusak elemen position:fixed (modal, layar pindai). */
+   Hanya opacity: transform di leluhur merusak elemen position:fixed (modal, layar pindai).
+   Fill backwards, bukan both: animasi yang tertahan mengurung modal di bawah bilah atas. */
 .fi-page {
-    animation: nq-pudar var(--nq-dur-3) var(--nq-ease) both;
+    animation: nq-pudar var(--nq-dur-3) var(--nq-ease) backwards;
 }
 
 /* Perubahan warna badge status terasa cair */
