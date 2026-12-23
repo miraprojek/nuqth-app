@@ -85,6 +85,7 @@ class DemoSeeder extends Seeder
         $this->call(Demo12d2Seeder::class);
         $this->call(Demo12e1Seeder::class);
         $this->call(Demo12e2Seeder::class);
+        $this->call(Demo12e3Seeder::class);
     }
 
     /**

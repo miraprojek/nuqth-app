@@ -20,6 +20,7 @@ use App\Http\Controllers\FotoJurnal;
 use App\Http\Controllers\NotifikasiPeramban;
 use App\Http\Controllers\UnduhAkademik;
 use App\Http\Controllers\UnduhIjazah;
+use App\Http\Controllers\UnduhKepribadian;
 use App\Http\Controllers\UnduhKeuangan;
 use App\Http\Controllers\UnduhLaporanKehadiran;
 use App\Http\Controllers\UnduhLayanan;
@@ -157,6 +158,8 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('akademik/cbt/{ujian}/leger/{kelas}.{format}', [UnduhAkademik::class, 'legerCbt'])->whereNumber(['ujian', 'kelas'])->whereIn('format', ['pdf', 'xlsx'])->name('akademik.leger-cbt');
                 Route::get('akademik/rencana-ajar/{rencanaAjar}', [UnduhAkademik::class, 'rencanaAjar'])->whereNumber('rencanaAjar')->name('akademik.rencana-ajar');
                 // Analisis Potensi (Tahap 12E-1) — hak dan catatan unduhan lewat CatatUnduhPotensi.
+                Route::get('kepribadian/{laporan}/pdf', [UnduhKepribadian::class, 'laporan'])->whereNumber('laporan')->name('kepribadian.laporan');
+                Route::get('kepribadian/cetak/{cetak}', [UnduhKepribadian::class, 'massal'])->whereNumber('cetak')->name('kepribadian.massal');
                 Route::get('potensi/hasil/{hasil}/pdf', [UnduhPotensi::class, 'individu'])->whereNumber('hasil')->name('potensi.individu');
                 Route::get('potensi/profil/{profil}/pdf', [UnduhPotensi::class, 'profil'])->whereNumber('profil')->name('potensi.profil');
                 Route::get('potensi/iq/{iq}/laporan', [UnduhPotensi::class, 'iq'])->whereNumber('iq')->name('potensi.iq');

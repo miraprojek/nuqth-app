@@ -35,6 +35,7 @@ use App\Models\KartuRfid;
 use App\Models\KedatanganSantri;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
+use App\Models\LaporanKepribadian;
 use App\Models\LaporanPerundungan;
 use App\Models\Mapel;
 use App\Models\Nilai;
@@ -82,6 +83,7 @@ use Database\Seeders\Demo12d1Seeder;
 use Database\Seeders\Demo12d2Seeder;
 use Database\Seeders\Demo12e1Seeder;
 use Database\Seeders\Demo12e2Seeder;
+use Database\Seeders\Demo12e3Seeder;
 use Database\Seeders\DemoUjianSeeder;
 use Database\Seeders\KurikulumTmiSeeder;
 use Database\Seeders\ProductionSeeder;
@@ -181,6 +183,15 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
     $this->seed(Demo12e2Seeder::class);
     expect($hitungPotensi())->toBe($sebelum)->and(DB::table('potensi_iq_eksternal')->whereNotNull('diverifikasi_at')->count())->toBe(1)
         ->and(DB::table('potensi_profil')->orderBy('id')->pluck('status')->all())->toBe(['DRAF', 'DISETUJUI_BK', 'DISETUJUI_BK', 'DRAF']);
+
+    // Tahap 12E-3: rekaman setoran dan laporan kepribadian; dijalankan lagi tidak menambah baris.
+    $hitungKepribadian = fn (): array => array_map(fn (string $t): int => DB::table($t)->count(), ['setoran_audio', 'laporan_kepribadian', 'prestasi_santri', 'dokumen_verifikasi', 'users']);
+    $sebelum = $hitungKepribadian();
+    $laporan = LaporanKepribadian::query()->withoutGlobalScopes()->orderBy('id')->get();
+    expect(array_slice($sebelum, 0, 2))->toBe([3, 3])->and($laporan->map(fn (LaporanKepribadian $l): string => $l->status->value)->all())->toBe(['terbit', 'draf', 'terbit'])
+        ->and($laporan[0]->data['talenta']['potensi']['sumber'])->toBe(['KM', 'EQ', 'SQ'])->and($laporan[0]->data['tahfidz']['rekaman'])->toBe(2);
+    $this->seed(Demo12e3Seeder::class);
+    expect($hitungKepribadian())->toBe($sebelum);
 
     // Tahap 12B: rombel murni dua jalur, X TKJ 1 dihuni santri 4 TMI A (10), 1 Int A (8), dan siswa formal murni (6).
     $isi = ['X TKJ 1' => 24, 'XI TKJ 1' => 6, 'XII TKJ 1' => 6, '7C' => 8, '4 TMI A' => 10, '1 Int A' => 8, '3 Int A' => 6, '6 Int A' => 6];

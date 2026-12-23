@@ -48,6 +48,7 @@ final class BerkasAudio
     }
 
     /** Pindahkan unggahan ke folder privat dengan nama acak; isinya baru diperiksa di Action. */
+    /** @throws ValidationException */
     public static function simpanUnggahan(UploadedFile $berkas): string
     {
         $path = $berkas->storeAs(self::FOLDER, Str::random(40), 'local');

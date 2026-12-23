@@ -22,6 +22,7 @@ use App\Filament\Pages\Pembinaan\HasilPotensi;
 use App\Filament\Pages\Pembinaan\InstrumenPotensi;
 use App\Filament\Pages\Pembinaan\IqEksternal;
 use App\Filament\Pages\Pembinaan\KelompokPotensi;
+use App\Filament\Pages\Pembinaan\LaporanKepribadian;
 use App\Filament\Pages\Pembinaan\PersetujuanPotensi;
 use App\Filament\Pages\Pembinaan\PresensiAsrama;
 use App\Filament\Pages\Pembinaan\ProfilTerpadu;
@@ -201,6 +202,8 @@ final class Panduan
         PersetujuanPotensi::class => ['judul' => 'Persetujuan & Profil Potensi', 'view' => 'panduan.profil-potensi'],
         IqEksternal::class => ['judul' => 'Persetujuan & Profil Potensi', 'view' => 'panduan.profil-potensi'],
         ProfilTerpadu::class => ['judul' => 'Persetujuan & Profil Potensi', 'view' => 'panduan.profil-potensi'],
+        // Tahap 12E-3 — Laporan Kepribadian
+        LaporanKepribadian::class => ['judul' => 'Laporan Kepribadian', 'view' => 'panduan.laporan-kepribadian'],
     ];
 
     /**

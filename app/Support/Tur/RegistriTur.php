@@ -152,6 +152,16 @@ final class RegistriTur
                     ['target' => 'potensi-kelompok-simpan', 'judul' => 'Simpan', 'isi' => 'Kelompok tersimpan bisa dibuka lagi, diekspor, dan disalin ke WhatsApp.'],
                 ],
             ],
+            // Tahap 12E-3.
+            'kepribadian' => [
+                'judul' => 'Tur Laporan Kepribadian', 'ringkas' => 'Catatan pembina, pratinjau, penerbitan, dan cetak sekelas.',
+                'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'mudir', 'admin_unit', 'wakil_kesiswaan', 'wali_kelas', 'musyrif'], 'izin' => 'kepribadian.view',
+                'langkah' => [
+                    ['target' => 'kepribadian-saring', 'judul' => 'Pilih kelas', 'isi' => 'Daftar hanya memuat kelas dan '.$santri.' dalam tanggung jawab Anda.'],
+                    ['target' => 'kepribadian-daftar', 'judul' => 'Isi catatan', 'isi' => 'Tekan Isi catatan pada tiap baris. Angka kehadiran, tahfidz, dan prestasi terisi sendiri.'],
+                    ['target' => 'kepribadian-aksi', 'judul' => 'Terbitkan dan cetak', 'isi' => 'Setelah terbit, isi laporan dibekukan dan '.mb_strtolower(istilah('wali')).' dapat mengunduhnya di Portal.'],
+                ],
+            ],
             'alumni' => [
                 'judul' => 'Tur Portal Alumni', 'ringkas' => 'Berkas digital, ijazah, dan tracer study.',
                 'zona' => 'portal', 'peran' => ['alumni'], 'url' => '/portal',

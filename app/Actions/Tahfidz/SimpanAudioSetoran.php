@@ -78,7 +78,7 @@ final class SimpanAudioSetoran extends Action
         return ActionResult::ok(
             data: ['id' => $baru->id, 'diganti' => $lama->isNotEmpty()],
             subject: $baru,
-            before: $lama->isEmpty() ? [] : ['audio_id' => $lama->last()?->id, 'sha256' => $lama->last()?->sha256],
+            before: $lama->isEmpty() ? [] : ['audio_id' => $lama->last()->id, 'sha256' => $lama->last()->sha256],
             after: ['setoran_id' => $s->id, 'mime' => $b['mime'], 'ukuran' => $b['ukuran'], 'durasi_detik' => $b['durasi'], 'sha256' => $b['sha256']],
             message: $lama->isEmpty() ? 'Rekaman setoran tersimpan.' : 'Rekaman setoran diganti.',
         );

@@ -32,10 +32,12 @@ final class AksesKepribadian
             });
     }
 
-    /** @return Builder<Santri> santri aktif rombel ini yang boleh dilihat Actor */
+    /** @return Builder<Santri> anggota aktif rombel ini, ditambah yang sudah punya laporan di sini walau kini pindah kelas; dibatasi cakupan Actor */
     public static function santri(Actor $actor, Kelas $kelas): Builder
     {
-        return Santri::query()->withoutGlobalScopes(['unit', 'kelas'])->where('santri.status', StatusSantri::Aktif->value)->anggotaRombel([$kelas->id])
+        return Santri::query()->withoutGlobalScopes(['unit', 'kelas'])
+            ->where(fn (Builder $w) => $w->where(fn (Builder $a) => $a->where('santri.status', StatusSantri::Aktif->value)->anggotaRombel([$kelas->id]))
+                ->orWhereIn('santri.id', LaporanKepribadian::query()->withoutGlobalScope('unit')->where('kelas_id', $kelas->id)->select('santri_id')))
             ->when(! self::seluruhKelas($actor, $kelas), fn (Builder $q) => $q->whereIn('santri.id', self::staf($actor) && AksesUnit::boleh($actor, $kelas->unit_id) ? AksesPotensi::santriBinaan($actor) : []));
     }
 

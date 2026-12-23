@@ -12,9 +12,13 @@ use App\Agent\Actor;
 use App\Enums\Semester;
 use App\Enums\StatusDokumenVerifikasi;
 use App\Enums\StatusLaporanKepribadian;
+use App\Enums\StatusSantri;
+use App\Filament\Pages\Pembinaan\LaporanKepribadian as HalamanLaporan;
 use App\Jobs\CetakLaporanKepribadianJob;
 use App\Models\AbsensiHarian;
+use App\Models\Alumni;
 use App\Models\AsramaGedung;
+use App\Models\AuditLog;
 use App\Models\Ekskul;
 use App\Models\EkskulAnggota;
 use App\Models\Kamar;
@@ -28,14 +32,18 @@ use App\Models\PresensiAsrama;
 use App\Models\PrestasiSantri;
 use App\Models\Rapor;
 use App\Models\Santri;
+use App\Models\User;
 use App\Queries\Kepribadian\DataLaporanKepribadian;
 use App\Support\Dokumen\DokumenKepribadian;
+use App\Support\Portal\KonteksPortal;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 
 beforeEach(function () {
     hariUji();
@@ -311,4 +319,69 @@ it('mencetak kelas kecil langsung dan lebih dari sepuluh lewat antrean', functio
     Queue::assertPushed(CetakLaporanKepribadianJob::class, 1);
     expect(LaporanKepribadianCetak::query()->withoutGlobalScopes()->find($id)->status->value)->toBe('antre')
         ->and(fn () => jalankan(CetakLaporanKepribadian::class, $this->musyrif->user, $this->k))->toThrow(AuthorizationException::class);
+});
+
+it('halaman panel: musyrif mengisi catatan, wali kelas menerbitkan dan menarik, cakupan dijaga', function () {
+    $lain = santriUji($this->unit, $this->kelas, ['nama' => 'Santri Luar Kamar']);
+    masukSebagai($this->musyrif->user);
+    Livewire::test(HalamanLaporan::class)->assertOk()->assertSee('Ahmad Fauzi Ramadhan')->assertDontSee('Santri Luar Kamar')
+        ->assertActionHidden('terbitkanKelas')->assertActionHidden('cetakKelas')
+        ->callAction(TestAction::make('isi')->arguments(['santri' => $this->santri->id]), ['catatan_musyrif' => 'Rajin tahajud.'])->assertHasNoActionErrors();
+    expect(laporanUji($this)->catatan_musyrif)->toBe('Rajin tahajud.');
+
+    masukSebagai($this->waliKelas->user);
+    $h = Livewire::test(HalamanLaporan::class)->assertSee('Santri Luar Kamar')
+        ->callAction(TestAction::make('isi')->arguments(['santri' => $this->santri->id]), ['catatan_wali_kelas' => 'Tekun.', 'amanah' => 'Ketua kelas'])->assertHasNoActionErrors()
+        ->callAction('terbitkanKelas')->assertHasNoActionErrors()->assertSee('Unduh PDF');
+    $l = laporanUji($this);
+    expect($l->terbit())->toBeTrue()->and($l->catatan_musyrif)->toBe('Rajin tahajud.');
+    $this->get(route('filament.admin.kepribadian.laporan', $l->id))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    $h->callAction('cetakKelas');
+    $c = LaporanKepribadianCetak::query()->withoutGlobalScopes()->sole();
+    expect($this->get(route('filament.admin.kepribadian.massal', $c->id))->assertOk()->headers->get('Cache-Control'))->toContain('no-store');
+    $h->callAction(TestAction::make('tarik')->arguments(['laporan' => $l->id]), ['alasan' => 'Salah ketik'])->assertHasNoActionErrors()->assertSee('Pratinjau');
+    $this->get(route('filament.admin.kepribadian.massal', $c->id))->assertNotFound();
+
+    // Mengosongkan catatan tersimpan sebagai kosong.
+    $h->callAction(TestAction::make('isi')->arguments(['santri' => $this->santri->id]), ['amanah' => '']);
+    expect($l->fresh()->amanah)->toBeNull();
+
+    $asing = pengguna('musyrif', [$this->unit]);
+    masukSebagai($asing);
+    $this->get(route('filament.admin.kepribadian.laporan', $l->id))->assertForbidden();
+    masukSebagai(pengguna('bendahara', [$this->unit]));
+    $this->get(HalamanLaporan::getUrl())->assertForbidden();
+});
+
+it('Portal: wali dan santri hanya melihat laporan terbit miliknya, isinya beku, dan alumni mengunduh dari Brankas', function () {
+    jalankan(SimpanLaporanKepribadian::class, $this->waliKelas->user, [...$this->k, 'santri_id' => $this->santri->id, 'catatan_wali_kelas' => 'Catatan Portal Uji']);
+    $wali = User::query()->findOrFail(waliUji($this->santri)->userId);
+    $draf = laporanUji($this);
+    $unduh = route('portal.dokumen', ['laporan-kepribadian', $draf->id]);
+    $this->actingAs($wali)->get(route('portal.kepribadian'))->assertOk()->assertSee('Belum ada laporan')->assertDontSee('Catatan Portal Uji');
+    $this->get($unduh)->assertNotFound();
+    $this->get(route('portal.berkas'))->assertOk()->assertDontSee('Laporan Kepribadian '.$this->unit->kode);
+
+    jalankan(TerbitkanLaporanKepribadian::class, $this->waliKelas->user, $this->k);
+    pelanggaranUji($this, '2026-09-01 10:00:00', 5);
+
+    foreach ([$wali, $this->santri->user] as $u) {
+        $this->actingAs($u)->get(route('portal.kepribadian'))->assertOk()->assertSee('Catatan Portal Uji')->assertSee('Tidak ada catatan pelanggaran pada semester ini');
+        $r = $this->get($unduh)->assertOk();
+        expect($r->headers->get('Cache-Control'))->toContain('no-store')->and($r->getContent())->toStartWith('%PDF');
+    }
+
+    expect(AuditLog::query()->where('action', 'kepribadian.catat_unduh_kepribadian')->count())->toBe(2);
+    $this->actingAs(User::query()->findOrFail(waliUji(santriUji($this->unit, $this->kelas))->userId))->get($unduh)->assertForbidden();
+
+    // Alumni: halaman ringkas santri tidak dibuka, berkasnya tetap di Brankas.
+    $this->santri->update(['status' => StatusSantri::Lulus]);
+    Alumni::query()->create(['santri_id' => $this->santri->id, 'user_id' => $this->santri->user_id, 'nama' => $this->santri->nama, 'angkatan' => 2027, 'unit_id' => $this->unit->id]);
+    $this->santri->user->syncRoles(['alumni']);
+    $this->app->forgetInstance(KonteksPortal::class);
+    $this->actingAs($this->santri->user->fresh())->get(route('portal.berkas'))->assertOk()->assertSee('Laporan Kepribadian '.$this->unit->kode)->assertSee($unduh);
+    $this->get($unduh)->assertOk();
+
+    jalankan(TarikLaporanKepribadian::class, $this->waliKelas->user, ['laporan_id' => $draf->id, 'alasan' => 'Perbaikan data']);
+    $this->get($unduh)->assertNotFound();
 });

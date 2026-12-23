@@ -55,9 +55,11 @@ final class DataLaporanKepribadian
         [$mulai, $selesai] = DataRapor::rentangSemester($ta, $semester);
         $hari = [$mulai->toDateString(), $selesai->toDateString()];
         $setara = Periode::setara($ta->id);
-        $rombel = AnggotaRombel::perTipe($s);
+        // Laporan semester lama bisa diterbitkan ulang: rombel dan kamar mengikuti periode laporan, bukan keadaan hari ini.
+        $rombel = [...array_filter(AnggotaRombel::perTipe($s), fn (Kelas $k): bool => in_array($k->tahun_ajaran_id, $setara, true)), $kelas->tipe_rombel->value => $kelas];
         $kamar = Kamar::query()->withoutGlobalScopes()->with(['musyrif' => fn ($q) => $q->withoutGlobalScopes()->with('user'), 'gedung'])
-            ->whereIn('id', DB::table('kamar_penghuni')->where('santri_id', $s->id)->whereNull('selesai')->select('kamar_id'))->first();
+            ->find(DB::table('kamar_penghuni')->where('santri_id', $s->id)->where('mulai', '<=', $hari[1])
+                ->where(fn (Builder $q) => $q->whereNull('selesai')->orWhere('selesai', '>=', $hari[0]))->orderByDesc('mulai')->orderByDesc('id')->value('kamar_id'));
         $wali = Pegawai::query()->withoutGlobalScopes()->with('user')->find($kelas->wali_kelas_id);
         $kop = KopLembaga::untuk($kelas->unit);
 

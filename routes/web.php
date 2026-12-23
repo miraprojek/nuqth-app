@@ -89,7 +89,9 @@ Route::middleware(AksesPortal::class)->prefix('portal')->group(function (): void
     Route::get('/hafalan/{setoran}/audio', [AudioSetoran::class, 'portal'])->whereNumber('setoran')->middleware('throttle:120,1')->name('portal.hafalan.audio');
     Route::get('/nilai', [HalamanPortal::class, 'nilai'])->name('portal.nilai');
     Route::get('/rapor/{rapor}', [HalamanPortal::class, 'rapor'])->whereNumber('rapor')->name('portal.rapor');
-    Route::get('/dokumen/{jenis}/{id}', [HalamanPortal::class, 'dokumen'])->whereIn('jenis', ['rapor', 'asts', 'khs', 'profil', 'transkrip', 'ijazah', 'ijazah-umum'])->whereNumber('id')->middleware('throttle:20,1')->name('portal.dokumen');
+    Route::get('/dokumen/{jenis}/{id}', [HalamanPortal::class, 'dokumen'])->whereIn('jenis', ['rapor', 'asts', 'khs', 'profil', 'transkrip', 'ijazah', 'ijazah-umum', 'laporan-kepribadian'])->whereNumber('id')->middleware('throttle:20,1')->name('portal.dokumen');
+    // Tahap 12E-3: ringkasan Laporan Kepribadian; PDF-nya lewat portal.dokumen.
+    Route::get('/kepribadian', [HalamanPortal::class, 'kepribadian'])->name('portal.kepribadian');
     // Tahap 12D-2: brankas berkas, ijazah, dan tracer alumni.
     Route::get('/berkas', [HalamanPortal::class, 'berkas'])->name('portal.berkas');
     Route::get('/berkas/{berkas}', [HalamanPortal::class, 'unduhBerkas'])->whereNumber('berkas')->middleware('throttle:20,1')->name('portal.berkas.unduh');

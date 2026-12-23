@@ -9,6 +9,7 @@ use App\Agent\Risk;
 use App\Models\LaporanKepribadian;
 use App\Support\Kepribadian\AksesKepribadian;
 use App\Support\Kepribadian\PenarikanLaporan;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 /** Menarik laporan terbit kembali ke draf; QR-nya dicabut dan wali tidak bisa mengunduhnya lagi. R2. */
@@ -50,7 +51,7 @@ final class TarikLaporanKepribadian extends Action
         }
 
         $qr = $l->dokumen_verifikasi_id;
-        PenarikanLaporan::tarik(collect([$l]), $actor->userId, 'Laporan ditarik: '.trim((string) $input['alasan']));
+        PenarikanLaporan::tarik(new Collection([$l]), $actor->userId, 'Laporan ditarik: '.trim((string) $input['alasan']));
 
         return ActionResult::ok(data: ['laporan_id' => $l->id], subject: $l, before: ['status' => 'terbit', 'dokumen_verifikasi_id' => $qr], after: ['status' => 'draf', 'alasan' => $input['alasan']], message: 'Laporan ditarik dan kembali menjadi draf.');
     }

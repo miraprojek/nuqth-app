@@ -51,6 +51,7 @@ final class MenuPortal
             ? [
                 ['label' => 'Izin pulang', 'url' => route('portal.kehadiran').'#ajukan-izin', 'ikon' => 'izin'],
                 ['label' => 'Konfirmasi transfer', 'url' => route('portal.tagihan').'#konfirmasi', 'ikon' => 'transfer'],
+                ['label' => 'Laporan kepribadian', 'url' => route('portal.kepribadian'), 'ikon' => 'laporan'],
                 ['label' => 'Angket potensi', 'url' => route('portal.potensi'), 'ikon' => 'daftar'],
                 ['label' => 'Nilai & rapor', 'url' => route('portal.nilai'), 'ikon' => 'rapor'],
                 ['label' => 'Bantuan', 'url' => route('portal.pesan').'#tiket', 'ikon' => 'bantuan'],
@@ -58,6 +59,7 @@ final class MenuPortal
             : [
                 ['label' => 'Tugas', 'url' => route('portal.jadwal').'#tugas', 'ikon' => 'jurnal'],
                 ['label' => 'Nilai & rapor', 'url' => route('portal.nilai'), 'ikon' => 'rapor'],
+                ['label' => 'Laporan kepribadian', 'url' => route('portal.kepribadian'), 'ikon' => 'laporan'],
                 ['label' => 'Kehadiran', 'url' => route('portal.kehadiran'), 'ikon' => 'absen'],
                 ['label' => 'Pengumuman', 'url' => route('portal.pesan'), 'ikon' => 'pengumuman'],
                 ['label' => 'Angket potensi', 'url' => route('portal.potensi'), 'ikon' => 'daftar'],

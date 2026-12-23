@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\Semester;
+use App\Enums\StatusDokumenVerifikasi;
 use App\Enums\StatusLaporanKepribadian;
 use App\Models\Concerns\HasPembuat;
 use App\Models\Concerns\TerikatUnit;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -66,6 +68,17 @@ class LaporanKepribadian extends Model
     public function terbit(): bool
     {
         return $this->status === StatusLaporanKepribadian::Terbit;
+    }
+
+    /**
+     * Laporan yang boleh dilihat dan diunduh pemiliknya: terbit dan QR-nya tidak dicabut, terbaru dulu.
+     *
+     * @return Builder<self>
+     */
+    public static function untukPortal(int $santriId): Builder
+    {
+        return self::query()->withoutGlobalScope('unit')->with(['unit', 'tahunAjaran', 'verifikasi'])->where('santri_id', $santriId)->where('status', StatusLaporanKepribadian::Terbit->value)
+            ->whereHas('verifikasi', fn ($q) => $q->withoutGlobalScopes()->where('status', '!=', StatusDokumenVerifikasi::Dicabut->value))->orderByDesc('tahun_ajaran_id')->orderByDesc('semester');
     }
 
     /** @return BelongsTo<Santri, $this> */
