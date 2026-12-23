@@ -152,6 +152,8 @@ return [
         // Pembinaan (Fase 5, D-064…D-072).
         'tahfidz.nilai_lulus' => 70, // rata-rata kelancaran & tajwid minimal agar ziyadah dihitung hafal
         'tahfidz.toleransi_tertinggal' => 10, // persen di bawah laju target sebelum ditandai tertinggal
+        'tahfidz.audio_maks_mb' => 10, // ukuran rekaman setoran; batas PHP (upload_max_filesize) tetap berlaku bila lebih kecil
+        'tahfidz.audio_maks_menit' => 5, // perekam berhenti sendiri pada durasi ini
         'bk.jeda_panggilan_hari' => 3, // jadwal panggilan wali otomatis = hari ini + N hari kerja
         'bk.jam_panggilan' => '09:00',
         'bk.tempat_panggilan' => 'Ruang Bimbingan Konseling',

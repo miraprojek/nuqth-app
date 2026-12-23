@@ -77,13 +77,15 @@
                     <div>
                         <h3 class="nq-pb-subjudul">Setoran terakhir</h3>
                         @forelse ($detail['setoran'] as $s)
-                            <div class="nq-pb-setoran">
+                            <div class="nq-pb-setoran" wire:key="setoran-{{ $s->id }}">
                                 <x-nq.arab class="nq-pb-surah">{{ Mushaf::surah($s->surah_awal)['nama_arab'] ?? '' }}</x-nq.arab>
                                 <div>
                                     <strong>{{ $s->rentang() }}</strong>
                                     <span class="nq-pb-sub">{{ $s->tanggal->translatedFormat('j M Y') }} · {{ $s->jenis->getLabel() }} · <span class="nq-angka">{{ $s->jumlah_ayat }}</span> ayat</span>
                                 </div>
                                 <x-nq.status :jenis="$s->lulus ? 'ok' : 'danger'">{{ $s->predikat }}</x-nq.status>
+                                @if ($s->catatan)<p class="nq-pb-catatan">{{ $s->catatan }}</p>@endif
+                                @include('filament.pages.pembinaan._audio-setoran')
                             </div>
                         @empty
                             <x-nq.empty-state ikon="kosong">Belum ada setoran.</x-nq.empty-state>

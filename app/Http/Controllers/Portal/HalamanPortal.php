@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal;
 use App\Actions\Akademik\Rapor\CatatUnduhAkademik;
 use App\Actions\Analitik\CetakProfilPerkembangan;
 use App\Actions\Ijazah\CatatUnduhIjazah;
+use App\Actions\Kepribadian\CatatUnduhKepribadian;
 use App\Actions\Komunikasi\Bantuan\AjukanTiket;
 use App\Actions\Portal\KonfirmasiTransferWali;
 use App\Actions\Rapor\CetakDokumenRapor;
@@ -27,6 +28,7 @@ use App\Models\IjazahClearance;
 use App\Models\IjazahPengajuan;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
+use App\Models\LaporanKepribadian;
 use App\Models\PotensiProfil;
 use App\Models\Rapor;
 use App\Models\Transkrip;
@@ -39,6 +41,7 @@ use App\Queries\Potensi\AngketSaya;
 use App\Support\Akademik\AnggotaRombel;
 use App\Support\Dokumen\DokumenAkademik;
 use App\Support\Dokumen\DokumenKelulusan;
+use App\Support\Dokumen\DokumenKepribadian;
 use App\Support\Dokumen\DokumenRapor;
 use App\Support\Portal\KonteksPortal;
 use App\Support\Portal\MenuPortal;
@@ -130,6 +133,10 @@ final class HalamanPortal extends Controller
             return $this->dokumenKelulusan($jenis, $id, $runner, $kelulusan);
         }
 
+        if ($jenis === 'laporan-kepribadian') {
+            return $this->laporanKepribadian($id, $runner);
+        }
+
         $s = $this->konteks()->santri();
         // Tanpa global scope unit (akun portal bukan staf unit); kepemilikan dicek di baris berikut.
         $rapor = Rapor::query()->withoutGlobalScopes()->findOrFail($id);
@@ -185,6 +192,24 @@ final class HalamanPortal extends Controller
         $runner->run(app(CatatUnduhIjazah::class), Actor::system(), ['jenis' => 'berkas', 'id' => $b->id]);
 
         return UnduhIjazah::kirimBerkas($b);
+    }
+
+    /** Laporan Kepribadian terbit (Tahap 12E-3): milik orang lain → 403; draf, ditarik, atau dicabut → 404. Isinya dari data beku. */
+    private function laporanKepribadian(int $id, ActionRunner $runner): Response
+    {
+        $l = LaporanKepribadian::query()->withoutGlobalScope('unit')->findOrFail($id);
+        abort_unless($l->santri_id === $this->konteks()->santri()?->id, 403);
+        abort_unless(LaporanKepribadian::untukPortal($l->santri_id)->whereKey($l->id)->exists(), 404);
+        $runner->run(app(CatatUnduhKepribadian::class), Actor::system(), ['jenis' => 'laporan', 'id' => $l->id]);
+
+        return UnduhIjazah::kirim(app(DokumenKepribadian::class)->laporan($l), 'application/pdf', 'laporan-kepribadian-'.$l->id.'.pdf');
+    }
+
+    public function kepribadian(): View
+    {
+        $s = $this->konteks()->santri();
+
+        return $this->tampil('portal.kepribadian', 'portal.kepribadian', ['laporan' => $s === null ? collect() : LaporanKepribadian::untukPortal($s->id)->get()]);
     }
 
     /** Transkrip, ijazah pondok, dan ijazah umum: milik orang lain → 403; belum terbit atau dicabut → 404. */

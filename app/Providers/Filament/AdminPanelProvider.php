@@ -13,12 +13,14 @@ use App\Filament\Support\Palet;
 use App\Filament\Support\Panduan;
 use App\Filament\Support\TabGrup;
 use App\Http\Controllers\Ai\PemanduDanTur;
+use App\Http\Controllers\AudioSetoran;
 use App\Http\Controllers\CetakDokumen;
 use App\Http\Controllers\FotoBuktiAbsen;
 use App\Http\Controllers\FotoJurnal;
 use App\Http\Controllers\NotifikasiPeramban;
 use App\Http\Controllers\UnduhAkademik;
 use App\Http\Controllers\UnduhIjazah;
+use App\Http\Controllers\UnduhKepribadian;
 use App\Http\Controllers\UnduhKeuangan;
 use App\Http\Controllers\UnduhLaporanKehadiran;
 use App\Http\Controllers\UnduhLayanan;
@@ -156,6 +158,8 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('akademik/cbt/{ujian}/leger/{kelas}.{format}', [UnduhAkademik::class, 'legerCbt'])->whereNumber(['ujian', 'kelas'])->whereIn('format', ['pdf', 'xlsx'])->name('akademik.leger-cbt');
                 Route::get('akademik/rencana-ajar/{rencanaAjar}', [UnduhAkademik::class, 'rencanaAjar'])->whereNumber('rencanaAjar')->name('akademik.rencana-ajar');
                 // Analisis Potensi (Tahap 12E-1) — hak dan catatan unduhan lewat CatatUnduhPotensi.
+                Route::get('kepribadian/{laporan}/pdf', [UnduhKepribadian::class, 'laporan'])->whereNumber('laporan')->name('kepribadian.laporan');
+                Route::get('kepribadian/cetak/{cetak}', [UnduhKepribadian::class, 'massal'])->whereNumber('cetak')->name('kepribadian.massal');
                 Route::get('potensi/hasil/{hasil}/pdf', [UnduhPotensi::class, 'individu'])->whereNumber('hasil')->name('potensi.individu');
                 Route::get('potensi/profil/{profil}/pdf', [UnduhPotensi::class, 'profil'])->whereNumber('profil')->name('potensi.profil');
                 Route::get('potensi/iq/{iq}/laporan', [UnduhPotensi::class, 'iq'])->whereNumber('iq')->name('potensi.iq');
@@ -165,6 +169,7 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('potensi/kelompok/{grouping}.{format}', [UnduhPotensi::class, 'grouping'])->whereNumber('grouping')->whereIn('format', ['xlsx', 'csv'])->name('potensi.grouping');
                 // Dokumen pembinaan (Fase 5) — tercatat lewat CatatUnduhPembinaan.
                 Route::get('pembinaan/surat-panggilan/{surat}', [UnduhPembinaan::class, 'suratPanggilan'])->whereNumber('surat')->name('pembinaan.surat-panggilan');
+                Route::get('pembinaan/setoran/{setoran}/audio', [AudioSetoran::class, 'panel'])->whereNumber('setoran')->name('pembinaan.audio-setoran');
                 Route::get('pembinaan/raport-tahfidz/{santri}', [UnduhPembinaan::class, 'raportTahfidz'])->whereNumber('santri')->name('pembinaan.raport-tahfidz');
 
                 Route::get('keuangan/kwitansi/{pembayaran}', [UnduhKeuangan::class, 'kwitansi'])->whereNumber('pembayaran')->name('keuangan.kwitansi');

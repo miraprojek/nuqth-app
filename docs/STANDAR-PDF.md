@@ -1,6 +1,6 @@
 # Standar Desain PDF Resmi
 
-Berlaku untuk semua dokumen resmi (rapor, KHS, analitik, transkrip) sejak Tahap 12D-2 (D-178). Ijazah Pondok memakai
+Berlaku untuk semua dokumen resmi (rapor, KHS, analitik, transkrip, Laporan Kepribadian) sejak Tahap 12D-2 (D-178). Ijazah Pondok memakai
 ornamen lembaga sebagai pengganti bingkai; aturan font, angka, dan QR tetap sama.
 
 ## Kerangka
@@ -28,6 +28,7 @@ Dokumen baru memakai `@extends('dokumen._layout-dokumen')` lalu mengisi `@sectio
 - **Status** selalu ikon atau teks, tidak hanya warna.
 - **Strip QR**: satu kali per dokumen, di bawah tanda tangan. QR 17 mm, kalimat "Pindai QR untuk verifikasi keaslian dokumen ini di situs resmi lembaga", kode JetBrains Mono satu baris, lencana `✓ TERVERIFIKASI DIGITAL`. URL tidak dicetak. Sampul dan halaman identitas tanpa QR.
 - **Halaman**: tidak boleh ada halaman yang hanya berisi tanda tangan/QR, dan tidak ada halaman kosong.
+- **Dokumen beku**: dokumen terbit yang menyimpan isi di kolom `data` (transkrip, ijazah, Laporan Kepribadian) selalu dirender dari `data`. Pratinjau draf memakai tanda air `.draf` dan tanpa QR.
 - **Warna** hanya dari palet cetak SPEC §15A.7. Warna baru wajib didaftarkan di SPEC dan `tests/Feature/Desain/SesiBTest.php`.
 
 ## Daftar periksa sebelum merge

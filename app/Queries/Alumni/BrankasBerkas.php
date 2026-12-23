@@ -8,6 +8,7 @@ use App\Enums\TipeRombel;
 use App\Models\Alumni;
 use App\Models\AlumniBerkas;
 use App\Models\Ijazah;
+use App\Models\LaporanKepribadian;
 use App\Models\Santri;
 use App\Models\Transkrip;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,7 +41,9 @@ final class BrankasBerkas
                 ->whereHas('verifikasi', fn ($q) => $q->where('status', '!=', StatusDokumenVerifikasi::Dicabut->value))->with(['unit', 'verifikasi'])->get()
                 ->map(fn (Transkrip $t): array => ['judul' => 'Transkrip '.($t->jalur === TipeRombel::PondokTmi ? 'Pondok' : $t->unit->kode), 'ket' => "{$t->nomor} · {$t->verifikasi->kode}", 'url' => route('portal.dokumen', ['transkrip', $t->id])])
                 ->values()->all();
-            $hasil['Rapor & laporan'] = $this->rapor($santri);
+            $hasil['Rapor & laporan'] = [...$this->rapor($santri), ...LaporanKepribadian::untukPortal($santri->id)->get()->map(fn (LaporanKepribadian $l): array => [
+                'judul' => 'Laporan Kepribadian '.$l->unit->kode, 'ket' => "{$l->tahunAjaran->nama} · Semester {$l->semester->value}", 'url' => route('portal.dokumen', ['laporan-kepribadian', $l->id]),
+            ])->values()->all()];
         }
 
         return array_filter($hasil);

@@ -664,3 +664,17 @@ Kelompok norma = kode unit + tingkat; di bawah 30 hasil statusnya `NORMA_BELUM_A
 
 ### D-200 · OpenSpout 5 lewat alias Composer
 Advisori GHSA-84qc-g7hh-cwgg (berkas XLSX/ODS buatan bisa menghabiskan memori) hanya diperbaiki di OpenSpout 5.16.1; seri 4 tidak ditambal. Filament (sampai 5.12.7) masih meminta `^4.23`, jadi `composer.json` memakai `5.16.1 as 4.33.0`. **Batas:** ekspor XLSX bawaan Filament (`ExportAction`/`Exporter`) ditulis untuk OpenSpout 4 dan belum diuji dengan versi 5. Aplikasi ini tidak memakainya; jangan dipakai selama alias ini ada. Karena versinya terkunci, pembaruan OpenSpout harus dilakukan manual. **Tinjau ulang** begitu Filament mendukung OpenSpout 5: ganti alias menjadi `^5.16.1`.
+
+## Tahap 12E-3 (2026-12-23): Laporan Kepribadian & Rekaman Setoran
+
+### D-201 · Rekaman setoran di tabel `setoran_audio`
+Rekaman disimpan di tabel relasi, bukan kolom di `setoran_hafalan`. Mengganti atau menghapus rekaman = soft delete baris lama; berkasnya tetap ada di disk `local`. Satu rekaman aktif per setoran dijaga dengan kunci baris setoran. Izin `tahfidz.rekam` dipegang ustadz, wali kelas, musyrif, dan admin unit, dengan cakupan penguji setoran itu, halaqah binaan, atau kamar binaan di unitnya. Akun santri, wali, alumni, dan agent AI selalu ditolak. Musyrif merekam dari Progres Tahfidz tanpa mendapat `tahfidz.setoran`. `finfo` membaca rekaman peramban sebagai `video/webm` atau `video/mp4`; keduanya diterima hanya bila tidak ada trek video. Perekam berhenti sendiri pada batas terkecil antara durasi maksimum, batas ukuran aplikasi, dan batas unggah PHP. **Konsekuensi:** berkas rekaman yang dihapus masih memakai ruang disk dan belum ada pembersihan berkala. Tinjau ulang saat lembaga menetapkan masa simpan.
+
+### D-202 · Cakupan Laporan Kepribadian
+Izin `kepribadian.semua` berlaku untuk seluruh unit. Tanpa izin itu, wali kelas hanya menjangkau rombel perwaliannya dan musyrif hanya santri kamar binaannya. Musyrif hanya mengisi catatan musyrif. Catatan wali kelas wajib ada sebelum terbit. Panjang catatan dibatasi (musyrif dan wali kelas 600, talenta 400, amanah 300 karakter) supaya PDF tetap 2 halaman. Belum ada modul organisasi santri, jadi amanah diketik pembina dan dilengkapi data `ekskul_anggota`.
+
+### D-203 · Isi dibekukan saat terbit
+`TerbitkanLaporanKepribadian` menyimpan seluruh isi ke kolom `data`. PDF laporan terbit di Panel, Portal, dan Brankas selalu dirender dari `data`, tidak dari kueri ulang, sehingga cocok dengan sidik QR `KPR.`. Memperbaiki isi berarti menarik laporan (alasan wajib, QR dicabut) lalu menerbitkan lagi. Isi laporan tidak pernah mengambil data konseling, kasus BK, perundungan, UKS, IQ, Skor Penalaran, atau uraian pelanggaran (D-068, D-196); pelanggaran hanya jumlah dan poin, dan jumlah nol ditulis sebagai kalimat positif.
+
+### D-204 · Persetujuan EQ/SQ yang dicabut menarik laporan
+Bagian talenta hanya memakai `PotensiProfil` berstatus `DISETUJUI_BK`, dan EQ/SQ hanya bila persetujuan wali masih aktif. Bila persetujuan dicabut atau data potensi santri dihapus, laporan terbit yang memuatnya kembali `draf`, `data` dikosongkan, QR dicabut, dan PDF massal yang memuatnya dihapus. Pembina menerbitkan ulang. Rekomendasi gabungan profil hanya dipakai bila semua sumbernya diizinkan; selain itu hanya rekomendasi KM. **Konsekuensi:** PDF yang sudah diunduh wali tidak bisa ditarik, tetapi QR-nya terbaca tidak berlaku.

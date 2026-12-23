@@ -1,0 +1,36 @@
+/* Perekam dan pemutar suara setoran (Tahap 12E-3), dipakai panel dan Portal. */
+.nq-rekam { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--nuqth-border); }
+.nq-rekam-baris { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.nq-rekam-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; min-height: 2.75rem; padding: 0 1rem;
+    border: 1px solid var(--nuqth-border); border-radius: 9999px; background: var(--nuqth-surface); color: var(--nuqth-ink);
+    font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+    transition: background-color var(--nq-dur-1) var(--nq-ease), transform var(--nq-dur-1) var(--nq-ease-press);
+}
+.nq-rekam-btn:hover { background: var(--nuqth-surface-2); }
+.nq-rekam-btn:active { transform: scale(0.97); }
+.nq-rekam-btn:focus-visible { outline: none; box-shadow: var(--nq-fokus); }
+.nq-rekam-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.nq-rekam-utama { border-color: var(--nuqth-primary); background: var(--nuqth-primary); color: var(--on-primary); }
+.nq-rekam-utama:hover { background: var(--nuqth-primary); filter: brightness(1.08); }
+.nq-rekam-titik { width: 0.625rem; height: 0.625rem; border-radius: 9999px; background: currentColor; }
+.nq-rekam-status { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.8125rem; font-weight: 600; color: var(--nuqth-ink); }
+.nq-rekam-status .nq-rekam-titik { background: var(--nuqth-ink-muted); }
+.nq-rekam-status .nq-hidup { background: var(--status-danger); animation: nq-rekam-denyut 1.2s ease-in-out infinite; }
+.nq-rekam-waktu { min-width: 3rem; font-size: 1.125rem; }
+.nq-rekam-level { flex: 1 1 5rem; height: 0.5rem; border-radius: 9999px; background: var(--nuqth-surface-2); overflow: hidden; }
+.nq-rekam-level i { display: block; height: 100%; background: var(--nuqth-primary-bright); transform: scaleX(0); transform-origin: left; }
+.nq-rekam-ket { font-size: 0.75rem; color: var(--nuqth-ink-muted); }
+.nq-rekam-ingat, .nq-rekam-galat { margin-top: 0.375rem; font-size: 0.8125rem; font-weight: 600; }
+.nq-rekam-ingat { color: var(--status-warn); }
+.nq-rekam-galat { color: var(--status-danger); }
+.nq-rekam-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.nq-rekam audio, .nq-pemutar audio { flex: 1 1 14rem; width: 100%; max-width: 24rem; height: 2.75rem; }
+.nq-pemutar { display: flex; align-items: center; gap: 0.5rem; width: 100%; }
+.nq-pemutar-durasi { font-size: 0.75rem; color: var(--nuqth-ink-muted); }
+.nq-pb-audio { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; flex: 1 0 100%; }
+.nq-pb-audio .nq-rekam { flex: 1 0 100%; margin-top: 0; }
+.nq-pb-catatan { flex: 1 0 100%; font-size: 0.8125rem; color: var(--nuqth-ink-muted); }
+.nq-p-setoran-bukti { flex: 1 0 100%; display: flex; flex-direction: column; gap: 0.375rem; }
+@keyframes nq-rekam-denyut { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .nq-rekam-status .nq-hidup { animation: none; } }

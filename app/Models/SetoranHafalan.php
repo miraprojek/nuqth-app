@@ -8,6 +8,7 @@ use App\Models\Concerns\TerikatUnit;
 use App\Support\Tahfidz\Mushaf;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -41,6 +42,7 @@ use Illuminate\Support\Carbon;
  * @property-read Santri $santri
  * @property-read Halaqah|null $halaqah
  * @property-read User|null $penguji
+ * @property-read SetoranAudio|null $audio
  */
 class SetoranHafalan extends Model
 {
@@ -85,5 +87,11 @@ class SetoranHafalan extends Model
     public function penguji(): BelongsTo
     {
         return $this->belongsTo(User::class, 'penguji_id');
+    }
+
+    /** @return HasOne<SetoranAudio, $this> Rekaman yang sedang berlaku */
+    public function audio(): HasOne
+    {
+        return $this->hasOne(SetoranAudio::class, 'setoran_hafalan_id')->withoutGlobalScope('unit');
     }
 }

@@ -4,7 +4,7 @@ namespace App\Enums;
 
 use Filament\Support\Contracts\HasLabel;
 
-/** Jenis dokumen ber-QR verifikasi (Tahap 12D-1, D-164). Prefiks kode: R., ASTS., KHS., ANL., PRF., T., IJZ., KM., EQ., SQ., PP. */
+/** Jenis dokumen ber-QR verifikasi (Tahap 12D-1, D-164). Prefiks kode: R., ASTS., KHS., ANL., PRF., T., IJZ., KM., EQ., SQ., PP., KPR. */
 enum JenisDokumenVerifikasi: string implements HasLabel
 {
     case RaporPondok = 'rapor_pondok';
@@ -18,7 +18,8 @@ enum JenisDokumenVerifikasi: string implements HasLabel
     case PotensiKm = 'potensi_km';
     case PotensiEq = 'potensi_eq';
     case PotensiSq = 'potensi_sq';
-    case ProfilPotensi = 'profil_potensi'; // 12E-3 menambah KPR.
+    case ProfilPotensi = 'profil_potensi';
+    case LaporanKepribadian = 'laporan_kepribadian';
 
     public function getLabel(): string
     {
@@ -35,6 +36,7 @@ enum JenisDokumenVerifikasi: string implements HasLabel
             self::PotensiEq => 'Laporan Kecerdasan Emosional',
             self::PotensiSq => 'Laporan Kecerdasan Spiritual',
             self::ProfilPotensi => 'Profil Potensi Santri',
+            self::LaporanKepribadian => 'Laporan Kepribadian Santri',
         };
     }
 
@@ -52,6 +54,7 @@ enum JenisDokumenVerifikasi: string implements HasLabel
             self::PotensiEq => 'EQ',
             self::PotensiSq => 'SQ',
             self::ProfilPotensi => 'PP',
+            self::LaporanKepribadian => 'KPR',
         };
     }
 
@@ -64,6 +67,7 @@ enum JenisDokumenVerifikasi: string implements HasLabel
             self::Ijazah => 'ijazah.setujui',
             self::PotensiKm, self::PotensiEq, self::PotensiSq => 'potensi.cetak',
             self::ProfilPotensi => 'potensi_bk.profil_setujui',
+            self::LaporanKepribadian => 'kepribadian.cetak',
             default => 'rapor.cetak',
         };
     }

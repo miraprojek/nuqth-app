@@ -8,6 +8,7 @@ use App\Models\DokumenVerifikasi;
 use App\Models\PotensiHasil;
 use App\Models\PotensiPersetujuan;
 use App\Models\PotensiProfil;
+use App\Support\Kepribadian\PenarikanLaporan;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -75,6 +76,7 @@ final class PersetujuanPotensi
 
     /**
      * Tarik akibat pencabutan: QR laporan dicabut, dan profil yang memuat jenis itu kembali DRAF tanpa bagian tersebut.
+     * Laporan Kepribadian terbit yang memuatnya juga kembali draf (D-204).
      *
      * @param  list<string>  $jenis
      */
@@ -104,6 +106,7 @@ final class PersetujuanPotensi
         }
 
         self::cabutQr($qr, $userId, $alasan);
+        PenarikanLaporan::tarik(PenarikanLaporan::memuat($santriId, $jenis), $userId, $alasan);
     }
 
     /** @param  array<int, int>  $ids */

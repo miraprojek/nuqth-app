@@ -54,7 +54,7 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - Hapus sesi = arsip ke `ujian_sesi_arsip`. Ekspor Excel wajib lewat `SelAman`.
 
 ## Perintah
-- Test: php artisan test --parallel
+- Test: php artisan test --parallel (Windows: tambah --processes=4)
 - Gaya: ./vendor/bin/pint && ./vendor/bin/phpstan analyse
 - Reset data demo: php artisan migrate:fresh --seed --seeder=DemoSeeder
 - MCP lokal: lihat docs/AGENT.md
@@ -87,3 +87,10 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - Angka dan PDF IQ hanya lewat `BukaIqEksternal` / `BukaProfilPotensi` (audit `potensi.iq.view`) dan `AksesPotensi::bolehIq()`. DILARANG menaruhnya di `ringkasan`, properti publik Livewire, metadata QR, log, atau API/MCP.
 - Label penalaran selalu "Skor Penalaran (bukan IQ)"; jangan dikonversi ke angka atau klasifikasi IQ.
 - Profil `DRAF` tidak dicetak dan tidak tampil ke wali. Hapus data santri = soft delete (D-195).
+
+## Laporan Kepribadian & rekaman setoran (Tahap 12E-3, D-201…D-204)
+- Rekaman hanya lewat `SimpanAudioSetoran`/`HapusAudioSetoran`; akses lewat `AksesAudio` (`bolehRekam`, `bolehDengar`). Portal hanya memutar. Berkas di disk `local`, dikirim `AudioSetoran` (`private, no-store`, Range 206); jangan membuat URL publik.
+- Isi laporan hanya lewat `DataLaporanKepribadian`. DILARANG menambah kueri ke `konseling*`, `kasus_bk`, `laporan_perundungan`, `uks_*`, `potensi_iq_eksternal`, atau hasil penalaran. Pelanggaran hanya jumlah dan poin.
+- Laporan `terbit` dirender dari `data` beku lewat `DokumenKepribadian`; ubah isi = `TarikLaporanKepribadian` lalu terbitkan ulang.
+- Pencabutan izin wali atau penghapusan data potensi WAJIB lewat `PenarikanLaporan` supaya laporan yang memuat EQ/SQ ikut ditarik.
+- Izin baru di `config/nuqth_izin.php` baru berlaku di basis data lama setelah `db:seed --class=PeranSeeder`.

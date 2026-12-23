@@ -29,7 +29,7 @@
         @elseif ($anggota->isEmpty())
             <x-nq.empty-state ikon="orang" judul="Halaqah belum punya anggota">Atur anggota di menu Halaqah terlebih dahulu.</x-nq.empty-state>
         @else
-            <form wire:submit="simpan" class="nq-pb-setoran-form">
+            <form wire:submit="simpan" class="nq-pb-setoran-form" x-data>
                 <datalist id="nq-surah">
                     @foreach ($surah as $no => $label)<option value="{{ $no }}">{{ $label }}</option>@endforeach
                 </datalist>
@@ -52,14 +52,17 @@
                         @if ($sa >= 1 && $sa <= 114)
                             <p class="nq-pb-surah-baris"><x-nq.arab>{{ Mushaf::surah($sa)['nama_arab'] }}</x-nq.arab> <span class="nq-pb-sub">{{ Mushaf::surah($sa)['nama_latin'] }} · <span class="nq-angka">{{ Mushaf::jumlahAyat($sa) }}</span> ayat</span></p>
                         @endif
+                        @if ($perekam)
+                            <x-nq.perekam wire:key="rekam-baris-{{ $sid }}-{{ $putaran }}" :berkas="'audio.'.$sid" :durasi="'durasi.'.$sid" :label="'Rekaman setoran '.$a->santri->nama" />
+                        @endif
                         @if (isset($galat[$sid]))
                             <p class="nq-pb-galat" role="alert">✗ {{ $galat[$sid] }}</p>
                         @endif
                     </fieldset>
                 @endforeach
                 <div class="nq-pb-simpan">
-                    <span class="nq-pb-sub">Baris tanpa "ayat akhir" dilewati. Nilai lulus ≥ <span class="nq-angka">{{ $nilaiLulus }}</span>.</span>
-                    <x-filament::button type="submit" icon="heroicon-o-check" wire:loading.attr="disabled" wire:target="simpan">Simpan setoran</x-filament::button>
+                    <span class="nq-pb-sub">Baris tanpa "ayat akhir" dilewati. Nilai lulus ≥ <span class="nq-angka">{{ $nilaiLulus }}</span>. <span x-show="$store.nqRekam.sibuk > 0" x-cloak>Tunggu rekaman selesai diunggah.</span></span>
+                    <x-filament::button type="submit" icon="heroicon-o-check" wire:loading.attr="disabled" wire:target="simpan" x-bind:disabled="$store.nqRekam.sibuk > 0">Simpan setoran</x-filament::button>
                 </div>
             </form>
 
@@ -73,6 +76,7 @@
                         </div>
                         <x-nq.status :jenis="$s->lulus ? 'ok' : 'danger'">{{ $s->predikat }}</x-nq.status>
                         {{ ($this->batalkanAction)(['id' => $s->id]) }}
+                        @include('filament.pages.pembinaan._audio-setoran')
                     </div>
                 @empty
                     <x-nq.empty-state ikon="kalender">Belum ada setoran pada tanggal ini.</x-nq.empty-state>

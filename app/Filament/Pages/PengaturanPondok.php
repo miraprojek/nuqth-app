@@ -196,6 +196,15 @@ class PengaturanPondok extends Page
                                 TextInput::make('istilah.wali')->label('Sebutan orang tua/wali')->helperText('mis. "Wali Santri" atau "Orang Tua".')->required()->maxLength(50),
                                 TextInput::make('istilah.musyrif')->label('Sebutan pembina asrama')->helperText('mis. "Musyrif" atau "Wali Asrama".')->required()->maxLength(50),
                             ]),
+                        Tab::make('Tahfidz')
+                            ->icon(Heroicon::OutlinedMicrophone)
+                            ->columns(2)
+                            ->schema([
+                                TextInput::make('tahfidz.audio_maks_menit')->label('Durasi rekaman setoran maksimal')->numeric()->minValue(1)->maxValue(30)->required()->suffix('menit')
+                                    ->helperText('Perekam berhenti sendiri pada durasi ini.'),
+                                TextInput::make('tahfidz.audio_maks_mb')->label('Ukuran rekaman setoran maksimal')->numeric()->minValue(1)->maxValue(12)->required()->suffix('MB')
+                                    ->helperText('Batas unggah server saat ini '.ini_get('upload_max_filesize').'. Yang dipakai adalah nilai terkecil.'),
+                            ]),
                         Tab::make('Potensi')
                             ->icon(Heroicon::OutlinedLightBulb)
                             ->schema([

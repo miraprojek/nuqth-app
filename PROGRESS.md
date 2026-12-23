@@ -26,9 +26,19 @@
 | 12D-2 lanjutan: Ujian Niha'i & Praktik | SELESAI | 2026-12-23 | Mode Hemat: tes terarah `tests/Feature/Transkrip`, `tests/Feature/Ijazah`, `tests/Feature/SeederTest.php` hijau (26 test), Pint & Larastan lolos. Suite penuh, `npm run build`, dan cek browser tidak dijalankan. Branch `fase-12d-nihai-praktik`, belum di-push. |
 | 12E-1 Mesin potensi + Kecerdasan Majemuk | SELESAI | 2026-12-23 | **1237 test hijau** (12.378 asersi, suite paralel penuh), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12e-1-potensi-km`, belum di-push. |
 | 12E-2 EQ, SQ, IQ & Profil Potensi Terpadu | SELESAI | 2026-12-23 | **1276 test hijau** (12.767 asersi, suite paralel penuh), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12e-2-eq-sq-iq-profil`, belum di-push. |
+| 12E-3 Laporan Kepribadian & rekaman setoran | SELESAI | 2026-12-23 | **1302 test hijau** (13.039 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12e-3-kepribadian-audio-tahfidz`, belum di-push. Blok 12E selesai. |
 | 13 Pengerasan & rilis | BELUM | | Menunggu 12C-2–12G ([peta jalan](docs/ROADMAP-PRA-FASE-13.md)). |
 
 ## Log sesi
+
+### 2026-12-23 — Tahap 12E-3 Laporan Kepribadian & rekaman setoran
+- **Rekaman setoran** (D-201): perekam di Setoran Hafalan dan Progres Tahfidz (jeda, indikator level, berhenti sendiri dengan peringatan 15 detik, unggah berkas), izin `tahfidz.rekam`, berkas privat dengan Range 206. Wali dan santri hanya memutar.
+- **Laporan Kepribadian** (D-202, D-203): halaman panel, catatan per peran, terbit satuan/sekelas, tarik, cetak massal lewat antrean, PDF 2 halaman ber-QR `KPR.`, Portal, dan Brankas Alumni. Isi dibekukan saat terbit.
+- **Privasi** (D-204): konseling, kasus BK, IQ, dan Skor Penalaran tidak pernah dibaca; pencabutan izin EQ/SQ menarik laporan terbit.
+- **Demo**: `Demo12e3Seeder` (3 rekaman, 2 laporan terbit, 1 draf) dan akun `alumni-tmi@nuqth.test`.
+- **Ditemukan saat cek akhir dan diperbaiki**: kelas bawaan jatuh ke tahun ajaran lama, baris pelanggaran di Portal tidak sejajar, dan memori DomPDF menumpuk ±6 MB per PDF (kini dibersihkan di `DokumenAkademik::pdf()`).
+
+**Batas**: perekam diuji di Chromium dengan sumber suara buatan, belum dengan mikrofon nyata, HP, atau Safari. PDF diperiksa dari render PNG, belum dicetak; QR diuji lewat URL, belum dipindai kamera. Rekaman yang dihapus tetap memakai ruang disk. Amanah organisasi masih diketik. Server yang sudah berisi data perlu `db:seed --class=PeranSeeder` dan batas unggah PHP baru ([README](README.md)). Jalankan suite di Windows dengan `--processes=4`; `SeederTest` sendiri memerlukan beberapa menit.
 
 ### 2026-12-23 — Tahap 12E-2 EQ, SQ, IQ & Profil Potensi Terpadu
 - **Persetujuan wali** (D-194): kartu di Portal, formulir kertas + pindaian oleh Admin/BK, pencabutan yang menyembunyikan hasil. EQ, SQ, penalaran, dan IQ ditolak tanpa izin aktif.
