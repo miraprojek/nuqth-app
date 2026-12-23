@@ -15,6 +15,15 @@ php artisan migrate:fresh --seed
 npm install && npm run build
 php artisan serve           # http://127.0.0.1:8000/admin
 ```
+Rekaman setoran (Tahap 12E-3) memerlukan batas unggah PHP yang lebih besar dari bawaan. Di `php.ini` server:
+```ini
+upload_max_filesize=12M
+post_max_size=14M
+```
+Tanpa itu aplikasi tetap berjalan, tetapi batas rekaman mengikuti PHP (bawaan 2 MB). Nginx: `client_max_body_size 14M`. Mikrofon hanya aktif di HTTPS atau `localhost`.
+
+Setelah memperbarui kode di server yang sudah berisi data: `php artisan migrate --force`, lalu `php artisan db:seed --class=PeranSeeder --force` supaya izin baru terdaftar.
+
 Akun demo: `admin@nuqth.test`, sandi dari `DEMO_ADMIN_PASSWORD` di `.env`.
 
 ## Perintah

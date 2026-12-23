@@ -14,7 +14,7 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 | **12D-2** | Transkrip 2 Versi, Ijazah Pondok/Umum + Clearance & Data Alumni | SELESAI (2026-12-23) |
 | **12E-1** | Fondasi Mesin Potensi + Kecerdasan Majemuk (KM) | SELESAI (2026-12-23) |
 | **12E-2** | EQ, SQ, dan IQ terenkripsi + Profil Potensi Terpadu | SELESAI (2026-12-23) |
-| **12E-3** | Laporan Kepribadian Santri Non-Akademik + Rekaman Suara Bukti Setoran Tahfidz | BELUM |
+| **12E-3** | Laporan Kepribadian Santri Non-Akademik + Rekaman Suara Bukti Setoran Tahfidz | SELESAI (2026-12-23) — blok 12E selesai |
 | **12F** | Koperasi Profesional | BELUM |
 | **12G** | Struktur Organisasi, SOP, Tupoksi + Sistem Surat Menyurat | BELUM |
 
@@ -72,7 +72,9 @@ Acuan: [`SPEK-ANALISIS-POTENSI.md`](SPEK-ANALISIS-POTENSI.md) dan `database/data
 - Keputusan: D-194…D-199. Tool MCP potensi (§B9) tetap di Fase 13.
 
 ### 12E-3 · Laporan Kepribadian + Rekaman Setoran
-- Laporan Kepribadian Santri Non-Akademik dan rekaman suara bukti setoran tahfidz.
+- PDF Laporan Kepribadian 2 halaman ber-QR `KPR.`: ibadah, tahfidz, akhlak, prestasi, talenta, catatan pembina. Tersedia di Panel, Portal, dan Brankas Alumni.
+- Rekaman suara setoran oleh ustadz, musyrif, atau admin berizin; wali dan santri hanya memutar.
+- Keputusan: D-201…D-204.
 
 ## 12F · Koperasi Profesional
 - POS + barcode, PO/stok, stock opname, shift kasir, limit belanja santri, SHU terintegrasi ISAK 35.
