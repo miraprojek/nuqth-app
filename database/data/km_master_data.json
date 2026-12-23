@@ -1,0 +1,2326 @@
+{
+ "_keterangan": "Data master Aplikasi Kecerdasan Majemuk (KM) SIT An Naba, diekspor dari SeedData.gs, Narasi.gs, dan Scoring.gs versi 1.0.0. Acuan untuk modul Analisis Potensi di NUQTH APP. Butir KM-001..KM-080 dan kode_dimensinya JANGAN diubah agar skor tetap identik dengan Excel ALMAS KM-v2.6.",
+ "versi_sumber": "KM Web App 1.0.0 (GAS)",
+ "diekspor": "2026-12-23",
+ "meta": {
+  "sumber": "KM-v2.6 SEKOLAH ISLAM TERPADU AN NABA.xlsb (ALMAS)",
+  "kode_urutan_km": "MBIRMKGLNGMNIKKLGRRBBNLIKMMKMLLGMMNLRRBLINMBLIIGGRIRGKKRNIRIKRNILMBGBBKGBNKNBNGL",
+  "dibuat": "2026-10-29"
+ },
+ "instrumen": [
+  {
+   "instrumen_id": "KM",
+   "kode": "KM",
+   "nama": "Angket Kecerdasan Majemuk",
+   "deskripsi": "Instrumen utama 80 pernyataan Ya/Tidak untuk 8 dimensi kecerdasan majemuk (Gardner), diadopsi dari aplikasi ALMAS KM-v2.6.",
+   "responden": "SISWA",
+   "dimensi_ref": "KM",
+   "skala": "YA_TIDAK",
+   "jml_item": 80,
+   "ambang_dominan": 70,
+   "acak_soal": true,
+   "petunjuk": "1. Tidak ada jawaban yang benar atau salah. Jawablah dengan jujur sesuai keadaan dirimu.\n2. Pilih \"Ya\" jika pernyataan sesuai dengan dirimu, dan \"Tidak\" jika tidak sesuai.\n3. Tes ini tanpa batas waktu, jadi jangan terburu-buru.\n4. Selamat mengerjakan!",
+   "status_validasi": "BAKU",
+   "aktif": true,
+   "urut": 1
+  },
+  {
+   "instrumen_id": "VAK",
+   "kode": "VAK",
+   "nama": "Angket Gaya Belajar (VAK)",
+   "deskripsi": "Instrumen tambahan 30 pernyataan untuk gaya belajar Visual, Auditori, dan Kinestetik. Instrumen baru: perlu uji coba sebelum dipakai untuk keputusan.",
+   "responden": "SISWA",
+   "dimensi_ref": "VAK",
+   "skala": "YA_TIDAK",
+   "jml_item": 30,
+   "ambang_dominan": 70,
+   "acak_soal": true,
+   "petunjuk": "1. Tidak ada jawaban yang benar atau salah. Jawablah dengan jujur sesuai keadaan dirimu.\n2. Pilih \"Ya\" jika pernyataan sesuai dengan dirimu, dan \"Tidak\" jika tidak sesuai.\n3. Tes ini tanpa batas waktu, jadi jangan terburu-buru.\n4. Selamat mengerjakan!",
+   "status_validasi": "UJI_COBA",
+   "aktif": false,
+   "urut": 2
+  },
+  {
+   "instrumen_id": "KM_ORTU",
+   "kode": "KM_ORTU",
+   "nama": "Angket KM versi Orang Tua",
+   "deskripsi": "Versi pendek 16 pernyataan untuk diisi orang tua/wali sebagai pembanding (triangulasi). Instrumen baru: perlu uji coba.",
+   "responden": "ORTU",
+   "dimensi_ref": "KM",
+   "skala": "YA_TIDAK",
+   "jml_item": 16,
+   "ambang_dominan": 50,
+   "acak_soal": false,
+   "petunjuk": "Jawablah sesuai pengamatan Bapak/Ibu terhadap putra/putri dalam kehidupan sehari-hari.",
+   "status_validasi": "UJI_COBA",
+   "aktif": false,
+   "urut": 3
+  },
+  {
+   "instrumen_id": "KM_GURU",
+   "kode": "KM_GURU",
+   "nama": "Angket KM versi Guru",
+   "deskripsi": "Versi pendek 16 pernyataan untuk diisi wali kelas/guru sebagai pembanding (triangulasi). Instrumen baru: perlu uji coba.",
+   "responden": "GURU",
+   "dimensi_ref": "KM",
+   "skala": "YA_TIDAK",
+   "jml_item": 16,
+   "ambang_dominan": 50,
+   "acak_soal": false,
+   "petunjuk": "Jawablah sesuai pengamatan Bapak/Ibu guru terhadap siswa selama proses pembelajaran.",
+   "status_validasi": "UJI_COBA",
+   "aktif": false,
+   "urut": 4
+  }
+ ],
+ "dimensi": [
+  {
+   "dimensi_id": "KM-B",
+   "instrumen_id": "KM",
+   "kode": "B",
+   "urut": 1,
+   "nama": "Berbahasa",
+   "nama_en": "Linguistic",
+   "warna": "#2563EB",
+   "ikon": "book-open",
+   "aktif": true,
+   "kemampuan": "kemampuan untuk berbicara, menulis, dan menggunakan bahasa secara efektif.",
+   "kepribadian": "seseorang yang memiliki kecerdasan verbal-linguistik mampu menggunakan kata-kata dengan baik, baik saat menulis maupun berbicara. Orang-orang ini biasanya sangat pandai menulis cerita, menghafal informasi, dan membaca.",
+   "kekuatan": "Kata, bahasa, dan tulisan",
+   "karakteristik": "- Mudah mengingat informasi tertulis dan lisan\n- Senang membaca dan menulis\n- Berdebat atau memberikan pidato persuasif\n- Mampu menjelaskan sesuatu dengan baik\n- Ekspresif saat bercerita",
+   "ekstrakurikuler": "Klub Debat atau klub pidato; Klub Penulisan dan jurnalistik; Klub Teater atau klub drama, dll.",
+   "optimalkan": "Membaca dan menulis secara teratur: Membaca dan menulis membantu meningkatkan kecerdasan Berbahasa, yaitu kemampuan berbahasa. Dengan membaca dan menulis, Anda dapat memperluas kosakata dan meningkatkan kemampuan untuk berpikir secara logis.",
+   "media_belajar": "Buku, artikel, e-book, jurnal, dan podcast.",
+   "mapel_pendukung": "bahasa, sastra, teori bahasa, dan ilmu komunikasi.",
+   "jurusan_kuliah": "Bahasa dan Sastra, Jurnalistik, Komunikasi, Pendidikan Bahasa Inggris, Linguistik Terapan, Hukum, dll.",
+   "contoh_tokoh": "Maya Angelou, seorang penulis terkenal, memiliki kecerdasan Berbahasa dan intrapersonal yang kuat. Kecerdasan Berbahasa membantunya dalam menulis puisi dan prosa yang indah dan inspiratif, sementara kecerdasan intrapersonal membantunya dalam memahami dirinya sendiri dan mengekspresikan perasaannya melalui tulisan.",
+   "karier_potensial": "Penulis/wartawan; Pengacara; Guru",
+   "saran": "Biasakan membaca minimal 15 menit setiap hari, tulis jurnal atau ringkasan pelajaran, dan latih kemampuan berbicara melalui muhadharah, kultum, atau lomba pidato tiga bahasa.",
+   "strategi_guru": "Gunakan diskusi, presentasi, debat, menulis esai/cerita, dan permainan kata. Berikan tugas membaca terarah dan kesempatan menjelaskan kembali materi secara lisan maupun tertulis."
+  },
+  {
+   "dimensi_id": "KM-L",
+   "instrumen_id": "KM",
+   "kode": "L",
+   "urut": 2,
+   "nama": "Logika",
+   "nama_en": "Logical-Mathematical",
+   "warna": "#7C3AED",
+   "ikon": "calculator",
+   "aktif": true,
+   "kemampuan": "kemampuan untuk berpikir secara logis, menganalisis, dan menyelesaikan masalah matematika.",
+   "kepribadian": "pandai menalar, mengenali pola, dan menganalisis masalah secara logis. Orang-orang ini cenderung berpikir secara konseptual tentang angka, hubungan, dan pola.",
+   "kekuatan": "Menganalisis masalah dan operasi matematika",
+   "karakteristik": "- Memiliki keterampilan pemecahan masalah yang sangat baik\n- Senang berpikir tentang ide-ide abstrak\n- Senang melakukan eksperimen ilmiah\n- Dapat menyelesaikan perhitungan yang rumit",
+   "ekstrakurikuler": "Klub matematika atau olimpiade matematika; Robotika atau pemrograman komputer; Klub sains atau penelitian ilmiah, dll.",
+   "optimalkan": "Berlatih memecahkan masalah: Latihan memecahkan masalah dapat membantu meningkatkan kecerdasan logis-matematis. Cobalah memecahkan masalah matematika atau teka-teki secara teratur.",
+   "media_belajar": "Soal dan latihan matematika dan sains, aplikasi dan software matematika, video tutorial, simulasi, dan model.",
+   "mapel_pendukung": "matematika, fisika, kimia, ilmu komputer, dan logika.",
+   "jurusan_kuliah": "Matematika, Fisika, Teknik Informatika, Statistika, dll.",
+   "contoh_tokoh": "Elon Musk, seorang pengusaha teknologi yang terkenal, memiliki kecerdasan logis-matematis yang kuat dan kecerdasan visual-spatial yang tinggi. Kecerdasan logis-matematis membantunya dalam mengembangkan inovasi teknologi seperti mobil listrik dan pesawat luar angkasa. Sementara itu, kecerdasan visual-spatial membantunya dalam merancang desain dan konsep produk yang inovatif.",
+   "karier_potensial": "Ilmuwan; Ahli matematika; Programmer komputer; Insinyur; Akuntan",
+   "saran": "Latih penalaran dengan soal cerita dan teka-teki logika, gunakan peta konsep sebab-akibat saat belajar, dan ikuti kegiatan olimpiade atau klub sains/robotika.",
+   "strategi_guru": "Sajikan materi dalam pola, urutan, dan sebab-akibat. Gunakan pemecahan masalah, eksperimen, klasifikasi, serta pertanyaan \"mengapa\" dan \"bagaimana jika\"."
+  },
+  {
+   "dimensi_id": "KM-G",
+   "instrumen_id": "KM",
+   "kode": "G",
+   "urut": 3,
+   "nama": "Gambar-Spasial",
+   "nama_en": "Visual-Spatial",
+   "warna": "#DB2777",
+   "ikon": "palette",
+   "aktif": true,
+   "kemampuan": "kemampuan untuk memvisualisasikan objek dalam tiga dimensi dan memahami hubungan antar objek.",
+   "kepribadian": "pandai menggambar atau pandai memvisualisasikan sesuatu, ia dikategorikan pada seseorang yang memiliki kecerdasan majemuk visual-spasial. Umumnya, orang-orang ini sering kali pandai dengan arah serta peta, bagan, video, dan gambar",
+   "kekuatan": "Penilaian visual dan Gambar",
+   "karakteristik": "- Membaca dan menulis untuk kesenangan\n- Pandai menyusun teka-teki\n- Menafsirkan gambar, grafik, dan bagan dengan baik\n- Senang menggambar, melukis, dan seni visual\n- Mudah mengenali pola",
+   "ekstrakurikuler": "Klub seni rupa atau klub lukisan; Klub Fotografi atau videografi; Klub Desain grafis atau animasi, dll.",
+   "optimalkan": "Berlatih visualisasi: Berlatih visualisasi dapat membantu meningkatkan kecerdasan visual-spasial, yaitu kemampuan untuk memvisualisasikan objek dalam tiga dimensi. Cobalah membayangkan objek dalam pikiran Anda dan mencoba untuk mereproduksinya dalam bentuk gambar.",
+   "media_belajar": "Diagram, peta, grafik, gambar, model, dan software atau aplikasi desain grafis.",
+   "mapel_pendukung": "seni rupa, arsitektur, desain grafis, teknologi multimedia, dan fotografi.",
+   "jurusan_kuliah": "Arsitektur, Desain Grafis, Seni Rupa, Film dan Televisi, Desain Interior, dll.",
+   "contoh_tokoh": "Frank Gehry, seorang arsitek terkenal dari Kanada, memiliki kecerdasan visual-spasial (Gambar-Spasial) yang kuat. Ia mampu memvisualisasikan ide-ide arsitektur dalam bentuk tiga dimensi dan menciptakan bangunan-bangunan yang unik dan futuristik, seperti Museum Guggenheim Bilbao dan Walt Disney Concert Hall.",
+   "karier_potensial": "Arsitek; Artis; Insinyur; Desainer",
+   "saran": "Ubah catatan menjadi peta pikiran berwarna, manfaatkan diagram dan infografis, serta salurkan kreativitas melalui kaligrafi, desain grafis, atau fotografi.",
+   "strategi_guru": "Gunakan peta konsep, diagram, video, poster, dan warna. Beri tugas membuat infografis, model, atau sketsa untuk menjelaskan pemahaman."
+  },
+  {
+   "dimensi_id": "KM-K",
+   "instrumen_id": "KM",
+   "kode": "K",
+   "urut": 4,
+   "nama": "Kinestetik",
+   "nama_en": "Bodily-Kinesthetic",
+   "warna": "#EA580C",
+   "ikon": "person-standing",
+   "aktif": true,
+   "kemampuan": "kemampuan untuk mengkoordinasikan gerakan tubuh dengan baik, serta kemampuan olahraga dan seni pertunjukan.",
+   "kepribadian": "seseorang yang memiliki kecerdasan majemuk kinestetik tubuh yang tinggi dikatakan pandai dalam melakukan gerakan tubuh, melakukan tindakan, dan pengendalian fisik. Orang yang kuat di bidang ini cenderung memiliki koordinasi tangan-mata dan ketangkasan yang sangat baik",
+   "kekuatan": "Gerakan fisik, kontrol motorik",
+   "karakteristik": "- Terampil dalam menari dan olahraga\n- Senang menciptakan sesuatu dengan tangannya\n- Memiliki koordinasi fisik yang sangat baik\n- Mengingat dengan melakukan, bukan mendengar atau melihat",
+   "ekstrakurikuler": "Klub olahraga seperti sepak bola, basket, atau bulu tangkis; Kelompok tari atau balet; Senam atau yoga, dll.",
+   "optimalkan": "Berolahraga secara teratur: Olahraga dapat membantu meningkatkan kecerdasan kinestetik, yaitu kemampuan koordinasi tubuh. Cobalah berolahraga secara teratur, seperti berlari, berenang, atau bersepeda.",
+   "media_belajar": "Video tutorial, instruksi langsung, praktik langsung, simulasi, dan game.",
+   "mapel_pendukung": "Pendidikan jasmani dan olahraga, Seni tari dan drama, Teknik perbaikan mobil atau mesin, keterampilan.",
+   "jurusan_kuliah": "Pendidikan Jasmani dan Kesehatan, Seni Tari, Seni Pertunjukan, Rekreasi dan Olahraga, Teknik Mesin, Teknik Elektro, dll.",
+   "contoh_tokoh": "Lionel Messi, seorang pemain sepak bola terkenal, memiliki kecerdasan kinestetik dan intrapersonal yang kuat. Kecerdasan kinestetik membantunya dalam mengendalikan bola dan membuat gerakan yang akurat dan cepat di lapangan, sementara kecerdasan intrapersonal membantunya dalam mengambil keputusan yang cepat dan tepat di lapangan.",
+   "karier_potensial": "Penari; Pembangun; Pematung; Aktor; Atlet",
+   "saran": "Belajarlah sambil praktik atau bergerak, ambil jeda aktif setiap 25–30 menit, dan kembangkan bakat melalui olahraga, pencak silat, praktikum, atau keterampilan tangan.",
+   "strategi_guru": "Rancang pembelajaran aktif: praktik langsung, simulasi, permainan peran, proyek, dan gerak. Selingi ceramah dengan aktivitas fisik singkat."
+  },
+  {
+   "dimensi_id": "KM-M",
+   "instrumen_id": "KM",
+   "kode": "M",
+   "urut": 5,
+   "nama": "Musikal",
+   "nama_en": "Musical",
+   "warna": "#CA8A04",
+   "ikon": "music",
+   "aktif": true,
+   "kemampuan": "kemampuan untuk menghargai, memahami, dan membuat musik.",
+   "kepribadian": "Anak yang memiliki kecerdasan majemuk musikal yang kuat pandai berpikir dalam pola, ritme, dan suara. Mereka memiliki apresiasi yang kuat terhadap musik dan seringkali pandai dalam komposisi dan pertunjukan musik.",
+   "kekuatan": "Irama dan musik",
+   "karakteristik": "- Senang bernyanyi dan bermain alat musik\n- Mudah mengenali pola dan nada musik\n- Mudah mengingat lagu dan melodi\n- Memiliki pemahaman yang kaya tentang struktur musik, ritme, dan nada",
+   "ekstrakurikuler": "Kelompok band atau orkestra sekolah; Musik atau vokal; Klub penyanyi a capella atau paduan suara, dll.",
+   "optimalkan": "Mendengarkan dan menciptakan musik: Mendengarkan dan menciptakan musik dapat membantu meningkatkan kecerdasan musikal. Cobalah untuk mendengarkan berbagai jenis musik dan belajar memainkan alat musik.",
+   "media_belajar": "Musik, lagu, instrumen musik, dan video tutorial.",
+   "mapel_pendukung": "teori musik, praktik instrumental atau vokal, teater musik, komposisi, dan rekaman audio.",
+   "jurusan_kuliah": "Musik, Pendidikan Musik, Seni Musik, Seni Pertunjukan, Teknologi Musik, Produksi Musik, dll.",
+   "contoh_tokoh": "Ludwig van Beethoven, seorang komponis musik terkenal dari Jerman, memiliki kecerdasan musikal yang sangat tinggi. Ia menciptakan banyak karya musik yang terkenal di dunia, termasuk simfoni dan sonata piano, dan dianggap sebagai salah satu komponis terbaik sepanjang masa.",
+   "karier_potensial": "Pemusik; Komposer; Penyanyi; Guru musik; Konduktor",
+   "saran": "Manfaatkan irama untuk menghafal (mufradat, rumus, atau hafalan), dengarkan murattal dengan tartil, dan salurkan bakat melalui nasyid, hadroh, atau seni tilawah.",
+   "strategi_guru": "Gunakan lagu, irama, yel-yel, dan jembatan keledai berirama untuk hafalan. Putar audio latar yang tenang dan manfaatkan seni suara dalam presentasi."
+  },
+  {
+   "dimensi_id": "KM-R",
+   "instrumen_id": "KM",
+   "kode": "R",
+   "urut": 6,
+   "nama": "Interpersonal",
+   "nama_en": "Interpersonal",
+   "warna": "#16A34A",
+   "ikon": "users",
+   "aktif": true,
+   "kemampuan": "kemampuan untuk memahami dan berinteraksi dengan orang lain dengan baik.",
+   "kepribadian": "memiliki kecerdasan interpersonal pandai memahami dan berinteraksi dengan orang lain. Individu-individu ini terampil menilai emosi, motivasi, keinginan, dan niat orang-orang di sekitar mereka",
+   "kekuatan": "Memahami dan berhubungan dengan orang lain",
+   "karakteristik": "- Berkomunikasi dengan baik secara verbal\n- Terampil dalam komunikasi nonverbal\n- Mampu melihat situasi dari perspektif yang berbeda\n- Mampu menciptakan hubungan positif dengan orang lain\n- Mampu menyelesaikan konflik dalam kelompok",
+   "ekstrakurikuler": "Klub kegiatan sosial atau relawan; Kelompok diskusi atau debat; Kepemimpinan atau mentoring, dll.",
+   "optimalkan": "Meningkatkan kemampuan berkomunikasi: Meningkatkan kemampuan berkomunikasi dapat membantu meningkatkan kecerdasan interpersonal. Cobalah untuk berbicara dengan orang lain secara teratur dan berlatih mendengarkan orang lain dengan baik.",
+   "media_belajar": "Diskusi, proyek kelompok, simulasi peran, role-play, dan debat.",
+   "mapel_pendukung": "psikologi, sosiologi, etika, studi antropologi, manajemen sumber daya manusia, dan keterampilan kepemimpinan.",
+   "jurusan_kuliah": "Psikologi, Pendidikan Konseling, Sosiologi, Manajemen Sumber Daya Manusia, dll.",
+   "contoh_tokoh": "Nelson Mandela, seorang pemimpin politik dan anti-apartheid terkenal dari Afrika Selatan, memiliki kecerdasan interpersonal yang kuat. Ia mampu memahami perasaan dan pandangan orang lain, serta dapat berkomunikasi dengan baik dan membentuk hubungan yang kuat dengan orang lain, bahkan dengan mereka yang berbeda pendapat.",
+   "karier_potensial": "Psikolog; Filsuf; Konselor; Pramuniaga; Politikus",
+   "saran": "Libatkan diri dalam diskusi kelompok, organisasi santri/OSIS, dan kegiatan sosial; latih kepemimpinan dengan menjadi ketua kelompok atau tutor sebaya.",
+   "strategi_guru": "Terapkan pembelajaran kooperatif, kerja kelompok, tutor sebaya, dan proyek sosial. Beri peran memimpin atau memfasilitasi kelompok."
+  },
+  {
+   "dimensi_id": "KM-I",
+   "instrumen_id": "KM",
+   "kode": "I",
+   "urut": 7,
+   "nama": "Intrapersonal",
+   "nama_en": "Intrapersonal",
+   "warna": "#0891B2",
+   "ikon": "brain",
+   "aktif": true,
+   "kemampuan": "kemampuan untuk memahami dan mengendalikan emosi dan diri sendiri.",
+   "kepribadian": "kecerdasan majemuk intrapersonal pandai menyadari keadaan emosi, perasaan, dan motivasi mereka sendiri. Mereka cenderung menikmati refleksi dan analisis diri, termasuk melamun, mengeksplorasi hubungan dengan orang lain, dan menilai kekuatan pribadi mereka.",
+   "kekuatan": "Introspeksi dan refleksi diri",
+   "karakteristik": "- Mampu menganalisis kekuatan dan kelemahan diri dengan baik\n- Senang menganalisis teori dan ide\n- Memiliki kesadaran diri yang sangat baik\n- Memahami dasar motivasi dan perasaannya sendiri",
+   "ekstrakurikuler": "Klub jurnal atau refleksi diri; Yoga atau meditasi; Kelompok pemberdayaan diri atau pengembangan kepribadian, dll.",
+   "optimalkan": "Meningkatkan kesadaran diri: Meningkatkan kesadaran diri dapat membantu meningkatkan kecerdasan intrapersonal. Cobalah untuk merefleksikan diri Anda sendiri secara teratur dan mencoba untuk memahami emosi dan keinginan Anda sendiri.",
+   "media_belajar": "Jurnalisme, meditasi, refleksi diri, konseling, dan aktivitas berpikir kritis.",
+   "mapel_pendukung": "psikologi, filsafat, meditasi, keterampilan manajemen diri, dan keterampilan pengambilan keputusan.",
+   "jurusan_kuliah": "Psikologi, Pendidikan Konseling, Filosofi, Kajian Agama, dll.",
+   "contoh_tokoh": "Mahatma Gandhi, seorang pemimpin dan aktivis politik terkenal dari India, memiliki kecerdasan intrapersonal yang kuat. Ia mampu memahami dan mengendalikan dirinya sendiri, serta memiliki pengaruh besar dalam menggerakkan gerakan kemerdekaan India melalui aksi damai dan penolakan kekerasan.",
+   "karier_potensial": "Filsuf; Penulis; Ahli teori; Ilmuwan",
+   "saran": "Tetapkan target belajar pribadi, lakukan muhasabah (refleksi diri) secara rutin, dan gunakan jurnal untuk memantau kemajuan serta perasaan diri.",
+   "strategi_guru": "Berikan tugas mandiri, refleksi, jurnal belajar, dan penetapan tujuan pribadi. Hargai waktu berpikir sebelum menjawab dan beri pilihan tugas."
+  },
+  {
+   "dimensi_id": "KM-N",
+   "instrumen_id": "KM",
+   "kode": "N",
+   "urut": 8,
+   "nama": "Naturalis",
+   "nama_en": "Naturalist",
+   "warna": "#65A30D",
+   "ikon": "leaf",
+   "aktif": true,
+   "kemampuan": "kemampuan untuk mengamati dan memahami alam dan makhluk hidup di sekitar kita.",
+   "kepribadian": "kecerdasan ini lebih selaras dengan alam dan sering tertarik untuk memelihara, menjelajahi lingkungan, dan belajar tentang spesies lain. Orang-orang ini dikatakan sangat menyadari bahkan perubahan halus pada lingkungan mereka.",
+   "kekuatan": "Menemukan pola dan hubungan dengan alam",
+   "karakteristik": "- Tertarik pada mata pelajaran seperti botani, biologi, dan zoologi\n- Mudah mengategorikan dan mengelompokkan informasi\n- Senang berkemah, berkebun, hiking, dan menjelajahi alam terbuka\n- Tidak suka mempelajari topik asing yang tidak ada hubungannya dengan alam",
+   "ekstrakurikuler": "Klub lingkungan atau ekologi; Pertanian atau kebun sekolah; Eksplorasi alam atau petualangan luar ruangan, dll.",
+   "optimalkan": "Mengamati alam: Mengamati alam dan makhluk hidup di sekitar kita dapat membantu meningkatkan kecerdasan naturalis. Cobalah untuk berjalan-jalan di alam terbuka atau mengamati hewan dan tumbuhan di sekitar Anda.",
+   "media_belajar": "Kunjungan ke taman botani, kebun binatang, museum, situs alam, software tentang alam dan lingkungan hidup.",
+   "mapel_pendukung": "biologi, ekologi, geologi, ilmu lingkungan, pertanian, dan konservasi.",
+   "jurusan_kuliah": "Biologi, Kehutanan, Kelautan, Geografi, Geologi, Lingkungan, Pertanian, dll.",
+   "contoh_tokoh": "Jane Goodall, seorang peneliti primata terkenal dari Inggris, memiliki kecerdasan naturalis yang kuat. Ia mempelajari perilaku kera dan membuat banyak penemuan baru tentang perilaku dan kehidupan mereka di alam liar. Ia juga terkenal karena pekerjaannya dalam memperjuangkan konservasi satwa liar dan lingkungan.",
+   "karier_potensial": "Ahli biologi; konservasionis; Tukang kebun; Petani",
+   "saran": "Kaitkan pelajaran dengan alam sekitar, ikuti kegiatan berkebun, pramuka, atau klub lingkungan, dan biasakan mengamati serta mencatat fenomena alam.",
+   "strategi_guru": "Kaitkan materi dengan alam dan lingkungan: observasi lapangan, klasifikasi objek, proyek kebun/lingkungan, dan pembelajaran di luar kelas."
+  },
+  {
+   "dimensi_id": "KM-S",
+   "instrumen_id": "KM",
+   "kode": "S",
+   "urut": 9,
+   "nama": "Eksistensial-Spiritual",
+   "nama_en": "Existential-Spiritual",
+   "warna": "#0F766E",
+   "ikon": "moon-star",
+   "aktif": false,
+   "kemampuan": "kemampuan untuk merenungkan makna hidup, tujuan penciptaan, dan hubungan diri dengan Allah, sesama, serta alam semesta.",
+   "kepribadian": "Orang dengan kecerdasan eksistensial-spiritual yang menonjol senang memikirkan pertanyaan besar kehidupan, peka terhadap nilai dan hikmah, serta berusaha menjadikan keyakinan sebagai pedoman dalam bersikap dan mengambil keputusan.",
+   "kekuatan": "Makna, nilai, dan hikmah kehidupan",
+   "karakteristik": "- Senang merenungkan makna dan tujuan hidup\n- Peka terhadap nilai kebaikan dan akhlak\n- Mudah tersentuh oleh nasihat dan ayat-ayat Al-Qur'an\n- Mengaitkan peristiwa sehari-hari dengan hikmah\n- Ingin hidupnya bermanfaat bagi orang lain",
+   "ekstrakurikuler": "Kajian keislaman atau halaqah; Rohis/organisasi dakwah; Klub tadabbur Al-Qur'an; Kegiatan sosial keagamaan, dll.",
+   "optimalkan": "Membiasakan tadabbur dan muhasabah: merenungkan ayat, kisah teladan, dan peristiwa kehidupan secara rutin membantu memperdalam pemahaman tentang makna dan nilai hidup.",
+   "media_belajar": "Kitab dan buku kisah teladan, kajian, murattal, jurnal refleksi, dan diskusi hikmah.",
+   "mapel_pendukung": "Pendidikan Agama Islam, Al-Qur'an Hadits, Akidah Akhlak, Sejarah Kebudayaan Islam, dan filsafat.",
+   "jurusan_kuliah": "Studi Islam, Ushuluddin, Pendidikan Agama Islam, Bimbingan Konseling Islam, Filsafat, dll.",
+   "contoh_tokoh": "Imam Al-Ghazali, ulama besar dan pemikir Islam, memiliki kecerdasan eksistensial-spiritual yang sangat kuat. Melalui karya-karyanya seperti Ihya' Ulumuddin, beliau merenungkan hakikat ilmu, jiwa, dan tujuan hidup manusia, dan pemikirannya terus menginspirasi hingga kini.",
+   "karier_potensial": "Ulama/da'i; Guru agama; Konselor; Penulis; Filsuf; Aktivis sosial",
+   "saran": "Perkuat kebiasaan tadabbur Al-Qur'an, kajian hikmah, dan muhasabah; salurkan rasa ingin tahu tentang makna hidup melalui diskusi bersama ustadz/ustadzah dan kegiatan keagamaan.",
+   "strategi_guru": "Kaitkan materi dengan nilai, hikmah, dan pertanyaan besar kehidupan. Gunakan kisah teladan, tadabbur, dan refleksi makna dari setiap pelajaran."
+  },
+  {
+   "dimensi_id": "VAK-V",
+   "instrumen_id": "VAK",
+   "kode": "V",
+   "urut": 1,
+   "nama": "Visual",
+   "nama_en": "Visual",
+   "warna": "#2563EB",
+   "ikon": "eye",
+   "aktif": true,
+   "kemampuan": "Gaya belajar yang mengandalkan penglihatan: gambar, warna, tulisan, dan tata letak.",
+   "kepribadian": "",
+   "kekuatan": "",
+   "karakteristik": "- Rapi dan teliti dalam mencatat\n- Mengingat dengan gambaran visual\n- Lebih paham dengan diagram atau tayangan\n- Mudah terganggu oleh kekacauan visual",
+   "ekstrakurikuler": "",
+   "optimalkan": "Gunakan peta pikiran, stabilo warna, kartu bergambar, dan ringkasan visual. Duduklah di tempat yang dapat melihat papan tulis dengan jelas.",
+   "media_belajar": "Buku bergambar, infografis, video, slide presentasi, peta konsep, dan flashcard.",
+   "mapel_pendukung": "",
+   "jurusan_kuliah": "",
+   "contoh_tokoh": "",
+   "karier_potensial": "",
+   "saran": "",
+   "strategi_guru": "Tampilkan materi melalui slide, diagram, dan tulisan di papan; beri kode warna dan ringkasan visual di akhir pelajaran."
+  },
+  {
+   "dimensi_id": "VAK-A",
+   "instrumen_id": "VAK",
+   "kode": "A",
+   "urut": 2,
+   "nama": "Auditori",
+   "nama_en": "Auditory",
+   "warna": "#CA8A04",
+   "ikon": "ear",
+   "aktif": true,
+   "kemampuan": "Gaya belajar yang mengandalkan pendengaran: penjelasan lisan, diskusi, irama, dan suara.",
+   "kepribadian": "",
+   "kekuatan": "",
+   "karakteristik": "- Senang berbicara dan berdiskusi\n- Mengingat dengan mendengar dan mengulang\n- Belajar sambil bergumam atau membaca keras\n- Mudah terganggu oleh kebisingan",
+   "ekstrakurikuler": "",
+   "optimalkan": "Bacalah materi dengan suara, rekam dan dengarkan kembali ringkasan, belajar berpasangan dengan saling menjelaskan, dan gunakan irama untuk hafalan.",
+   "media_belajar": "Ceramah, diskusi, rekaman audio, murattal, podcast, dan lagu hafalan.",
+   "mapel_pendukung": "",
+   "jurusan_kuliah": "",
+   "contoh_tokoh": "",
+   "karier_potensial": "",
+   "saran": "",
+   "strategi_guru": "Perbanyak penjelasan lisan yang runtut, tanya jawab, diskusi, dan pengulangan bersama; izinkan siswa membaca keras saat menghafal."
+  },
+  {
+   "dimensi_id": "VAK-K",
+   "instrumen_id": "VAK",
+   "kode": "K",
+   "urut": 3,
+   "nama": "Kinestetik",
+   "nama_en": "Kinesthetic",
+   "warna": "#EA580C",
+   "ikon": "hand",
+   "aktif": true,
+   "kemampuan": "Gaya belajar yang mengandalkan gerak dan sentuhan: praktik, percobaan, dan pengalaman langsung.",
+   "kepribadian": "",
+   "kekuatan": "",
+   "karakteristik": "- Aktif bergerak dan sulit duduk lama\n- Belajar paling baik dengan mencoba langsung\n- Banyak menggunakan bahasa tubuh\n- Mengingat dari pengalaman yang dilakukan",
+   "ekstrakurikuler": "",
+   "optimalkan": "Belajarlah dengan praktik, buat model atau alat peraga, gunakan jeda aktif, dan tulis ulang catatan sambil bergerak atau berdiri.",
+   "media_belajar": "Alat peraga, praktikum, simulasi, permainan edukatif, proyek, dan kunjungan lapangan.",
+   "mapel_pendukung": "",
+   "jurusan_kuliah": "",
+   "contoh_tokoh": "",
+   "karier_potensial": "",
+   "saran": "",
+   "strategi_guru": "Rancang aktivitas praktik, eksperimen, permainan peran, dan proyek; selingi pembelajaran dengan gerak dan beri kesempatan menyentuh alat peraga."
+  }
+ ],
+ "item": [
+  {
+   "item_id": "KM-001",
+   "instrumen_id": "KM",
+   "no_urut": 1,
+   "teks": "Terkadang tanpa sadar saat berjalan-jalan melantunkan lagu yang melintas di benak",
+   "kode_dimensi": "M",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-002",
+   "instrumen_id": "KM",
+   "no_urut": 2,
+   "teks": "Punya banyak perbendaharaan kata-kata",
+   "kode_dimensi": "B",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-003",
+   "instrumen_id": "KM",
+   "no_urut": 3,
+   "teks": "Memiliki pandangan realistis mengenai kekuatan dan kelemahan diri sendiri",
+   "kode_dimensi": "I",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-004",
+   "instrumen_id": "KM",
+   "no_urut": 4,
+   "teks": "Kalau menghadapi masalah, cenderung meminta bantuan orang lain daripada menyelesaikannya sendiri",
+   "kode_dimensi": "R",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-005",
+   "instrumen_id": "KM",
+   "no_urut": 5,
+   "teks": "Lebih cepat tanggap apabila ada nada musik yang sumbang",
+   "kode_dimensi": "M",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-006",
+   "instrumen_id": "KM",
+   "no_urut": 6,
+   "teks": "Sering menggunakan gerak tangan atau bahasa tubuh lain ketika ngobrol dengan orang lain",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-007",
+   "instrumen_id": "KM",
+   "no_urut": 7,
+   "teks": "Sangat menyukai bacaan yang punya banyak ilustrasi/gambar",
+   "kode_dimensi": "G",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-008",
+   "instrumen_id": "KM",
+   "no_urut": 8,
+   "teks": "Berpikir dengan konsep yang jelas",
+   "kode_dimensi": "L",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-009",
+   "instrumen_id": "KM",
+   "no_urut": 9,
+   "teks": "Memiliki hobi yang berkaitan dengan alam",
+   "kode_dimensi": "N",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-010",
+   "instrumen_id": "KM",
+   "no_urut": 10,
+   "teks": "Suka banget mengerjakan teka-teki, puzzle, jigsaw, dan aneka teka teki visual lainnya",
+   "kode_dimensi": "G",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-011",
+   "instrumen_id": "KM",
+   "no_urut": 11,
+   "teks": "Jika ada masalah, saya cenderung mengetuk-ngetuk jari membentuk suatu irama sambil mencari jalan keluar",
+   "kode_dimensi": "M",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-012",
+   "instrumen_id": "KM",
+   "no_urut": 12,
+   "teks": "Suka hiking/mendaki, atau jalan-jalan di tempat terbuka",
+   "kode_dimensi": "N",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-013",
+   "instrumen_id": "KM",
+   "no_urut": 13,
+   "teks": "Tidak mudah ikut-ikutan orang lain",
+   "kode_dimensi": "I",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-014",
+   "instrumen_id": "KM",
+   "no_urut": 14,
+   "teks": "Sangat menikmati kegiatan yang menantang bahaya atau pengalaman fisik yang menegangkan",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-015",
+   "instrumen_id": "KM",
+   "no_urut": 15,
+   "teks": "Tidak betah duduk diam untuk waktu yang lama",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-016",
+   "instrumen_id": "KM",
+   "no_urut": 16,
+   "teks": "Hobi main game atau memecahkan teka teki yang memerlukan penalaran logis",
+   "kode_dimensi": "L",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-017",
+   "instrumen_id": "KM",
+   "no_urut": 17,
+   "teks": "Lebih memilih petunjuk peta daripada petunjuk tertulis dalam mencari alamat",
+   "kode_dimensi": "G",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-018",
+   "instrumen_id": "KM",
+   "no_urut": 18,
+   "teks": "Lebih memilih olahraga kelompok seperti sepak bola, softball, basket, daripada olahraga sendirian seperti renang atau joging",
+   "kode_dimensi": "R",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-019",
+   "instrumen_id": "KM",
+   "no_urut": 19,
+   "teks": "Sering menawarkan bantuan ketika orang lain memerlukannya",
+   "kode_dimensi": "R",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-020",
+   "instrumen_id": "KM",
+   "no_urut": 20,
+   "teks": "Senang mendengarkan kata-kata lisan (cerita, pembacaan puisi, program radio, dll)",
+   "kode_dimensi": "B",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-021",
+   "instrumen_id": "KM",
+   "no_urut": 21,
+   "teks": "Sangat menikmati belajar bahasa asing",
+   "kode_dimensi": "B",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-022",
+   "instrumen_id": "KM",
+   "no_urut": 22,
+   "teks": "Suka nonton Film atau baca artikel tentang alam, flora dan faunanya",
+   "kode_dimensi": "N",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-023",
+   "instrumen_id": "KM",
+   "no_urut": 23,
+   "teks": "Selalu yakin, bahwa hampir segala sesuatu punya penjelasan logis",
+   "kode_dimensi": "L",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-024",
+   "instrumen_id": "KM",
+   "no_urut": 24,
+   "teks": "Suka bekerja sendiri daripada berkelompok",
+   "kode_dimensi": "I",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-025",
+   "instrumen_id": "KM",
+   "no_urut": 25,
+   "teks": "Jago menirukan orang lain, misalnya menirukan karakter-karakter film atau tokoh terkenal",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-026",
+   "instrumen_id": "KM",
+   "no_urut": 26,
+   "teks": "Suka bernyanyi",
+   "kode_dimensi": "M",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-027",
+   "instrumen_id": "KM",
+   "no_urut": 27,
+   "teks": "Dapat memainkan salah satu alat musik",
+   "kode_dimensi": "M",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-028",
+   "instrumen_id": "KM",
+   "no_urut": 28,
+   "teks": "Sangat menikmati bila melakukan kegiatan akting atau menari",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-029",
+   "instrumen_id": "KM",
+   "no_urut": 29,
+   "teks": "Mengenal nada-nada berbagai macam lagu atau karya musik",
+   "kode_dimensi": "M",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-030",
+   "instrumen_id": "KM",
+   "no_urut": 30,
+   "teks": "Mudah melakukan perhitungan angka-angka di luar kepala",
+   "kode_dimensi": "L",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-031",
+   "instrumen_id": "KM",
+   "no_urut": 31,
+   "teks": "Mempunyai ketertarikan untuk memecahkan misteri, mungkin lewat novel-novel misteri",
+   "kode_dimensi": "L",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-032",
+   "instrumen_id": "KM",
+   "no_urut": 32,
+   "teks": "Suka menggambar dan mencoret coret",
+   "kode_dimensi": "G",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-033",
+   "instrumen_id": "KM",
+   "no_urut": 33,
+   "teks": "Dapat mengikuti irama musik dengan mudah, menggunakan alat perkusi sederhana",
+   "kode_dimensi": "M",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-034",
+   "instrumen_id": "KM",
+   "no_urut": 34,
+   "teks": "Sering mengetuk-ngetukkan jari berirama atau bernyanyi-nyanyi kecil saat bekerja/belajar",
+   "kode_dimensi": "M",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-035",
+   "instrumen_id": "KM",
+   "no_urut": 35,
+   "teks": "Mahir menjelaskan perbedaan beberapa flora atau fauna misalnya jenis-jenis kucing, pohon atau bunga",
+   "kode_dimensi": "N",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-036",
+   "instrumen_id": "KM",
+   "no_urut": 36,
+   "teks": "Mudah mengingat angka-angka (bisa skor pertandingan olahraga atau nomor telepon orang)",
+   "kode_dimensi": "L",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-037",
+   "instrumen_id": "KM",
+   "no_urut": 37,
+   "teks": "Suka mengorganisasi kegiatan kegiatan, saya dikenal \"si super sibuk\"",
+   "kode_dimensi": "R",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-038",
+   "instrumen_id": "KM",
+   "no_urut": 38,
+   "teks": "Sering dimintai saran, nasihat, atau jadi tempat curhat oleh teman-teman",
+   "kode_dimensi": "R",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-039",
+   "instrumen_id": "KM",
+   "no_urut": 39,
+   "teks": "Unggul dalam pelajaran yang melibatkan membaca ataupun menulis",
+   "kode_dimensi": "B",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-040",
+   "instrumen_id": "KM",
+   "no_urut": 40,
+   "teks": "Mempunyai ketertarikan pada perkembangan sains, misal: info ditemukan tanda kehidupan di mars",
+   "kode_dimensi": "L",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-041",
+   "instrumen_id": "KM",
+   "no_urut": 41,
+   "teks": "Bercita cita untuk menjadi pengusaha, dan sangat ingin memulai usaha sendiri",
+   "kode_dimensi": "I",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-042",
+   "instrumen_id": "KM",
+   "no_urut": 42,
+   "teks": "Senang berlibur ke tempat alam terbuka (taman, bumi perkemahan, tempat hiking) daripada mengunjungi museum, candi, atau kota wisata",
+   "kode_dimensi": "N",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-043",
+   "instrumen_id": "KM",
+   "no_urut": 43,
+   "teks": "Apabila mendengar suatu karya lagu 1 atau 2 kali, biasanya dapat menyanyikannya kembali dengan baik",
+   "kode_dimensi": "M",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-044",
+   "instrumen_id": "KM",
+   "no_urut": 44,
+   "teks": "Jago bikin lelucon",
+   "kode_dimensi": "B",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-045",
+   "instrumen_id": "KM",
+   "no_urut": 45,
+   "teks": "Selalu berusaha mencari pola, keteraturan, atau urutan logis dalam berbagai hal",
+   "kode_dimensi": "L",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-046",
+   "instrumen_id": "KM",
+   "no_urut": 46,
+   "teks": "Tidak memusingkan apa kata orang",
+   "kode_dimensi": "I",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-047",
+   "instrumen_id": "KM",
+   "no_urut": 47,
+   "teks": "Dapat menghadapi masa-masa buruk dan kejatuhan dengan tabah",
+   "kode_dimensi": "I",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-048",
+   "instrumen_id": "KM",
+   "no_urut": 48,
+   "teks": "Senang merancang dalam bentuk gambar atau menciptakan sesuatu",
+   "kode_dimensi": "G",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-049",
+   "instrumen_id": "KM",
+   "no_urut": 49,
+   "teks": "Sering melihat gambaran visual yang jelas ketika memejamkan mata",
+   "kode_dimensi": "G",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-050",
+   "instrumen_id": "KM",
+   "no_urut": 50,
+   "teks": "Percaya diri dan merasa nyaman bertemu orang baru",
+   "kode_dimensi": "R",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-051",
+   "instrumen_id": "KM",
+   "no_urut": 51,
+   "teks": "Memiliki buku harian atau catatan pribadi untuk menuliskan catatan pribadi & menuliskan tujuan hidup",
+   "kode_dimensi": "I",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-052",
+   "instrumen_id": "KM",
+   "no_urut": 52,
+   "teks": "Lebih suka kumpul bareng teman-teman daripada tinggal sendirian di rumah",
+   "kode_dimensi": "R",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-053",
+   "instrumen_id": "KM",
+   "no_urut": 53,
+   "teks": "Peka terhadap warna/pandai memadukan warna (desain interior, menggambar)",
+   "kode_dimensi": "G",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-054",
+   "instrumen_id": "KM",
+   "no_urut": 54,
+   "teks": "Senang mengetuk-ngetukkan jari atau memainkan pulpen / pensil saat jam pelajaran",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-055",
+   "instrumen_id": "KM",
+   "no_urut": 55,
+   "teks": "Suka menghabiskan waktu luang dengan beraktivitas di ruang terbuka",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-056",
+   "instrumen_id": "KM",
+   "no_urut": 56,
+   "teks": "Mudah berteman",
+   "kode_dimensi": "R",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-057",
+   "instrumen_id": "KM",
+   "no_urut": 57,
+   "teks": "Mudah beradaptasi dengan lingkungan yang berbeda",
+   "kode_dimensi": "N",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-058",
+   "instrumen_id": "KM",
+   "no_urut": 58,
+   "teks": "Banyak berpikir tentang tujuan hidup dan apa yang ingin dicapai",
+   "kode_dimensi": "I",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-059",
+   "instrumen_id": "KM",
+   "no_urut": 59,
+   "teks": "Suka tantangan untuk mengajar orang lain atau sekelompok orang tentang hal yang saya kuasai",
+   "kode_dimensi": "R",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-060",
+   "instrumen_id": "KM",
+   "no_urut": 60,
+   "teks": "Memiliki tujuan penting dalam hidup, yang sering saya pikirkan secara teratur",
+   "kode_dimensi": "I",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-061",
+   "instrumen_id": "KM",
+   "no_urut": 61,
+   "teks": "Menguasai satu atau beberapa jenis olahraga",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-062",
+   "instrumen_id": "KM",
+   "no_urut": 62,
+   "teks": "Senang terlibat dengan kegiatan sosial",
+   "kode_dimensi": "R",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-063",
+   "instrumen_id": "KM",
+   "no_urut": 63,
+   "teks": "Punya banyak hewan peliharaan dan setiap hewan punya namanya masing-masing",
+   "kode_dimensi": "N",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-064",
+   "instrumen_id": "KM",
+   "no_urut": 64,
+   "teks": "Berkeinginan kuat untuk mempertahankan apa yang diinginkan atau diyakini, meski hal itu tidak populer",
+   "kode_dimensi": "I",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-065",
+   "instrumen_id": "KM",
+   "no_urut": 65,
+   "teks": "Sangat suka dengan pelajaran matematika atau ilmu pasti",
+   "kode_dimensi": "L",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-066",
+   "instrumen_id": "KM",
+   "no_urut": 66,
+   "teks": "Merasa hidup tidak indah jika tanpa musik",
+   "kode_dimensi": "M",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-067",
+   "instrumen_id": "KM",
+   "no_urut": 67,
+   "teks": "Suka bercerita",
+   "kode_dimensi": "B",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-068",
+   "instrumen_id": "KM",
+   "no_urut": 68,
+   "teks": "Saat membaca artikel / majalah, lebih suka melihat gambarnya daripada membaca artikelnya",
+   "kode_dimensi": "G",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-069",
+   "instrumen_id": "KM",
+   "no_urut": 69,
+   "teks": "Suka membaca",
+   "kode_dimensi": "B",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-070",
+   "instrumen_id": "KM",
+   "no_urut": 70,
+   "teks": "Suka mengarang cerita",
+   "kode_dimensi": "B",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-071",
+   "instrumen_id": "KM",
+   "no_urut": 71,
+   "teks": "Gagasan terbaik kamu biasanya muncul ketika sambil berjalan atau kegiatan fisik lainnya, atau harus bergerak bila sedang berpikir",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-072",
+   "instrumen_id": "KM",
+   "no_urut": 72,
+   "teks": "Sering menggunakan kamera foto atau video untuk merekam hal-hal yang menarik",
+   "kode_dimensi": "G",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-073",
+   "instrumen_id": "KM",
+   "no_urut": 73,
+   "teks": "Sangat hafal dengan nama, tempat, tanggal",
+   "kode_dimensi": "B",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-074",
+   "instrumen_id": "KM",
+   "no_urut": 74,
+   "teks": "Dikenal sebagai si \"street smart\" alias orang yang sangat hapal seluk beluk daerah atau tempat tempat tertentu di kota kamu",
+   "kode_dimensi": "N",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-075",
+   "instrumen_id": "KM",
+   "no_urut": 75,
+   "teks": "Suka pekerjaan yang melibatkan keterampilan tangan yang nyata seperti : memahat, menjahit, bertukang, merakit model, hands on",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-076",
+   "instrumen_id": "KM",
+   "no_urut": 76,
+   "teks": "Ikut LSM atau organisasi peduli lingkungan",
+   "kode_dimensi": "N",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-077",
+   "instrumen_id": "KM",
+   "no_urut": 77,
+   "teks": "Mudah menghapal kata-kata yang lumayan aneh",
+   "kode_dimensi": "B",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-078",
+   "instrumen_id": "KM",
+   "no_urut": 78,
+   "teks": "Punya taman/kebun kecil dan sangat memperhatikan kebun tersebut",
+   "kode_dimensi": "N",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-079",
+   "instrumen_id": "KM",
+   "no_urut": 79,
+   "teks": "Mudah membayangkan penampakan suatu benda jika dilihat dari sudut yang berbeda, misal, dari atas",
+   "kode_dimensi": "G",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-080",
+   "instrumen_id": "KM",
+   "no_urut": 80,
+   "teks": "Menikmati menggunakan komputer atau software yang tidak umum",
+   "kode_dimensi": "L",
+   "aktif": true
+  },
+  {
+   "item_id": "KM-081",
+   "instrumen_id": "KM",
+   "no_urut": 81,
+   "teks": "Sering merenungkan makna hidup dan tujuan Allah menciptakan manusia",
+   "kode_dimensi": "S",
+   "aktif": false
+  },
+  {
+   "item_id": "KM-082",
+   "instrumen_id": "KM",
+   "no_urut": 82,
+   "teks": "Senang bertanya tentang hal-hal besar seperti asal-usul kehidupan, kematian, dan akhirat",
+   "kode_dimensi": "S",
+   "aktif": false
+  },
+  {
+   "item_id": "KM-083",
+   "instrumen_id": "KM",
+   "no_urut": 83,
+   "teks": "Merasa tenang dan dekat dengan Allah saat beribadah, berdzikir, atau berdoa",
+   "kode_dimensi": "S",
+   "aktif": false
+  },
+  {
+   "item_id": "KM-084",
+   "instrumen_id": "KM",
+   "no_urut": 84,
+   "teks": "Suka membaca atau mendengarkan kisah para nabi, sahabat, dan ulama",
+   "kode_dimensi": "S",
+   "aktif": false
+  },
+  {
+   "item_id": "KM-085",
+   "instrumen_id": "KM",
+   "no_urut": 85,
+   "teks": "Sering mengaitkan peristiwa sehari-hari dengan hikmah atau pelajaran hidup",
+   "kode_dimensi": "S",
+   "aktif": false
+  },
+  {
+   "item_id": "KM-086",
+   "instrumen_id": "KM",
+   "no_urut": 86,
+   "teks": "Senang berdiskusi tentang nilai-nilai kebaikan, keadilan, dan akhlak",
+   "kode_dimensi": "S",
+   "aktif": false
+  },
+  {
+   "item_id": "KM-087",
+   "instrumen_id": "KM",
+   "no_urut": 87,
+   "teks": "Mudah tersentuh ketika mendengar tilawah Al-Qur'an, nasihat, atau kajian",
+   "kode_dimensi": "S",
+   "aktif": false
+  },
+  {
+   "item_id": "KM-088",
+   "instrumen_id": "KM",
+   "no_urut": 88,
+   "teks": "Berusaha menjadikan nilai agama sebagai pedoman dalam mengambil keputusan",
+   "kode_dimensi": "S",
+   "aktif": false
+  },
+  {
+   "item_id": "KM-089",
+   "instrumen_id": "KM",
+   "no_urut": 89,
+   "teks": "Suka merenungkan kebesaran Allah ketika memperhatikan alam semesta",
+   "kode_dimensi": "S",
+   "aktif": false
+  },
+  {
+   "item_id": "KM-090",
+   "instrumen_id": "KM",
+   "no_urut": 90,
+   "teks": "Ingin hidupnya bermanfaat bagi orang lain dan bernilai di sisi Allah",
+   "kode_dimensi": "S",
+   "aktif": false
+  },
+  {
+   "item_id": "VAK-001",
+   "instrumen_id": "VAK",
+   "no_urut": 1,
+   "teks": "Lebih mudah memahami pelajaran jika ada gambar, diagram, atau peta konsep",
+   "kode_dimensi": "V",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-002",
+   "instrumen_id": "VAK",
+   "no_urut": 2,
+   "teks": "Lebih mudah memahami pelajaran saat mendengarkan penjelasan guru",
+   "kode_dimensi": "A",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-003",
+   "instrumen_id": "VAK",
+   "no_urut": 3,
+   "teks": "Lebih mudah memahami pelajaran dengan praktik langsung",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-004",
+   "instrumen_id": "VAK",
+   "no_urut": 4,
+   "teks": "Suka mencatat dengan rapi dan memakai warna atau stabilo",
+   "kode_dimensi": "V",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-005",
+   "instrumen_id": "VAK",
+   "no_urut": 5,
+   "teks": "Suka belajar sambil membaca dengan suara keras atau bergumam",
+   "kode_dimensi": "A",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-006",
+   "instrumen_id": "VAK",
+   "no_urut": 6,
+   "teks": "Sulit duduk diam dalam waktu lama ketika belajar",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-007",
+   "instrumen_id": "VAK",
+   "no_urut": 7,
+   "teks": "Lebih mudah mengingat wajah daripada nama orang",
+   "kode_dimensi": "V",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-008",
+   "instrumen_id": "VAK",
+   "no_urut": 8,
+   "teks": "Mudah mengingat apa yang didengar, misalnya ceramah, lagu, atau cerita",
+   "kode_dimensi": "A",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-009",
+   "instrumen_id": "VAK",
+   "no_urut": 9,
+   "teks": "Suka belajar sambil bergerak, berjalan, atau memegang sesuatu",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-010",
+   "instrumen_id": "VAK",
+   "no_urut": 10,
+   "teks": "Lebih suka membaca sendiri daripada mendengarkan penjelasan",
+   "kode_dimensi": "V",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-011",
+   "instrumen_id": "VAK",
+   "no_urut": 11,
+   "teks": "Senang berdiskusi atau tanya jawab untuk memahami materi",
+   "kode_dimensi": "A",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-012",
+   "instrumen_id": "VAK",
+   "no_urut": 12,
+   "teks": "Lebih cepat paham setelah mencoba sendiri daripada hanya melihat atau mendengar",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-013",
+   "instrumen_id": "VAK",
+   "no_urut": 13,
+   "teks": "Mudah terganggu oleh pemandangan yang berantakan saat belajar",
+   "kode_dimensi": "V",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-014",
+   "instrumen_id": "VAK",
+   "no_urut": 14,
+   "teks": "Mudah terganggu oleh suara bising ketika belajar",
+   "kode_dimensi": "A",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-015",
+   "instrumen_id": "VAK",
+   "no_urut": 15,
+   "teks": "Senang kegiatan eksperimen, praktikum, atau prakarya",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-016",
+   "instrumen_id": "VAK",
+   "no_urut": 16,
+   "teks": "Mengingat sesuatu dengan membayangkan letaknya di halaman buku",
+   "kode_dimensi": "V",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-017",
+   "instrumen_id": "VAK",
+   "no_urut": 17,
+   "teks": "Lebih suka mendengarkan rekaman atau penjelasan lisan daripada membaca buku",
+   "kode_dimensi": "A",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-018",
+   "instrumen_id": "VAK",
+   "no_urut": 18,
+   "teks": "Menggunakan gerakan tangan saat berbicara atau menjelaskan",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-019",
+   "instrumen_id": "VAK",
+   "no_urut": 19,
+   "teks": "Lebih paham jika guru menulis di papan tulis atau menampilkan slide",
+   "kode_dimensi": "V",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-020",
+   "instrumen_id": "VAK",
+   "no_urut": 20,
+   "teks": "Hafalan (misalnya Al-Qur'an atau mufradat) lebih cepat jika diulang-ulang dengan suara",
+   "kode_dimensi": "A",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-021",
+   "instrumen_id": "VAK",
+   "no_urut": 21,
+   "teks": "Mengingat sesuatu dari apa yang pernah dilakukan",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-022",
+   "instrumen_id": "VAK",
+   "no_urut": 22,
+   "teks": "Suka menonton video pembelajaran yang banyak tampilan visualnya",
+   "kode_dimensi": "V",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-023",
+   "instrumen_id": "VAK",
+   "no_urut": 23,
+   "teks": "Lebih suka petunjuk lisan daripada petunjuk tertulis",
+   "kode_dimensi": "A",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-024",
+   "instrumen_id": "VAK",
+   "no_urut": 24,
+   "teks": "Lebih suka belajar di luar kelas atau di lapangan",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-025",
+   "instrumen_id": "VAK",
+   "no_urut": 25,
+   "teks": "Memperhatikan detail warna, bentuk, dan tata letak",
+   "kode_dimensi": "V",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-026",
+   "instrumen_id": "VAK",
+   "no_urut": 26,
+   "teks": "Senang menjelaskan kembali materi kepada teman dengan berbicara",
+   "kode_dimensi": "A",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-027",
+   "instrumen_id": "VAK",
+   "no_urut": 27,
+   "teks": "Suka permainan peran, simulasi, atau olahraga dalam pembelajaran",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-028",
+   "instrumen_id": "VAK",
+   "no_urut": 28,
+   "teks": "Lebih suka petunjuk tertulis atau bergambar daripada petunjuk lisan",
+   "kode_dimensi": "V",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-029",
+   "instrumen_id": "VAK",
+   "no_urut": 29,
+   "teks": "Peka terhadap nada dan intonasi suara orang yang berbicara",
+   "kode_dimensi": "A",
+   "aktif": true
+  },
+  {
+   "item_id": "VAK-030",
+   "instrumen_id": "VAK",
+   "no_urut": 30,
+   "teks": "Mudah bosan jika pelajaran hanya berupa ceramah",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_ORTU-001",
+   "instrumen_id": "KM_ORTU",
+   "no_urut": 1,
+   "teks": "Anak saya senang membaca, bercerita, atau menulis",
+   "kode_dimensi": "B",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_ORTU-002",
+   "instrumen_id": "KM_ORTU",
+   "no_urut": 2,
+   "teks": "Anak saya suka berhitung, teka-teki, atau permainan strategi",
+   "kode_dimensi": "L",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_ORTU-003",
+   "instrumen_id": "KM_ORTU",
+   "no_urut": 3,
+   "teks": "Anak saya senang menggambar, mewarnai, atau menyusun bangunan dari balok/lego",
+   "kode_dimensi": "G",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_ORTU-004",
+   "instrumen_id": "KM_ORTU",
+   "no_urut": 4,
+   "teks": "Anak saya aktif bergerak dan menyukai olahraga atau permainan fisik",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_ORTU-005",
+   "instrumen_id": "KM_ORTU",
+   "no_urut": 5,
+   "teks": "Anak saya senang bernyanyi, bersenandung, atau bermain alat musik",
+   "kode_dimensi": "M",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_ORTU-006",
+   "instrumen_id": "KM_ORTU",
+   "no_urut": 6,
+   "teks": "Anak saya mudah bergaul dan memiliki banyak teman",
+   "kode_dimensi": "R",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_ORTU-007",
+   "instrumen_id": "KM_ORTU",
+   "no_urut": 7,
+   "teks": "Anak saya mampu mengenali perasaannya sendiri dan mengungkapkannya",
+   "kode_dimensi": "I",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_ORTU-008",
+   "instrumen_id": "KM_ORTU",
+   "no_urut": 8,
+   "teks": "Anak saya menyukai hewan, tumbuhan, atau kegiatan di alam terbuka",
+   "kode_dimensi": "N",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_ORTU-009",
+   "instrumen_id": "KM_ORTU",
+   "no_urut": 9,
+   "teks": "Anak saya mudah mengingat kata-kata, nama, atau hafalan",
+   "kode_dimensi": "B",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_ORTU-010",
+   "instrumen_id": "KM_ORTU",
+   "no_urut": 10,
+   "teks": "Anak saya sering bertanya \"mengapa\" dan mencari penjelasan yang masuk akal",
+   "kode_dimensi": "L",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_ORTU-011",
+   "instrumen_id": "KM_ORTU",
+   "no_urut": 11,
+   "teks": "Anak saya mudah mengingat arah, tempat, atau gambar",
+   "kode_dimensi": "G",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_ORTU-012",
+   "instrumen_id": "KM_ORTU",
+   "no_urut": 12,
+   "teks": "Anak saya terampil membuat atau memperbaiki sesuatu dengan tangan",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_ORTU-013",
+   "instrumen_id": "KM_ORTU",
+   "no_urut": 13,
+   "teks": "Anak saya mudah menghafal lagu, nada, atau irama",
+   "kode_dimensi": "M",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_ORTU-014",
+   "instrumen_id": "KM_ORTU",
+   "no_urut": 14,
+   "teks": "Anak saya senang membantu dan peka terhadap perasaan orang lain",
+   "kode_dimensi": "R",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_ORTU-015",
+   "instrumen_id": "KM_ORTU",
+   "no_urut": 15,
+   "teks": "Anak saya memiliki cita-cita yang jelas dan berusaha mencapainya",
+   "kode_dimensi": "I",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_ORTU-016",
+   "instrumen_id": "KM_ORTU",
+   "no_urut": 16,
+   "teks": "Anak saya senang mengamati dan mengelompokkan benda di sekitarnya",
+   "kode_dimensi": "N",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_GURU-001",
+   "instrumen_id": "KM_GURU",
+   "no_urut": 1,
+   "teks": "Siswa ini aktif berbicara, berdiskusi, atau menulis dengan baik",
+   "kode_dimensi": "B",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_GURU-002",
+   "instrumen_id": "KM_GURU",
+   "no_urut": 2,
+   "teks": "Siswa ini cepat memahami konsep matematika atau sains",
+   "kode_dimensi": "L",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_GURU-003",
+   "instrumen_id": "KM_GURU",
+   "no_urut": 3,
+   "teks": "Siswa ini menonjol dalam menggambar, membuat peta konsep, atau desain",
+   "kode_dimensi": "G",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_GURU-004",
+   "instrumen_id": "KM_GURU",
+   "no_urut": 4,
+   "teks": "Siswa ini menonjol dalam olahraga, praktik, atau keterampilan tangan",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_GURU-005",
+   "instrumen_id": "KM_GURU",
+   "no_urut": 5,
+   "teks": "Siswa ini menonjol dalam seni suara, nasyid, hadroh, atau musik",
+   "kode_dimensi": "M",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_GURU-006",
+   "instrumen_id": "KM_GURU",
+   "no_urut": 6,
+   "teks": "Siswa ini mudah bekerja sama dan sering menjadi penengah dalam kelompok",
+   "kode_dimensi": "R",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_GURU-007",
+   "instrumen_id": "KM_GURU",
+   "no_urut": 7,
+   "teks": "Siswa ini mandiri dan mampu mengatur dirinya sendiri",
+   "kode_dimensi": "I",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_GURU-008",
+   "instrumen_id": "KM_GURU",
+   "no_urut": 8,
+   "teks": "Siswa ini menunjukkan minat besar pada alam, lingkungan, atau makhluk hidup",
+   "kode_dimensi": "N",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_GURU-009",
+   "instrumen_id": "KM_GURU",
+   "no_urut": 9,
+   "teks": "Siswa ini menonjol dalam pelajaran bahasa (Indonesia, Arab, atau Inggris)",
+   "kode_dimensi": "B",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_GURU-010",
+   "instrumen_id": "KM_GURU",
+   "no_urut": 10,
+   "teks": "Siswa ini runtut dan logis ketika menjelaskan atau memecahkan masalah",
+   "kode_dimensi": "L",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_GURU-011",
+   "instrumen_id": "KM_GURU",
+   "no_urut": 11,
+   "teks": "Siswa ini mudah memahami materi yang disajikan dengan gambar atau diagram",
+   "kode_dimensi": "G",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_GURU-012",
+   "instrumen_id": "KM_GURU",
+   "no_urut": 12,
+   "teks": "Siswa ini lebih aktif dan fokus saat pembelajaran melibatkan gerak",
+   "kode_dimensi": "K",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_GURU-013",
+   "instrumen_id": "KM_GURU",
+   "no_urut": 13,
+   "teks": "Siswa ini peka terhadap irama dan nada (misalnya saat tilawah)",
+   "kode_dimensi": "M",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_GURU-014",
+   "instrumen_id": "KM_GURU",
+   "no_urut": 14,
+   "teks": "Siswa ini disukai teman dan mampu memimpin kelompok",
+   "kode_dimensi": "R",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_GURU-015",
+   "instrumen_id": "KM_GURU",
+   "no_urut": 15,
+   "teks": "Siswa ini reflektif dan mampu menilai kelebihan serta kekurangannya",
+   "kode_dimensi": "I",
+   "aktif": true
+  },
+  {
+   "item_id": "KM_GURU-016",
+   "instrumen_id": "KM_GURU",
+   "no_urut": 16,
+   "teks": "Siswa ini teliti dalam mengamati dan mengelompokkan objek",
+   "kode_dimensi": "N",
+   "aktif": true
+  }
+ ],
+ "teks": [
+  {
+   "teks_id": "DISCLAIMER-01",
+   "kategori": "disclaimer",
+   "urut": 1,
+   "judul": "Catatan Penafsiran",
+   "isi": "Hasil ini merupakan profil kecenderungan berdasarkan jawaban diri sendiri (self-report), bukan tes psikologi klinis maupun ukuran IQ. Gunakan sebagai bahan refleksi, bimbingan, dan perencanaan belajar bersama guru BK, wali kelas, dan orang tua.",
+   "aktif": true
+  },
+  {
+   "teks_id": "KONSEP-00",
+   "kategori": "konsep",
+   "urut": 0,
+   "judul": "Kecerdasan Majemuk & Talenta",
+   "isi": "\"Memperkuat Pikiran, Menggali Potensi\"",
+   "aktif": true
+  },
+  {
+   "teks_id": "KONSEP-01",
+   "kategori": "konsep",
+   "urut": 1,
+   "judul": "Tantangan Kecerdasan Majemuk",
+   "isi": "Salah satu tantangan dalam konsep kecerdasan majemuk adalah bagaimana mengakui, mengukur, dan mengembangkan beragam jenis kecerdasan yang ada pada setiap individu. Konsep kecerdasan majemuk, seperti yang diusulkan oleh Howard Gardner, menekankan bahwa kecerdasan tidak hanya terbatas pada kecerdasan verbal dan logis-matematis yang tradisional.\n\nTantangannya adalah pengakuan keberadaan kecerdasan majemuk yang beragam. Selama ini, kecerdasan cenderung diukur berdasarkan tes IQ yang hanya fokus pada aspek-aspek tertentu, seperti pengetahuan verbal dan kemampuan matematika. Namun, dengan pendekatan kecerdasan majemuk, diperlukan pemahaman yang lebih luas dan inklusif tentang kecerdasan, seperti kecerdasan spasial, musikal, interpersonal, intrapersonal, kinestetik, dan lain-lain. Pengakuan dan penghargaan terhadap keberagaman ini menjadi penting agar individu merasa diakui dan didukung dalam mengembangkan potensi mereka.\n\nPengukuran kecerdasan majemuk secara objektif. Pengukuran kecerdasan tradisional dengan tes IQ mungkin tidak dapat menggambarkan secara akurat berbagai aspek kecerdasan majemuk. Dibutuhkan metode dan instrumen pengukuran yang lebih luas dan beragam untuk mengidentifikasi dan mengevaluasi kecerdasan dalam bidang-bidang yang berbeda. Pengembangan alat pengukuran yang efektif untuk setiap jenis kecerdasan menjadi tantangan untuk mencapai penilaian yang seimbang dan representatif.",
+   "aktif": true
+  },
+  {
+   "teks_id": "KONSEP-02",
+   "kategori": "konsep",
+   "urut": 2,
+   "judul": "Jenis-Jenis Kecerdasan Majemuk",
+   "isi": "Berbahasa : kemampuan untuk berbicara, menulis, dan menggunakan bahasa secara efektif.\n\nLogika : kemampuan untuk berpikir secara logis, menganalisis, dan menyelesaikan masalah matematika.\n\nGambar-Spasial : kemampuan untuk memvisualisasikan objek dalam tiga dimensi dan memahami hubungan antar objek.\n\nKinestetik : kemampuan untuk mengkoordinasikan gerakan tubuh dengan baik, serta kemampuan olahraga dan seni pertunjukan.\n\nMusikal : kemampuan untuk menghargai, memahami, dan membuat musik.\n\nInterpersonal : kemampuan untuk memahami dan berinteraksi dengan orang lain dengan baik.\n\nIntrapersonal : kemampuan untuk memahami dan mengendalikan emosi dan diri sendiri.\n\nNaturalis : kemampuan untuk mengamati dan memahami alam dan makhluk hidup di sekitar kita.",
+   "aktif": true
+  },
+  {
+   "teks_id": "KONSEP-03",
+   "kategori": "konsep",
+   "urut": 3,
+   "judul": "Talenta",
+   "isi": "Talenta merujuk pada kemampuan khusus atau bakat alami yang dimiliki oleh seseorang dalam suatu bidang tertentu. Talenta bisa mencakup berbagai aspek seperti keterampilan, pengetahuan, keahlian, atau kecerdasan di bidang tertentu. Talenta sering kali membedakan individu dan menjadi dasar untuk keunggulan atau keberhasilan dalam suatu bidang.\n\nTalenta dapat ditemukan pada berbagai bidang dan dapat berkembang melalui latihan, pembelajaran, dan pengalaman. Penting bagi seseorang untuk mengenali talenta mereka sendiri dan memanfaatkannya dengan baik untuk mencapai kesuksesan dan kepuasan pribadi.",
+   "aktif": true
+  },
+  {
+   "teks_id": "KONSEP-04",
+   "kategori": "konsep",
+   "urut": 4,
+   "judul": "Hubungan Talenta & Kecerdasan Majemuk",
+   "isi": "Hubungan antara talenta dan kecerdasan majemuk adalah bahwa talenta sering kali merupakan manifestasi dari salah satu jenis kecerdasan majemuk. Misalnya, seseorang yang memiliki talenta musikal dapat mencerminkan kecerdasan musikal, sedangkan seseorang yang memiliki talenta seni visual dapat mencerminkan kecerdasan spasial.\n\nDalam beberapa kasus, seseorang dengan kecerdasan majemuk yang tinggi dalam beberapa jenis kecerdasan mungkin memiliki lebih banyak potensi untuk mengembangkan talenta dalam bidang tersebut. Namun, tidak semua orang dengan talenta luar biasa di suatu bidang harus memiliki kecerdasan majemuk yang tinggi secara keseluruhan.",
+   "aktif": true
+  },
+  {
+   "teks_id": "KONSEP-05",
+   "kategori": "konsep",
+   "urut": 5,
+   "judul": "Kecerdasan Majemuk dalam Pendidikan",
+   "isi": "Setiap jenis kecerdasan memiliki karakteristik dan potensi yang berbeda, dan setiap individu mungkin memiliki kombinasi yang unik. Oleh karena itu, pendekatan pendidikan dan pengembangan diri harus mampu memfasilitasi perkembangan setiap jenis kecerdasan secara holistik. Tantangan ini membutuhkan pendekatan yang inklusif dan beragam dalam pendidikan untuk mendorong perkembangan semua aspek kecerdasan pada setiap individu.",
+   "aktif": true
+  },
+  {
+   "teks_id": "KONSEP-06",
+   "kategori": "konsep",
+   "urut": 6,
+   "judul": "DAFTAR BACAAN",
+   "isi": "Gardner, H. (1993). Multiple intelligences: The theory in practice. Basic Books/Hachette Book Group\nhttps://papers.ssrn.com/sol3/papers.cfm?abstract_id=2982593\nhttps://scholarworks.umass.edu/pare/vol5/iss1/10/\nHapsari, Maulani Mega. (2022). Pedoman Penelusuran Minat dan Bakat. Kemendikbud Ristek",
+   "aktif": true
+  },
+  {
+   "teks_id": "KARIR-01",
+   "kategori": "pertimbangan_karir",
+   "urut": 1,
+   "judul": "Bekerja di dalam ruangan",
+   "isi": "Bekerja di luar ruangan",
+   "aktif": true
+  },
+  {
+   "teks_id": "KARIR-02",
+   "kategori": "pertimbangan_karir",
+   "urut": 2,
+   "judul": "Bekerja dengan orang lain",
+   "isi": "Bekerja sendiri / wirausaha / outsourcing",
+   "aktif": true
+  },
+  {
+   "teks_id": "KARIR-03",
+   "kategori": "pertimbangan_karir",
+   "urut": 3,
+   "judul": "Menggunakan pendidikan, keterampilan dan bakatku",
+   "isi": "Kesempatan mengerjakan hal baru dan menarik",
+   "aktif": true
+  },
+  {
+   "teks_id": "KARIR-04",
+   "kategori": "pertimbangan_karir",
+   "urut": 4,
+   "judul": "Bekerja dalam jam kerja tetap",
+   "isi": "Bekerja dengan waktu fleksibel",
+   "aktif": true
+  },
+  {
+   "teks_id": "KARIR-05",
+   "kategori": "pertimbangan_karir",
+   "urut": 5,
+   "judul": "Fokus satu atau dua hal dalam pekerjaan",
+   "isi": "Memiliki banyak tugas dalam pekerjaan",
+   "aktif": true
+  },
+  {
+   "teks_id": "KARIR-06",
+   "kategori": "pertimbangan_karir",
+   "urut": 6,
+   "judul": "Melakukan beberapa pekerjaan fisik",
+   "isi": "Melakukan banyak kegiatan fisik",
+   "aktif": true
+  },
+  {
+   "teks_id": "KARIR-07",
+   "kategori": "pertimbangan_karir",
+   "urut": 7,
+   "judul": "Memiliki pendapatan tetap",
+   "isi": "Mendapatkan pendapatan yang kuinginkan meskipun tidak tetap",
+   "aktif": true
+  },
+  {
+   "teks_id": "KARIR-08",
+   "kategori": "pertimbangan_karir",
+   "urut": 8,
+   "judul": "Memberikan kesempatan bagi orang lain untuk mengambil keputusan penting",
+   "isi": "Memimpin dan bertanggungjawab atas orang lain",
+   "aktif": true
+  },
+  {
+   "teks_id": "KARIR-09",
+   "kategori": "pertimbangan_karir",
+   "urut": 9,
+   "judul": "Berada di satu tempat",
+   "isi": "Kesempatan untuk berpindah-pindah",
+   "aktif": true
+  },
+  {
+   "teks_id": "KARIR-10",
+   "kategori": "pertimbangan_karir",
+   "urut": 10,
+   "judul": "Bekerja dekat dengan keluarga",
+   "isi": "Bekerja di kota lain atau di negara lain",
+   "aktif": true
+  },
+  {
+   "teks_id": "KARIR-INTRO",
+   "kategori": "pertimbangan_karir_intro",
+   "urut": 0,
+   "judul": "Lanjutan — Fokus Karier",
+   "isi": "Setelah mengetahui hasil kecerdasan majemuk, eksplorasilah lebih jauh karier yang direkomendasikan melalui internet maupun media lain, lalu pertimbangkan mana yang paling sesuai. Centang kondisi kerja yang paling kamu inginkan pada setiap pasangan berikut, kemudian tuliskan fokus kariermu.",
+   "aktif": true
+  },
+  {
+   "teks_id": "SARAN-01",
+   "kategori": "saran_umum",
+   "urut": 1,
+   "judul": "Saran Mengembangkan Talenta",
+   "isi": "Menyadari dan mengenali potensi bakat atau talenta yang dimiliki terletak pada ranah kecerdasan apa.",
+   "aktif": true
+  },
+  {
+   "teks_id": "SARAN-02",
+   "kategori": "saran_umum",
+   "urut": 2,
+   "judul": "Saran Mengembangkan Talenta",
+   "isi": "Mengasah potensi yang dimiliki secara konsisten & terus-menerus",
+   "aktif": true
+  },
+  {
+   "teks_id": "SARAN-03",
+   "kategori": "saran_umum",
+   "urut": 3,
+   "judul": "Saran Mengembangkan Talenta",
+   "isi": "Mengikuti kegiatan ekstrakurikuler di sekolah atau lembaga kursus di luar sekolah, guna mendalami talenta yang dimiliki.",
+   "aktif": true
+  },
+  {
+   "teks_id": "SARAN-04",
+   "kategori": "saran_umum",
+   "urut": 4,
+   "judul": "Saran Mengembangkan Talenta",
+   "isi": "Mengikuti pertunjukan, kompetisi, lomba atau kegiatan yang bersifat produktif sebagai indikator sejauh mana bakat atau talenta kita telah berkembang.",
+   "aktif": true
+  },
+  {
+   "teks_id": "SARAN-05",
+   "kategori": "saran_umum",
+   "urut": 5,
+   "judul": "Saran Mengembangkan Talenta",
+   "isi": "Menjalani latihan secara teratur, dengan pendalaman yang serius, agar potensi yang dimiliki dapat berkembang sepenuhnya dan menjadi fondasi kesuksesan.",
+   "aktif": true
+  },
+  {
+   "teks_id": "TOKOH-GARDNER",
+   "kategori": "tokoh",
+   "urut": 1,
+   "judul": "Howard Gardner",
+   "isi": "Howard Gardner adalah tokoh pendidikan dan psikologi asal Amerika yang mencetuskan teori kecerdasan majemuk (multiple intelligences). Lahir dengan nama lengkap Howard Earl Gardner pada 11 Juli 1943 di Scranton, Pennsylvania, ia merupakan co-director Project Zero, kelompok riset di Harvard Graduate School of Education.",
+   "aktif": true
+  }
+ ],
+ "narasi": {
+  "template": {
+   "NARASI_RINGKASAN": "Berdasarkan hasil Angket Kecerdasan Majemuk, Ananda {nama} menunjukkan kecenderungan paling menonjol pada kecerdasan {dominan}.",
+   "NARASI_RINGKASAN_MULTI": "Berdasarkan hasil Angket Kecerdasan Majemuk, Ananda {nama} memiliki profil yang tergolong multi-potensi, dengan {jumlah} kecerdasan yang menonjol sekaligus, yaitu {dominan}. Profil seperti ini menunjukkan keluwesan Ananda dalam berbagai bidang; pendampingan diperlukan agar Ananda dapat memilih fokus pengembangan secara bertahap.",
+   "NARASI_RINGKASAN_RENDAH": "Berdasarkan hasil Angket Kecerdasan Majemuk, kecenderungan Ananda {nama} yang paling tampak saat ini adalah kecerdasan {dominan}, meskipun belum mencapai batas dominan ({ambang}%). Profil ini dapat berkembang seiring bertambahnya pengalaman, sehingga eksplorasi berbagai kegiatan sangat dianjurkan.",
+   "NARASI_INTENSITAS": "Kecerdasan {dimensi} berada pada kategori {band} ({persen}%), yang tampak dari kekuatan Ananda dalam hal {kekuatan}.",
+   "NARASI_KOMBINASI": "Perpaduan kecerdasan {a} dan {b} menggambarkan profil \"{label}\": {deskripsi} Bidang yang dapat dijajaki antara lain {bidang}.",
+   "NARASI_PENGEMBANGAN": "Kecerdasan {dimensi} ({persen}%) masih dapat terus distimulasi agar perkembangan Ananda lebih seimbang, misalnya dengan {saran}.",
+   "NARASI_POSISI": "Dibandingkan rata-rata teman sekelasnya, Ananda tampak lebih menonjol pada kecerdasan {unggul}.",
+   "NARASI_GAYA": "Indikasi gaya belajar Ananda cenderung {gaya}, sehingga Ananda akan lebih mudah memahami materi melalui {media}.",
+   "NARASI_ORTU": "Saran untuk orang tua: {saran}",
+   "NARASI_GURU": "Saran untuk guru: {strategi}",
+   "NARASI_KUALITAS": "Catatan: pola jawaban menunjukkan {masalah}. Hasil ini sebaiknya dikonfirmasi melalui wawancara atau pengamatan guru BK sebelum dijadikan dasar keputusan.",
+   "NARASI_PENUTUP": "Setiap anak adalah amanah dengan potensi yang unik. Semoga Allah SWT memudahkan Ananda {panggilan} untuk terus mengembangkan potensinya menjadi pribadi yang beriman, berilmu, berakhlak mulia, dan bermanfaat bagi umat."
+  },
+  "kombinasi": {
+   "BL": {
+    "label": "Pemikir Verbal-Analitis",
+    "deskripsi": "Ananda mampu menyusun gagasan secara runtut dan menyampaikannya dengan bahasa yang jelas serta meyakinkan.",
+    "bidang": "hukum, jurnalistik, penelitian sosial, dan pendidikan"
+   },
+   "BG": {
+    "label": "Komunikator Visual",
+    "deskripsi": "Ananda pandai menyampaikan ide melalui perpaduan kata dan gambar yang menarik.",
+    "bidang": "desain komunikasi visual, periklanan, penulisan kreatif, dan media digital"
+   },
+   "BK": {
+    "label": "Penampil Ekspresif",
+    "deskripsi": "Ananda mampu mengekspresikan gagasan melalui kata-kata yang hidup dan gerak tubuh yang meyakinkan.",
+    "bidang": "seni peran, pembawa acara, dakwah, dan pendidikan"
+   },
+   "BM": {
+    "label": "Seniman Kata dan Nada",
+    "deskripsi": "Ananda peka terhadap keindahan bahasa dan irama sehingga mudah merangkai kata yang enak didengar.",
+    "bidang": "penulisan lirik, nasyid, seni tilawah, dan penyiaran"
+   },
+   "BR": {
+    "label": "Komunikator Sosial",
+    "deskripsi": "Ananda mudah membangun hubungan dan memengaruhi orang lain melalui tutur kata yang baik.",
+    "bidang": "keguruan, dakwah, hubungan masyarakat, dan diplomasi"
+   },
+   "BI": {
+    "label": "Penulis Reflektif",
+    "deskripsi": "Ananda mampu menuangkan perenungan dan perasaan ke dalam tulisan yang bermakna.",
+    "bidang": "kepenulisan, jurnalisme opini, konseling, dan kajian keagamaan"
+   },
+   "BN": {
+    "label": "Penjelajah Pengetahuan Alam",
+    "deskripsi": "Ananda senang mempelajari alam dan mampu menceritakannya kembali dengan menarik.",
+    "bidang": "jurnalisme lingkungan, pemandu wisata alam, dan penulisan sains populer"
+   },
+   "LG": {
+    "label": "Perancang Analitis",
+    "deskripsi": "Ananda mampu berpikir logis sekaligus membayangkan bentuk dan struktur dengan baik.",
+    "bidang": "arsitektur, teknik sipil, pemrograman, dan desain teknik"
+   },
+   "LK": {
+    "label": "Pemecah Masalah Praktis",
+    "deskripsi": "Ananda gemar menganalisis masalah lalu menyelesaikannya secara langsung dengan tangan.",
+    "bidang": "teknik mesin, teknik elektro, kedokteran, dan keterampilan teknis"
+   },
+   "LM": {
+    "label": "Pengamat Pola dan Irama",
+    "deskripsi": "Ananda peka terhadap pola, baik dalam angka maupun dalam irama.",
+    "bidang": "matematika, pemrograman, teknologi musik, dan rekayasa audio"
+   },
+   "LR": {
+    "label": "Pemimpin Strategis",
+    "deskripsi": "Ananda mampu merencanakan secara logis dan menggerakkan orang lain untuk mencapai tujuan.",
+    "bidang": "manajemen, ekonomi, kewirausahaan, dan organisasi"
+   },
+   "LI": {
+    "label": "Pemikir Mandiri",
+    "deskripsi": "Ananda senang berpikir mendalam, mandiri, dan sistematis dalam memahami sesuatu.",
+    "bidang": "penelitian, sains, analisis data, dan filsafat"
+   },
+   "LN": {
+    "label": "Ilmuwan Alam",
+    "deskripsi": "Ananda tertarik meneliti fenomena alam secara logis dan sistematis.",
+    "bidang": "biologi, kedokteran, farmasi, pertanian, dan ilmu lingkungan"
+   },
+   "GK": {
+    "label": "Kreator Tangan",
+    "deskripsi": "Ananda mampu mewujudkan bayangan visual menjadi karya nyata melalui keterampilan tangan.",
+    "bidang": "desain produk, kriya, arsitektur interior, dan teknik"
+   },
+   "GM": {
+    "label": "Seniman Multimedia",
+    "deskripsi": "Ananda peka terhadap keindahan visual dan bunyi sekaligus.",
+    "bidang": "videografi, animasi, produksi musik, dan seni pertunjukan"
+   },
+   "GR": {
+    "label": "Desainer Kolaboratif",
+    "deskripsi": "Ananda kreatif secara visual dan senang berkarya bersama orang lain.",
+    "bidang": "desain pengalaman pengguna, pengelolaan acara, dan pendidikan seni"
+   },
+   "GI": {
+    "label": "Visioner Kreatif",
+    "deskripsi": "Ananda memiliki imajinasi kuat dan gagasan orisinal yang lahir dari perenungan diri.",
+    "bidang": "seni rupa, ilustrasi, perancangan, dan kepenulisan kreatif"
+   },
+   "GN": {
+    "label": "Pengamat Visual Alam",
+    "deskripsi": "Ananda jeli mengamati keindahan dan detail alam sekitar.",
+    "bidang": "fotografi alam, arsitektur lanskap, geografi, dan perencanaan wilayah"
+   },
+   "KM": {
+    "label": "Penampil Panggung",
+    "deskripsi": "Ananda luwes dalam gerak dan peka terhadap irama.",
+    "bidang": "seni tari, teater musikal, hadroh, dan olahraga ritmis"
+   },
+   "KR": {
+    "label": "Penggerak Tim",
+    "deskripsi": "Ananda aktif secara fisik dan mudah bekerja sama dalam kelompok.",
+    "bidang": "olahraga tim, kepramukaan, kepelatihan, dan kedinasan"
+   },
+   "KI": {
+    "label": "Atlet Berdisiplin",
+    "deskripsi": "Ananda memiliki kendali diri dan ketekunan dalam melatih kemampuan fisik.",
+    "bidang": "olahraga perorangan, bela diri, penerbangan, dan kepelatihan"
+   },
+   "KN": {
+    "label": "Petualang Alam",
+    "deskripsi": "Ananda senang beraktivitas fisik di alam terbuka dan dekat dengan lingkungan.",
+    "bidang": "pertanian, kehutanan, kepecintaalaman, dan pemandu wisata"
+   },
+   "MR": {
+    "label": "Penghibur Sosial",
+    "deskripsi": "Ananda senang berbagi kegembiraan melalui musik bersama orang lain.",
+    "bidang": "paduan suara, hadroh, pendidikan seni, dan penyiaran"
+   },
+   "MI": {
+    "label": "Musisi Reflektif",
+    "deskripsi": "Ananda menghayati musik sebagai sarana mengekspresikan perasaan terdalam.",
+    "bidang": "komposisi musik, penulisan lagu, dan terapi musik"
+   },
+   "MN": {
+    "label": "Pendengar Alam",
+    "deskripsi": "Ananda peka terhadap bunyi dan suasana alam sekitar.",
+    "bidang": "musik etnik, bioakustik, dan pemandu alam"
+   },
+   "RI": {
+    "label": "Konselor Bijak",
+    "deskripsi": "Ananda memahami perasaan diri sendiri maupun orang lain dengan baik.",
+    "bidang": "bimbingan dan konseling, psikologi, keguruan, dan kepemimpinan"
+   },
+   "RN": {
+    "label": "Aktivis Lingkungan Sosial",
+    "deskripsi": "Ananda peduli terhadap sesama sekaligus terhadap kelestarian alam.",
+    "bidang": "penyuluhan, organisasi lingkungan, kedokteran hewan, dan kesehatan masyarakat"
+   },
+   "IN": {
+    "label": "Perenung Alam",
+    "deskripsi": "Ananda senang merenungi alam sebagai sumber pelajaran dan ketenangan.",
+    "bidang": "penelitian lapangan, konservasi, dan penulisan alam"
+   }
+  },
+  "flag_label": {
+   "SERAGAM_YA": "semua pernyataan dijawab \"Ya\"",
+   "SERAGAM_TIDAK": "semua pernyataan dijawab \"Tidak\"",
+   "TERLALU_CEPAT": "waktu pengerjaan yang sangat singkat",
+   "TIDAK_LENGKAP": "masih ada pernyataan yang belum dijawab",
+   "SEMUA_DOMINAN": "seluruh kecerdasan berada di atas batas dominan"
+  }
+ },
+ "uji_paritas": {
+  "keterangan": "24 baris data contoh Excel ALMAS. jawaban = 80 karakter (1=Ya) untuk butir no_urut 1..80; skor urutan B,L,G,K,M,R,I,N; dominan = hasil Excel. Aturan: ambang 70, fallback tertinggi, butir kosong dihitung Tidak.",
+  "urutan_skor": [
+   "B",
+   "L",
+   "G",
+   "K",
+   "M",
+   "R",
+   "I",
+   "N"
+  ],
+  "sampel": [
+   {
+    "nis": "1001",
+    "jawaban": "11111111111011111001110010011010001100010000001010001000101010100101110110111111",
+    "skor": [
+     7,
+     6,
+     8,
+     7,
+     5,
+     2,
+     3,
+     7
+    ],
+    "dominan": "B G K N"
+   },
+   {
+    "nis": "1002",
+    "jawaban": "11111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "skor": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "dominan": "B L G K M R I N"
+   },
+   {
+    "nis": "1004",
+    "jawaban": "11001000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "skor": [
+     1,
+     0,
+     0,
+     0,
+     2,
+     0,
+     0,
+     0
+    ],
+    "dominan": "M"
+   },
+   {
+    "nis": "1005",
+    "jawaban": "01001110000000011000011110010100110101000000010010110001101010001100001011000001",
+    "skor": [
+     2,
+     6,
+     3,
+     5,
+     4,
+     4,
+     3,
+     3
+    ],
+    "dominan": "L"
+   },
+   {
+    "nis": "1006",
+    "jawaban": "10110111011001111001011111010111010100100101111101110000010011001011111100101101",
+    "skor": [
+     7,
+     9,
+     7,
+     8,
+     4,
+     4,
+     6,
+     3
+    ],
+    "dominan": "B L G K"
+   },
+   {
+    "nis": "1007",
+    "jawaban": "00000101011001101110010110000101001011101000000100011111111011110011001110010011",
+    "skor": [
+     3,
+     3,
+     8,
+     8,
+     1,
+     8,
+     4,
+     5
+    ],
+    "dominan": "G K R"
+   },
+   {
+    "nis": "1008",
+    "jawaban": "01100000111100000111010010010111010101000010101000010010110110010011011010111101",
+    "skor": [
+     6,
+     5,
+     3,
+     6,
+     3,
+     4,
+     5,
+     6
+    ],
+    "dominan": "B K N"
+   },
+   {
+    "nis": "1009",
+    "jawaban": "11010001110001010000100100101011111111000111100000011110111000011111110001010111",
+    "skor": [
+     6,
+     7,
+     5,
+     3,
+     7,
+     5,
+     3,
+     7
+    ],
+    "dominan": "L M N"
+   },
+   {
+    "nis": "1010",
+    "jawaban": "01000110001111100111000110010101100000000001101001111111000111101100010100010111",
+    "skor": [
+     4,
+     4,
+     5,
+     8,
+     3,
+     6,
+     5,
+     4
+    ],
+    "dominan": "K"
+   },
+   {
+    "nis": "1011",
+    "jawaban": "10011100110100110011000111001001100000010000010000111101010011001101100111111110",
+    "skor": [
+     4,
+     3,
+     6,
+     6,
+     6,
+     5,
+     4,
+     5
+    ],
+    "dominan": "G K M"
+   },
+   {
+    "nis": "1012",
+    "jawaban": "10111100100100111111000010101010011010101001110011001111101101011110100010111100",
+    "skor": [
+     7,
+     4,
+     3,
+     6,
+     6,
+     8,
+     5,
+     6
+    ],
+    "dominan": "B R"
+   },
+   {
+    "nis": "1013",
+    "jawaban": "00001010000000110100001001110001010110101111111011010011101000011101101111100100",
+    "skor": [
+     4,
+     5,
+     5,
+     5,
+     6,
+     6,
+     4,
+     4
+    ],
+    "dominan": "M R"
+   },
+   {
+    "nis": "1014",
+    "jawaban": "11111000110100111111101001110111000010111010011100011011100100101100011100111000",
+    "skor": [
+     6,
+     6,
+     6,
+     5,
+     6,
+     6,
+     5,
+     5
+    ],
+    "dominan": "B L G M R"
+   },
+   {
+    "nis": "1015",
+    "jawaban": "11010100111101010100101111101100110011110111100111100111111111110110111001101010",
+    "skor": [
+     8,
+     5,
+     4,
+     8,
+     9,
+     8,
+     5,
+     6
+    ],
+    "dominan": "B K M R"
+   },
+   {
+    "nis": "1016",
+    "jawaban": "11000111000010001011001110001100001111100111100000110010011101011100010110011100",
+    "skor": [
+     7,
+     6,
+     3,
+     3,
+     4,
+     6,
+     6,
+     4
+    ],
+    "dominan": "B"
+   },
+   {
+    "nis": "1017",
+    "jawaban": "11010001001101100000000101011111111110000011111111000011011110111001100100111101",
+    "skor": [
+     4,
+     7,
+     5,
+     6,
+     7,
+     5,
+     6,
+     5
+    ],
+    "dominan": "L M"
+   },
+   {
+    "nis": "1018",
+    "jawaban": "00000101101010110000000010011101111111000010110100101111110000000110101100111110",
+    "skor": [
+     3,
+     5,
+     5,
+     8,
+     6,
+     3,
+     4,
+     5
+    ],
+    "dominan": "K"
+   },
+   {
+    "nis": "1019",
+    "jawaban": "10111101110110100011110101010010011011100010100101101111100000010011111011101101",
+    "skor": [
+     8,
+     4,
+     4,
+     7,
+     5,
+     6,
+     5,
+     7
+    ],
+    "dominan": "B K N"
+   },
+   {
+    "nis": "1020",
+    "jawaban": "00111100100011010110100110110000101001011101001011001010011110010111010100101111",
+    "skor": [
+     5,
+     3,
+     5,
+     7,
+     4,
+     6,
+     8,
+     4
+    ],
+    "dominan": "K I"
+   },
+   {
+    "nis": "1021",
+    "jawaban": "10010101100000101000110100000111110000011010000000111111001000111100100011101100",
+    "skor": [
+     4,
+     5,
+     3,
+     5,
+     5,
+     4,
+     4,
+     5
+    ],
+    "dominan": "L K M N"
+   },
+   {
+    "nis": "1022",
+    "jawaban": "00000100000101111100100101110110110001111000100001000010010110101100001111001011",
+    "skor": [
+     4,
+     7,
+     3,
+     7,
+     5,
+     3,
+     4,
+     3
+    ],
+    "dominan": "L K"
+   },
+   {
+    "nis": "1023",
+    "jawaban": "11011111111101110110010000110010001011101110110110110110111000001011110000101110",
+    "skor": [
+     6,
+     5,
+     6,
+     7,
+     5,
+     7,
+     4,
+     7
+    ],
+    "dominan": "K R N"
+   },
+   {
+    "nis": "1024",
+    "jawaban": "10001001100111100011011000110111110010100111000110101111001011010011110000001001",
+    "skor": [
+     7,
+     5,
+     5,
+     6,
+     6,
+     5,
+     3,
+     4
+    ],
+    "dominan": "B"
+   },
+   {
+    "nis": "1025",
+    "jawaban": "01010101101111110010000001010111100001001100011001101101111101110111111111001000",
+    "skor": [
+     6,
+     4,
+     4,
+     6,
+     4,
+     7,
+     8,
+     6
+    ],
+    "dominan": "R I"
+   }
+  ]
+ }
+}

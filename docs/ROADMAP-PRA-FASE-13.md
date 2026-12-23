@@ -1,7 +1,7 @@
 # Peta Jalan Pra-Fase 13
 
 Fase 0–12 selesai dan sudah di-merge ke `main` (PR #9, 805 tes hijau, `composer audit` 0 advisori).
-Sebelum **Fase 13 Pengerasan & rilis**, delapan tahap berikut dikerjakan berurutan. Setiap tahap punya
+Sebelum **Fase 13 Pengerasan & rilis**, tahap-tahap berikut dikerjakan berurutan. Setiap tahap punya
 branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` dan `docs/DECISIONS.md`.
 
 | Tahap | Cakupan | Status |
@@ -12,7 +12,9 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 | **12C-2** | Ujian Tulis (Tahriri) & Ujian Lisan (Syafahi) | SELESAI (2026-12-22) |
 | **12D-1** | Mesin QR Verifikasi Dokumen, Rapor 2 Versi (Pondok TMI 3 bahasa & Umum Kurikulum Merdeka), ASTS, KHS berbobot, Analitik Lembaga & Profil Perkembangan | SELESAI (2026-12-22) |
 | **12D-2** | Transkrip 2 Versi, Ijazah Pondok/Umum + Clearance & Data Alumni | SELESAI (2026-12-23) |
-| **12E** | Analisis Kecerdasan Majemuk, IQ, EQ, dan SQ | BELUM |
+| **12E-1** | Fondasi Mesin Potensi + Kecerdasan Majemuk (KM) | SEDANG DIKERJAKAN |
+| **12E-2** | EQ, SQ, dan IQ terenkripsi + Profil Potensi Terpadu | BELUM |
+| **12E-3** | Laporan Kepribadian Santri Non-Akademik + Rekaman Suara Bukti Setoran Tahfidz | BELUM |
 | **12F** | Koperasi Profesional | BELUM |
 | **12G** | Struktur Organisasi, SOP, Tupoksi + Sistem Surat Menyurat | BELUM |
 
@@ -54,8 +56,19 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 - Alumni sejak Angkatan 1 (manual, impor Excel, konversi otomatis), akun & Portal Alumni, brankas berkas, riwayat tracer, Dasbor Alumni.
 - Keputusan: D-178…D-185. Diserahkan: tool MCP transkrip/ijazah/alumni ke Fase 13; tanda tangan elektronik tersertifikasi dan integrasi PDSS/Dapodik belum dijadwalkan.
 
-## 12E · Kecerdasan Majemuk, IQ, EQ, SQ
-- Instrumen, penilaian, dan analisis kecerdasan majemuk, IQ, EQ, dan SQ per santri.
+## 12E · Analisis Potensi Santri
+Acuan: [`SPEK-ANALISIS-POTENSI.md`](SPEK-ANALISIS-POTENSI.md) dan `database/data/km_master_data.json`.
+
+### 12E-1 · Fondasi Mesin Potensi + KM
+- Mesin instrumen generik (`potensi_*`, 4 metode skor), angket KM/VAK/KM_ORTU/KM_GURU, pengisian di Portal dan oleh guru.
+- Narasi otomatis, analitik, triangulasi, kualitas instrumen, auto-grouping, PDF ber-QR `KM.`.
+- Tool MCP potensi (§B9) ditunda ke Fase 13.
+
+### 12E-2 · EQ, SQ, IQ + Profil Terpadu
+- Instrumen EQ/SQ, hasil IQ psikolog terenkripsi, norma Skor Penalaran, persetujuan wali, dan Profil Potensi Terpadu.
+
+### 12E-3 · Laporan Kepribadian + Rekaman Setoran
+- Laporan Kepribadian Santri Non-Akademik dan rekaman suara bukti setoran tahfidz.
 
 ## 12F · Koperasi Profesional
 - POS + barcode, PO/stok, stock opname, shift kasir, limit belanja santri, SHU terintegrasi ISAK 35.
