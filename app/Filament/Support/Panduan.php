@@ -17,7 +17,12 @@ use App\Filament\Pages\Keuangan\PapanKendaliKeuangan;
 use App\Filament\Pages\Keuangan\TutupBuku;
 use App\Filament\Pages\Mutu\RaporPondokPage;
 use App\Filament\Pages\NaskahSaya;
+use App\Filament\Pages\Pembinaan\DasborPotensi;
+use App\Filament\Pages\Pembinaan\HasilPotensi;
+use App\Filament\Pages\Pembinaan\InstrumenPotensi;
+use App\Filament\Pages\Pembinaan\KelompokPotensi;
 use App\Filament\Pages\Pembinaan\PresensiAsrama;
+use App\Filament\Pages\Pembinaan\SesiPotensi;
 use App\Filament\Pages\Pembinaan\SetoranHafalan;
 use App\Filament\Pages\PengajuanIjazah;
 use App\Filament\Pages\PengaturanIjazahPage;
@@ -183,6 +188,12 @@ final class Panduan
         TokenAgentResource::class => ['judul' => 'Token AI agent', 'view' => 'panduan.sistem-agent-token'],
         AntreanPersetujuanAgent::class => ['judul' => 'Antrean persetujuan agent', 'view' => 'panduan.sistem-agent-antrean'],
         PemakaianAi::class => ['judul' => 'Pemakaian & pengaturan AI', 'view' => 'panduan.sistem-ai-pemakaian'],
+        // Tahap 12E-1 — Analisis Potensi
+        DasborPotensi::class => ['judul' => 'Analisis Potensi', 'view' => 'panduan.analisis-potensi'],
+        SesiPotensi::class => ['judul' => 'Analisis Potensi', 'view' => 'panduan.analisis-potensi'],
+        HasilPotensi::class => ['judul' => 'Analisis Potensi', 'view' => 'panduan.analisis-potensi'],
+        KelompokPotensi::class => ['judul' => 'Analisis Potensi', 'view' => 'panduan.analisis-potensi'],
+        InstrumenPotensi::class => ['judul' => 'Analisis Potensi', 'view' => 'panduan.analisis-potensi'],
     ];
 
     /**

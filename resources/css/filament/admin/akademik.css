@@ -137,7 +137,7 @@
 /* Tahap 12D-1 — Analitik Hasil Belajar: grafik SVG server (GrafikSvg) responsif, pil jalur, lencana data. */
 .nq-an-grafik svg { width: 100%; height: auto; display: block; }
 .nq-an-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
-.nq-an-radar svg { max-width: 22rem; margin-inline: auto; }
+.nq-an-radar svg { max-width: min(100%, 22rem); height: auto; margin-inline: auto; }
 .nq-an-lencana { display: inline-flex; align-items: center; gap: .35rem; font-size: .75rem; font-weight: 600; padding: .15rem .6rem; border-radius: 999px; }
 .nq-an-lencana[data-final="0"] { background: var(--status-warn-bg); color: var(--status-warn-ink); }
 .nq-an-lencana[data-final="1"] { background: var(--nuqth-primary-soft); color: var(--nuqth-primary); }
