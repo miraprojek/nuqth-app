@@ -31,6 +31,12 @@ final class IsiAngket extends Component
 {
     use JalankanAksi;
 
+    private const SKALA = [
+        'YA_TIDAK' => [['v' => 1, 't' => 'Ya'], ['v' => 0, 't' => 'Tidak']],
+        'LIKERT_4' => [['v' => 1, 't' => 'Sangat Tidak Sesuai'], ['v' => 2, 't' => 'Tidak Sesuai'], ['v' => 3, 't' => 'Sesuai'], ['v' => 4, 't' => 'Sangat Sesuai']],
+        'LIKERT_5' => [['v' => 1, 't' => 'Sangat Tidak Sesuai'], ['v' => 2, 't' => 'Tidak Sesuai'], ['v' => 3, 't' => 'Netral'], ['v' => 4, 't' => 'Sesuai'], ['v' => 5, 't' => 'Sangat Sesuai']],
+    ];
+
     #[Locked]
     public int $sesiId = 0;
 
@@ -44,7 +50,7 @@ final class IsiAngket extends Component
     {
         $data = PotensiSesi::query()->withoutGlobalScope('unit')->findOrFail($sesi);
         $portal = $santri === null;
-        abort_if($portal === ($data->responden === RespondenPotensi::Guru), 404);
+        abort_if($portal === $data->responden->staf(), 404);
         $santri ??= app(KonteksPortal::class)->santri()?->id;
         abort_unless($santri !== null && AksesPotensi::bolehMengisi($this->actor(), $data, $santri), 403);
 
@@ -53,8 +59,12 @@ final class IsiAngket extends Component
         $slot = PotensiLembar::buatSlot($data->id, $santri, $data->responden, $data->responden === RespondenPotensi::Santri ? null : auth()->id());
         $this->lembarId = PotensiLembar::query()->withoutGlobalScope('unit')->where('slot', $slot)->value('id');
 
-        if ($this->lembar()?->status === StatusLembarPotensi::Selesai) {
+        $lembar = $this->lembar();
+
+        if ($lembar?->status === StatusLembarPotensi::Selesai) {
             $this->redirect($this->kembali());
+        } elseif ($lembar?->tenggat()?->isPast()) {
+            $this->selesai([], true); // waktu tes habis saat halaman tertutup: kirim jawaban yang sudah tersimpan
         }
     }
 
@@ -97,7 +107,7 @@ final class IsiAngket extends Component
 
     private function kembali(): string
     {
-        return $this->sesi()->responden === RespondenPotensi::Guru ? route('angket-guru') : route('portal.potensi');
+        return $this->sesi()->responden->staf() ? route('angket-guru') : route('portal.potensi');
     }
 
     private function sesi(): PotensiSesi
@@ -109,15 +119,20 @@ final class IsiAngket extends Component
     {
         $sesi = $this->sesi();
         $lembar = $this->lembar();
-        $teks = $lembar === null ? collect() : $sesi->instrumen->butirPakai()->keyBy('kode_butir')->map(fn (PotensiButir $b): string => $b->teks);
+        $ganda = $sesi->instrumen->skala === 'PILIHAN_GANDA';
+        // Hanya kode, teks, dan pilihan: dimensi, arah, dan kunci tidak boleh ikut terkirim.
+        $butir = $lembar === null ? collect() : $sesi->instrumen->butirPakai()->keyBy('kode_butir')->map(fn (PotensiButir $b): array => ['id' => $b->kode_butir, 'teks' => $b->teks]
+            + ($ganda ? ['opsi' => array_map(fn (array $o): array => ['v' => (string) $o['id'], 't' => (string) $o['teks']], $b->opsi ?? [])] : []));
 
         return view('livewire.potensi.isi-angket', [
             'sesi' => $sesi,
             'instrumen' => $sesi->instrumen,
             'santri' => Santri::query()->withoutGlobalScopes()->findOrFail($this->santriId),
             'jumlah' => $lembar === null ? $sesi->instrumen->butirPakai()->count() : count($lembar->urutan),
-            'butir' => $lembar === null ? null : array_values(array_filter(array_map(fn (string $k): ?array => isset($teks[$k]) ? ['id' => $k, 'teks' => $teks[$k]] : null, $lembar->urutan))),
+            'butir' => $lembar === null ? null : array_values(array_filter(array_map(fn (string $k): ?array => $butir->get($k), $lembar->urutan))),
             'jawaban' => (object) ($lembar->jawaban ?? []),
+            'skala' => self::SKALA[$sesi->instrumen->skala] ?? [],
+            'sisa' => $lembar?->tenggat() === null ? null : max(0, (int) now()->diffInSeconds($lembar->tenggat(), false)),
             'kembali' => $this->kembali(),
         ]);
     }

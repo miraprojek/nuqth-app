@@ -2,6 +2,7 @@
 
 namespace App\Queries\Potensi;
 
+use App\Enums\MetodeSkorPotensi;
 use App\Enums\RespondenPotensi;
 use App\Enums\StatusLembarPotensi;
 use App\Models\Kelas;
@@ -12,6 +13,7 @@ use App\Models\PotensiInstrumen;
 use App\Models\PotensiLembar;
 use App\Models\PotensiSesi;
 use App\Models\Santri;
+use App\Support\Potensi\PersetujuanPotensi;
 use App\Support\Potensi\StatistikPotensi;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -31,9 +33,11 @@ final class RekapPotensi
      */
     public static function agregat(Collection $hasil, PotensiInstrumen $instrumen): array
     {
-        return array_values($instrumen->dimensiPakai()->map(function (PotensiDimensi $d) use ($hasil): array {
+        $label = $instrumen->metode_skor === MetodeSkorPotensi::HitungYa ? self::BAND : $instrumen->kategori()->pluck('label')->unique()->all();
+
+        return array_values($instrumen->dimensiPakai()->map(function (PotensiDimensi $d) use ($hasil, $label): array {
             $x = array_values($hasil->map(fn (PotensiHasil $h): float => (float) ($h->persen[$d->kode] ?? 0))->all());
-            $band = array_fill_keys(self::BAND, 0);
+            $band = array_fill_keys($label, 0);
 
             foreach ($hasil as $h) {
                 $b = $h->kategori[$d->kode] ?? null;
@@ -48,7 +52,7 @@ final class RekapPotensi
                 'rata' => $x === [] ? null : round(StatistikPotensi::rata($x), 1),
                 'sb' => $x === [] ? null : round(sqrt(StatistikPotensi::ragam($x)), 1),
                 'dominan' => $hasil->filter(fn (PotensiHasil $h): bool => in_array($d->kode, $h->dominan, true))->count(),
-                'band' => $band, 'strategi' => (string) ($d->deskripsi['strategi_guru'] ?? ''),
+                'band' => $band, 'strategi' => (string) ($d->deskripsi['strategi_guru'] ?? $d->deskripsi['strategi_ustadz'] ?? ''),
             ];
         })->all());
     }
@@ -78,7 +82,7 @@ final class RekapPotensi
      */
     public static function hasilSesi(PotensiSesi $sesi, array $kelasIds): Collection
     {
-        return PotensiHasil::query()->withoutGlobalScope('unit')->with(['santri', 'kelas'])->where('sesi_id', $sesi->id)->rombel($kelasIds)->get()->toBase()
+        return PersetujuanPotensi::saring(PotensiHasil::query()->withoutGlobalScope('unit'))->with(['santri', 'kelas'])->where('sesi_id', $sesi->id)->rombel($kelasIds)->get()->toBase()
             ->sortBy(fn (PotensiHasil $h): string => $h->santri->nama)->values();
     }
 
@@ -103,21 +107,48 @@ final class RekapPotensi
     }
 
     /**
-     * KR-20 dan analisis butir per dimensi, hanya dari lembar yang lengkap (Alpha Cronbach memakai rumus yang sama untuk Likert).
+     * Reliabilitas (KR-20 atau Alpha Cronbach, rumusnya sama) dan analisis butir per dimensi, hanya dari lembar yang lengkap.
+     * Butir Likert negatif dibalik dulu dan pilihan ganda dinilai benar/salah.
      *
      * @param  list<int>  $kelasIds
      * @return array{n: int, dimensi: list<array{kode: string, nama: string, n: int, kr20: float|null, tafsir: string, butir: list<array{kode: string, teks: string, p: float, r: float|null, catatan: string}>}>}
      */
     public static function kualitas(PotensiSesi $sesi, array $kelasIds): array
     {
-        $butir = $sesi->instrumen->butirPakai();
+        return self::kualitasLembar($sesi->instrumen, self::hasilSesi($sesi, $kelasIds)->pluck('lembar_id'));
+    }
+
+    /**
+     * Kualitas satu instrumen dari semua sesi yang memakainya (dasar validasi UJI_COBA → BAKU).
+     *
+     * @return array{n: int, dimensi: list<array{kode: string, nama: string, n: int, kr20: float|null, tafsir: string, butir: list<array{kode: string, teks: string, p: float, r: float|null, catatan: string}>}>}
+     */
+    public static function kualitasInstrumen(PotensiInstrumen $instrumen): array
+    {
+        return self::kualitasLembar($instrumen, PersetujuanPotensi::saring(PotensiHasil::query()->withoutGlobalScope('unit'))->where('instrumen_id', $instrumen->id)->pluck('lembar_id'));
+    }
+
+    /**
+     * @param  Collection<array-key, mixed>  $lembarIds
+     * @return array{n: int, dimensi: list<array{kode: string, nama: string, n: int, kr20: float|null, tafsir: string, butir: list<array{kode: string, teks: string, p: float, r: float|null, catatan: string}>}>}
+     */
+    private static function kualitasLembar(PotensiInstrumen $instrumen, Collection $lembarIds): array
+    {
+        $butir = $instrumen->butirPakai();
         $kode = $butir->pluck('kode_butir')->all();
-        $lembar = PotensiLembar::query()->withoutGlobalScope('unit')->whereIn('id', self::hasilSesi($sesi, $kelasIds)->pluck('lembar_id'))->get()
+        $lembar = PotensiLembar::query()->withoutGlobalScope('unit')->whereIn('id', $lembarIds)->get()
             ->filter(fn (PotensiLembar $l): bool => $l->sumber === 'IMPOR' || array_diff($kode, array_keys($l->jawaban)) === [])->values();
 
-        return ['n' => $lembar->count(), 'dimensi' => array_values($sesi->instrumen->dimensiPakai()->map(function (PotensiDimensi $d) use ($butir, $lembar): array {
+        $maks = $instrumen->skala === 'LIKERT_5' ? 5 : 4;
+        $nilai = fn (PotensiButir $b, mixed $v): int => match (true) {
+            $instrumen->metode_skor === MetodeSkorPotensi::JumlahBenar => $v === $b->kunci ? 1 : 0,
+            $b->arah === 'NEGATIF' => $maks + 1 - (int) $v,
+            default => (int) $v,
+        };
+
+        return ['n' => $lembar->count(), 'dimensi' => array_values($instrumen->dimensiPakai()->map(function (PotensiDimensi $d) use ($butir, $lembar, $nilai): array {
             $milik = $butir->where('kode_dimensi', $d->kode)->values();
-            $s = StatistikPotensi::dimensi(array_values($lembar->map(fn (PotensiLembar $l): array => array_values($milik->map(fn (PotensiButir $b): int => (int) ($l->jawaban[$b->kode_butir] ?? 0))->all()))->all()));
+            $s = StatistikPotensi::dimensi(array_values($lembar->map(fn (PotensiLembar $l): array => array_values($milik->map(fn (PotensiButir $b): int => $nilai($b, $l->jawaban[$b->kode_butir] ?? 0))->all()))->all()));
 
             return ['kode' => $d->kode, 'nama' => $d->nama, 'n' => $s['n'], 'kr20' => $s['kr20'], 'tafsir' => $s['tafsir'],
                 'butir' => array_map(fn (array $x, PotensiButir $b): array => ['kode' => $b->kode_butir, 'teks' => $b->teks, ...$x], $s['butir'], $s['butir'] === [] ? [] : $milik->all())];

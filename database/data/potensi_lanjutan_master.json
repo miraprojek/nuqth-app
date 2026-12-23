@@ -1,0 +1,1629 @@
+{
+ "_keterangan": "Master EQ, EQ_WALI, SQ, dan Tes Penalaran (Tahap 12E-2). Butir orisinal berstatus DRAF: wajib ditelaah BK/psikolog dan asatidz sebelum dipakai (SPEK §B6.4).",
+ "instrumen": [
+  {
+   "kode": "EQ",
+   "jenis_analisis": "EQ",
+   "nama": "Angket Kecerdasan Emosional",
+   "deskripsi": "40 pernyataan untuk 5 domain. Draf pondok, wajib ditelaah BK dan asatidz sebelum dipakai.",
+   "responden": "SANTRI",
+   "skala": "LIKERT_4",
+   "metode_skor": "RERATA_LIKERT",
+   "ambang_dominan": null,
+   "fallback_maks": true,
+   "acak_soal": true,
+   "min_detik_wajar": 160,
+   "batas_waktu_menit": null,
+   "urut": 5,
+   "petunjuk": "1. Tidak ada jawaban benar atau salah.\n2. Pilih yang paling menggambarkan dirimu sehari-hari, bukan yang seharusnya.\n3. Pilihan: Sangat Tidak Sesuai, Tidak Sesuai, Sesuai, Sangat Sesuai.",
+   "disclaimer": "Hasil ini adalah profil kecenderungan dari jawaban sendiri, bukan diagnosis psikologis. Hasil tidak boleh dipakai untuk hukuman, peringkat, atau syarat kenaikan kelas. Instrumen masih dikembangkan pondok; gunakan sebagai bahan percakapan bersama BK.",
+   "kategori": {
+    "Perlu Dikembangkan": 40,
+    "Berkembang": 60,
+    "Baik": 80,
+    "Sangat Baik": 100
+   },
+   "dimensi": [
+    {
+     "kode": "KD",
+     "urut": 1,
+     "nama": "Kesadaran Diri",
+     "warna": "#0B5D4B",
+     "deskripsi": {
+      "pengertian": "Mengenali perasaan, kekuatan, dan kelemahan diri sendiri.",
+      "ciri_tinggi": "Ananda mengenali perasaannya dan memahami apa yang memicunya.",
+      "ciri_berkembang": "Ananda masih belajar memberi nama pada perasaan dan mengenali pemicunya.",
+      "saran_santri": "Tulis satu perasaan yang paling kuat setiap malam dan apa penyebabnya.",
+      "saran_wali": "Tanyakan perasaan Ananda sebelum memberi nasihat, lalu bantu ia menamainya.",
+      "strategi_ustadz": "Sediakan waktu refleksi singkat setelah kegiatan, dan beri contoh cara menyebut perasaan dengan tepat."
+     }
+    },
+    {
+     "kode": "PD",
+     "urut": 2,
+     "nama": "Pengelolaan Diri",
+     "warna": "#1D6FA5",
+     "deskripsi": {
+      "pengertian": "Menenangkan diri, menahan amarah, dan bersabar dalam tekanan.",
+      "ciri_tinggi": "Ananda mampu menenangkan diri dan memilih sikap sebelum bertindak.",
+      "ciri_berkembang": "Ananda masih berlatih menahan reaksi pertama ketika kesal atau tertekan.",
+      "saran_santri": "Saat kesal, diam sejenak, berwudhu, lalu bicarakan setelah tenang.",
+      "saran_wali": "Beri waktu tenang sebelum membahas masalah, dan hargai usaha Ananda menahan marah.",
+      "strategi_ustadz": "Sepakati tanda jeda di kelas atau kamar, dan bahas kejadian setelah suasana reda."
+     }
+    },
+    {
+     "kode": "MD",
+     "urut": 3,
+     "nama": "Motivasi Diri",
+     "warna": "#8A6A00",
+     "deskripsi": {
+      "pengertian": "Gigih, bangkit dari kegagalan, dan mendahulukan tujuan.",
+      "ciri_tinggi": "Ananda gigih mengejar target dan bangkit setelah gagal.",
+      "ciri_berkembang": "Ananda masih memerlukan dorongan untuk memulai dan bertahan saat sulit.",
+      "saran_santri": "Pecah target besar menjadi langkah harian yang bisa dicentang.",
+      "saran_wali": "Puji usaha dan kemajuannya, bukan hanya hasil akhirnya.",
+      "strategi_ustadz": "Beri target bertahap dengan umpan balik cepat, dan rayakan kemajuan kecil."
+     }
+    },
+    {
+     "kode": "EM",
+     "urut": 4,
+     "nama": "Empati",
+     "warna": "#A13D63",
+     "deskripsi": {
+      "pengertian": "Peka terhadap perasaan orang lain dan peduli kepadanya.",
+      "ciri_tinggi": "Ananda peka terhadap keadaan teman dan tergerak untuk membantu.",
+      "ciri_berkembang": "Ananda masih belajar membaca tanda ketika teman sedang kesulitan.",
+      "saran_santri": "Setiap hari, tanyakan kabar satu teman dan dengarkan sampai selesai.",
+      "saran_wali": "Ajak Ananda membicarakan perasaan orang lain dalam kejadian sehari-hari.",
+      "strategi_ustadz": "Pasangkan dalam kegiatan saling bantu, lalu ajak membahas apa yang dirasakan temannya."
+     }
+    },
+    {
+     "kode": "KS",
+     "urut": 5,
+     "nama": "Keterampilan Sosial",
+     "warna": "#5B4B9A",
+     "deskripsi": {
+      "pengertian": "Berkomunikasi, bekerja sama, dan menyelesaikan perselisihan secara baik.",
+      "ciri_tinggi": "Ananda mudah bekerja sama dan menyelesaikan perselisihan dengan baik.",
+      "ciri_berkembang": "Ananda masih berlatih menyampaikan pendapat dan bekerja dalam kelompok.",
+      "saran_santri": "Ambil satu peran kecil dalam kelompok setiap pekan.",
+      "saran_wali": "Beri kesempatan Ananda berbicara dan memutuskan dalam musyawarah keluarga.",
+      "strategi_ustadz": "Beri peran yang jelas dalam kelompok kecil sebelum menugaskan kelompok besar."
+     }
+    }
+   ],
+   "butir": [
+    {
+     "kode_butir": "EQ-001",
+     "no_urut": 1,
+     "kode_dimensi": "PD",
+     "arah": "POSITIF",
+     "teks": "Saya bisa menahan diri untuk tidak membalas ejekan."
+    },
+    {
+     "kode_butir": "EQ-002",
+     "no_urut": 2,
+     "kode_dimensi": "KS",
+     "arah": "POSITIF",
+     "teks": "Saya menyampaikan pendapat yang berbeda dengan kata-kata yang sopan."
+    },
+    {
+     "kode_butir": "EQ-003",
+     "no_urut": 3,
+     "kode_dimensi": "KS",
+     "arah": "POSITIF",
+     "teks": "Saya berani meminta maaf lebih dulu ketika berselisih."
+    },
+    {
+     "kode_butir": "EQ-004",
+     "no_urut": 4,
+     "kode_dimensi": "KD",
+     "arah": "NEGATIF",
+     "teks": "Saya sering bingung mengapa saya tiba-tiba marah."
+    },
+    {
+     "kode_butir": "EQ-005",
+     "no_urut": 5,
+     "kode_dimensi": "MD",
+     "arah": "POSITIF",
+     "teks": "Saya tetap berusaha walaupun kemajuan saya lebih lambat daripada teman."
+    },
+    {
+     "kode_butir": "EQ-006",
+     "no_urut": 6,
+     "kode_dimensi": "MD",
+     "arah": "POSITIF",
+     "teks": "Saya menetapkan target belajar sendiri tanpa menunggu disuruh."
+    },
+    {
+     "kode_butir": "EQ-007",
+     "no_urut": 7,
+     "kode_dimensi": "MD",
+     "arah": "POSITIF",
+     "teks": "Kegagalan membuat saya mencari cara belajar yang lain."
+    },
+    {
+     "kode_butir": "EQ-008",
+     "no_urut": 8,
+     "kode_dimensi": "KS",
+     "arah": "POSITIF",
+     "teks": "Saya bisa menyelesaikan perselisihan dengan teman tanpa bertengkar."
+    },
+    {
+     "kode_butir": "EQ-009",
+     "no_urut": 9,
+     "kode_dimensi": "KD",
+     "arah": "POSITIF",
+     "teks": "Saya tahu hal-hal apa yang biasanya membuat saya cepat marah."
+    },
+    {
+     "kode_butir": "EQ-010",
+     "no_urut": 10,
+     "kode_dimensi": "KD",
+     "arah": "POSITIF",
+     "teks": "Saya mau mengakui kelemahan saya ketika ustadz atau teman mengingatkan."
+    },
+    {
+     "kode_butir": "EQ-011",
+     "no_urut": 11,
+     "kode_dimensi": "KS",
+     "arah": "NEGATIF",
+     "teks": "Saya lebih suka menghindar daripada bekerja dalam kelompok."
+    },
+    {
+     "kode_butir": "EQ-012",
+     "no_urut": 12,
+     "kode_dimensi": "KS",
+     "arah": "NEGATIF",
+     "teks": "Saya sulit menolak ketika teman mengajak berbuat salah."
+    },
+    {
+     "kode_butir": "EQ-013",
+     "no_urut": 13,
+     "kode_dimensi": "KD",
+     "arah": "POSITIF",
+     "teks": "Saya mengenali tanda di tubuh saya ketika mulai gugup, misalnya tangan dingin atau jantung berdebar."
+    },
+    {
+     "kode_butir": "EQ-014",
+     "no_urut": 14,
+     "kode_dimensi": "KD",
+     "arah": "NEGATIF",
+     "teks": "Saya sulit menjelaskan perasaan saya kepada orang lain."
+    },
+    {
+     "kode_butir": "EQ-015",
+     "no_urut": 15,
+     "kode_dimensi": "PD",
+     "arah": "POSITIF",
+     "teks": "Ketika kesal pada teman, saya menenangkan diri dulu sebelum berbicara."
+    },
+    {
+     "kode_butir": "EQ-016",
+     "no_urut": 16,
+     "kode_dimensi": "MD",
+     "arah": "POSITIF",
+     "teks": "Jika nilai hafalan saya kurang, saya mengulang sampai bisa."
+    },
+    {
+     "kode_butir": "EQ-017",
+     "no_urut": 17,
+     "kode_dimensi": "KS",
+     "arah": "POSITIF",
+     "teks": "Saya mudah memulai percakapan dengan santri baru."
+    },
+    {
+     "kode_butir": "EQ-018",
+     "no_urut": 18,
+     "kode_dimensi": "KD",
+     "arah": "POSITIF",
+     "teks": "Sebelum tidur, saya sesekali memikirkan kembali perasaan saya sepanjang hari itu."
+    },
+    {
+     "kode_butir": "EQ-019",
+     "no_urut": 19,
+     "kode_dimensi": "PD",
+     "arah": "POSITIF",
+     "teks": "Saya tetap bisa berpikir jernih ketika banyak tugas datang bersamaan."
+    },
+    {
+     "kode_butir": "EQ-020",
+     "no_urut": 20,
+     "kode_dimensi": "EM",
+     "arah": "POSITIF",
+     "teks": "Saya ikut senang ketika teman mendapat keberhasilan."
+    },
+    {
+     "kode_butir": "EQ-021",
+     "no_urut": 21,
+     "kode_dimensi": "EM",
+     "arah": "POSITIF",
+     "teks": "Saya mendengarkan cerita teman sampai selesai sebelum memberi pendapat."
+    },
+    {
+     "kode_butir": "EQ-022",
+     "no_urut": 22,
+     "kode_dimensi": "EM",
+     "arah": "POSITIF",
+     "teks": "Saya bisa memahami alasan teman walaupun pendapat kami berbeda."
+    },
+    {
+     "kode_butir": "EQ-023",
+     "no_urut": 23,
+     "kode_dimensi": "MD",
+     "arah": "POSITIF",
+     "teks": "Saya bersemangat mencoba pelajaran atau kegiatan yang belum pernah saya ikuti."
+    },
+    {
+     "kode_butir": "EQ-024",
+     "no_urut": 24,
+     "kode_dimensi": "KD",
+     "arah": "POSITIF",
+     "teks": "Saya bisa menyebutkan apa yang sedang saya rasakan saat suasana hati saya berubah."
+    },
+    {
+     "kode_butir": "EQ-025",
+     "no_urut": 25,
+     "kode_dimensi": "PD",
+     "arah": "NEGATIF",
+     "teks": "Saat marah, saya sering mengucapkan kata-kata yang kemudian saya sesali."
+    },
+    {
+     "kode_butir": "EQ-026",
+     "no_urut": 26,
+     "kode_dimensi": "EM",
+     "arah": "NEGATIF",
+     "teks": "Menurut saya, kesulitan teman bukan urusan saya."
+    },
+    {
+     "kode_butir": "EQ-027",
+     "no_urut": 27,
+     "kode_dimensi": "KS",
+     "arah": "POSITIF",
+     "teks": "Saya bisa mengajak teman-teman bekerja sama untuk satu tujuan."
+    },
+    {
+     "kode_butir": "EQ-028",
+     "no_urut": 28,
+     "kode_dimensi": "MD",
+     "arah": "NEGATIF",
+     "teks": "Saya cepat menyerah ketika pelajaran terasa sulit."
+    },
+    {
+     "kode_butir": "EQ-029",
+     "no_urut": 29,
+     "kode_dimensi": "PD",
+     "arah": "POSITIF",
+     "teks": "Saya bisa menunggu giliran dengan sabar, misalnya saat antre makan atau mandi."
+    },
+    {
+     "kode_butir": "EQ-030",
+     "no_urut": 30,
+     "kode_dimensi": "EM",
+     "arah": "POSITIF",
+     "teks": "Saya menyadari ketika teman sekamar sedang sedih walaupun ia tidak bercerita."
+    },
+    {
+     "kode_butir": "EQ-031",
+     "no_urut": 31,
+     "kode_dimensi": "MD",
+     "arah": "POSITIF",
+     "teks": "Saya menyelesaikan tugas lebih dulu sebelum bermain."
+    },
+    {
+     "kode_butir": "EQ-032",
+     "no_urut": 32,
+     "kode_dimensi": "KD",
+     "arah": "POSITIF",
+     "teks": "Saya bisa menceritakan kelebihan saya tanpa melebih-lebihkan."
+    },
+    {
+     "kode_butir": "EQ-033",
+     "no_urut": 33,
+     "kode_dimensi": "KS",
+     "arah": "POSITIF",
+     "teks": "Dalam kerja kelompok, saya mengerjakan bagian saya dan membantu yang lain."
+    },
+    {
+     "kode_butir": "EQ-034",
+     "no_urut": 34,
+     "kode_dimensi": "EM",
+     "arah": "POSITIF",
+     "teks": "Saya menawarkan bantuan ketika melihat teman sakit atau kesulitan."
+    },
+    {
+     "kode_butir": "EQ-035",
+     "no_urut": 35,
+     "kode_dimensi": "MD",
+     "arah": "NEGATIF",
+     "teks": "Saya baru belajar bila diawasi."
+    },
+    {
+     "kode_butir": "EQ-036",
+     "no_urut": 36,
+     "kode_dimensi": "PD",
+     "arah": "POSITIF",
+     "teks": "Setelah kecewa, saya dapat kembali beraktivitas seperti biasa dalam waktu yang wajar."
+    },
+    {
+     "kode_butir": "EQ-037",
+     "no_urut": 37,
+     "kode_dimensi": "PD",
+     "arah": "POSITIF",
+     "teks": "Saat rindu rumah, saya punya cara yang baik untuk menenangkan diri."
+    },
+    {
+     "kode_butir": "EQ-038",
+     "no_urut": 38,
+     "kode_dimensi": "EM",
+     "arah": "NEGATIF",
+     "teks": "Saya sering baru tahu seorang teman tersinggung setelah diberi tahu orang lain."
+    },
+    {
+     "kode_butir": "EQ-039",
+     "no_urut": 39,
+     "kode_dimensi": "PD",
+     "arah": "NEGATIF",
+     "teks": "Saya mudah membanting barang ketika kecewa."
+    },
+    {
+     "kode_butir": "EQ-040",
+     "no_urut": 40,
+     "kode_dimensi": "EM",
+     "arah": "POSITIF",
+     "teks": "Saya membayangkan perasaan orang lain sebelum bercanda."
+    }
+   ]
+  },
+  {
+   "kode": "EQ_WALI",
+   "jenis_analisis": "EQ",
+   "nama": "Angket Kecerdasan Emosional (Wali Asuh)",
+   "deskripsi": "10 pernyataan pengamatan wali asuh atau wali kelas untuk triangulasi.",
+   "responden": "WALI_ASUH",
+   "skala": "LIKERT_4",
+   "metode_skor": "RERATA_LIKERT",
+   "ambang_dominan": null,
+   "fallback_maks": true,
+   "acak_soal": true,
+   "min_detik_wajar": 160,
+   "batas_waktu_menit": null,
+   "urut": 6,
+   "dimensi_ref": "EQ",
+   "petunjuk": "1. Jawab berdasarkan pengamatan sehari-hari dalam satu bulan terakhir.\n2. Pilihan: Sangat Tidak Sesuai, Tidak Sesuai, Sesuai, Sangat Sesuai.",
+   "disclaimer": "Hasil ini adalah profil kecenderungan dari jawaban sendiri, bukan diagnosis psikologis. Hasil tidak boleh dipakai untuk hukuman, peringkat, atau syarat kenaikan kelas. Instrumen masih dikembangkan pondok; gunakan sebagai bahan percakapan bersama BK.",
+   "kategori": {
+    "Perlu Dikembangkan": 40,
+    "Berkembang": 60,
+    "Baik": 80,
+    "Sangat Baik": 100
+   },
+   "dimensi": [],
+   "butir": [
+    {
+     "kode_butir": "EQW-001",
+     "no_urut": 1,
+     "kode_dimensi": "MD",
+     "arah": "POSITIF",
+     "teks": "Ananda berusaha lagi setelah gagal tanpa harus dibujuk."
+    },
+    {
+     "kode_butir": "EQW-002",
+     "no_urut": 2,
+     "kode_dimensi": "PD",
+     "arah": "NEGATIF",
+     "teks": "Ananda mudah meluapkan marah kepada teman atau barang."
+    },
+    {
+     "kode_butir": "EQW-003",
+     "no_urut": 3,
+     "kode_dimensi": "KD",
+     "arah": "POSITIF",
+     "teks": "Ananda mampu menceritakan perasaannya dengan kata-kata yang jelas."
+    },
+    {
+     "kode_butir": "EQW-004",
+     "no_urut": 4,
+     "kode_dimensi": "KS",
+     "arah": "NEGATIF",
+     "teks": "Ananda sering terlibat perselisihan yang berlarut-larut."
+    },
+    {
+     "kode_butir": "EQW-005",
+     "no_urut": 5,
+     "kode_dimensi": "PD",
+     "arah": "POSITIF",
+     "teks": "Ananda tetap tenang ketika keinginannya tidak terpenuhi."
+    },
+    {
+     "kode_butir": "EQW-006",
+     "no_urut": 6,
+     "kode_dimensi": "EM",
+     "arah": "POSITIF",
+     "teks": "Ananda menjaga ucapan agar tidak menyakiti teman."
+    },
+    {
+     "kode_butir": "EQW-007",
+     "no_urut": 7,
+     "kode_dimensi": "EM",
+     "arah": "POSITIF",
+     "teks": "Ananda peka ketika temannya sedang kesulitan."
+    },
+    {
+     "kode_butir": "EQW-008",
+     "no_urut": 8,
+     "kode_dimensi": "MD",
+     "arah": "NEGATIF",
+     "teks": "Ananda menunda tugas sampai ditegur."
+    },
+    {
+     "kode_butir": "EQW-009",
+     "no_urut": 9,
+     "kode_dimensi": "KS",
+     "arah": "POSITIF",
+     "teks": "Ananda mampu bekerja sama dengan teman yang berbeda karakter."
+    },
+    {
+     "kode_butir": "EQW-010",
+     "no_urut": 10,
+     "kode_dimensi": "KD",
+     "arah": "POSITIF",
+     "teks": "Ananda menerima masukan tentang kekurangannya dengan baik."
+    }
+   ]
+  },
+  {
+   "kode": "SQ",
+   "jenis_analisis": "SQ",
+   "nama": "Angket Kecerdasan Spiritual",
+   "deskripsi": "36 pernyataan reflektif untuk 6 dimensi. Draf pondok, wajib ditelaah BK dan dewan asatidz sebelum dipakai.",
+   "responden": "SANTRI",
+   "skala": "LIKERT_4",
+   "metode_skor": "RERATA_LIKERT",
+   "ambang_dominan": null,
+   "fallback_maks": true,
+   "acak_soal": true,
+   "min_detik_wajar": 160,
+   "batas_waktu_menit": null,
+   "urut": 7,
+   "petunjuk": "1. Tidak ada jawaban benar atau salah.\n2. Pilih yang paling menggambarkan dirimu sehari-hari, bukan yang seharusnya.\n3. Pilihan: Sangat Tidak Sesuai, Tidak Sesuai, Sesuai, Sangat Sesuai.\n4. Angket ini untuk mengenal diri, bukan untuk menghitung ibadah.",
+   "disclaimer": "Hasil ini adalah cermin refleksi diri, bukan penilaian atas keimanan, ibadah, atau akhlak. Hasil tidak boleh dipakai untuk hukuman, peringkat, atau syarat kenaikan kelas. Hanya Allah yang mengetahui isi hati.",
+   "kategori": {
+    "Perlu Dikembangkan": 40,
+    "Berkembang": 60,
+    "Baik": 80,
+    "Sangat Baik": 100
+   },
+   "dimensi": [
+    {
+     "kode": "MT",
+     "urut": 1,
+     "nama": "Makna & Tujuan Hidup",
+     "warna": "#0B5D4B",
+     "deskripsi": {
+      "pengertian": "Menyadari tujuan belajar dan hidup sebagai bagian dari ibadah.",
+      "ciri_tinggi": "Ananda melihat belajar dan kegiatannya sebagai bagian dari tujuan hidup yang baik.",
+      "ciri_berkembang": "Ananda sedang menumbuhkan pemahaman tentang tujuan di balik kegiatannya.",
+      "saran_santri": "Tuliskan satu niat baik sebelum memulai hari.",
+      "saran_wali": "Ceritakan alasan keluarga memilih pondok, dan dengarkan harapan Ananda sendiri.",
+      "strategi_ustadz": "Kaitkan pelajaran dengan manfaat nyata, dan beri ruang bertanya tentang tujuan."
+     }
+    },
+    {
+     "kode": "MQ",
+     "urut": 2,
+     "nama": "Muraqabah",
+     "warna": "#1D6FA5",
+     "deskripsi": {
+      "pengertian": "Merasakan kehadiran Allah sehingga jujur walau tidak dilihat orang.",
+      "ciri_tinggi": "Ananda menjaga kejujuran karena kesadaran dari dalam dirinya.",
+      "ciri_berkembang": "Ananda sedang menumbuhkan kejujuran yang tidak bergantung pada pengawasan.",
+      "saran_santri": "Luangkan waktu singkat sebelum tidur untuk mengingat hal baik dan hal yang ingin diperbaiki.",
+      "saran_wali": "Beri kepercayaan secara bertahap, dan hargai kejujuran walau berisi kabar kurang baik.",
+      "strategi_ustadz": "Beri tugas yang dilandasi kepercayaan, dan sambut pengakuan dengan pembinaan."
+     }
+    },
+    {
+     "kode": "SB",
+     "urut": 3,
+     "nama": "Sabar & Ketabahan",
+     "warna": "#8A6A00",
+     "deskripsi": {
+      "pengertian": "Tabah menghadapi kesulitan dan menemukan hikmah di baliknya.",
+      "ciri_tinggi": "Ananda tabah dan mampu mencari hikmah ketika menghadapi kesulitan.",
+      "ciri_berkembang": "Ananda sedang belajar bertahan dan mencari dukungan saat menghadapi kesulitan.",
+      "saran_santri": "Saat berat, berdoa lalu ceritakan kepada orang yang dipercaya.",
+      "saran_wali": "Dengarkan keluh kesah Ananda sampai selesai sebelum memberi semangat.",
+      "strategi_ustadz": "Kisahkan keteladanan dalam menghadapi ujian, dan dampingi santri yang sedang berat."
+     }
+    },
+    {
+     "kode": "SY",
+     "urut": 4,
+     "nama": "Syukur & Qana'ah",
+     "warna": "#A13D63",
+     "deskripsi": {
+      "pengertian": "Mensyukuri nikmat dan merasa cukup.",
+      "ciri_tinggi": "Ananda mudah bersyukur dan merasa cukup dengan yang dimiliki.",
+      "ciri_berkembang": "Ananda sedang menumbuhkan kebiasaan melihat nikmat yang sudah dimiliki.",
+      "saran_santri": "Catat tiga hal yang disyukuri setiap hari Jumat.",
+      "saran_wali": "Biasakan saling menyebutkan hal yang disyukuri saat menelepon atau berkunjung.",
+      "strategi_ustadz": "Buka pertemuan dengan satu cerita syukur, dan hindari membandingkan santri."
+     }
+    },
+    {
+     "kode": "IH",
+     "urut": 5,
+     "nama": "Ihsan & Kepedulian",
+     "warna": "#5B4B9A",
+     "deskripsi": {
+      "pengertian": "Berbuat baik kepada sesama dan lingkungan.",
+      "ciri_tinggi": "Ananda ringan tangan membantu sesama dan menjaga lingkungan.",
+      "ciri_berkembang": "Ananda sedang menumbuhkan inisiatif untuk membantu tanpa diminta.",
+      "saran_santri": "Lakukan satu kebaikan kecil setiap hari tanpa perlu diceritakan.",
+      "saran_wali": "Libatkan Ananda dalam kegiatan berbagi bersama keluarga.",
+      "strategi_ustadz": "Beri kesempatan khidmah yang bermakna, dan ceritakan dampaknya kepada santri."
+     }
+    },
+    {
+     "kode": "NI",
+     "urut": 6,
+     "nama": "Nilai & Integritas",
+     "warna": "#B45309",
+     "deskripsi": {
+      "pengertian": "Teguh pada prinsip, amanah, dan menepati janji.",
+      "ciri_tinggi": "Ananda amanah dan berani memegang prinsip yang benar.",
+      "ciri_berkembang": "Ananda sedang menumbuhkan keberanian untuk tetap pada pilihan yang benar.",
+      "saran_santri": "Buat janji kecil yang realistis, lalu tepati.",
+      "saran_wali": "Tepati janji kepada Ananda, dan bahas bersama saat janji sulit dipenuhi.",
+      "strategi_ustadz": "Beri amanah bertahap, dan bahas pilihan sulit lewat contoh kasus."
+     }
+    }
+   ],
+   "butir": [
+    {
+     "kode_butir": "SQ-001",
+     "no_urut": 1,
+     "kode_dimensi": "SB",
+     "arah": "NEGATIF",
+     "teks": "Saya mudah kehilangan harapan ketika keinginan saya belum terwujud."
+    },
+    {
+     "kode_butir": "SQ-002",
+     "no_urut": 2,
+     "kode_dimensi": "MT",
+     "arah": "POSITIF",
+     "teks": "Saya mengaitkan cita-cita saya dengan ridha Allah dan kebahagiaan orang tua."
+    },
+    {
+     "kode_butir": "SQ-003",
+     "no_urut": 3,
+     "kode_dimensi": "NI",
+     "arah": "NEGATIF",
+     "teks": "Saya mudah ikut-ikutan teman walaupun hati saya tidak setuju."
+    },
+    {
+     "kode_butir": "SQ-004",
+     "no_urut": 4,
+     "kode_dimensi": "MQ",
+     "arah": "POSITIF",
+     "teks": "Saya tetap jujur mengerjakan tugas walaupun tidak ada ustadz yang mengawasi."
+    },
+    {
+     "kode_butir": "SQ-005",
+     "no_urut": 5,
+     "kode_dimensi": "MQ",
+     "arah": "POSITIF",
+     "teks": "Setelah berbuat salah, saya merasa tidak tenang sampai memperbaikinya."
+    },
+    {
+     "kode_butir": "SQ-006",
+     "no_urut": 6,
+     "kode_dimensi": "MT",
+     "arah": "POSITIF",
+     "teks": "Saya punya gambaran tentang manfaat yang ingin saya berikan kepada orang lain kelak."
+    },
+    {
+     "kode_butir": "SQ-007",
+     "no_urut": 7,
+     "kode_dimensi": "SB",
+     "arah": "POSITIF",
+     "teks": "Saya berusaha menerima hal yang tidak bisa saya ubah."
+    },
+    {
+     "kode_butir": "SQ-008",
+     "no_urut": 8,
+     "kode_dimensi": "IH",
+     "arah": "NEGATIF",
+     "teks": "Saya enggan membantu bila tidak ada untungnya bagi saya."
+    },
+    {
+     "kode_butir": "SQ-009",
+     "no_urut": 9,
+     "kode_dimensi": "SY",
+     "arah": "POSITIF",
+     "teks": "Saya merasa cukup dengan barang yang saya miliki."
+    },
+    {
+     "kode_butir": "SQ-010",
+     "no_urut": 10,
+     "kode_dimensi": "MT",
+     "arah": "NEGATIF",
+     "teks": "Saya sering merasa kegiatan di pondok tidak ada artinya bagi saya."
+    },
+    {
+     "kode_butir": "SQ-011",
+     "no_urut": 11,
+     "kode_dimensi": "MQ",
+     "arah": "NEGATIF",
+     "teks": "Saya berbuat baik terutama supaya dilihat orang."
+    },
+    {
+     "kode_butir": "SQ-012",
+     "no_urut": 12,
+     "kode_dimensi": "SY",
+     "arah": "POSITIF",
+     "teks": "Saya bisa menyebutkan hal-hal kecil yang saya syukuri hari ini."
+    },
+    {
+     "kode_butir": "SQ-013",
+     "no_urut": 13,
+     "kode_dimensi": "MT",
+     "arah": "POSITIF",
+     "teks": "Saya merasa belajar di pondok adalah bagian dari ibadah saya."
+    },
+    {
+     "kode_butir": "SQ-014",
+     "no_urut": 14,
+     "kode_dimensi": "SB",
+     "arah": "POSITIF",
+     "teks": "Ketika menghadapi kesulitan, saya yakin ada hikmah di baliknya."
+    },
+    {
+     "kode_butir": "SQ-015",
+     "no_urut": 15,
+     "kode_dimensi": "SY",
+     "arah": "NEGATIF",
+     "teks": "Saya lebih sering mengeluh daripada bersyukur."
+    },
+    {
+     "kode_butir": "SQ-016",
+     "no_urut": 16,
+     "kode_dimensi": "MQ",
+     "arah": "POSITIF",
+     "teks": "Saya teringat kepada Allah ketika hendak melakukan kesalahan."
+    },
+    {
+     "kode_butir": "SQ-017",
+     "no_urut": 17,
+     "kode_dimensi": "SY",
+     "arah": "NEGATIF",
+     "teks": "Saya sering merasa iri dengan apa yang dimiliki teman."
+    },
+    {
+     "kode_butir": "SQ-018",
+     "no_urut": 18,
+     "kode_dimensi": "SY",
+     "arah": "POSITIF",
+     "teks": "Saya berterima kasih kepada orang yang membantu saya, sekecil apa pun bantuannya."
+    },
+    {
+     "kode_butir": "SQ-019",
+     "no_urut": 19,
+     "kode_dimensi": "SY",
+     "arah": "POSITIF",
+     "teks": "Saya menikmati makanan pondok walaupun sederhana."
+    },
+    {
+     "kode_butir": "SQ-020",
+     "no_urut": 20,
+     "kode_dimensi": "NI",
+     "arah": "NEGATIF",
+     "teks": "Saya menganggap wajar berbohong agar terhindar dari hukuman."
+    },
+    {
+     "kode_butir": "SQ-021",
+     "no_urut": 21,
+     "kode_dimensi": "MQ",
+     "arah": "NEGATIF",
+     "teks": "Saya merasa bebas melanggar aturan selama tidak ketahuan."
+    },
+    {
+     "kode_butir": "SQ-022",
+     "no_urut": 22,
+     "kode_dimensi": "MT",
+     "arah": "POSITIF",
+     "teks": "Saya merasa hidup saya berharga dan punya tujuan."
+    },
+    {
+     "kode_butir": "SQ-023",
+     "no_urut": 23,
+     "kode_dimensi": "NI",
+     "arah": "POSITIF",
+     "teks": "Saya berusaha menepati janji walaupun itu merepotkan."
+    },
+    {
+     "kode_butir": "SQ-024",
+     "no_urut": 24,
+     "kode_dimensi": "SB",
+     "arah": "POSITIF",
+     "teks": "Saya tetap menjalani hari dengan baik walaupun sedang rindu keluarga."
+    },
+    {
+     "kode_butir": "SQ-025",
+     "no_urut": 25,
+     "kode_dimensi": "IH",
+     "arah": "POSITIF",
+     "teks": "Saya berusaha memperlakukan adik kelas dengan baik."
+    },
+    {
+     "kode_butir": "SQ-026",
+     "no_urut": 26,
+     "kode_dimensi": "NI",
+     "arah": "POSITIF",
+     "teks": "Saya mengembalikan barang pinjaman dalam keadaan baik."
+    },
+    {
+     "kode_butir": "SQ-027",
+     "no_urut": 27,
+     "kode_dimensi": "IH",
+     "arah": "POSITIF",
+     "teks": "Saya ikut menjaga kebersihan lingkungan walaupun bukan giliran piket saya."
+    },
+    {
+     "kode_butir": "SQ-028",
+     "no_urut": 28,
+     "kode_dimensi": "IH",
+     "arah": "POSITIF",
+     "teks": "Saya memperlakukan hewan dan tanaman dengan kasih sayang."
+    },
+    {
+     "kode_butir": "SQ-029",
+     "no_urut": 29,
+     "kode_dimensi": "MT",
+     "arah": "POSITIF",
+     "teks": "Saya bisa menemukan alasan baik di balik rutinitas pondok yang melelahkan."
+    },
+    {
+     "kode_butir": "SQ-030",
+     "no_urut": 30,
+     "kode_dimensi": "IH",
+     "arah": "POSITIF",
+     "teks": "Saya merasa bahagia ketika kebaikan saya bermanfaat bagi orang lain."
+    },
+    {
+     "kode_butir": "SQ-031",
+     "no_urut": 31,
+     "kode_dimensi": "NI",
+     "arah": "POSITIF",
+     "teks": "Saya mengakui kesalahan sendiri daripada menyalahkan orang lain."
+    },
+    {
+     "kode_butir": "SQ-032",
+     "no_urut": 32,
+     "kode_dimensi": "MQ",
+     "arah": "POSITIF",
+     "teks": "Saya merasa Allah dekat ketika saya sedang sendirian."
+    },
+    {
+     "kode_butir": "SQ-033",
+     "no_urut": 33,
+     "kode_dimensi": "NI",
+     "arah": "POSITIF",
+     "teks": "Saya berani berkata benar walaupun berbeda dengan teman-teman."
+    },
+    {
+     "kode_butir": "SQ-034",
+     "no_urut": 34,
+     "kode_dimensi": "SB",
+     "arah": "POSITIF",
+     "teks": "Saya bersabar menghadapi teman yang sikapnya tidak saya sukai."
+    },
+    {
+     "kode_butir": "SQ-035",
+     "no_urut": 35,
+     "kode_dimensi": "SB",
+     "arah": "POSITIF",
+     "teks": "Saya mencari ketenangan dengan berdoa ketika hati saya gelisah."
+    },
+    {
+     "kode_butir": "SQ-036",
+     "no_urut": 36,
+     "kode_dimensi": "IH",
+     "arah": "POSITIF",
+     "teks": "Saya senang membantu teman yang kesulitan memahami pelajaran."
+    }
+   ]
+  },
+  {
+   "kode": "PENALARAN",
+   "jenis_analisis": "PENALARAN",
+   "nama": "Tes Penalaran Internal (bukan IQ)",
+   "deskripsi": "15 soal pilihan ganda verbal, numerik, dan figural. Hasilnya Skor Penalaran, bukan IQ.",
+   "responden": "SANTRI",
+   "skala": "PILIHAN_GANDA",
+   "metode_skor": "JUMLAH_BENAR",
+   "ambang_dominan": null,
+   "fallback_maks": true,
+   "acak_soal": true,
+   "min_detik_wajar": 480,
+   "batas_waktu_menit": 20,
+   "urut": 8,
+   "petunjuk": "1. Pilih satu jawaban yang paling tepat.\n2. Waktu berjalan sejak tombol Mulai ditekan dan tidak bisa dijeda.\n3. Saat waktu habis, jawaban yang sudah tersimpan dikirim otomatis.",
+   "disclaimer": "Tes ini bukan tes IQ. Skor Penalaran hanya membandingkan jumlah jawaban benar dengan teman sekelompok di pondok, dan tidak boleh diubah menjadi angka atau klasifikasi IQ.",
+   "kategori": {},
+   "dimensi": [
+    {
+     "kode": "VB",
+     "urut": 1,
+     "nama": "Verbal",
+     "warna": "#0B5D4B",
+     "deskripsi": {
+      "pengertian": "Memahami hubungan kata dan menarik kesimpulan dari pernyataan.",
+      "saran_santri": "Biasakan membaca dan menjelaskan kembali isi bacaan."
+     }
+    },
+    {
+     "kode": "NM",
+     "urut": 2,
+     "nama": "Numerik",
+     "warna": "#1D6FA5",
+     "deskripsi": {
+      "pengertian": "Menemukan pola bilangan dan menyelesaikan soal hitungan sederhana.",
+      "saran_santri": "Kerjakan soal cerita pendek secara rutin."
+     }
+    },
+    {
+     "kode": "FG",
+     "urut": 3,
+     "nama": "Figural",
+     "warna": "#8A6A00",
+     "deskripsi": {
+      "pengertian": "Menemukan pola pada bentuk dan urutan lambang.",
+      "saran_santri": "Latih dengan teka-teki pola dan bentuk."
+     }
+    }
+   ],
+   "butir": [
+    {
+     "kode_butir": "PNL-001",
+     "no_urut": 1,
+     "kode_dimensi": "NM",
+     "arah": "POSITIF",
+     "teks": "3, 6, 12, 24, … Bilangan berikutnya:",
+     "opsi": [
+      {
+       "id": "a",
+       "teks": "30"
+      },
+      {
+       "id": "b",
+       "teks": "36"
+      },
+      {
+       "id": "c",
+       "teks": "42"
+      },
+      {
+       "id": "d",
+       "teks": "48"
+      }
+     ],
+     "kunci": "d"
+    },
+    {
+     "kode_butir": "PNL-002",
+     "no_urut": 2,
+     "kode_dimensi": "VB",
+     "arah": "POSITIF",
+     "teks": "Buku : membaca = pisau : …",
+     "opsi": [
+      {
+       "id": "a",
+       "teks": "tajam"
+      },
+      {
+       "id": "b",
+       "teks": "memotong"
+      },
+      {
+       "id": "c",
+       "teks": "dapur"
+      },
+      {
+       "id": "d",
+       "teks": "besi"
+      }
+     ],
+     "kunci": "b"
+    },
+    {
+     "kode_butir": "PNL-003",
+     "no_urut": 3,
+     "kode_dimensi": "NM",
+     "arah": "POSITIF",
+     "teks": "Harga 3 buku tulis Rp12.000. Berapa harga 5 buku yang sama?",
+     "opsi": [
+      {
+       "id": "a",
+       "teks": "Rp20.000"
+      },
+      {
+       "id": "b",
+       "teks": "Rp18.000"
+      },
+      {
+       "id": "c",
+       "teks": "Rp15.000"
+      },
+      {
+       "id": "d",
+       "teks": "Rp24.000"
+      }
+     ],
+     "kunci": "a"
+    },
+    {
+     "kode_butir": "PNL-004",
+     "no_urut": 4,
+     "kode_dimensi": "FG",
+     "arah": "POSITIF",
+     "teks": "▲ ▶ ▼ ◀ ▲ … Lambang berikutnya:",
+     "opsi": [
+      {
+       "id": "a",
+       "teks": "▼"
+      },
+      {
+       "id": "b",
+       "teks": "▶"
+      },
+      {
+       "id": "c",
+       "teks": "◀"
+      },
+      {
+       "id": "d",
+       "teks": "▲"
+      }
+     ],
+     "kunci": "b"
+    },
+    {
+     "kode_butir": "PNL-005",
+     "no_urut": 5,
+     "kode_dimensi": "NM",
+     "arah": "POSITIF",
+     "teks": "2, 5, 8, 11, … Bilangan berikutnya:",
+     "opsi": [
+      {
+       "id": "a",
+       "teks": "12"
+      },
+      {
+       "id": "b",
+       "teks": "13"
+      },
+      {
+       "id": "c",
+       "teks": "14"
+      },
+      {
+       "id": "d",
+       "teks": "15"
+      }
+     ],
+     "kunci": "c"
+    },
+    {
+     "kode_butir": "PNL-006",
+     "no_urut": 6,
+     "kode_dimensi": "NM",
+     "arah": "POSITIF",
+     "teks": "Empat santri menyapu halaman dalam 30 menit. Dengan kecepatan yang sama, dua santri memerlukan waktu …",
+     "opsi": [
+      {
+       "id": "a",
+       "teks": "15 menit"
+      },
+      {
+       "id": "b",
+       "teks": "45 menit"
+      },
+      {
+       "id": "c",
+       "teks": "60 menit"
+      },
+      {
+       "id": "d",
+       "teks": "90 menit"
+      }
+     ],
+     "kunci": "c"
+    },
+    {
+     "kode_butir": "PNL-007",
+     "no_urut": 7,
+     "kode_dimensi": "VB",
+     "arah": "POSITIF",
+     "teks": "Kata yang tidak sekelompok dengan yang lain:",
+     "opsi": [
+      {
+       "id": "a",
+       "teks": "mangga"
+      },
+      {
+       "id": "b",
+       "teks": "jeruk"
+      },
+      {
+       "id": "c",
+       "teks": "wortel"
+      },
+      {
+       "id": "d",
+       "teks": "salak"
+      }
+     ],
+     "kunci": "c"
+    },
+    {
+     "kode_butir": "PNL-008",
+     "no_urut": 8,
+     "kode_dimensi": "FG",
+     "arah": "POSITIF",
+     "teks": "□ ■ □ ■■ □ ■■■ □ … Lanjutannya:",
+     "opsi": [
+      {
+       "id": "a",
+       "teks": "■■■■"
+      },
+      {
+       "id": "b",
+       "teks": "□□"
+      },
+      {
+       "id": "c",
+       "teks": "■■"
+      },
+      {
+       "id": "d",
+       "teks": "■"
+      }
+     ],
+     "kunci": "a"
+    },
+    {
+     "kode_butir": "PNL-009",
+     "no_urut": 9,
+     "kode_dimensi": "VB",
+     "arah": "POSITIF",
+     "teks": "Sebagian pohon di kebun berbuah. Semua pohon yang berbuah dipagari. Kesimpulan yang pasti benar:",
+     "opsi": [
+      {
+       "id": "a",
+       "teks": "Semua pohon di kebun dipagari"
+      },
+      {
+       "id": "b",
+       "teks": "Pohon yang tidak berbuah tidak dipagari"
+      },
+      {
+       "id": "c",
+       "teks": "Tidak ada pohon yang dipagari"
+      },
+      {
+       "id": "d",
+       "teks": "Sebagian pohon di kebun dipagari"
+      }
+     ],
+     "kunci": "d"
+    },
+    {
+     "kode_butir": "PNL-010",
+     "no_urut": 10,
+     "kode_dimensi": "VB",
+     "arah": "POSITIF",
+     "teks": "Semua santri kelas 7 ikut pramuka. Hasan adalah santri kelas 7. Kesimpulan yang pasti benar:",
+     "opsi": [
+      {
+       "id": "a",
+       "teks": "Hasan ikut pramuka"
+      },
+      {
+       "id": "b",
+       "teks": "Hasan ketua pramuka"
+      },
+      {
+       "id": "c",
+       "teks": "Semua anggota pramuka adalah santri kelas 7"
+      },
+      {
+       "id": "d",
+       "teks": "Hasan menyukai pramuka"
+      }
+     ],
+     "kunci": "a"
+    },
+    {
+     "kode_butir": "PNL-011",
+     "no_urut": 11,
+     "kode_dimensi": "FG",
+     "arah": "POSITIF",
+     "teks": "○ menjadi ●, △ menjadi ▲, maka □ menjadi …",
+     "opsi": [
+      {
+       "id": "a",
+       "teks": "■"
+      },
+      {
+       "id": "b",
+       "teks": "□"
+      },
+      {
+       "id": "c",
+       "teks": "◇"
+      },
+      {
+       "id": "d",
+       "teks": "●"
+      }
+     ],
+     "kunci": "a"
+    },
+    {
+     "kode_butir": "PNL-012",
+     "no_urut": 12,
+     "kode_dimensi": "FG",
+     "arah": "POSITIF",
+     "teks": "Tiap baris dan kolom memuat ◆, ●, dan ▲ masing-masing sekali. Baris 1: ◆ ● ▲. Baris 2: ● ▲ ◆. Baris 3: ▲ ◆ … Lambang terakhir:",
+     "opsi": [
+      {
+       "id": "a",
+       "teks": "◆"
+      },
+      {
+       "id": "b",
+       "teks": "▲"
+      },
+      {
+       "id": "c",
+       "teks": "■"
+      },
+      {
+       "id": "d",
+       "teks": "●"
+      }
+     ],
+     "kunci": "d"
+    },
+    {
+     "kode_butir": "PNL-013",
+     "no_urut": 13,
+     "kode_dimensi": "FG",
+     "arah": "POSITIF",
+     "teks": "● ○ ● ● ○ ● ● ● ○ … Dua lambang berikutnya:",
+     "opsi": [
+      {
+       "id": "a",
+       "teks": "○ ○"
+      },
+      {
+       "id": "b",
+       "teks": "● ○"
+      },
+      {
+       "id": "c",
+       "teks": "● ●"
+      },
+      {
+       "id": "d",
+       "teks": "○ ●"
+      }
+     ],
+     "kunci": "c"
+    },
+    {
+     "kode_butir": "PNL-014",
+     "no_urut": 14,
+     "kode_dimensi": "VB",
+     "arah": "POSITIF",
+     "teks": "Lawan kata \"boros\" adalah …",
+     "opsi": [
+      {
+       "id": "a",
+       "teks": "kaya"
+      },
+      {
+       "id": "b",
+       "teks": "hemat"
+      },
+      {
+       "id": "c",
+       "teks": "miskin"
+      },
+      {
+       "id": "d",
+       "teks": "pelit"
+      }
+     ],
+     "kunci": "b"
+    },
+    {
+     "kode_butir": "PNL-015",
+     "no_urut": 15,
+     "kode_dimensi": "NM",
+     "arah": "POSITIF",
+     "teks": "1, 4, 9, 16, … Bilangan berikutnya:",
+     "opsi": [
+      {
+       "id": "a",
+       "teks": "20"
+      },
+      {
+       "id": "b",
+       "teks": "25"
+      },
+      {
+       "id": "c",
+       "teks": "24"
+      },
+      {
+       "id": "d",
+       "teks": "32"
+      }
+     ],
+     "kunci": "b"
+    }
+   ]
+  }
+ ],
+ "teks": [
+  {
+   "jenis_analisis": "EQ",
+   "kategori": "disclaimer",
+   "kunci": "EQ_DISCLAIMER",
+   "isi": "Hasil ini adalah profil kecenderungan dari jawaban sendiri, bukan diagnosis psikologis. Hasil tidak boleh dipakai untuk hukuman, peringkat, atau syarat kenaikan kelas. Instrumen masih dikembangkan pondok; gunakan sebagai bahan percakapan bersama BK.",
+   "judul": "Catatan Penafsiran"
+  },
+  {
+   "jenis_analisis": "SQ",
+   "kategori": "disclaimer",
+   "kunci": "SQ_DISCLAIMER",
+   "isi": "Hasil ini adalah cermin refleksi diri, bukan penilaian atas keimanan, ibadah, atau akhlak. Hasil tidak boleh dipakai untuk hukuman, peringkat, atau syarat kenaikan kelas. Hanya Allah yang mengetahui isi hati.",
+   "judul": "Catatan Penafsiran"
+  },
+  {
+   "jenis_analisis": "PROFIL",
+   "kategori": "disclaimer",
+   "kunci": "PROFIL_DISCLAIMER",
+   "isi": "Profil ini merangkum kecenderungan dari beberapa asesmen pada satu waktu dan dapat berubah seiring tumbuh kembang. Bukan diagnosis, bukan peringkat, dan tidak boleh dipakai untuk hukuman atau syarat kenaikan kelas.",
+   "judul": "Catatan Penafsiran"
+  },
+  {
+   "jenis_analisis": "EQ",
+   "kategori": "template_narasi",
+   "kunci": "RINGKASAN",
+   "isi": "Secara keseluruhan, kecerdasan emosional Ananda {nama} berada pada kategori {kategori}. Kekuatan utamanya tampak pada {kekuatan}."
+  },
+  {
+   "jenis_analisis": "EQ",
+   "kategori": "template_narasi",
+   "kunci": "KEKUATAN",
+   "isi": "{ciri} Bekal ini baik untuk terus dijaga."
+  },
+  {
+   "jenis_analisis": "EQ",
+   "kategori": "template_narasi",
+   "kunci": "AREA",
+   "isi": "Area yang dapat dilatih berikutnya adalah {dimensi}. {ciri} Langkah yang bisa dicoba: {saran}"
+  },
+  {
+   "jenis_analisis": "EQ",
+   "kategori": "template_narasi",
+   "kunci": "WALI",
+   "isi": "Untuk orang tua: {saran}"
+  },
+  {
+   "jenis_analisis": "EQ",
+   "kategori": "template_narasi",
+   "kunci": "USTADZ",
+   "isi": "Untuk ustadz dan wali asuh: {saran}"
+  },
+  {
+   "jenis_analisis": "EQ",
+   "kategori": "template_narasi",
+   "kunci": "KUALITAS",
+   "isi": "Catatan kualitas: {masalah}. Sebaiknya hasil ini dibicarakan dulu dengan BK sebelum dipakai."
+  },
+  {
+   "jenis_analisis": "EQ",
+   "kategori": "template_narasi",
+   "kunci": "PENUTUP",
+   "isi": "Semoga Allah membimbing {panggilan} menjadi pribadi yang tenang, peduli, dan bermanfaat bagi sesama."
+  },
+  {
+   "jenis_analisis": "SQ",
+   "kategori": "template_narasi",
+   "kunci": "RINGKASAN",
+   "isi": "Refleksi diri Ananda {nama} menunjukkan kekuatan pada {kekuatan}. Secara umum, bekal spiritualnya berada pada kategori {kategori}."
+  },
+  {
+   "jenis_analisis": "SQ",
+   "kategori": "template_narasi",
+   "kunci": "KEKUATAN",
+   "isi": "{ciri} Semoga kebaikan ini terus terjaga."
+  },
+  {
+   "jenis_analisis": "SQ",
+   "kategori": "template_narasi",
+   "kunci": "AREA",
+   "isi": "Bagian yang sedang tumbuh adalah {dimensi}. {ciri} Ajakan sederhana: {saran}"
+  },
+  {
+   "jenis_analisis": "SQ",
+   "kategori": "template_narasi",
+   "kunci": "WALI",
+   "isi": "Untuk orang tua: {saran}"
+  },
+  {
+   "jenis_analisis": "SQ",
+   "kategori": "template_narasi",
+   "kunci": "USTADZ",
+   "isi": "Untuk ustadz dan wali asuh: {saran}"
+  },
+  {
+   "jenis_analisis": "SQ",
+   "kategori": "template_narasi",
+   "kunci": "KUALITAS",
+   "isi": "Catatan kualitas: {masalah}. Sebaiknya hasil ini dibicarakan dulu dengan BK sebelum dipakai."
+  },
+  {
+   "jenis_analisis": "SQ",
+   "kategori": "template_narasi",
+   "kunci": "PENUTUP",
+   "isi": "Semoga Allah meneguhkan hati {panggilan} dan memudahkan langkahnya dalam kebaikan."
+  },
+  {
+   "jenis_analisis": "EQ",
+   "kategori": "flag",
+   "kunci": "TIDAK_LENGKAP",
+   "isi": "ada pernyataan yang tidak dijawab"
+  },
+  {
+   "jenis_analisis": "EQ",
+   "kategori": "flag",
+   "kunci": "TERLALU_CEPAT",
+   "isi": "waktu pengisian sangat singkat"
+  },
+  {
+   "jenis_analisis": "EQ",
+   "kategori": "flag",
+   "kunci": "POLA_LURUS",
+   "isi": "hampir semua jawaban bernilai sama"
+  },
+  {
+   "jenis_analisis": "EQ",
+   "kategori": "flag",
+   "kunci": "INKONSISTEN",
+   "isi": "beberapa jawaban saling bertentangan"
+  },
+  {
+   "jenis_analisis": "SQ",
+   "kategori": "flag",
+   "kunci": "TIDAK_LENGKAP",
+   "isi": "ada pernyataan yang tidak dijawab"
+  },
+  {
+   "jenis_analisis": "SQ",
+   "kategori": "flag",
+   "kunci": "TERLALU_CEPAT",
+   "isi": "waktu pengisian sangat singkat"
+  },
+  {
+   "jenis_analisis": "SQ",
+   "kategori": "flag",
+   "kunci": "POLA_LURUS",
+   "isi": "hampir semua jawaban bernilai sama"
+  },
+  {
+   "jenis_analisis": "SQ",
+   "kategori": "flag",
+   "kunci": "INKONSISTEN",
+   "isi": "beberapa jawaban saling bertentangan"
+  },
+  {
+   "jenis_analisis": "PROFIL",
+   "kategori": "template_narasi",
+   "kunci": "KM",
+   "isi": "Potensi dan minat Ananda {nama} paling menonjol pada {dominan}{label}."
+  },
+  {
+   "jenis_analisis": "PROFIL",
+   "kategori": "template_narasi",
+   "kunci": "EQ",
+   "isi": "Dalam kecerdasan emosional, kekuatan utamanya adalah {kekuatan}. Area yang dapat dilatih adalah {area}. Untuk Ananda: {saran_santri} Untuk wali asuh: {strategi} Untuk orang tua: {saran_wali}"
+  },
+  {
+   "jenis_analisis": "PROFIL",
+   "kategori": "template_narasi",
+   "kunci": "SQ",
+   "isi": "Dalam refleksi spiritual, kekuatannya tampak pada {kekuatan}, sedangkan {area} sedang tumbuh. Ajakan sederhana: {saran_santri}"
+  },
+  {
+   "jenis_analisis": "PROFIL",
+   "kategori": "template_narasi",
+   "kunci": "PENALARAN",
+   "isi": "Skor Penalaran (bukan IQ) berada pada persentil {persentil} di kelompok {kelompok}. Angka ini hanya membandingkan dengan teman sekelompok di pondok."
+  },
+  {
+   "jenis_analisis": "PROFIL",
+   "kategori": "template_narasi",
+   "kunci": "IQ",
+   "isi": "Hasil pemeriksaan psikolog tersedia. {ringkasan} Rinciannya mengacu pada laporan psikolog dan dibahas lewat konsultasi dengan BK."
+  },
+  {
+   "jenis_analisis": "PROFIL",
+   "kategori": "template_narasi",
+   "kunci": "PENUTUP",
+   "isi": "Setiap anak membawa amanah kebaikan dari Allah. Semoga {panggilan} tumbuh menjadi hamba yang berilmu, berakhlak, dan bermanfaat."
+  },
+  {
+   "jenis_analisis": "PROFIL",
+   "kategori": "aturan_silang",
+   "kunci": "PEMIMPIN_KELOMPOK",
+   "isi": "Minat sosial dan keterampilan bergaulnya sejalan. Pertimbangkan peran ketua kelompok atau pengurus organisasi santri.",
+   "judul": "Calon pemimpin kelompok",
+   "data": {
+    "bidang": "kegiatan",
+    "syarat": [
+     {
+      "sumber": "KM",
+      "dimensi": "R",
+      "dominan": true
+     },
+     {
+      "sumber": "EQ",
+      "dimensi": "KS",
+      "persen_di_atas": 60
+     }
+    ]
+   }
+  },
+  {
+   "jenis_analisis": "PROFIL",
+   "kategori": "aturan_silang",
+   "kunci": "DAMPINGI_EMOSI",
+   "isi": "Ananda banyak merenung dan masih berlatih mengelola emosi. Dampingi pengelolaan emosi secara berkala bersama BK.",
+   "judul": "Pendampingan pengelolaan emosi",
+   "data": {
+    "bidang": "pendampingan",
+    "syarat": [
+     {
+      "sumber": "KM",
+      "dimensi": "I",
+      "dominan": true
+     },
+     {
+      "sumber": "EQ",
+      "dimensi": "PD",
+      "persen_maks": 40
+     }
+    ]
+   }
+  },
+  {
+   "jenis_analisis": "PROFIL",
+   "kategori": "aturan_silang",
+   "kunci": "MENTOR_SEBAYA",
+   "isi": "Kegigihan dan ketabahannya saling menguatkan. Ananda cocok dilibatkan sebagai mentor sebaya.",
+   "judul": "Mentor sebaya",
+   "data": {
+    "bidang": "kegiatan",
+    "syarat": [
+     {
+      "sumber": "EQ",
+      "dimensi": "MD",
+      "persen_di_atas": 75
+     },
+     {
+      "sumber": "SQ",
+      "dimensi": "SB",
+      "persen_di_atas": 75
+     }
+    ]
+   }
+  },
+  {
+   "jenis_analisis": "PROFIL",
+   "kategori": "aturan_silang",
+   "kunci": "PENYAMPAI_PESAN",
+   "isi": "Kemampuan berbahasa dan empatinya sejalan. Libatkan dalam khitabah, majalah pondok, atau penyambutan santri baru.",
+   "judul": "Penyampai pesan",
+   "data": {
+    "bidang": "kegiatan",
+    "syarat": [
+     {
+      "sumber": "KM",
+      "dimensi": "B",
+      "dominan": true
+     },
+     {
+      "sumber": "EQ",
+      "dimensi": "EM",
+      "persen_di_atas": 60
+     }
+    ]
+   }
+  },
+  {
+   "jenis_analisis": "PROFIL",
+   "kategori": "aturan_silang",
+   "kunci": "PENELITI_MUDA",
+   "isi": "Penalaran logis dan kegigihannya mendukung bidang sains, riset, atau olimpiade. Pertimbangkan saat memilih peminatan.",
+   "judul": "Peneliti muda",
+   "data": {
+    "bidang": "penjurusan",
+    "syarat": [
+     {
+      "sumber": "KM",
+      "dimensi": "L",
+      "dominan": true
+     },
+     {
+      "sumber": "EQ",
+      "dimensi": "MD",
+      "persen_di_atas": 60
+     }
+    ]
+   }
+  },
+  {
+   "jenis_analisis": "PROFIL",
+   "kategori": "aturan_silang",
+   "kunci": "JURNAL_REFLEKSI",
+   "isi": "Tujuan hidupnya cukup jelas, sedangkan pengenalan perasaan masih berkembang. Coba jurnal refleksi mingguan bersama wali asuh.",
+   "judul": "Jurnal refleksi",
+   "data": {
+    "bidang": "belajar",
+    "syarat": [
+     {
+      "sumber": "SQ",
+      "dimensi": "MT",
+      "persen_di_atas": 60
+     },
+     {
+      "sumber": "EQ",
+      "dimensi": "KD",
+      "persen_maks": 40
+     }
+    ]
+   }
+  },
+  {
+   "jenis_analisis": "PROFIL",
+   "kategori": "aturan_silang",
+   "kunci": "GERAK_BEREGU",
+   "isi": "Minat geraknya kuat, sedangkan kerja sama masih perlu dilatih. Olahraga atau proyek beregu dapat menjadi jembatan.",
+   "judul": "Belajar kerja sama lewat gerak",
+   "data": {
+    "bidang": "kegiatan",
+    "syarat": [
+     {
+      "sumber": "KM",
+      "dimensi": "K",
+      "dominan": true
+     },
+     {
+      "sumber": "EQ",
+      "dimensi": "KS",
+      "persen_maks": 40
+     }
+    ]
+   }
+  }
+ ]
+}

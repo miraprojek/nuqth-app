@@ -5,6 +5,7 @@ namespace App\Queries\Potensi;
 use App\Enums\RespondenPotensi;
 use App\Models\PotensiDimensi;
 use App\Models\PotensiHasil;
+use App\Support\Potensi\PersetujuanPotensi;
 use App\Support\Potensi\StatistikPotensi;
 use Illuminate\Support\Collection;
 
@@ -16,7 +17,8 @@ final class ProfilPotensi
      */
     public static function perbandingan(PotensiHasil $hasil): array
     {
-        $kelas = $hasil->kelas_id === null ? collect() : PotensiHasil::query()->withoutGlobalScope('unit')->diri($hasil->jenis_analisis)
+        // EQ, SQ, dan penalaran tidak dibandingkan dengan teman sekelas: §B2 melarang peringkat.
+        $kelas = $hasil->kelas_id === null || PersetujuanPotensi::perlu($hasil->jenis_analisis) ? collect() : PotensiHasil::query()->withoutGlobalScope('unit')->diri($hasil->jenis_analisis)
             ->where('sesi_id', $hasil->sesi_id)->where('kelas_id', $hasil->kelas_id)->get();
 
         return array_values($hasil->instrumen->dimensiPakai()->map(function (PotensiDimensi $d) use ($hasil, $kelas): array {
@@ -54,7 +56,7 @@ final class ProfilPotensi
             : self::riwayat($hasil)->last(fn (PotensiHasil $h): bool => $h->sesi->tahunAjaran->nama === $tahun);
         $sumber = $diri === null ? [] : [RespondenPotensi::Santri->value => ['n' => 1, 'persen' => array_map(floatval(...), $diri->persen), 'dominan' => $diri->dominan]];
 
-        foreach ([RespondenPotensi::WaliSantri, RespondenPotensi::Guru] as $r) {
+        foreach ([RespondenPotensi::WaliSantri, RespondenPotensi::Guru, RespondenPotensi::WaliAsuh] as $r) {
             $milik = $pengamat->filter(fn (PotensiHasil $h): bool => $h->responden === $r)->values();
 
             if ($milik->isEmpty()) {

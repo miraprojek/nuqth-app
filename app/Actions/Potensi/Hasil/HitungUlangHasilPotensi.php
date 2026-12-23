@@ -11,6 +11,7 @@ use App\Enums\StatusLembarPotensi;
 use App\Models\PotensiLembar;
 use App\Models\PotensiSesi;
 use App\Support\Potensi\PengolahHasil;
+use App\Support\Potensi\PersetujuanPotensi;
 use Illuminate\Validation\Rule;
 
 /** Hitung ulang skor, narasi, dan QR satu sesi (atau satu rombelnya) setelah instrumen/teks berubah. Skor berubah = kode QR baru, yang lama DIGANTI. R2. */
@@ -52,7 +53,9 @@ final class HitungUlangHasilPotensi extends Action
     {
         $sesi = PotensiSesi::query()->withoutGlobalScope('unit')->findOrFail($input['sesi_id']);
         $lembar = PotensiLembar::query()->withoutGlobalScope('unit')->with(['hasil', 'santri', 'sesi.instrumen'])->where('sesi_id', $sesi->id)->where('status', StatusLembarPotensi::Selesai->value)
-            ->when(isset($input['kelas_id']), fn ($q) => $q->where('kelas_id', $input['kelas_id']))->orderBy('id')->get();
+            ->when(isset($input['kelas_id']), fn ($q) => $q->where('kelas_id', $input['kelas_id']))->orderBy('id')->get()
+            // Tanpa persetujuan berlaku, hasil disembunyikan: jangan diolah atau diterbitkan QR-nya lagi.
+            ->filter(fn (PotensiLembar $l): bool => PersetujuanPotensi::aktif($l->santri_id, $sesi->instrumen->jenis_analisis))->values();
         $berubah = 0;
 
         foreach ($lembar as $l) {

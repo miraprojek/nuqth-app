@@ -14,6 +14,7 @@ use App\Models\PotensiSesi;
 use App\Models\Santri;
 use App\Support\Potensi\AksesPotensi;
 use App\Support\Potensi\PengolahHasil;
+use App\Support\Potensi\PersetujuanPotensi;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -63,6 +64,7 @@ final class InputManualAngketKertas extends Action
             throw ValidationException::withMessages(['santri_id' => 'Sesi belum aktif, atau '.istilah('santri').' ini bukan pesertanya.']);
         }
 
+        PersetujuanPotensi::pastikan((int) $input['santri_id'], $sesi->instrumen->jenis_analisis);
         $santri = Santri::query()->withoutGlobalScopes()->findOrFail($input['santri_id']);
         $jawaban = PengolahHasil::bersihkan($sesi->instrumen, $input['jawaban']);
 

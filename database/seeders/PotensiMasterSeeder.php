@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\File;
  * Master Analisis Potensi dari `database/data/km_master_data.json` (Tahap 12E-1): 4 instrumen, 12 dimensi, 152 butir,
  * 25 teks, 12 template narasi, 28 arketipe, dan 5 label catatan kualitas.
  *
+ * Tahap 12E-2 menambah 4 instrumen dari `potensi_lanjutan_master.json`.
+ *
  * Idempoten: hanya menambah yang belum ada, jadi suntingan pondok tidak tertimpa (D-016).
  */
 class PotensiMasterSeeder extends Seeder
@@ -80,6 +82,37 @@ class PotensiMasterSeeder extends Seeder
         foreach ($d['narasi']['flag_label'] as $kunci => $isi) {
             $this->teks('flag', $kunci, ++$urut, $isi);
         }
+
+        $this->lanjutan();
+    }
+
+    /** Instrumen EQ, EQ_WALI, SQ, dan penalaran (12E-2): draf berstatus UJI_COBA dan tidak aktif sampai BK mengaktifkannya. */
+    private function lanjutan(): void
+    {
+        /** @var array<string, mixed> $d */
+        $d = File::json(database_path('data/potensi_lanjutan_master.json'));
+        $id = [];
+
+        foreach ($d['instrumen'] as $i) {
+            $id[$i['kode']] = PotensiInstrumen::query()->withoutGlobalScopes()->firstOrCreate(
+                ['unit_id' => null, 'kode' => $i['kode'], 'versi' => 1],
+                [...array_diff_key($i, array_flip(['kode', 'kategori', 'dimensi', 'butir', 'dimensi_ref'])), 'dimensi_ref_id' => isset($i['dimensi_ref']) ? $id[$i['dimensi_ref']] : null, 'status_validasi' => 'UJI_COBA', 'aktif' => false],
+            )->id;
+            $milik = ['instrumen_id' => $id[$i['kode']]];
+
+            $this->tambah(PotensiDimensi::class, [$i['kode'] => $id[$i['kode']]], 'kode', array_map(fn (array $x): array => $milik + $x, $i['dimensi']));
+            $this->tambah(PotensiButir::class, [$i['kode'] => $id[$i['kode']]], 'kode_butir', array_map(fn (array $x): array => $milik + $x, $i['butir']));
+
+            if (! PotensiKategori::query()->withTrashed()->where($milik)->exists()) {
+                foreach ($i['kategori'] as $label => $batas) {
+                    PotensiKategori::query()->create([...$milik, 'batas_atas' => $batas, 'label' => $label]);
+                }
+            }
+        }
+
+        foreach ($d['teks'] as $urut => $t) {
+            $this->teks($t['kategori'], $t['kunci'], $urut + 1, $t['isi'], $t['judul'] ?? null, $t['data'] ?? null, jenis: $t['jenis_analisis']);
+        }
     }
 
     /**
@@ -99,11 +132,11 @@ class PotensiMasterSeeder extends Seeder
         }
     }
 
-    /** @param  array<string, string>|null  $data */
-    private function teks(string $kategori, string $kunci, int $urut, string $isi, ?string $judul = null, ?array $data = null, bool $aktif = true): void
+    /** @param  array<string, mixed>|null  $data */
+    private function teks(string $kategori, string $kunci, int $urut, string $isi, ?string $judul = null, ?array $data = null, bool $aktif = true, string $jenis = 'KM'): void
     {
         PotensiTeks::query()->withoutGlobalScopes()->firstOrCreate(
-            ['unit_id' => null, 'jenis_analisis' => 'KM', 'kategori' => $kategori, 'kunci' => $kunci],
+            ['unit_id' => null, 'jenis_analisis' => $jenis, 'kategori' => $kategori, 'kunci' => $kunci],
             ['urut' => $urut, 'isi' => $isi, 'judul' => $judul, 'data' => $data, 'aktif' => $aktif],
         );
     }
