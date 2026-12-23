@@ -39,6 +39,7 @@ class DemoSeeder extends Seeder
         'wali_kelas' => 'Ustzh. Nur Aisyah',
         'musyrif' => 'Ust. Zainal Arifin',
         'konselor' => 'Ustzh. Fatimah Zahra',
+        'psikolog' => 'Psikolog Demo',
         'petugas_uks' => 'Dewi Lestari, A.Md.Kep.',
         'bendahara' => 'Hj. Khadijah',
         'kasir_koperasi' => 'Rizki Ramadhan',
@@ -83,6 +84,7 @@ class DemoSeeder extends Seeder
         $this->call(Demo12d1Seeder::class);
         $this->call(Demo12d2Seeder::class);
         $this->call(Demo12e1Seeder::class);
+        $this->call(Demo12e2Seeder::class);
     }
 
     /**

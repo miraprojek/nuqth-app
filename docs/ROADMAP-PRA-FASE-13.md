@@ -13,7 +13,7 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 | **12D-1** | Mesin QR Verifikasi Dokumen, Rapor 2 Versi (Pondok TMI 3 bahasa & Umum Kurikulum Merdeka), ASTS, KHS berbobot, Analitik Lembaga & Profil Perkembangan | SELESAI (2026-12-22) |
 | **12D-2** | Transkrip 2 Versi, Ijazah Pondok/Umum + Clearance & Data Alumni | SELESAI (2026-12-23) |
 | **12E-1** | Fondasi Mesin Potensi + Kecerdasan Majemuk (KM) | SELESAI (2026-12-23) |
-| **12E-2** | EQ, SQ, dan IQ terenkripsi + Profil Potensi Terpadu | BELUM |
+| **12E-2** | EQ, SQ, dan IQ terenkripsi + Profil Potensi Terpadu | SELESAI (2026-12-23) |
 | **12E-3** | Laporan Kepribadian Santri Non-Akademik + Rekaman Suara Bukti Setoran Tahfidz | BELUM |
 | **12F** | Koperasi Profesional | BELUM |
 | **12G** | Struktur Organisasi, SOP, Tupoksi + Sistem Surat Menyurat | BELUM |
@@ -65,7 +65,11 @@ Acuan: [`SPEK-ANALISIS-POTENSI.md`](SPEK-ANALISIS-POTENSI.md) dan `database/data
 - Tool MCP potensi (§B9) ditunda ke Fase 13.
 
 ### 12E-2 · EQ, SQ, IQ + Profil Terpadu
-- Instrumen EQ/SQ, hasil IQ psikolog terenkripsi, norma Skor Penalaran, persetujuan wali, dan Profil Potensi Terpadu.
+- Persetujuan wali (Portal atau formulir kertas) sebagai gerbang EQ, SQ, penalaran, dan IQ.
+- Instrumen EQ 40, EQ_WALI 10, SQ 36, dan penalaran 15 butir berstatus `UJI_COBA`; validasi ke `BAKU` membuat versi baru.
+- Hasil IQ psikolog terenkripsi, verifikasi BK, dan audit setiap pembukaan; Skor Penalaran tidak pernah disebut IQ.
+- Profil Potensi Terpadu (`DRAF` → `DISETUJUI_BK`), PDF ber-QR `EQ.`/`SQ.`/`PP.`, ekspor dan hapus data per santri.
+- Keputusan: D-194…D-199. Tool MCP potensi (§B9) tetap di Fase 13.
 
 ### 12E-3 · Laporan Kepribadian + Rekaman Setoran
 - Laporan Kepribadian Santri Non-Akademik dan rekaman suara bukti setoran tahfidz.
