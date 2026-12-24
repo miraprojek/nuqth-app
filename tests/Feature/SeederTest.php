@@ -94,6 +94,7 @@ use Database\Seeders\Demo12e1Seeder;
 use Database\Seeders\Demo12e2Seeder;
 use Database\Seeders\Demo12e3Seeder;
 use Database\Seeders\Demo12fSeeder;
+use Database\Seeders\Demo12g2Seeder;
 use Database\Seeders\Demo12gSeeder;
 use Database\Seeders\DemoUjianSeeder;
 use Database\Seeders\KurikulumTmiSeeder;
@@ -216,6 +217,16 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
     $this->seed(Demo12fSeeder::class);
     $this->seed(Demo12gSeeder::class);
     expect($hitungKoperasi())->toBe($sebelum);
+
+    // Tahap 12G-2: SK 016, satu SPA per pengurus selain Pimpinan, dan disposisi dua tingkat; dijalankan ulang tidak menambah apa pun.
+    $hitungSurat = fn (): array => [...DB::table('surat_keluar')->where('jenis_surat', '!=', 'umum')->selectRaw('jenis_surat, count(*) n')->groupBy('jenis_surat')->orderBy('jenis_surat')->pluck('n', 'jenis_surat')->all(),
+        'profil' => DB::table('surat_profil')->count(), 'logo' => DB::table('surat_profil')->distinct()->count('logo'), 'masuk' => DB::table('surat_masuk')->count(), 'terusan' => DB::table('disposisi')->whereNotNull('induk_id')->count()];
+    $surat = $hitungSurat();
+    $this->seed(Demo12g2Seeder::class);
+    expect($hitungSurat())->toBe($surat)->and($surat)->toMatchArray(['sk_pengurus' => 1, 'tugas' => 1, 'keterangan' => 1, 'profil' => 4, 'logo' => 4, 'terusan' => 2])
+        ->and($surat['spa'])->toBe(DB::table('penugasan_pengurus')->whereNotNull('nomor_sk')->distinct()->count('pegawai_id') - 1)
+        ->and(DB::table('surat_keluar')->where('jenis_surat', 'sk_pengurus')->value('nomor'))->toBe('016/SK-01/PPTDA/VII/2026')
+        ->and(DB::table('surat_keluar')->where('jenis_surat', 'spa')->where('nomor', '001/SPA-01/PPTDA/VII/2026')->join('pegawai', 'pegawai.id', '=', 'surat_keluar.pegawai_id')->join('users', 'users.id', '=', 'pegawai.user_id')->value('users.email'))->toBe('ustadz-06@nuqth.test');
 
     // Tahap 12B: rombel murni dua jalur, X TKJ 1 dihuni santri 4 TMI A (10), 1 Int A (8), dan siswa formal murni (6).
     $isi = ['X TKJ 1' => 24, 'XI TKJ 1' => 6, 'XII TKJ 1' => 6, '7C' => 8, '4 TMI A' => 10, '1 Int A' => 8, '3 Int A' => 6, '6 Int A' => 6];

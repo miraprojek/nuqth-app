@@ -192,6 +192,24 @@ final class RegistriTur
                     ['target' => 'amanah-sop', 'judul' => 'SOP Anda', 'isi' => 'Buka SOP, baca sampai selesai, lalu tekan Saya sudah membaca dan memahami. Versi baru perlu dikonfirmasi lagi.'],
                 ],
             ],
+            // Tahap 12G-2.
+            'surat_resmi' => [
+                'judul' => 'Tur Surat Resmi', 'ringkas' => 'Kop per penerbit, membuat surat, dan pengesahan.',
+                'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'admin_unit', 'kesekretariatan'], 'izin' => 'surat_resmi.kelola', 'url' => '/admin/surat/resmi',
+                'langkah' => [
+                    ['target' => 'surat-kop', 'judul' => 'Kop dan nomor', 'isi' => 'Lengkapi kop, logo, kode, dan penandatangan tiap penerbit sebelum membuat surat pertama.'],
+                    ['target' => 'surat-buat', 'judul' => 'Buat surat', 'isi' => 'Surat disimpan sebagai draf. Periksa pratinjaunya, lalu ajukan. Nomor dan QR terbit saat disahkan orang lain.'],
+                    ...$shell,
+                ],
+            ],
+            'surat_saya' => [
+                'judul' => 'Tur Surat & Disposisi Saya', 'ringkas' => 'Disposisi untuk Anda dan surat amanah.',
+                'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'mudir', 'admin_unit', 'wakil_kurikulum', 'wakil_kesiswaan', 'wakil_sarpras', 'wakil_humas', 'ustadz', 'wali_kelas', 'musyrif', 'konselor', 'bendahara', 'kasir_koperasi'], 'izin' => 'organisasi.view',
+                'langkah' => [
+                    ['target' => 'surat-disposisi', 'judul' => 'Disposisi', 'isi' => 'Baca suratnya, lalu teruskan ke pegawai lain atau catat tindak lanjutnya sampai selesai.'],
+                    ['target' => 'surat-spa', 'judul' => 'Surat amanah', 'isi' => 'SPA yang sudah disahkan bisa Anda buka dan unduh di sini.'],
+                ],
+            ],
             'alumni' => [
                 'judul' => 'Tur Portal Alumni', 'ringkas' => 'Berkas digital, ijazah, dan tracer study.',
                 'zona' => 'portal', 'peran' => ['alumni'], 'url' => '/portal',

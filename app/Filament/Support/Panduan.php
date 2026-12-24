@@ -39,6 +39,8 @@ use App\Filament\Pages\RaporKelas;
 use App\Filament\Pages\Ringkasan;
 use App\Filament\Pages\SaldoSaya;
 use App\Filament\Pages\SilabusTingkat;
+use App\Filament\Pages\Surat\KopSurat;
+use App\Filament\Pages\Surat\SuratSaya;
 use App\Filament\Pages\TranskripNilai;
 use App\Filament\Resources\AbsensiWajah\AbsensiWajahResource;
 use App\Filament\Resources\Alumni\AlumniResource;
@@ -82,6 +84,8 @@ use App\Filament\Resources\StockOpname\StockOpnameResource;
 use App\Filament\Resources\StrukturOrganisasi\StrukturOrganisasiResource;
 use App\Filament\Resources\Supervisi\SupervisiResource;
 use App\Filament\Resources\SuratKeluar\SuratKeluarResource;
+use App\Filament\Resources\SuratMasuk\SuratMasukResource;
+use App\Filament\Resources\SuratResmi\SuratResmiResource;
 use App\Filament\Resources\Tagihan\TagihanResource;
 use App\Filament\Resources\Tiket\TiketResource;
 use App\Filament\Resources\TitipanMutasi\TitipanMutasiResource;
@@ -210,6 +214,10 @@ final class Panduan
         DivisiResource::class => ['judul' => 'Jabatan & tupoksi', 'view' => 'panduan.organisasi-jabatan'],
         PenugasanPengurusResource::class => ['judul' => 'Penugasan pengurus', 'view' => 'panduan.organisasi-penugasan'],
         MasaKhidmatResource::class => ['judul' => 'Penugasan pengurus', 'view' => 'panduan.organisasi-penugasan'],
+        SuratResmiResource::class => ['judul' => 'Surat resmi', 'view' => 'panduan.surat-resmi'],
+        KopSurat::class => ['judul' => 'Kop & nomor surat', 'view' => 'panduan.surat-kop'],
+        SuratMasukResource::class => ['judul' => 'Surat masuk & disposisi', 'view' => 'panduan.surat-masuk'],
+        SuratSaya::class => ['judul' => 'Surat & disposisi saya', 'view' => 'panduan.surat-saya'],
         DokumenResmiResource::class => ['judul' => 'Dokumen resmi & pencarian', 'view' => 'panduan.mutu-dokumen'],
         // Fase 11 — REST API & webhook
         TokenApiResource::class => ['judul' => 'Token API', 'view' => 'panduan.sistem-token-api'],

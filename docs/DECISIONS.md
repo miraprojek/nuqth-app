@@ -739,3 +739,23 @@ SOP bisa ditujukan ke divisi atau jabatan; tanpa sasaran berarti semua pegawai d
 
 ### D-223 · Izin organisasi dan peran kesekretariatan
 Modul izin baru `organisasi`: `view`, `kelola`, `tugaskan`, `pantau`. Semua peran staf mendapat `view`; psikolog eksternal, santri, wali, dan alumni tidak. Peran baru `kesekretariatan` mengelola organisasi, SOP, dan surat untuk semua unit. `admin_unit` terbatas pada unitnya. Mudir memegang seluruh izin organisasi. Tool MCP untuk modul ini ditunda ke Fase 13.
+
+## Tahap 12G-2 (2026-12-24): Surat Resmi per Unit
+
+### D-224 · Profil kop, kode, dan nomor per penerbit
+Penerbit surat adalah Pondok (`unit_id` kosong) atau satu unit. Tiap penerbit punya satu baris `surat_profil`: identitas kop, logo, kode lembaga, pola nomor, kode jenis, dan penandatangan bawaan. Kode lembaga tidak boleh sama dengan penerbit lain, termasuk kode lama yang pernah dipakai di surat sah. Nomor urut dihitung per penerbit, jenis surat, dan tahun di `surat_counter` dengan baris terkunci, dan baru diberikan saat surat disahkan, sehingga draf yang batal tidak membuat nomor berlubang. Lembaga yang sudah punya surat bernomor di luar aplikasi mengisi "Nomor terakhir". Logo hanya PNG atau JPG; SVG ditolak karena bisa memuat skrip.
+
+### D-225 · Koreksi tanggal Hijriah hanya untuk surat
+Perhitungan Hijriah aplikasi lebih awal satu hari dari dokumen pondok yang dijadikan acuan. Pengaturan `surat.koreksi_hijriah` (bawaan +1) dan koreksi per surat (−2 sampai +2 hari) berlaku untuk semua tanggal di satu surat, sehingga tanggal penetapan dan tenggat tidak pernah bertentangan. Rapor dan ijazah tidak berubah.
+
+### D-226 · Alur pengesahan surat resmi
+Draf, Diajukan, lalu Disahkan (R2). Pembuat dan pengaju tidak boleh mengesahkan. Surat Pondok disahkan Pimpinan; surat unit disahkan kepala unit (`units.kepala_user_id`) atau Pimpinan. Hak kepala unit melekat pada jabatannya, tidak butuh izin tambahan, dan tidak berlaku lewat token agent. Sidik isi dan kop disimpan saat diajukan; bila berubah sebelum disahkan, pengesahan ditolak. Surat sah dirender dari `data` beku, dan berkas logonya bernama SHA-256 sehingga tidak pernah tertimpa. Modul izinnya `surat_resmi`, terpisah dari `surat.*`, karena beberapa peran memegang wildcard `surat.*`. Surat keluar lama menjadi jenis `umum` dengan alur, nomor, dan API yang tetap.
+
+### D-227 · SK pengurus, SK susulan, dan pencabutan
+Satu masa khidmat hanya punya satu SK penuh yang sah. Posisi yang terisi belakangan dimuat di SK susulan, dan kesalahan diperbaiki lewat penggantian. Surat lama baru berstatus Diganti saat penggantinya disahkan. Mencabut SK ikut mencabut SPA-nya dan mengosongkan nomor SK di penugasan; SK yang masih punya susulan sah tidak bisa dicabut. Status QR surat hanya diubah lewat alur surat, tidak lewat menu verifikasi dokumen.
+
+### D-228 · SPA massal
+SPA hanya dibuat dari SK sah, satu per orang, dengan rangkap jabatan digabung. Penandatangan SK dilewati. `kunci_spa` menjaga satu SPA aktif per orang per SK. Bila SK diganti, SPA barunya otomatis menggantikan yang lama. Pengesahan massal menjalankan `SahkanSurat` satu per satu sesuai susunan pengurus supaya nomornya urut. Cetak lebih dari 10 surat lewat antrean, dan hasilnya tidak bisa diunduh lagi bila salah satu suratnya dicabut.
+
+### D-229 · Disposisi berjenjang dan surat rahasia
+Penerima disposisi boleh meneruskannya ke pegawai lain atau ke divisi (diterima pejabat teratas yang aktif). Disposisi tidak bisa selesai selama terusannya masih terbuka. Penerima tidak memerlukan izin surat; ia hanya melihat miliknya di Surat & Disposisi Saya. Surat rahasia hanya terlihat oleh pencatat, pemegang hak disposisi, dan penerimanya, dan isinya tidak ikut ke notifikasi, ekspor, dasbor, atau audit. Untuk yang terakhir, `Action::auditInput()` memungkinkan sebuah Action menyembunyikan input yang kerahasiaannya bergantung pada datanya.
