@@ -4,7 +4,7 @@ namespace App\Support\Laporan;
 
 use App\Models\Kelas;
 use App\Queries\RekapKehadiran;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Support\Dokumen\DokumenAkademik;
 use Carbon\CarbonImmutable;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
@@ -16,7 +16,7 @@ use OpenSpout\Writer\XLSX\Writer;
  */
 final class LaporanKehadiran
 {
-    public function __construct(private readonly RekapKehadiran $rekap) {}
+    public function __construct(private readonly RekapKehadiran $rekap, private readonly DokumenAkademik $pdf) {}
 
     /**
      * @return array{mode: string, judul: string, periode: string, baris: list<array<string, mixed>>}
@@ -72,10 +72,13 @@ final class LaporanKehadiran
     /** @param array{mode: string, judul: string, periode: string, baris: list<array<string, mixed>>} $data */
     public function pdf(array $data): string
     {
-        return Pdf::loadView('dokumen.laporan-kehadiran', [
+        $lanskap = $data['mode'] !== 'santri';
+
+        return $this->pdf->pdf('dokumen.laporan-kehadiran', [
             'data' => $data,
             'kolom' => self::kolom($data['mode']),
-            'pondok' => ['nama' => (string) pengaturan('pondok.nama', 'Pondok Pesantren')],
-        ])->setPaper('a4', $data['mode'] === 'santri' ? 'portrait' : 'landscape')->output();
+            'kop' => DokumenAkademik::kop(null),
+            'lanskap' => $lanskap,
+        ], $lanskap ? 'landscape' : 'portrait');
     }
 }

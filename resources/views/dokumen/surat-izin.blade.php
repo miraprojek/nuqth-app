@@ -1,48 +1,32 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<title>Surat Izin — {{ $izin->nomor }}</title>
-@include('dokumen._gaya')
-<style>
-    @page { margin: 12mm 12mm 10mm; }
-    .qr { float: right; width: 24mm; height: 24mm; margin-left: 3mm; }
-    .kolom-ttd { width: 100%; margin-top: 8mm; }
-    .kolom-ttd td { width: 50%; text-align: center; vertical-align: top; font-size: 8.5pt; }
-    .kolom-ttd .ruang { height: 15mm; }
-</style>
-</head>
-<body>
-@include('dokumen._kop')
-
-<img class="qr" src="{{ $qr }}" alt="">
-<h1>SURAT IZIN {{ mb_strtoupper($izin->jenis->getLabel()) }}</h1>
-<p class="tengah">Nomor: {{ $izin->nomor }}</p>
-
-<p>Diberikan izin kepada:</p>
-<table class="data">
-    <tr><td class="l">Nama</td><td>{{ $santri->nama }}</td></tr>
-    <tr><td class="l">NIS / Kelas</td><td>{{ $santri->nis }} / {{ $santri->kelas?->nama ?? '—' }}</td></tr>
-    <tr><td class="l">Keperluan</td><td>{{ $izin->keperluan }}</td></tr>
-    @if ($izin->tujuan)<tr><td class="l">Tujuan</td><td>{{ $izin->tujuan }}</td></tr>@endif
-    @if ($izin->penjemput)<tr><td class="l">Penjemput</td><td>{{ $izin->penjemput }}</td></tr>@endif
-    <tr><td class="l">Berlaku</td><td>{{ $izin->mulai->translatedFormat('l, j F Y H:i') }}</td></tr>
-    <tr><td class="l">Wajib kembali</td><td><strong>{{ $izin->rencana_kembali->translatedFormat('l, j F Y H:i') }}</strong></td></tr>
-</table>
-
-<p class="kecil">Surat ini wajib ditunjukkan kepada petugas saat keluar dan kembali. Keterlambatan lebih dari
-{{ (int) pengaturan('absensi.toleransi_kembali_menit', 15) }} menit dicatat sebagai pelanggaran.</p>
-
-<table class="kolom-ttd">
-    <tr>
-        <td>Petugas keamanan<div class="ruang"></div>( ........................ )</td>
-        <td>
-            {{ $pondok['kota'] !== '' ? $pondok['kota'].', ' : '' }}{{ ($izin->diputuskan_pada ?? now())->translatedFormat('j F Y') }}<br>
-            Yang memberi izin
-            <div class="ruang"></div>
-            {{ $izin->pemutus?->name ?? '( ........................ )' }}
-        </td>
-    </tr>
-</table>
-</body>
-</html>
+{{-- Surat izin santri, A5 potret (docs/STANDAR-PDF.md). QR = kode arsip untuk petugas, bukan QR verifikasi publik. --}}
+@extends('dokumen._layout-dokumen')
+@php
+    use Illuminate\Support\HtmlString;
+    $jam = fn ($t): string => $t->translatedFormat('l, j F Y H.i');
+@endphp
+@section('judul-berkas', 'Surat Izin '.$izin->nomor)
+@section('gaya') @include('dokumen.surat._gaya') <style>.isi-surat { font-size: 8.8pt; line-height: 1.25; } table.data { margin-bottom: 0; } table.data td.l { width: 27mm; } .isi-surat table.ttd-rp td.ruang { height: 11mm; }</style> @endsection
+@section('isi')
+<div class="isi-surat">
+    @include('dokumen._kop-resmi')
+    <div class="judul-garis">SURAT {{ mb_strtoupper($izin->jenis->getLabel()) }}</div>
+    <div class="nomor-surat">Nomor: {{ $izin->nomor }}</div>
+    <p>Diberikan izin kepada:</p>
+    @include('dokumen._data', ['baris' => [
+        ['Nama', new HtmlString('<strong>'.e($santri->nama).'</strong>')],
+        ['NIS / Kelas', $santri->nis.' / '.($santri->kelas->nama ?? '–')],
+        ['Keperluan', $izin->keperluan],
+        $izin->tujuan ? ['Tujuan', $izin->tujuan] : null,
+        $izin->penjemput ? ['Penjemput', $izin->penjemput] : null,
+    ]])
+    <div class="utuh">
+    @include('dokumen._data', ['baris' => [
+        ['Berlaku', $jam($izin->mulai)],
+        ['Wajib kembali', new HtmlString('<strong>'.e($jam($izin->rencana_kembali)).'</strong>')],
+    ]])
+        <p class="kecil" style="margin-top: 1.5mm">Surat ini wajib ditunjukkan kepada petugas saat keluar dan kembali. Keterlambatan lebih dari {{ (int) pengaturan('absensi.toleransi_kembali_menit', 15) }} menit dicatat sebagai pelanggaran.</p>
+        <x-pdf.ttd :kolom="[['jabatan' => 'Petugas keamanan,'], ['atas' => ($kop['kota'] ? $kop['kota'].', ' : '').($izin->diputuskan_pada ?? now())->translatedFormat('j F Y'), 'jabatan' => 'Yang memberi izin,', 'nama' => $izin->pemutus?->name]]" />
+        <table class="qr-verif"><tr><td class="qr-gambar"><img src="{{ $qr }}" alt="QR arsip surat izin"></td><td class="qr-teks">Kode arsip surat izin, dipindai petugas saat keluar dan kembali.</td></tr></table>
+    </div>
+</div>
+@endsection

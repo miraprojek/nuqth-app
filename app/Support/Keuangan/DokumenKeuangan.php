@@ -9,7 +9,7 @@ use App\Models\Pembayaran;
 use App\Queries\Keuangan\FilterLaporan;
 use App\Queries\Keuangan\LaporanKeuangan;
 use App\Queries\Keuangan\UmurPiutang;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Support\Dokumen\DokumenAkademik;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Writer;
@@ -32,6 +32,8 @@ final class DokumenKeuangan
         'pembatalan' => 'Riwayat Pembatalan',
     ];
 
+    public function __construct(private readonly DokumenAkademik $pdf) {}
+
     /** @return array<string, mixed> */
     public function data(string $jenis, FilterLaporan $f): array
     {
@@ -52,13 +54,16 @@ final class DokumenKeuangan
 
     public function pdf(string $jenis, FilterLaporan $f): string
     {
-        return Pdf::loadView('dokumen.laporan-keuangan', [
+        $lanskap = $jenis === 'neraca_saldo' || $jenis === 'pembatalan';
+
+        return $this->pdf->pdf('dokumen.laporan-keuangan', [
             'jenis' => $jenis,
             'judul' => self::LAPORAN[$jenis],
             'filter' => $f,
             'd' => $this->data($jenis, $f),
-            'pondok' => ['nama' => (string) pengaturan('pondok.nama', 'Pondok Pesantren')],
-        ])->setPaper('a4', $jenis === 'neraca_saldo' || $jenis === 'pembatalan' ? 'landscape' : 'portrait')->output();
+            'kop' => DokumenAkademik::kop(null),
+            'lanskap' => $lanskap,
+        ], $lanskap ? 'landscape' : 'portrait');
     }
 
     public function xlsx(string $jenis, FilterLaporan $f): string
@@ -241,42 +246,30 @@ final class DokumenKeuangan
     {
         $s->loadMissing(['periode', 'pegawai.unit', 'item']);
 
-        return Pdf::loadView('dokumen.slip-gaji', ['s' => $s, 'terbilang' => Rupiah::terbilang($s->neto), 'pondok' => $this->pondok()])
-            ->setPaper([0, 0, 595.28, 420.94])->output();
+        return $this->a5('dokumen.slip-gaji', ['s' => $s, 'terbilang' => Rupiah::terbilang($s->neto)]);
     }
 
     public function kwitansiDonasi(Donasi $d): string
     {
         $d->loadMissing(['kampanye', 'akunKas']);
 
-        return Pdf::loadView('dokumen.kwitansi-donasi', ['d' => $d, 'terbilang' => Rupiah::terbilang($d->jumlah), 'pondok' => $this->pondok()])
-            ->setPaper([0, 0, 595.28, 420.94])->output();
-    }
-
-    /** @return array{nama: string, alamat: string, kota: string, telepon: string} */
-    private function pondok(): array
-    {
-        return [
-            'nama' => (string) pengaturan('pondok.nama', 'Pondok Pesantren'),
-            'alamat' => (string) pengaturan('pondok.alamat', ''),
-            'kota' => (string) pengaturan('pondok.kota_ttd', ''),
-            'telepon' => (string) pengaturan('pondok.telepon', ''),
-        ];
+        return $this->a5('dokumen.kwitansi-donasi', ['d' => $d, 'terbilang' => Rupiah::terbilang($d->jumlah)]);
     }
 
     public function kwitansi(Pembayaran $p): string
     {
         $p->loadMissing(['santri.kelas', 'alokasi.tagihan.jenis', 'akunKas', 'penerima']);
 
-        return Pdf::loadView('dokumen.kwitansi', [
-            'p' => $p,
-            'terbilang' => Rupiah::terbilang($p->jumlah_diterima),
-            'pondok' => [
-                'nama' => (string) pengaturan('pondok.nama', 'Pondok Pesantren'),
-                'alamat' => (string) pengaturan('pondok.alamat', ''),
-                'kota' => (string) pengaturan('pondok.kota_ttd', ''),
-                'telepon' => (string) pengaturan('pondok.telepon', ''),
-            ],
-        ])->setPaper([0, 0, 595.28, 420.94])->output(); // A5 lanskap
+        return $this->a5('dokumen.kwitansi', ['p' => $p, 'terbilang' => Rupiah::terbilang($p->jumlah_diterima)]);
+    }
+
+    /**
+     * Setengah A4 lanskap (210 × 148,5 mm), supaya dua lembar pas dipotong dari satu A4.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function a5(string $view, array $data): string
+    {
+        return $this->pdf->pdf($view, [...$data, 'kop' => DokumenAkademik::kop(null), 'ukuranKertas' => [210, 148.5]], kertas: [0, 0, 595.28, 420.94]);
     }
 }

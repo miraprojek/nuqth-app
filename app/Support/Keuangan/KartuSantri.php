@@ -13,7 +13,8 @@ use App\Support\Koperasi\PinBelanja;
 
 /**
  * Identifikasi santri di kasir koperasi (D-091): UID kartu RFID aktif, QR berisi UUID santri, atau NIS.
- * Kartu hilang/nonaktif tidak dikenali agar kartu curian tak dapat dipakai belanja.
+ * Kartu hilang/nonaktif tidak dikenali agar kartu curian tak dapat dipakai belanja. NIS hanya unik per unit, jadi NIS yang
+ * dimiliki lebih dari satu santri aktif juga tidak dikenali (D-233).
  */
 final class KartuSantri
 {
@@ -44,7 +45,18 @@ final class KartuSantri
             }
         }
 
-        return $q()->where('nis', $kode)->first();
+        $cocok = $q()->where('nis', $kode)->limit(2)->get();
+
+        return $cocok->count() === 1 ? $cocok->first() : null;
+    }
+
+    /** Pesan untuk kasir bila $kode adalah NIS milik lebih dari satu santri aktif; null bila tidak. Panggil setelah cari() gagal. */
+    public static function pesanNisGanda(string $kode): ?string
+    {
+        $kode = trim($kode);
+        $ganda = $kode !== '' && Santri::query()->withoutGlobalScopes(['unit', 'kelas'])->where('status', 'aktif')->where('nis', $kode)->count() > 1;
+
+        return $ganda ? "NIS {$kode} dipakai lebih dari satu ".istilah('santri').'. Pindai QR di kartunya.' : null;
     }
 
     /**

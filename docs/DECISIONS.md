@@ -766,3 +766,19 @@ Flyout bawaan (dropdown Filament) terpotong di bawah layar dan menampilkan sampa
 `MenuPanel` membaca item langsung dari tiap kelas yang `canAccess()`, bukan dari `filament()->getNavigation()`. Filament membuang menu anak bila menu induknya tidak boleh dibuka, sehingga *Pelanggaran* hilang untuk ustadz dan musyrif, dan *Ekstrakurikuler* hilang untuk wakil kurikulum, padahal mereka berhak. Keduanya kini tampil tanpa perubahan izin. `navigationParentItem` tidak lagi memengaruhi tampilan menu.
 
 Klik tab pil topbar kini membuka panel, tidak lagi langsung ke menu pertama. Label panjang tab dihapus karena enam tab tidak muat bahkan di 1920 px. Panel bergantung pada `translate: none` di `.fi-sidebar`; `transform` tidak boleh ikut ditulis di aturan itu karena minifier melebur keduanya menjadi `translate(0)`, yang membuat panel terjangkar ke rel.
+
+### D-231 · Kartu Santri portrait untuk lanyard
+Kartu menjadi CR80 portrait. NISN serta tempat dan tanggal lahir dihapus karena kartu tergantung di leher dan mudah hilang. QR tetap `NUQTH:S:<uuid>`. Barcode berisi NIS karena UUID terlalu panjang untuk lebar 46 mm. Rute dan izin tidak berubah; `?lembar=a4` memilih lembar 3 × 3 bolak-balik.
+
+NIS hanya unik per unit. Kasir (`App\Support\Keuangan\KartuSantri::cari()`) mengambil santri pertama bila dua unit punya NIS yang sama. Ini perilaku lama, tetapi barcode membuatnya lebih mungkin terjadi. Diperbaiki di D-233.
+
+### D-232 · Dokumen ujian memakai kerangka resmi
+Semua dokumen Pusat Cetak, kartu peserta, dan kartu CBT lama pindah ke kerangka 12D-2 dengan kop unit dari `ProfilSurat`. Tiga dokumen baru: Daftar Hadir Pengawas, Denah Ruang, dan Label Nomor Meja; ketiganya hanya butuh `ujian_event.view` dan diaudit seperti dokumen lain. Denah seluruh ruang memakai lanskap bila ada ruang lebih dari lima kolom, karena satu berkas DomPDF hanya punya satu orientasi.
+
+### D-233 · Kasir menolak NIS ganda
+NIS yang dimiliki lebih dari satu santri aktif tidak lagi dikenali di kasir. Kasir diminta memindai QR, yang selalu menunjuk satu santri. Kode itu juga tidak dicoba sebagai NIY pegawai. NIS yang hanya dimiliki satu santri aktif, kartu RFID, dan QR tetap seperti semula.
+
+### D-234 · 24 templat PDF lama pindah ke kerangka resmi
+PDF berkerangka dibuat lewat satu pintu, `DokumenAkademik::pdf()`; pembuat PDF di dokumen santri, layanan, pembinaan, keuangan, dan laporan kehadiran memakainya. Kop dokumen milik unit mengikuti unit, selain itu Pondok. Nama lembaga di rapor dan SKL tetap dari data beku. Tidak ada QR verifikasi baru: strip verifikasi hanya di SKL dan surat keluar, yang sudah punya kode publik.
+
+Kwitansi, kwitansi donasi, dan slip gaji berukuran setengah A4 supaya dua lembar pas dari satu A4. KKM di legger dan leger CBT dipindah ke kepala kolom supaya ikut berulang. Label ruang, kartu pemilih, dan kartu angket memakai `_lembar`, sehingga jumlah per halaman pasti. Partial `_gaya`, `_kop`, dan `_kop-akademik` dihapus karena tidak ada pemakainya. Cetak surat keluar lama yang gagal karena `$fontArab` tidak dikirim ikut beres.

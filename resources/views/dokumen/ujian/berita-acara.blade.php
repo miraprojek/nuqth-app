@@ -1,24 +1,31 @@
 @include('dokumen.ujian._awal')
 @forelse ($ruang as $r)
-@php $ba = $r['rs']->berita_acara ?? []; $rk = $ba['rekap'] ?? []; @endphp
+@php
+    $rs = $r['rs']; $ba = $rs->berita_acara ?? []; $rk = $ba['rekap'] ?? [];
+    $absen = array_values(array_filter($r['peserta'], fn ($p) => in_array($p['kehadiran'], ['izin', 'sakit', 'alpa'], true)));
+    $jam = ($ba['mulai_aktual'] ?? $rs->mulai->format('H.i')).'–'.($ba['selesai_aktual'] ?? $rs->selesai->format('H.i'));
+@endphp
 <div class="halaman">
-    @include('dokumen.ujian._kepala', ['tambahan' => $r['rs']->ruang->nama])
-    <p>Pada hari {{ $r['rs']->tanggal->translatedFormat('l, d F Y') }}, sesi {{ $r['rs']->sesi_ke }}, telah dilaksanakan ujian tulis {{ $r['jadwal'] }}
-        mulai pukul {{ $ba['mulai_aktual'] ?? $r['rs']->mulai->format('H.i') }} sampai {{ $ba['selesai_aktual'] ?? $r['rs']->selesai->format('H.i') }} di {{ $r['rs']->ruang->nama }}.</p>
-    <table class="data">
-        @foreach (['hadir' => 'Hadir', 'terlambat' => 'Terlambat', 'izin' => 'Izin', 'sakit' => 'Sakit', 'alpa' => 'Alpa'] as $k => $l)
-            <tr><td class="l">{{ $l }}</td><td class="angka" style="text-align:left">{{ $rk[$k] ?? 0 }} peserta</td></tr>
-        @endforeach
-        <tr><td class="l">Jumlah peserta</td><td>{{ count($r['peserta']) }}</td></tr>
-    </table>
-    @php $absen = array_filter($r['peserta'], fn ($p) => in_array($p['kehadiran'], ['izin', 'sakit', 'alpa'], true)); @endphp
-    @if ($absen)<h2>Peserta tidak hadir</h2><p>{{ collect($absen)->map(fn ($p) => $p['no'].' '.$p['nama'].' ('.$p['kehadiran'].')')->implode('; ') }}</p>@endif
-    <h2>Catatan pelaksanaan</h2>
-    <p>{{ $ba['catatan'] ?? '—' }}</p>
-    <table class="ttd"><tr><td></td><td>Pengawas,<br>@if ($r['ttd'])<img src="{{ $r['ttd'] }}" style="height:18mm" alt="">@else<div class="ruang"></div>@endif<br>{{ $r['pengawas'] }}</td></tr></table>
-    <p class="kecil">Difinalkan {{ $r['rs']->ba_final_pada?->translatedFormat('d F Y H.i') }}</p>
+    @include('dokumen.ujian._kepala', ['tambahan' => $rs->ruang->nama])
+    <p class="paragraf">Pada hari {{ $rs->tanggal->translatedFormat('l, d F Y') }}, telah dilaksanakan ujian tulis dengan rincian sebagai berikut.</p>
+    <x-pdf.identitas :kiri="[['Mata ujian', $r['jadwal']], ['Ruang', $rs->ruang->nama]]" :kanan="[['Sesi', (string) $rs->sesi_ke], ['Waktu pelaksanaan', $jam]]" />
+    <div class="bar">KEHADIRAN PESERTA</div>
+    <x-pdf.tabel :kolom="[['Terdaftar', null, 'n'], ['Hadir', null, 'n'], ['Terlambat', null, 'n'], ['Izin', null, 'n'], ['Sakit', null, 'n'], ['Alpa', null, 'n']]"
+        :baris="[[count($r['peserta']), ...array_map(fn ($k) => $rk[$k] ?? 0, ['hadir', 'terlambat', 'izin', 'sakit', 'alpa'])]]" />
+    @if ($absen)
+        <div class="bar">PESERTA TIDAK HADIR</div>
+        <x-pdf.tabel :kolom="[['No', 9, 'n'], ['No. peserta', 36, 'kode'], ['Nama', null], ['Rombel', 28], ['Keterangan', 26, 'n']]"
+            :baris="array_map(fn ($p, $i) => [$i + 1, $p['no'], $p['nama'], $p['kelas'], ucfirst($p['kehadiran'])], $absen, array_keys($absen))" />
+    @endif
+    <div class="utuh">
+        <div class="bar">CATATAN PELAKSANAAN</div>
+        <div class="kotak-isi" style="min-height: 22mm">{{ $ba['catatan'] ?? '–' }}</div>
+        <p class="paragraf">Demikian berita acara ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>
+        <x-pdf.ttd :kolom="[null, ['atas' => $kop['kota'].', '.$rs->tanggal->translatedFormat('d F Y'), 'jabatan' => 'Pengawas,', 'nama' => $r['pengawas'], 'gambar' => $r['ttd']]]" />
+        <p class="kecil">Difinalkan {{ $rs->ba_final_pada?->translatedFormat('d F Y H.i') }}</p>
+    </div>
 </div>
 @empty
-<div class="halaman">@include('dokumen.ujian._kepala')<p>Belum ada berita acara yang difinalkan.</p></div>
+@include('dokumen.ujian._kosong', ['pesan' => 'Belum ada berita acara yang difinalkan.'])
 @endforelse
 @include('dokumen.ujian._akhir')

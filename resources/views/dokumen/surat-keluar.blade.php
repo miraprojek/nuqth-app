@@ -1,50 +1,28 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<title>Surat {{ $surat->nomor ?? 'Draf' }}</title>
-@include('dokumen._gaya-akademik')
-<style>
-    .qr { float: right; width: 24mm; height: 24mm; margin-left: 3mm; text-align: center; }
-    .isi { white-space: pre-line; text-align: justify; margin-top: 5mm; line-height: 1.55; }
-    .batal { position: absolute; top: 90mm; left: 25mm; font-size: 46pt; color: #B91C1C; opacity: .22; transform: rotate(-20deg); font-weight: bold; }
-</style>
-</head>
-<body>
-@include('dokumen._kop-akademik', ['unitNama' => null])
-
-@if ($surat->status->value === 'draf')
-    <div class="draf">DRAF</div>
-@elseif ($surat->status->value === 'dibatalkan')
-    <div class="batal">DIBATALKAN</div>
-@endif
-
-@if ($qr)
-    <div class="qr"><img src="{{ $qr }}" alt="" style="width: 22mm; height: 22mm"><div class="kecil">{{ $surat->kode_verifikasi }}</div></div>
-@endif
-<table class="data" style="width: 70%">
-    <tr><td class="l">Nomor</td><td>: {{ $surat->nomor ?? '(belum terbit)' }}</td></tr>
-    <tr><td class="l">Tanggal</td><td>: {{ $surat->tanggal->translatedFormat('j F Y') }}</td></tr>
-    <tr><td class="l">Perihal</td><td>: <strong>{{ $surat->perihal }}</strong></td></tr>
-    <tr><td class="l">Kepada</td><td>: {{ $surat->tujuan }}</td></tr>
-</table>
-
-<div class="isi">{{ $surat->isi }}</div>
-
-<table class="ttd">
-    <tr>
-        <td></td>
-        <td>
-            {{ $pondok['kota'] !== '' ? $pondok['kota'].', ' : '' }}{{ $surat->tanggal->translatedFormat('j F Y') }}<br>
-            {{ $surat->penandatangan_jabatan ?: istilah('mudir') }}
-            <div class="ruang"></div>
-            {{ $surat->penandatangan_nama ?: '( ........................ )' }}
-        </td>
-    </tr>
-</table>
-
-@if ($qr)
-    <p class="kecil" style="margin-top: 6mm">Keaslian surat ini dapat diperiksa dengan memindai kode QR atau membuka halaman verifikasi dan memasukkan kode {{ $surat->kode_verifikasi }}.</p>
-@endif
-</body>
-</html>
+{{-- Surat keluar umum (Fase 8) di atas kerangka resmi. Surat resmi 12G-2 memakai dokumen/surat/surat. --}}
+@extends('dokumen._layout-dokumen')
+@php
+    use Illuminate\Support\HtmlString;
+    $alinea = preg_split('/\R\s*\R/u', trim((string) $surat->isi)) ?: [''];
+    // Alinea penutup menempel pada tanda tangan supaya tidak ada halaman yang hanya berisi tanda tangan; alinea panjang dibiarkan mengalir.
+    $penutup = mb_strlen((string) end($alinea)) <= 700 ? array_pop($alinea) : null;
+    $tanda = ['draf' => 'DRAF', 'dibatalkan' => 'DIBATALKAN'][$surat->status->value] ?? null;
+@endphp
+@section('judul-berkas', 'Surat '.($surat->nomor ?? 'Draf'))
+@section('gaya') @include('dokumen.surat._gaya') <style>table.data td.l { width: 24mm; }</style> @endsection
+@section('isi')
+@if ($tanda)<div class="draf"@if ($tanda === 'DIBATALKAN') style="font-size: 44pt"@endif>{{ $tanda }}</div>@endif
+<div class="isi-surat">
+    @include('dokumen._kop-resmi')
+    @include('dokumen._data', ['baris' => [
+        ['Nomor', $surat->nomor ?? '(belum terbit)'],
+        ['Tanggal', $surat->tanggal->translatedFormat('j F Y')],
+        ['Perihal', new HtmlString('<strong>'.e($surat->perihal).'</strong>')],
+        ['Kepada', $surat->tujuan],
+    ]])
+    @foreach ($alinea as $a)<p>{!! nl2br(e($a)) !!}</p>@endforeach
+    <div class="utuh">
+        @if ($penutup)<p>{!! nl2br(e($penutup)) !!}</p>@endif
+        <x-pdf.ttd :kolom="[null, ['atas' => ($kop['kota'] ? $kop['kota'].', ' : '').$surat->tanggal->translatedFormat('j F Y'), 'jabatan' => ($surat->penandatangan_jabatan ?: istilah('mudir')).',', 'nama' => $surat->penandatangan_nama]]" :qr="$qr" />
+    </div>
+</div>
+@endsection

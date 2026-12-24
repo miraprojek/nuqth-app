@@ -32,9 +32,27 @@
 | 12G-1 Struktur organisasi, tupoksi & SOP | SELESAI | 2026-12-24 | **1406 test hijau** (suite paralel penuh, 4 proses: 1405 lolos dan 1 gagal acak di `IjazahTest`; penyebabnya angka pada kode QR acak, tesnya diperbaiki lalu lolos saat diulang), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, `Demo12gSeeder` idempoten, dicek di browser 1440 & 375. Branch `fase-12g-1-organisasi-sop`, belum di-push. D-219…D-223. |
 | 12G-2 Surat resmi (SK, SPA, surat tugas, disposisi) | SELESAI | 2026-12-24 | **1438 test hijau** (14.541 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, `Demo12g2Seeder` idempoten, dicek di browser 1440 & 375. Branch `fase-12g-2-surat-menyurat`, belum di-push. D-224…D-229. Blok 12G selesai. |
 | Navigasi & menu panel | SELESAI | 2026-12-24 | **1451 test hijau** (14.847 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, dicek di browser 1280 sampai 1920 & 375. Branch `fix/navigasi-menu-berkelompok`, belum di-push. D-230. |
+| Standar PDF & Kartu Santri (Sesi 1 dari 2) | SELESAI | 2026-12-24 | **1461 test hijau** (14.907 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, PDF diperiksa lewat PNG. Branch `polish/standarisasi-pdf-kartu-santri`, belum di-push. D-231, D-232. |
+| Standar PDF (Sesi 2 dari 2) | SELESAI | 2026-12-24 | **1503 test** (15.015 asersi, suite paralel penuh, 4 proses: 1502 lulus, 1 gagal karena nama kolom salah di data tes baru; diperbaiki dan lulus saat `StandarPdfTest` dijalankan ulang), Pint & Larastan lolos, `npm run build` lolos, PDF diperiksa lewat PNG. Branch `polish/standarisasi-pdf-sesi-2`, belum di-push. D-234. |
 | 13 Pengerasan & rilis | BELUM | | Menunggu 12G ([peta jalan](docs/ROADMAP-PRA-FASE-13.md)). |
 
 ## Log sesi
+
+### 2026-12-24 — Standar PDF (Sesi 2)
+- **24 templat lama** (keuangan, surat, akademik, CBT, dan lembar potong) memakai kerangka resmi. Daftarnya di `docs/STANDAR-PDF.md`.
+- **Kop**: dokumen milik unit memakai kop unit, selain itu kop Pondok.
+- **Halaman**: kepala tabel berulang, tanda tangan tidak terpotong, dan jumlah halaman dijaga `tests/Feature/Desain/StandarPdfTest.php`.
+- **Perbaikan ikutan**: cetak surat keluar lama yang gagal (`Undefined variable $fontArab`) berjalan lagi.
+
+**Batas**: rute, izin, logika bisnis, dan QR verifikasi tidak berubah. Tiga baris terakhir tabel yang pindah halaman bersama tanda tangan tidak mengulang kepala tabel. Belum dicoba di printer fisik.
+
+### 2026-12-24 — Standar PDF & Kartu Santri portrait (Sesi 1)
+- **Kartu Santri** (D-231): CR80 portrait untuk lanyard, satuan atau lembar A4 3 × 3 bolak-balik. NISN dan tanggal lahir dihapus dari kartu; barcode berisi NIS.
+- **Dokumen ujian** (D-232): 21 templat Pusat Cetak, kartu peserta, dan kartu CBT lama memakai kerangka resmi dan kop unit.
+- **Dokumen baru**: Daftar Hadir Pengawas, Denah Ruang, dan Label Nomor Meja.
+- **Komponen**: `<x-pdf.tabel>` untuk tabel panjang, `_lembar` untuk kartu dan label potong, bingkai lanskap.
+
+**Batas**: rute, izin, dan logika bisnis tidak berubah. Belum diuji dengan pemindai barcode fisik dan printer PVC. NIS hanya unik per unit; kasir menolak NIS yang dimiliki dua santri aktif dan meminta pindai QR (D-233, ditambah setelah suite penuh dan diuji dengan tes koperasi).
 
 ### 2026-12-24 — Navigasi & menu panel berkelompok
 - **Panel menu**: flyout Filament diganti satu panel melayang yang selalu muat di layar, dengan 197 menu dalam 35 sub-kelompok yang bisa dibuka dan ditutup, ringkasan badge, dan kotak Cari menu. Pilihan buka/tutup diingat per pengguna.

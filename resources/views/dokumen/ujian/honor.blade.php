@@ -1,14 +1,14 @@
-@php $rp = fn (int $n): string => number_format($n, 0, ',', '.'); @endphp
+@php
+    use App\Queries\Ujian\EstimasiHonor;
+    use App\Support\Format\AngkaId;
+    $rincian = fn (array $r): string => collect($r)->map(fn ($n, $k) => $n.' '.EstimasiHonor::TARIF[$k][1].' '.mb_strtolower(EstimasiHonor::TARIF[$k][0]))->implode(' · ');
+@endphp
 @include('dokumen.ujian._awal')
 <div class="halaman">
     @include('dokumen.ujian._kepala', ['tambahan' => 'estimasi bruto, belum dipotong pajak'])
-    <table class="grid">
-        <thead><tr><th style="width:8mm">No</th><th>Nama</th><th>Rincian</th><th style="width:28mm">Jumlah (Rp)</th></tr></thead>
-        <tbody>@foreach ($honor['baris'] as $i => $b)<tr><td class="tengah">{{ $i + 1 }}</td><td>{{ $b['nama'] }}</td>
-            <td class="kecil">{{ collect($b['rincian'])->map(fn ($n, $k) => $n.' '.\App\Queries\Ujian\EstimasiHonor::TARIF[$k][1].' '.mb_strtolower(\App\Queries\Ujian\EstimasiHonor::TARIF[$k][0]))->implode(' · ') }}</td>
-            <td class="angka">{{ $rp($b['jumlah']) }}</td></tr>@endforeach</tbody>
-        <tfoot><tr><th colspan="3" style="text-align:right">Total</th><td class="angka"><strong>{{ $rp($honor['total_honor']) }}</strong></td></tr></tfoot>
-    </table>
-    <p class="kecil">Bukan dokumen pembayaran. Pajak, kuitansi, dan jurnal diproses di modul Keuangan.</p>
+    <x-pdf.tabel :kolom="[['No', 9, 'n'], ['Nama', 58], ['Rincian', null], ['Jumlah (Rp)', 28, 'u']]" :total="['Total', AngkaId::nilai($honor['total_honor'], 0)]"
+        :baris="array_map(fn ($b, $i) => [$i + 1, $b['nama'], $rincian($b['rincian']), AngkaId::nilai($b['jumlah'], 0)], $honor['baris'], array_keys($honor['baris']))">
+        <p class="kecil">Bukan dokumen pembayaran. Pajak, kuitansi, dan jurnal diproses di modul Keuangan.</p>
+    </x-pdf.tabel>
 </div>
 @include('dokumen.ujian._akhir')

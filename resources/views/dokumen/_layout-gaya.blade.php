@@ -1,11 +1,13 @@
+{{-- Ukuran kertas selain A4 potret: kirim $lanskap (A4) atau $ukuranKertas [lebar, tinggi] dalam mm. --}}
+@php([$lebarKertas, $tinggiKertas] = $ukuranKertas ?? (($lanskap ?? false) ? [297, 210] : [210, 297]))
 {{-- Gaya Standar PDF Resmi (docs/STANDAR-PDF.md) di atas _gaya-akademik: rapor, analitik, transkrip. Token D-110: Zamrud, Kuningan (aksen saja). --}}
 <style>
     @page { margin: 12mm 13mm 12mm; }
     body { font-family: "DejaVu Sans", sans-serif; font-size: 8.5pt; line-height: 1.3; color: #161A19; }
     .utuh { page-break-inside: avoid; }
-    /* Bingkai: 7 mm dari tepi kertas A4 potret (margin halaman 12/13 mm) */
-    .bingkai { position: fixed; top: -5mm; left: -6mm; width: 195mm; height: 282mm; border: 1.4pt solid #0B5D4B; }
-    .bingkai-dalam { position: absolute; top: .8mm; left: .8mm; width: 193.1mm; height: 280.1mm; border: .6pt solid #C9A227; }
+    /* Bingkai: 7 mm dari tepi kertas (margin halaman 12/13 mm) */
+    .bingkai { position: fixed; top: -5mm; left: -6mm; width: {{ $lebarKertas - 15 }}mm; height: {{ $tinggiKertas - 15 }}mm; border: 1.4pt solid #0B5D4B; }
+    .bingkai-dalam { position: absolute; top: .8mm; left: .8mm; width: {{ $lebarKertas - 16.9 }}mm; height: {{ $tinggiKertas - 16.9 }}mm; border: .6pt solid #C9A227; }
 
     /* Bar seksi */
     .bar { background: #0B5D4B; color: #FFFFFF; font-weight: bold; font-size: 8.5pt; line-height: 1.1; padding: .8mm 2.4mm; border-radius: 1.2mm; margin: 2mm 0 1mm; }
@@ -35,7 +37,11 @@
     table.identitas td.l { width: 32mm; color: #5A6863; white-space: nowrap; }
     table.identitas td.t { width: 3mm; }
     table.identitas td.v { width: 60mm; font-weight: bold; }
-    table.identitas td.v2 { width: 52mm; }
+    table.identitas td.v2 { width: 45mm; }
+
+    table.data { margin-bottom: 2mm; }
+    table.data td.t { width: 3mm; }
+    .terbilang { border: .6pt dashed #5A6863; padding: 1.2mm 2.4mm; margin-top: 2mm; font-style: italic; line-height: 1.2; }
 
     /* Tabel nilai: kepala Zamrud teks putih, zebra, garis tipis */
     table.nilai { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
@@ -46,6 +52,12 @@
     table.nilai tr.rekap td { background: #EBF3F0; font-weight: bold; }
     table.nilai tr { page-break-inside: avoid; }
     table.nilai td.n, table.kotak td.n { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    /* Komponen pdf/tabel: kolom dikunci supaya bagian yang dipecah tetap sejajar */
+    table.tetap { table-layout: fixed; }
+    .utuh > table.lanjut { margin-top: -.6pt; }
+    table.nilai tr.ukur td { height: 0; padding-top: 0; padding-bottom: 0; border: none; line-height: 0; font-size: 1pt; }
+    table.nilai td.u { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    table.nilai td.kode { font-family: "JetBrains Mono", monospace; white-space: nowrap; }
     table.nilai th.nw { white-space: nowrap; }
     /* .padat: banyak mapel, dirapatkan agar sampai 20 mapel + mapel umum tetap satu halaman */
     .padat table.nilai { font-size: 8pt; }
@@ -76,6 +88,7 @@
     /* Tanda tangan */
     table.ttd-rp { width: 100%; border-collapse: collapse; margin-top: 2.5mm; }
     table.ttd-rp td { text-align: center; vertical-align: top; padding: 0 1mm; font-size: 8.5pt; line-height: 1.05; }
+    .ket-ttd { text-align: left; line-height: 1.3; padding-right: 8mm; }
     table.ttd-rp td.bawah { vertical-align: bottom; }
     table.ttd-rp td.tanggal { font-size: 7.6pt; white-space: nowrap; }
     table.ttd-rp td.ruang { height: 12mm; }

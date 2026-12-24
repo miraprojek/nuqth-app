@@ -6,7 +6,7 @@
                 @if ($tulis)
                     <label>Rombel (leger)
                         <select wire:model.live="kelas"><option value="">—</option>@foreach ($daftarKelas as $id => $nama)<option value="{{ $id }}">{{ $nama }}</option>@endforeach</select></label>
-                    <label>Hari (daftar hadir, berita acara)
+                    <label>Hari (daftar hadir peserta dan pengawas, berita acara)
                         <select wire:model.live="tanggal"><option value="">Semua</option>@foreach ($daftarHari as $d => $l)<option value="{{ $d }}">{{ $l }}</option>@endforeach</select></label>
                 @endif
                 @if ($lisan)

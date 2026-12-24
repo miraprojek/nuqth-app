@@ -128,7 +128,7 @@ final class DokumenPotensi
     public function kartu(PotensiSesi $sesi, Kelas $kelas): string
     {
         return $this->pdf->pdf('dokumen.potensi.kartu', [
-            'sesi' => $sesi, 'kelas' => $kelas, 'qr' => $this->santri->qr(route('portal.potensi')),
+            'sesi' => $sesi, 'kelas' => $kelas, 'kop' => DokumenAkademik::kop($sesi->unit_id), 'qr' => $this->santri->qr(route('portal.potensi')),
             'peserta' => $sesi->peserta([$kelas->id])->map(fn (Santri $s): array => ['nama' => $s->nama, 'nis' => $s->nis, 'masuk' => $s->nisn ?: null, 'akun' => $s->user_id !== null])->all(),
         ]);
     }

@@ -1,14 +1,21 @@
 @include('dokumen.ujian._awal')
-@foreach ($ruang as $r)
+@forelse ($ruang as $r)
+@php
+    $rs = $r['rs'];
+    $sah = array_map(fn ($p, $i) => ['atas' => $i === count($r['daftarPengawas']) - 1 ? $kop['kota'].', '.$rs->tanggal->translatedFormat('d F Y') : '', 'jabatan' => 'Pengawas'.(count($r['daftarPengawas']) > 1 ? ' '.($i + 1) : '').',', ...$p], $r['daftarPengawas'], array_keys($r['daftarPengawas']));
+    // Kolom paraf berselang-seling kiri dan kanan supaya tanda tangan tidak bertumpuk.
+    $paraf = fn (int $n) => new \Illuminate\Support\HtmlString('<div style="padding-left: '.($n % 2 ? 0 : 20).'mm">'.$n.'.</div>');
+@endphp
 <div class="halaman">
-    @include('dokumen.ujian._kepala', ['tambahan' => $r['rs']->ruang->nama.' · '.$r['rs']->tanggal->translatedFormat('l, d M').' · sesi '.$r['rs']->sesi_ke])
-    <p class="kecil">{{ $r['jadwal'] }} · {{ $r['rs']->mulai->format('H.i') }}–{{ $r['rs']->selesai->format('H.i') }}</p>
-    <table class="grid">
-        <thead><tr><th style="width:10mm">Kursi</th><th style="width:32mm">No. peserta</th><th>Nama</th><th style="width:24mm">Rombel</th><th style="width:36mm">Tanda tangan</th></tr></thead>
-        <tbody>@foreach ($r['peserta'] as $i => $p)<tr><td class="tengah">{{ $p['kursi'] }}</td><td class="kode">{{ $p['no'] }}</td><td>{{ $p['nama'] }}</td><td>{{ $p['kelas'] }}</td>
-            <td class="isi">{{ $i + 1 }}.</td></tr>@endforeach</tbody>
-    </table>
-    <table class="ttd"><tr><td></td><td>Pengawas,<div class="ruang"></div>{{ $r['pengawas'] ?: '(…………………………)' }}</td></tr></table>
+    @include('dokumen.ujian._kepala', ['tambahan' => $rs->ruang->nama])
+    <x-pdf.identitas :kiri="[['Mata ujian', $r['jadwal']], ['Hari, tanggal', $rs->tanggal->translatedFormat('l, d F Y')]]" :kanan="[['Sesi', $rs->sesi_ke.' · '.$rs->mulai->format('H.i').'–'.$rs->selesai->format('H.i')], ['Jumlah peserta', (string) count($r['peserta'])]]" />
+    <x-pdf.tabel :kolom="[['Kursi', 12, 'n'], ['No. peserta', 36, 'kode'], ['Nama', null], ['Rombel', 24], ['Tanda tangan', 44]]" :tinggi="6.2"
+        :baris="array_map(fn ($p, $i) => [$p['kursi'], $p['no'], $p['nama'], $p['kelas'], $paraf($i + 1)], $r['peserta'], array_keys($r['peserta']))">
+        <p class="kecil" style="margin: 1.5mm 0 0">Hadir: ............ peserta · Tidak hadir: ............ peserta</p>
+        <x-pdf.ttd :kolom="count($sah) > 1 ? $sah : [null, $sah[0] ?? ['atas' => $kop['kota'].', '.$rs->tanggal->translatedFormat('d F Y'), 'jabatan' => 'Pengawas,']]" />
+    </x-pdf.tabel>
 </div>
-@endforeach
+@empty
+@include('dokumen.ujian._kosong')
+@endforelse
 @include('dokumen.ujian._akhir')

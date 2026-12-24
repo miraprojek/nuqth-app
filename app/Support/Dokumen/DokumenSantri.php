@@ -16,25 +16,43 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Pembuat PDF dokumen santri (SPEC §6.1): kartu santri CR80 depan-belakang + QR, buku induk,
+ * Pembuat PDF dokumen santri (SPEC §6.1): kartu santri CR80 portrait depan-belakang, buku induk,
  * dan surat mutasi. Hanya membaca data; pencatatan akses lewat Action CatatCetakDokumen.
  */
 final class DokumenSantri
 {
-    /** Ukuran CR80 (85,6 × 54 mm) dalam point. */
-    private const KARTU_PT = [0, 0, 242.65, 153.07];
+    /** CR80 portrait (54 × 85,6 mm) dalam point. */
+    private const KARTU_PT = [0, 0, 153.07, 242.65];
 
-    /** @param Collection<int, Santri> $santri */
-    public function kartu(Collection $santri): string
+    /**
+     * Kartu santri portrait: satu kartu dua halaman (printer PVC), atau lembar A4 3 × 3 bolak-balik (D-231).
+     *
+     * @param  Collection<int, Santri>  $santri
+     */
+    public function kartu(Collection $santri, bool $a4 = false): string
     {
-        $santri->loadMissing(['unit', 'kelas']);
+        $isi = Pdf::loadView($a4 ? 'dokumen.kartu-santri-a4' : 'dokumen.kartu-santri', $this->dataKartu($santri))
+            ->setPaper($a4 ? 'a4' : self::KARTU_PT)->output();
+        gc_collect_cycles(); // rujukan melingkar DomPDF, sama seperti DokumenAkademik::pdf()
 
-        return Pdf::loadView('dokumen.kartu-santri', [
-            'santri' => $santri,
-            'pondok' => $this->pondok(),
-            'qr' => $santri->mapWithKeys(fn (Santri $s): array => [$s->id => $this->qr($s->isiQr())])->all(),
-            'foto' => $santri->mapWithKeys(fn (Santri $s): array => [$s->id => $this->gambar($s->foto, 'local')])->all(),
-        ])->setPaper(self::KARTU_PT)->output();
+        return $isi;
+    }
+
+    /**
+     * @param  Collection<int, Santri>  $santri
+     * @return array<string, mixed>
+     */
+    public function dataKartu(Collection $santri): array
+    {
+        $pondok = $this->pondok();
+        $janji = trim($pondok['janji']);
+
+        return [
+            'kartu' => DataKartuSantri::untuk($santri),
+            'pola' => DataKartuSantri::pola(),
+            'janji' => $janji !== '' && mb_strlen($janji) <= DataKartuSantri::MAKS_JANJI ? $janji : null,
+            'sponsor' => $pondok['sponsor'],
+        ];
     }
 
     public function bukuInduk(Santri $santri): string
@@ -47,11 +65,11 @@ final class DokumenSantri
             'mutasi' => fn ($q) => $q->orderBy('tanggal'),
         ]);
 
-        return Pdf::loadView('dokumen.buku-induk', [
+        return app(DokumenAkademik::class)->pdf('dokumen.buku-induk', [
             'santri' => $santri,
-            'pondok' => $this->pondok(),
+            'kop' => DokumenAkademik::kop(null),
             'foto' => $this->gambar($santri->foto, 'local'),
-        ])->setPaper('a4')->output();
+        ]);
     }
 
     public function suratMutasi(MutasiSantri $mutasi): string
@@ -59,24 +77,25 @@ final class DokumenSantri
         $mutasi->loadMissing(['santri' => fn ($q) => $q->withoutGlobalScopes()->withTrashed(), 'unitAsal', 'unitTujuan']);
         $unit = $mutasi->unitAsal ?? $mutasi->unitTujuan;
 
-        return Pdf::loadView('dokumen.surat-mutasi', [
+        return app(DokumenAkademik::class)->pdf('dokumen.surat-mutasi', [
             'mutasi' => $mutasi,
             'santri' => $mutasi->santri,
-            'pondok' => $this->pondok(),
+            'kop' => DokumenAkademik::kop($unit?->id),
             'penandatangan' => $unit instanceof Unit ? $unit->kepala?->name : null,
-        ])->setPaper('a4')->output();
+        ]);
     }
 
     public function suratIzin(IzinSantri $izin): string
     {
         $izin->loadMissing(['santri' => fn ($q) => $q->withoutGlobalScopes()->withTrashed()->with(['kelas' => fn ($k) => $k->withoutGlobalScopes()]), 'unit', 'pemutus']);
 
-        return Pdf::loadView('dokumen.surat-izin', [
+        return app(DokumenAkademik::class)->pdf('dokumen.surat-izin', [
             'izin' => $izin,
             'santri' => $izin->santri,
-            'pondok' => $this->pondok(),
+            'kop' => DokumenAkademik::kop(null),
             'qr' => $this->qr('NUQTH:IZN:'.$izin->nomor),
-        ])->setPaper('a5')->output();
+            'ukuranKertas' => [148, 210],
+        ], kertas: 'a5');
     }
 
     /**

@@ -151,6 +151,13 @@ class KasirKoperasi extends Page
         $s = KartuSantri::cari($kode);
         $this->lepasSantri();
 
+        // Sebelum mencoba pegawai: NIS ganda tidak boleh jatuh ke NIY yang kebetulan sama.
+        if ($s === null && ($pesan = KartuSantri::pesanNisGanda($kode)) !== null) {
+            Notification::make()->danger()->title('NIS tidak unik')->body($pesan)->send();
+
+            return;
+        }
+
         if ($s === null && ($p = KartuPegawai::cari($kode)) !== null) {
             $this->kodeTerpindai = $kode;
             $this->pegawai = KartuPegawai::ringkas($p);

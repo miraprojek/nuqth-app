@@ -231,16 +231,23 @@ class SantriResource extends Resource
                 ]),
             ])
             ->toolbarActions([
-                BulkAction::make('cetakKartu')
-                    ->label('Cetak kartu')
-                    ->icon(Heroicon::OutlinedIdentification)
-                    ->visible(fn (): bool => auth()->user()?->can('santri.cetak') ?? false)
-                    ->deselectRecordsAfterCompletion()
-                    ->action(function (Collection $records, Component $livewire): void {
-                        $url = route('filament.admin.cetak.kartu-santri', ['santri' => $records->modelKeys() === [] ? '' : implode(',', $records->modelKeys())]);
-                        $livewire->js('window.open('.json_encode($url).', "_blank")');
-                    }),
+                self::aksiKartuMassal('cetakKartu', 'Cetak kartu'),
+                self::aksiKartuMassal('cetakKartuA4', 'Kartu lembar A4', 'a4'),
             ]);
+    }
+
+    /** Kartu untuk baris terpilih; $lembar 'a4' = 3 × 3 bolak-balik, null = satu kartu per halaman (printer PVC). */
+    private static function aksiKartuMassal(string $nama, string $label, ?string $lembar = null): BulkAction
+    {
+        return BulkAction::make($nama)
+            ->label($label)
+            ->icon(Heroicon::OutlinedIdentification)
+            ->visible(fn (): bool => auth()->user()?->can('santri.cetak') ?? false)
+            ->deselectRecordsAfterCompletion()
+            ->action(function (Collection $records, Component $livewire) use ($lembar): void {
+                $url = route('filament.admin.cetak.kartu-santri', ['santri' => implode(',', $records->modelKeys()), ...($lembar === null ? [] : ['lembar' => $lembar])]);
+                $livewire->js('window.open('.json_encode($url).', "_blank")');
+            });
     }
 
     /** @return list<Action> */

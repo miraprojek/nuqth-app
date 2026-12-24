@@ -1,115 +1,60 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<title>Buku Induk — {{ $santri->nama }}</title>
-@include('dokumen._gaya')
-<style>
-    .foto { width: 30mm; height: 40mm; border: 1px solid #5A6863; text-align: center; float: right; margin: 0 0 3mm 4mm; }
-    .foto img { width: 30mm; height: 40mm; }
-    .foto span { display: block; padding-top: 17mm; font-size: 8pt; color: #5A6863; }
-</style>
-</head>
-<body>
-@include('dokumen._kop')
+{{-- Buku induk santri (docs/STANDAR-PDF.md). NIK selalu tersamar. --}}
+@extends('dokumen._layout-dokumen')
+@php $tgl = fn ($t, string $pola = 'j F Y'): string => $t?->translatedFormat($pola) ?? '–'; @endphp
+@section('judul-berkas', 'Buku Induk '.$santri->nama)
+@section('gaya') <style>table.data td.l { width: 42mm; } .bar { page-break-after: avoid; } table.belah { width: 100%; border-collapse: collapse; } table.belah > tbody > tr > td, table.belah > tr > td { vertical-align: top; padding: 0; }</style> @endsection
+@section('isi')
+    @include('dokumen._kop-resmi')
+    <div class="judul">BUKU INDUK {{ mb_strtoupper(istilah('santri')) }}</div>
+    <div class="subjudul">Dicetak {{ now()->translatedFormat('j F Y H.i') }}</div>
 
-<h1>BUKU INDUK {{ mb_strtoupper(istilah('santri')) }}</h1>
-<p class="tengah kecil">Dicetak {{ now()->translatedFormat('j F Y H.i') }}</p>
+    <div class="bar">A. Identitas</div>
+    <table class="belah"><tr>
+        <td>@include('dokumen._data', ['baris' => [
+            ['Nama lengkap', $santri->nama],
+            ['Nama panggilan', $santri->nama_panggilan ?? '–'],
+            ['NIS / NISN', $santri->nis.' / '.($santri->nisn ?? '–')],
+            ['NIK', $santri->nikSamar() ?? '–'],
+            ['Jenis kelamin', $santri->jk->getLabel()],
+            ['Tempat, tanggal lahir', ($santri->tempat_lahir ?? '–').', '.$tgl($santri->tanggal_lahir)],
+            ['Anak ke-', $santri->anak_ke ?? '–'],
+            ['Asal sekolah', $santri->asal_sekolah ?? '–'],
+            ['Unit / kelas', $santri->unit->nama.' / '.($santri->kelas->nama ?? '–')],
+            ['Status', $santri->status->getLabel()],
+            ['Tanggal masuk', $tgl($santri->tanggal_masuk)],
+            $santri->tanggal_keluar ? ['Tanggal keluar', $tgl($santri->tanggal_keluar)] : null,
+        ]])</td>
+        <td style="width: 30mm"><x-pdf.pas-foto :src="$foto" /></td>
+    </tr></table>
 
-<div class="foto">
-    @if ($foto)
-        <img src="{{ $foto }}" alt="">
-    @else
-        <span>FOTO 3 × 4</span>
-    @endif
-</div>
+    <div class="bar">B. Alamat</div>
+    @include('dokumen._data', ['baris' => [
+        ['Alamat', $santri->alamat ?? '–'],
+        ['Desa / kecamatan', ($santri->desa ?? '–').' / '.($santri->kecamatan ?? '–')],
+        ['Kabupaten / provinsi', trim(($santri->kabupaten ?? '–').' / '.($santri->provinsi ?? '–').' '.$santri->kode_pos)],
+    ]])
 
-<h2>A. Identitas</h2>
-<table class="data">
-    <tr><td class="l">Nama lengkap</td><td>{{ $santri->nama }}</td></tr>
-    <tr><td class="l">Nama panggilan</td><td>{{ $santri->nama_panggilan ?? '—' }}</td></tr>
-    <tr><td class="l">NIS / NISN</td><td>{{ $santri->nis }} / {{ $santri->nisn ?? '—' }}</td></tr>
-    <tr><td class="l">NIK</td><td>{{ $santri->nikSamar() ?? '—' }}</td></tr>
-    <tr><td class="l">Jenis kelamin</td><td>{{ $santri->jk->getLabel() }}</td></tr>
-    <tr><td class="l">Tempat, tanggal lahir</td><td>{{ $santri->tempat_lahir ?? '—' }}, {{ $santri->tanggal_lahir?->translatedFormat('j F Y') ?? '—' }}</td></tr>
-    <tr><td class="l">Anak ke-</td><td>{{ $santri->anak_ke ?? '—' }}</td></tr>
-    <tr><td class="l">Asal sekolah</td><td>{{ $santri->asal_sekolah ?? '—' }}</td></tr>
-    <tr><td class="l">Unit / kelas</td><td>{{ $santri->unit->nama }} / {{ $santri->kelas?->nama ?? '—' }}</td></tr>
-    <tr><td class="l">Status</td><td>{{ $santri->status->getLabel() }}</td></tr>
-    <tr><td class="l">Tanggal masuk</td><td>{{ $santri->tanggal_masuk?->translatedFormat('j F Y') ?? '—' }}</td></tr>
-    @if ($santri->tanggal_keluar)
-        <tr><td class="l">Tanggal keluar</td><td>{{ $santri->tanggal_keluar->translatedFormat('j F Y') }}</td></tr>
-    @endif
-</table>
+    <div class="bar">C. {{ istilah('wali') }}</div>
+    <x-pdf.tabel :kolom="[['Nama', null], ['Hubungan', 28], ['HP', 34], ['Pekerjaan', 34], ['Pendidikan', 26]]" :baris="$santri->wali->map(fn ($w): array => [
+        $w->nama.($w->pivot->is_utama ? ' (utama)' : ''), \App\Enums\HubunganWali::tryFrom((string) $w->pivot->hubungan)?->getLabel() ?? $w->pivot->hubungan, $w->phone ?? '–', $w->pekerjaan ?? '–', $w->pendidikan ?? '–',
+    ])->all()" />
 
-<h2>B. Alamat</h2>
-<table class="data">
-    <tr><td class="l">Alamat</td><td>{{ $santri->alamat ?? '—' }}</td></tr>
-    <tr><td class="l">Desa / kecamatan</td><td>{{ $santri->desa ?? '—' }} / {{ $santri->kecamatan ?? '—' }}</td></tr>
-    <tr><td class="l">Kabupaten / provinsi</td><td>{{ $santri->kabupaten ?? '—' }} / {{ $santri->provinsi ?? '—' }} {{ $santri->kode_pos }}</td></tr>
-</table>
+    <div class="bar">D. Riwayat Kelas</div>
+    <x-pdf.tabel kosong="Belum ada riwayat kelas." :kolom="[['Tahun ajaran', null], ['Kelas', 40], ['Mulai', 32, 'n'], ['Selesai', 32, 'n'], ['Status', 30]]" :baris="$santri->riwayatKelas->map(fn ($r): array => [
+        $r->kelas?->tahunAjaran?->nama ?? '–', $r->kelas?->nama ?? '–', $tgl($r->mulai, 'j M Y'), $tgl($r->selesai, 'j M Y'), $r->status->getLabel(),
+    ])->all()" />
 
-<h2>C. {{ istilah('wali') }}</h2>
-@if ($santri->wali->isEmpty())
-    <p class="kecil">Belum ada data.</p>
-@else
-    <table class="grid">
-        <tr><th>Nama</th><th>Hubungan</th><th>HP</th><th>Pekerjaan</th><th>Pendidikan</th></tr>
-        @foreach ($santri->wali as $w)
-            <tr>
-                <td>{{ $w->nama }}@if ($w->pivot->is_utama) <span class="kecil">(utama)</span>@endif</td>
-                <td>{{ \App\Enums\HubunganWali::tryFrom((string) $w->pivot->hubungan)?->getLabel() ?? $w->pivot->hubungan }}</td>
-                <td>{{ $w->phone ?? '—' }}</td>
-                <td>{{ $w->pekerjaan ?? '—' }}</td>
-                <td>{{ $w->pendidikan ?? '—' }}</td>
-            </tr>
-        @endforeach
-    </table>
-@endif
+    {{-- Mutasi pendek menempel pada tanda tangan supaya halaman terakhir tidak hanya berisi tanda tangan. --}}
+    <div class="{{ $santri->mutasi->count() <= 8 ? 'utuh' : '' }}">
+    <div class="bar">E. Mutasi</div>
+    <x-pdf.tabel kosong="Tidak ada mutasi." :kolom="[['Tanggal', 28, 'n'], ['Jenis', 36], ['Nomor surat', 44], ['Keterangan', null]]" :baris="$santri->mutasi->map(fn ($m): array => [
+        $tgl($m->tanggal, 'j M Y'), $m->jenis->getLabel(), $m->nomor_surat, $m->alasan,
+    ])->all()" />
 
-<h2>D. Riwayat Kelas</h2>
-@if ($santri->riwayatKelas->isEmpty())
-    <p class="kecil">Belum ada riwayat kelas.</p>
-@else
-    <table class="grid">
-        <tr><th>Tahun ajaran</th><th>Kelas</th><th>Mulai</th><th>Selesai</th><th>Status</th></tr>
-        @foreach ($santri->riwayatKelas as $r)
-            <tr>
-                <td>{{ $r->kelas?->tahunAjaran?->nama ?? '—' }}</td>
-                <td>{{ $r->kelas?->nama ?? '—' }}</td>
-                <td>{{ $r->mulai->translatedFormat('j M Y') }}</td>
-                <td>{{ $r->selesai?->translatedFormat('j M Y') ?? '—' }}</td>
-                <td>{{ $r->status->getLabel() }}</td>
-            </tr>
-        @endforeach
-    </table>
-@endif
-
-<h2>E. Mutasi</h2>
-@if ($santri->mutasi->isEmpty())
-    <p class="kecil">Tidak ada mutasi.</p>
-@else
-    <table class="grid">
-        <tr><th>Tanggal</th><th>Jenis</th><th>Nomor surat</th><th>Keterangan</th></tr>
-        @foreach ($santri->mutasi as $m)
-            <tr>
-                <td>{{ $m->tanggal->translatedFormat('j M Y') }}</td>
-                <td>{{ $m->jenis->getLabel() }}</td>
-                <td>{{ $m->nomor_surat }}</td>
-                <td>{{ $m->alasan }}</td>
-            </tr>
-        @endforeach
-    </table>
-@endif
-
-<h2>F. Nilai &amp; Rapor</h2>
-<p class="kecil">Rekap nilai per semester ditambahkan setelah modul penilaian tersedia.</p>
-
-<div class="ttd">
-    {{ $pondok['kota'] !== '' ? $pondok['kota'].', ' : '' }}{{ now()->translatedFormat('j F Y') }}<br>
-    {{ istilah('mudir') }}
-    <div class="ruang"></div>
-    ( ................................ )
-</div>
-</body>
-</html>
+    <div class="utuh">
+        <div class="bar">F. Nilai &amp; Rapor</div>
+        <div class="kecil">Rekap nilai per semester ditambahkan setelah modul penilaian tersedia.</div>
+        <x-pdf.ttd :kolom="[null, ['atas' => ($kop['kota'] ? $kop['kota'].', ' : '').now()->translatedFormat('j F Y'), 'jabatan' => istilah('mudir').',']]" />
+    </div>
+    </div>
+@endsection

@@ -30,7 +30,7 @@ class CetakDokumen extends Controller
         private readonly DokumenSantri $dokumen,
     ) {}
 
-    /** ?santri=1,2,3 atau ?kelas=ID (seluruh santri aktif di kelas). */
+    /** ?santri=1,2,3 atau ?kelas=ID (seluruh santri aktif di kelas); ?lembar=a4 untuk lembar 3 × 3 bolak-balik. */
     public function kartu(Request $request): Response
     {
         $kelasId = $request->integer('kelas') ?: null;
@@ -51,7 +51,9 @@ class CetakDokumen extends Controller
 
         $this->catat($request, ['jenis' => CatatCetakDokumen::KARTU, 'santri_ids' => $santri->modelKeys()]);
 
-        return $this->pdf($this->dokumen->kartu($santri), $nama);
+        $a4 = $request->query('lembar') === 'a4';
+
+        return $this->pdf($this->dokumen->kartu($santri, $a4), $a4 ? str_replace('.pdf', '-a4.pdf', $nama) : $nama);
     }
 
     public function bukuInduk(Request $request, Santri $santri): Response
