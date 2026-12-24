@@ -1,39 +1,29 @@
-@php $n = \App\Support\Cbt\SkorCbt::tampil(...); @endphp
-<html>
-<head>
-    <meta charset="utf-8">
-    <title>Rekap Nilai CBT</title>
-    @include('dokumen._gaya-akademik')
-</head>
-<body>
+{{-- Rekap nilai CBT, satu rombel mulai di halaman baru (docs/STANDAR-PDF.md). --}}
+@extends('dokumen._layout-dokumen')
+@php
+    use Illuminate\Support\HtmlString;
+    $n = \App\Support\Cbt\SkorCbt::tampil(...);
+    $kolom = [['No', 9, 'n'], [$ujian->event ? 'No. peserta' : 'NIS', 30, 'kode'], ['Nama', null], ['Sesi', 11, 'n'], ['Objektif', 18, 'n'], ['Uraian', 18, 'n'], ['Nilai', 16, 'n'], ['Keterangan', 32]];
+    $ket = function (array $b) use ($rekap): string|HtmlString {
+        if ($b['menunggu'] || $b['nilai'] === null) {
+            return $b['menunggu'] ? 'Menunggu koreksi' : (string) $b['status'];
+        }
+
+        return new HtmlString($b['nilai'] >= $rekap['kkm'] ? '<span class="tuntas">✓ Tuntas</span>' : '<span class="merah">✗ Belum tuntas</span>');
+    };
+@endphp
+@section('judul-berkas', 'Rekap Nilai CBT')
+@section('isi')
 @foreach ($rekap['rombel'] as $r)
     <div class="halaman">
-        @include('dokumen._kop-akademik', ['unitNama' => $ujian->unit?->nama])
-        <h1>REKAP NILAI CBT</h1>
-        <div class="sub">{{ $ujian->judul }} · {{ $ujian->mapel->nama }} · Kelas {{ $r['kelas'] }}@if ($ujian->event) · {{ $ujian->event->nama }}@endif · KKM {{ $rekap['kkm'] }}</div>
-        <table class="grid">
-            <thead><tr>
-                <th style="width:7mm">No</th><th style="width:28mm">{{ $ujian->event ? 'No. peserta' : 'NIS' }}</th><th>Nama</th><th style="width:10mm">Sesi</th>
-                <th style="width:17mm">Objektif</th><th style="width:17mm">Uraian</th><th style="width:15mm">Nilai</th><th style="width:30mm">Keterangan</th>
-            </tr></thead>
-            <tbody>
-            @foreach ($r['baris'] as $i => $b)
-                <tr>
-                    <td class="tengah">{{ $i + 1 }}</td>
-                    <td style="white-space:nowrap">{{ $ujian->event ? $b['nomor'] : $b['nis'] }}</td>
-                    <td>{{ $b['nama'] }}</td>
-                    <td class="tengah">{{ $b['sesi'] }}</td>
-                    <td class="angka">{{ $n($b['objektif']) }}</td>
-                    <td class="angka">{{ $n($b['esai']) }}</td>
-                    <td class="angka"><strong>{{ $n($b['nilai']) }}</strong></td>
-                    <td class="{{ $b['nilai'] === null ? 'kecil' : ($b['nilai'] >= $rekap['kkm'] ? 'tuntas' : 'belum') }}">{{ $b['menunggu'] ? 'Menunggu koreksi' : ($b['nilai'] === null ? $b['status'] : ($b['nilai'] >= $rekap['kkm'] ? 'Tuntas' : 'Belum tuntas')) }}</td>
-                </tr>
-            @endforeach
-            </tbody>
-        </table>
-        <p class="kecil">Dinilai {{ $r['dinilai'] }} dari {{ count($r['baris']) }} peserta · Rata-rata {{ $n($r['rata']) }} · Tertinggi {{ $n($r['tertinggi']) }} · Terendah {{ $n($r['terendah']) }} · Tuntas {{ $r['tuntas'] }}</p>
-        <p class="kecil">Dicetak {{ now()->translatedFormat('d F Y H.i') }}</p>
+        @include('dokumen._kop-resmi')
+        <div class="judul">REKAP NILAI CBT</div>
+        <div class="subjudul">{{ $ujian->judul }} · {{ $ujian->mapel->nama }} · Kelas {{ $r['kelas'] }}@if ($ujian->event) · {{ $ujian->event->nama }}@endif · KKM {{ $rekap['kkm'] }}</div>
+        <x-pdf.tabel :kolom="$kolom" :baris="array_map(fn (array $b, int $i): array => [
+            $i + 1, $ujian->event ? $b['nomor'] : $b['nis'], $b['nama'], $b['sesi'], $n($b['objektif']), $n($b['esai']), new HtmlString('<strong>'.e($n($b['nilai'])).'</strong>'), $ket($b),
+        ], $r['baris'], array_keys($r['baris']))">
+            <p class="kecil">Dinilai {{ $r['dinilai'] }} dari {{ count($r['baris']) }} peserta · Rata-rata {{ $n($r['rata']) }} · Tertinggi {{ $n($r['tertinggi']) }} · Terendah {{ $n($r['terendah']) }} · Tuntas {{ $r['tuntas'] }}. Dicetak {{ now()->translatedFormat('j F Y H.i') }}.</p>
+        </x-pdf.tabel>
     </div>
 @endforeach
-</body>
-</html>
+@endsection

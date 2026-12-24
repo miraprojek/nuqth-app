@@ -25,7 +25,7 @@ final class DokumenCbt
     {
         $ujian->loadMissing(['mapel', 'event', 'unit']);
 
-        return $this->dokumen->pdf('dokumen.rekap-cbt', ['ujian' => $ujian, 'rekap' => $this->rekap->untuk($ujian, $kelasId)]);
+        return $this->dokumen->pdf('dokumen.rekap-cbt', ['ujian' => $ujian, 'rekap' => $this->rekap->untuk($ujian, $kelasId), 'kop' => DokumenAkademik::kop($ujian->unit_id)]);
     }
 
     public function rekapExcel(Ujian $ujian, ?int $kelasId = null): string
@@ -53,7 +53,7 @@ final class DokumenCbt
     {
         $kelas->loadMissing('unit');
 
-        return $this->dokumen->pdf('dokumen.leger-cbt', ['leger' => $this->leger->untuk($ujian, $kelas)], 'landscape');
+        return $this->dokumen->pdf('dokumen.leger-cbt', ['leger' => $this->leger->untuk($ujian, $kelas), 'kop' => DokumenAkademik::kop($kelas->unit_id), 'lanskap' => true], 'landscape');
     }
 
     public function legerExcel(Ujian $ujian, Kelas $kelas): string
@@ -76,7 +76,7 @@ final class DokumenCbt
     {
         $peserta->loadMissing(['ujian.mapel', 'ujian.event', 'santri', 'kelas', 'ruang', 'pesertaEvent']);
 
-        return $this->dokumen->pdf('dokumen.bukti-cbt', ['p' => $peserta, 'ujian' => $peserta->ujian]);
+        return $this->dokumen->pdf('dokumen.bukti-cbt', ['p' => $peserta, 'ujian' => $peserta->ujian, 'kop' => DokumenAkademik::kop($peserta->ujian->unit_id)]);
     }
 
     /** @param  list<array<int, mixed>>  $baris */
