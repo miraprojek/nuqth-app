@@ -20,6 +20,7 @@ use App\Filament\Resources\Pembayaran\PembayaranResource;
 use App\Filament\Resources\Persetujuan\PersetujuanResource;
 use App\Filament\Resources\Produk\ProdukResource;
 use App\Filament\Resources\RekonsiliasiBank\RekonsiliasiBankResource;
+use App\Filament\Resources\RewardPegawai\RewardPegawaiResource;
 use App\Filament\Resources\TabunganMutasi\TabunganMutasiResource;
 use App\Filament\Resources\Tagihan\TagihanResource;
 use App\Filament\Resources\TitipanMutasi\TitipanMutasiResource;
@@ -129,6 +130,7 @@ class PapanKendaliKeuangan extends Page
             'titipan' => TitipanMutasiResource::getUrl(),
             'tabungan' => TabunganMutasiResource::getUrl(),
             'topup' => TopupRequestResource::getUrl(),
+            'reward' => RewardPegawaiResource::getUrl(),
             'produk' => ProdukResource::getUrl(),
             'aset' => AsetTetapResource::getUrl(),
             'gaji' => GajiPeriodeResource::getUrl(),

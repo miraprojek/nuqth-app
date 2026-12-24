@@ -102,3 +102,18 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - PIN belanja: gagal = `ActionResult::rejected` (bukan exception), hash tidak pernah keluar dari model, kasir tanpa hak PIN.
 - Batas belanja dibaca lewat `SaldoSantri::batasHarian()`; batas wali hanya lewat `AturBatasWali`.
 - Dokumen koperasi lewat `DokumenKoperasi` + `CetakDokumenKoperasi`; metadata publik hanya `lembaga` dan `cakupan`, tanpa nominal atau vendor.
+
+## SHU, laporan koperasi & saldo pegawai (Tahap 12F-2, D-213…D-218)
+- Hasil usaha koperasi hanya lewat `HasilUsaha` (dari `jurnal_baris`), dipakai bersama oleh SHU dan `LaporanKoperasi`. Pembagian SHU hanya lewat `AlokasiShu` (basis poin, jumlah tepat 10.000).
+- SHU sah dirender dari `data` beku; memperbaiki isi = `AjukanPembatalan` lalu susun ulang. Pengesahan hanya memindahkan aset neto; insentif baru menjadi beban saat reward disetujui.
+- Saldo pegawai hanya diubah lewat `App\Support\Keuangan\SaldoPegawai::mutasi`; `SUM(saldo_pegawai_mutasi.jumlah)` WAJIB sama dengan saldo akun 2108. Urutan kunci: SHU → reward → pegawai (urut `id`); di kasir: outlet → produk → pegawai.
+- PIN pegawai selalu wajib dan hanya dipasang pemiliknya (`AturPinPegawai`); petugas hanya membuka kunci atau menghapus. Pemeriksaan PIN santri dan pegawai lewat `PinBelanja`.
+- Metode bayar baru: tambah di `Penjualan::METODE`; hanya `tunai` yang masuk kas shift.
+- Laporan berjalan tidak ber-QR (D-215); rekap reward tanpa NIK dan rekening.
+
+## Organisasi, tupoksi & SOP (Tahap 12G-1, D-219…D-223)
+- `struktur_organisasi` = master jabatan; orangnya hanya di `penugasan_pengurus` per `masa_khidmat`. Kolom lama `user_id`, `nama_pejabat`, dan `nomor_sk` di `struktur_organisasi` DILARANG dipakai lagi.
+- Pondok = `unit_id` NULL. Izin tulis memakai `AksesUnit::boleh($actor, $unitId)`, bukan hanya `bolehUnitInput` (yang lolos bila kuncinya tidak dikirim).
+- Daftar pengurus (bagan, ekspor, Lampiran SK, SPA) hanya lewat `SusunanPengurus::untuk()`; jangan menyusun ulang rangkap atau posisi kosong.
+- Jabatan utama hanya diubah lewat Action di `app/Actions/Organisasi`; `kunci_aktif` dan `kunci_utama` WAJIB ikut dikosongkan saat penugasan berakhir.
+- Sasaran dan status baca SOP lewat `SopPegawai`; pencabutan lewat `CabutSop`. Berkas SOP di disk `local`, dikirim `UnduhOrganisasi` (`private, no-store`).

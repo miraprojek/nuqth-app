@@ -74,10 +74,10 @@ final class RegistriTur
                 'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'bendahara', 'kasir_koperasi'], 'izin' => 'koperasi.kasir',
                 'langkah' => [
                     ['target' => 'kasir-shift', 'judul' => 'Shift kasir', 'isi' => 'Buka shift dengan menghitung modal awal. Saat selesai, tutup shift dan hitung uang laci; bendahara memverifikasinya.'],
-                    ['target' => 'kasir-pindai', 'judul' => 'Satu kotak pindai', 'isi' => 'Barcode barang langsung masuk keranjang. Kartu atau NIS menampilkan foto, saldo, dan sisa batas '.$santri.'.'],
+                    ['target' => 'kasir-pindai', 'judul' => 'Satu kotak pindai', 'isi' => 'Barcode barang langsung masuk keranjang. Kartu atau NIS menampilkan foto, saldo, dan sisa batas '.$santri.'. Kartu pegawai atau NIY menampilkan saldo pegawai.'],
                     ['target' => 'kasir-produk', 'judul' => 'Daftar barang', 'isi' => 'Barang tanpa barcode cukup diketuk. Stok yang tersisa tertulis di kartunya.'],
                     ['target' => 'kasir-santri', 'judul' => 'Cocokkan wajah', 'isi' => 'Bandingkan pas foto dengan pembawa kartu sebelum memotong saldo.'],
-                    ['target' => 'kasir-bayar', 'judul' => 'Bayar', 'isi' => 'Pilih saldo atau tunai. Bila '.$santri.' memakai PIN, minta ia mengetiknya sendiri.'],
+                    ['target' => 'kasir-bayar', 'judul' => 'Bayar', 'isi' => 'Pilih saldo atau tunai. Bila '.$santri.' memakai PIN, minta ia mengetiknya sendiri. PIN pegawai selalu wajib.'],
                 ],
             ],
             // Tahap 12C-2: tur halaman event ujian. Tanpa url: dimulai di halaman event yang sedang dibuka; langkah yang
@@ -172,6 +172,24 @@ final class RegistriTur
                     ['target' => 'kepribadian-saring', 'judul' => 'Pilih kelas', 'isi' => 'Daftar hanya memuat kelas dan '.$santri.' dalam tanggung jawab Anda.'],
                     ['target' => 'kepribadian-daftar', 'judul' => 'Isi catatan', 'isi' => 'Tekan Isi catatan pada tiap baris. Angka kehadiran, tahfidz, dan prestasi terisi sendiri.'],
                     ['target' => 'kepribadian-aksi', 'judul' => 'Terbitkan dan cetak', 'isi' => 'Setelah terbit, isi laporan dibekukan dan '.mb_strtolower(istilah('wali')).' dapat mengunduhnya di Portal.'],
+                ],
+            ],
+            // Tahap 12G-1. Tur amanah tanpa url: halamannya hanya ada untuk akun yang terhubung ke data pegawai.
+            'organisasi' => [
+                'judul' => 'Tur Bagan Organisasi', 'ringkas' => 'Masa khidmat, bagan pengurus, dan tupoksi.',
+                'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'mudir', 'admin_unit', 'kesekretariatan'], 'izin' => 'organisasi.kelola', 'url' => '/admin/organisasi/bagan',
+                'langkah' => [
+                    ['target' => 'organisasi-masa', 'judul' => 'Pilih masa khidmat', 'isi' => 'Bagan tersimpan per masa khidmat, untuk pondok dan tiap unit. Masa lama tetap bisa dilihat.'],
+                    ['target' => 'organisasi-bagan', 'judul' => 'Bagan pengurus', 'isi' => 'Ketuk satu jabatan untuk membaca tupoksinya. Posisi kosong dan rangkap jabatan diberi tanda.'],
+                    ...$shell,
+                ],
+            ],
+            'amanah' => [
+                'judul' => 'Tur Amanah & SOP Saya', 'ringkas' => 'Jabatan, tupoksi, dan SOP yang perlu Anda baca.',
+                'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'mudir', 'admin_unit', 'wakil_kurikulum', 'wakil_kesiswaan', 'wakil_sarpras', 'wakil_humas', 'ustadz', 'wali_kelas', 'musyrif', 'konselor', 'bendahara', 'kasir_koperasi'], 'izin' => 'organisasi.view',
+                'langkah' => [
+                    ['target' => 'amanah-jabatan', 'judul' => 'Jabatan Anda', 'isi' => 'Jabatan utama dan rangkap jabatan di masa khidmat ini. Buka untuk membaca tugas, wewenang, dan tanggung jawabnya.'],
+                    ['target' => 'amanah-sop', 'judul' => 'SOP Anda', 'isi' => 'Buka SOP, baca sampai selesai, lalu tekan Saya sudah membaca dan memahami. Versi baru perlu dikonfirmasi lagi.'],
                 ],
             ],
             'alumni' => [

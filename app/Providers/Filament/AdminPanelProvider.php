@@ -25,6 +25,7 @@ use App\Http\Controllers\UnduhKepribadian;
 use App\Http\Controllers\UnduhKeuangan;
 use App\Http\Controllers\UnduhLaporanKehadiran;
 use App\Http\Controllers\UnduhLayanan;
+use App\Http\Controllers\UnduhOrganisasi;
 use App\Http\Controllers\UnduhPembinaan;
 use App\Http\Controllers\UnduhPotensi;
 use App\Http\Controllers\UnduhUjian;
@@ -177,8 +178,9 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('koperasi/struk/{penjualan}', [CetakKoperasi::class, 'struk'])->whereNumber('penjualan')->name('koperasi.struk');
                 Route::get('koperasi/label', [CetakKoperasi::class, 'label'])->name('koperasi.label');
                 Route::get('koperasi/foto-santri/{santri}', [CetakKoperasi::class, 'foto'])->whereNumber('santri')->middleware('signed')->name('koperasi.foto-santri');
-                Route::get('koperasi/dokumen/{jenis}/{id}', [CetakKoperasi::class, 'dokumen'])->whereIn('jenis', ['shift', 'po', 'opname'])->whereNumber('id')->name('koperasi.dokumen');
-                Route::get('koperasi/ekspor/{jenis}', [CetakKoperasi::class, 'ekspor'])->whereIn('jenis', ['shift', 'po', 'opname'])->name('koperasi.ekspor');
+                Route::get('koperasi/dokumen/{jenis}/{id}', [CetakKoperasi::class, 'dokumen'])->whereIn('jenis', ['shift', 'po', 'opname', 'shu'])->whereNumber('id')->name('koperasi.dokumen');
+                Route::get('koperasi/ekspor/{jenis}', [CetakKoperasi::class, 'ekspor'])->whereIn('jenis', ['shift', 'po', 'opname', 'reward'])->name('koperasi.ekspor');
+                Route::get('koperasi/laporan.{format}', [CetakKoperasi::class, 'laporan'])->whereIn('format', ['pdf', 'xlsx'])->name('koperasi.laporan');
 
                 Route::get('keuangan/kwitansi/{pembayaran}', [UnduhKeuangan::class, 'kwitansi'])->whereNumber('pembayaran')->name('keuangan.kwitansi');
                 Route::get('keuangan/slip-gaji/{slip}', [UnduhKeuangan::class, 'slipGaji'])->whereNumber('slip')->name('keuangan.slip-gaji');
@@ -192,6 +194,9 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('layanan/kartu-pemilih/{evoting}', [UnduhLayanan::class, 'kartuPemilih'])->whereNumber('evoting')->name('layanan.kartu-pemilih');
                 Route::get('layanan/buku-digital/{buku}', [UnduhLayanan::class, 'bukuDigital'])->whereNumber('buku')->name('layanan.buku-digital');
                 Route::get('layanan/foto-kerusakan/{laporan}', [UnduhLayanan::class, 'fotoKerusakan'])->whereNumber('laporan')->name('layanan.foto-kerusakan');
+                // Organisasi (Tahap 12G-1): ekspor susunan pengurus, tercatat lewat CatatEksporPengurus.
+                Route::get('organisasi/pengurus/{masa}.xlsx', [UnduhOrganisasi::class, 'pengurus'])->whereNumber('masa')->name('organisasi.pengurus');
+                Route::get('organisasi/sop/{versi}/berkas', [UnduhOrganisasi::class, 'sop'])->whereNumber('versi')->name('organisasi.sop');
                 // Web Push tickle (D-095).
                 Route::get('notifikasi/terbaru', [NotifikasiPeramban::class, 'terbaru'])->name('notifikasi.terbaru');
                 Route::post('notifikasi/langganan', [NotifikasiPeramban::class, 'langganan'])->middleware('throttle:20,1')->name('notifikasi.langganan');

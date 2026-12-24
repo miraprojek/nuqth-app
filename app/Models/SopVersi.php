@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\HasPembuat;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -14,6 +15,7 @@ use Illuminate\Support\Carbon;
  * @property int $sop_id
  * @property int $versi
  * @property string $isi
+ * @property string|null $berkas
  * @property string|null $catatan_perubahan
  * @property Carbon $berlaku_mulai
  * @property int|null $disahkan_oleh
@@ -29,7 +31,7 @@ class SopVersi extends Model
 
     protected $table = 'sop_versi';
 
-    protected $fillable = ['sop_id', 'versi', 'isi', 'catatan_perubahan', 'berlaku_mulai', 'disahkan_oleh', 'dokumen_resmi_id'];
+    protected $fillable = ['sop_id', 'versi', 'isi', 'berkas', 'catatan_perubahan', 'berlaku_mulai', 'disahkan_oleh', 'dokumen_resmi_id'];
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -47,5 +49,11 @@ class SopVersi extends Model
     public function pengesah(): BelongsTo
     {
         return $this->belongsTo(User::class, 'disahkan_oleh');
+    }
+
+    /** @return HasMany<SopKonfirmasi, $this> */
+    public function konfirmasi(): HasMany
+    {
+        return $this->hasMany(SopKonfirmasi::class);
     }
 }

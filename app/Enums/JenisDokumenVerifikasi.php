@@ -23,6 +23,7 @@ enum JenisDokumenVerifikasi: string implements HasLabel
     case LaporanShift = 'laporan_shift';
     case PoKoperasi = 'po_koperasi';
     case BaOpname = 'ba_opname';
+    case ShuKoperasi = 'shu_koperasi';
 
     public function getLabel(): string
     {
@@ -43,6 +44,7 @@ enum JenisDokumenVerifikasi: string implements HasLabel
             self::LaporanShift => 'Laporan Shift dan Setoran Kasir',
             self::PoKoperasi => 'Purchase Order Koperasi',
             self::BaOpname => 'Berita Acara Stock Opname',
+            self::ShuKoperasi => 'Penetapan SHU Koperasi',
         };
     }
 
@@ -64,6 +66,7 @@ enum JenisDokumenVerifikasi: string implements HasLabel
             self::LaporanShift => 'SHF',
             self::PoKoperasi => 'PO',
             self::BaOpname => 'SO',
+            self::ShuKoperasi => 'SHU',
         };
     }
 
@@ -80,6 +83,7 @@ enum JenisDokumenVerifikasi: string implements HasLabel
             self::LaporanShift => 'koperasi.shift_verifikasi',
             self::PoKoperasi => 'koperasi.po_setujui',
             self::BaOpname => 'koperasi.opname_sahkan',
+            self::ShuKoperasi => 'koperasi.shu_sahkan',
             default => 'rapor.cetak',
         };
     }

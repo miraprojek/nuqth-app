@@ -43,6 +43,7 @@ dataset('peran', [
     'kasir_koperasi' => ['kasir_koperasi', ['dasbor']],
     'pustakawan' => ['pustakawan', ['dasbor', 'kalender']],
     'tendik' => ['tendik', ['dasbor', 'kalender']],
+    'kesekretariatan' => ['kesekretariatan', ['dasbor', 'unit', 'kalender']],
     'santri' => ['santri', []],
     'wali_santri' => ['wali_santri', []],
     'alumni' => ['alumni', []],
@@ -62,7 +63,7 @@ it('membuka hanya halaman yang diizinkan untuk peran', function (string $peran, 
 it('mencakup semua peran bawaan di SPEC §5.1', function () {
     $diuji = ['super_admin', 'admin_unit', 'mudir', 'wakil_kurikulum', 'wakil_kesiswaan', 'wakil_sarpras', 'wakil_humas',
         'ustadz', 'wali_kelas', 'musyrif', 'konselor', 'psikolog', 'petugas_uks', 'bendahara', 'kasir_koperasi', 'pustakawan',
-        'tendik', 'santri', 'wali_santri', 'alumni'];
+        'tendik', 'kesekretariatan', 'santri', 'wali_santri', 'alumni'];
 
     expect(array_keys(Peran::bawaan()))->toEqualCanonicalizing($diuji);
 });

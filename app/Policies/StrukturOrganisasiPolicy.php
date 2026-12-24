@@ -2,11 +2,11 @@
 
 namespace App\Policies;
 
-/** Akses baca StrukturOrganisasi (Fase 9); penulisan selalu lewat Action. */
+/** Akses baca master jabatan (Tahap 12G-1); penulisan selalu lewat Action. */
 final class StrukturOrganisasiPolicy extends BerbasisPeta
 {
     protected function peta(): array
     {
-        return ['view' => ['mutu.view', 'mutu.kelola']];
+        return ['view' => ['organisasi.kelola', 'organisasi.tugaskan', 'mutu.view']];
     }
 }

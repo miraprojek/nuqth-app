@@ -2,6 +2,7 @@
 
 use App\Accounting\CoaBawaan;
 use App\Enums\StatusEvent;
+use App\Enums\StatusKoperasi;
 use App\Enums\StatusPeserta;
 use App\Enums\StatusRapor;
 use App\Enums\StatusUjian;
@@ -35,13 +36,16 @@ use App\Models\KartuRfid;
 use App\Models\KedatanganSantri;
 use App\Models\Kelas;
 use App\Models\KelasSantri;
+use App\Models\KoperasiShu;
 use App\Models\LaporanKepribadian;
 use App\Models\LaporanPerundungan;
 use App\Models\Mapel;
+use App\Models\MasaKhidmat;
 use App\Models\Nilai;
 use App\Models\Pegawai;
 use App\Models\Pembayaran;
 use App\Models\PengaturanRapor;
+use App\Models\Penjualan;
 use App\Models\PerangkatAbsen;
 use App\Models\PeriodeAkuntansi;
 use App\Models\Persetujuan;
@@ -49,11 +53,14 @@ use App\Models\PersetujuanData;
 use App\Models\Rapor;
 use App\Models\Remedial;
 use App\Models\RencanaAjar;
+use App\Models\RewardPegawai;
 use App\Models\Santri;
 use App\Models\SetoranHafalan;
 use App\Models\Setting;
 use App\Models\Skl;
 use App\Models\Soal;
+use App\Models\Sop;
+use App\Models\SopKonfirmasi;
 use App\Models\SpmbPendaftar;
 use App\Models\SuratPanggilan;
 use App\Models\Tagihan;
@@ -77,6 +84,7 @@ use App\Models\User;
 use App\Models\Wali;
 use App\Models\Yayasan;
 use App\Queries\Keuangan\SaldoAkun;
+use App\Queries\Organisasi\SusunanPengurus;
 use App\Queries\Ujian\RadarUjian;
 use App\Support\Peran;
 use Database\Seeders\DatabaseSeeder;
@@ -86,6 +94,7 @@ use Database\Seeders\Demo12e1Seeder;
 use Database\Seeders\Demo12e2Seeder;
 use Database\Seeders\Demo12e3Seeder;
 use Database\Seeders\Demo12fSeeder;
+use Database\Seeders\Demo12gSeeder;
 use Database\Seeders\DemoUjianSeeder;
 use Database\Seeders\KurikulumTmiSeeder;
 use Database\Seeders\ProductionSeeder;
@@ -205,6 +214,7 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
         ->and(DB::table('batas_belanja')->whereNotNull('batas_wali')->whereNotNull('pin_hash')->count())->toBe(1)
         ->and((int) DB::table('produk')->sum('nilai_stok'))->toBe(SaldoAkun::bersih((int) Akun::query()->where('kode', '1301')->value('id')));
     $this->seed(Demo12fSeeder::class);
+    $this->seed(Demo12gSeeder::class);
     expect($hitungKoperasi())->toBe($sebelum);
 
     // Tahap 12B: rombel murni dua jalur, X TKJ 1 dihuni santri 4 TMI A (10), 1 Int A (8), dan siswa formal murni (6).
@@ -311,6 +321,22 @@ it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data mast
         ->and(AiTutorSesi::query()->where('ditandai', true)->count())->toBe(1)
         ->and(AiTutorPesan::query()->where('isi', 'like', '%'.PenyediaPalsu::AYAT_CONTOH.'%')->exists())->toBeTrue()
         ->and(TurProgres::query()->count())->toBe(1);
+
+    // Tahap 12F-2: SHU disahkan, dua reward disetujui, satu menunggu, dan satu belanja dengan saldo pegawai.
+    expect(KoperasiShu::query()->withoutGlobalScopes()->sole()->status)->toBe(StatusKoperasi::Disahkan)
+        ->and(RewardPegawai::query()->withoutGlobalScopes()->where('status', 'disetujui')->count())->toBe(2)
+        ->and(RewardPegawai::query()->withoutGlobalScopes()->where('status', 'menunggu')->count())->toBe(1)
+        ->and(Penjualan::query()->withoutGlobalScopes()->where('metode', 'saldo_pegawai')->count())->toBe(1)
+        ->and((int) DB::table('saldo_pegawai_mutasi')->sum('jumlah'))->toBe(SaldoAkun::saldo(akunUji('2108')))
+        ->and((int) DB::table('produk')->sum('nilai_stok'))->toBe(SaldoAkun::saldo(akunUji('1301')));
+
+    // Tahap 12G-1: 31 posisi pondok, satu kosong, tiga orang merangkap, dan SOP bersasaran yang sebagian sudah dikonfirmasi.
+    $pengurus = app(SusunanPengurus::class)->untuk(MasaKhidmat::query()->withoutGlobalScopes()->sole());
+    expect($pengurus)->toHaveCount(31)
+        ->and($pengurus->where('kosong', true)->pluck('jabatan')->all())->toBe(['Kabid. Inventaris'])
+        ->and($pengurus->where('rangkap', true)->where('utama', true)->pluck('nama')->all())->toBe(['Ustzh. Nur Aisyah', 'Ustzh. Maryam', 'Ustzh. Zakiyah'])
+        ->and(Sop::query()->withoutGlobalScopes()->where('kode', 'like', 'SOP-PDK-%')->where('status', 'berlaku')->count())->toBe(3)
+        ->and(SopKonfirmasi::query()->count())->toBe(9);
 });
 
 it('ProductionSeeder memasang bagan akun ISAK 35 bawaan beserta akun sistem, idempoten', function () {
@@ -318,8 +344,8 @@ it('ProductionSeeder memasang bagan akun ISAK 35 bawaan beserta akun sistem, ide
     $this->seed(ProductionSeeder::class);
 
     expect(Akun::query()->count())->toBe(count(CoaBawaan::daftar()))
-        ->and(Akun::query()->count())->toBe(68)
-        ->and(Akun::query()->whereNotNull('kode_sistem')->count())->toBe(31)
+        ->and(Akun::query()->count())->toBe(75)
+        ->and(Akun::query()->whereNotNull('kode_sistem')->count())->toBe(38)
         ->and(Akun::query()->where('is_kas_bank', true)->count())->toBe(5)
         ->and(Akun::query()->where('kode', '3201')->value('kode_sistem'))->toBe('aset_neto_dengan')
         ->and(GajiKomponen::query()->count())->toBe(4)

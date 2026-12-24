@@ -3,11 +3,12 @@
 namespace App\Support\Koperasi;
 
 use App\Models\BatasBelanja;
+use App\Models\PegawaiBelanja;
 use App\Support\Settings;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * PIN belanja 6 digit untuk pembayaran saldo (D-209). Hanya hash yang disimpan. Salah berturut-turut mengunci
+ * PIN belanja 6 digit untuk pembayaran saldo santri (D-209) dan saldo pegawai (D-217). Hanya hash yang disimpan. Salah berturut-turut mengunci
  * pembayaran saldo sementara. Dipanggil di dalam transaksi DB, sebelum tulisan lain.
  */
 final class PinBelanja
@@ -27,15 +28,28 @@ final class PinBelanja
                 : null;
         }
 
+        return self::uji($b, $pin, istilah('santri'));
+    }
+
+    /** Sama dengan `periksa()`, tetapi PIN pegawai selalu wajib. */
+    public static function periksaPegawai(int $pegawaiId, ?string $pin): ?string
+    {
+        $b = PegawaiBelanja::query()->where('pegawai_id', $pegawaiId)->lockForUpdate()->first();
+
+        return $b?->pin_hash === null ? 'Pegawai ini belum punya PIN belanja. Pasang dulu di halaman Saldo Saya.' : self::uji($b, $pin, 'pegawai');
+    }
+
+    private static function uji(BatasBelanja|PegawaiBelanja $b, ?string $pin, string $pemilik): ?string
+    {
         if ($b->pin_terkunci_hingga?->isFuture()) {
             return self::pesanTerkunci($b);
         }
 
         if ($pin === null || $pin === '') {
-            return 'Masukkan PIN belanja '.istilah('santri').'.';
+            return "Masukkan PIN belanja {$pemilik}.";
         }
 
-        if (Hash::check($pin, $b->pin_hash)) {
+        if (Hash::check($pin, (string) $b->pin_hash)) {
             if ($b->pin_gagal > 0 || $b->pin_terkunci_hingga !== null) {
                 $b->forceFill(['pin_gagal' => 0, 'pin_terkunci_hingga' => null])->save();
             }
@@ -51,7 +65,7 @@ final class PinBelanja
     }
 
     /** @return 'belum'|'aktif'|'terkunci' */
-    public static function status(?BatasBelanja $b): string
+    public static function status(BatasBelanja|PegawaiBelanja|null $b): string
     {
         return match (true) {
             $b?->pin_hash === null => 'belum',
@@ -61,16 +75,15 @@ final class PinBelanja
     }
 
     /** Pasang PIN baru, atau hapus bila null; hitungan salah dan kunci ikut bersih. */
-    public static function pasang(int $santriId, ?string $pin, ?int $userId): BatasBelanja
+    public static function pasang(BatasBelanja|PegawaiBelanja $b, ?string $pin, ?int $userId): BatasBelanja|PegawaiBelanja
     {
-        $b = BatasBelanja::query()->firstOrCreate(['santri_id' => $santriId]);
         $b->forceFill(['pin_hash' => $pin === null ? null : Hash::make($pin), 'pin_gagal' => 0, 'pin_terkunci_hingga' => null,
             'pin_diubah_at' => now(), 'pin_diubah_oleh' => $userId])->save();
 
         return $b;
     }
 
-    private static function pesanTerkunci(BatasBelanja $b): string
+    private static function pesanTerkunci(BatasBelanja|PegawaiBelanja $b): string
     {
         return 'Pembayaran saldo terkunci sampai pukul '.$b->pin_terkunci_hingga?->format('H.i').' karena PIN salah '.self::MAKS_SALAH.' kali.';
     }

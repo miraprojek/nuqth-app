@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $pemilik_user_id
  * @property int|null $versi_berlaku
  * @property StatusSop $status
+ * @property string|null $alasan_cabut
  * @property int|null $created_by
  * @property int|null $updated_by
  * @property Carbon|null $created_at
@@ -33,7 +34,7 @@ class Sop extends Model
 
     protected $table = 'sop';
 
-    protected $fillable = ['unit_id', 'kode', 'judul', 'bidang', 'pemilik_user_id', 'versi_berlaku', 'status'];
+    protected $fillable = ['unit_id', 'kode', 'judul', 'bidang', 'pemilik_user_id', 'versi_berlaku', 'status', 'alasan_cabut'];
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -46,6 +47,12 @@ class Sop extends Model
         return true;
     }
 
+    /** @return BelongsTo<Unit, $this> */
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class);
+    }
+
     /** @return BelongsTo<User, $this> */
     public function pemilik(): BelongsTo
     {
@@ -56,5 +63,11 @@ class Sop extends Model
     public function versi(): HasMany
     {
         return $this->hasMany(SopVersi::class, 'sop_id');
+    }
+
+    /** @return HasMany<SopSasaran, $this> */
+    public function sasaran(): HasMany
+    {
+        return $this->hasMany(SopSasaran::class);
     }
 }

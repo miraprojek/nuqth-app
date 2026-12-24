@@ -70,7 +70,7 @@ final class ResetPinBelanja extends Action
         if ($input['tindakan'] === 'buka_kunci') {
             $b?->forceFill(['pin_gagal' => 0, 'pin_terkunci_hingga' => null])->save();
         } else {
-            $b = PinBelanja::pasang($id, $input['tindakan'] === 'ganti' ? (string) $input['pin_baru'] : null, $actor->userId);
+            $b = PinBelanja::pasang($b ?? BatasBelanja::query()->create(['santri_id' => $id]), $input['tindakan'] === 'ganti' ? (string) $input['pin_baru'] : null, $actor->userId);
         }
 
         $sesudah = PinBelanja::status($b);

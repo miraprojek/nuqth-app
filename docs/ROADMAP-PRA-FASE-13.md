@@ -16,8 +16,9 @@ branch sendiri (`fase-12x-…`), diakhiri tes hijau + pembaruan `PROGRESS.md` da
 | **12E-2** | EQ, SQ, dan IQ terenkripsi + Profil Potensi Terpadu | SELESAI (2026-12-23) |
 | **12E-3** | Laporan Kepribadian Santri Non-Akademik + Rekaman Suara Bukti Setoran Tahfidz | SELESAI (2026-12-23) — blok 12E selesai |
 | **12F-1** | Koperasi Profesional: operasional (persediaan, kasir, shift, PO, opname, batas dan PIN belanja) | SELESAI (2026-12-23) |
-| **12F-2** | Koperasi Profesional: SHU, laporan, ekspor, dan Saldo Reward Kinerja Asatidz & Ustadzah | BELUM |
-| **12G** | Struktur Organisasi, SOP, Tupoksi + Sistem Surat Menyurat | BELUM |
+| **12F-2** | Koperasi Profesional: SHU, laporan, ekspor, dan Saldo Reward Kinerja Asatidz & Ustadzah | SELESAI (2026-12-23) |
+| **12G-1** | Struktur Organisasi, Masa Khidmat, Rangkap Jabatan, Tupoksi, SOP + Konfirmasi Pemahaman | SELESAI (2026-12-24) |
+| **12G-2** | Surat Resmi: kop dan nomor per unit, SK + Lampiran, SPA massal, surat tugas/keterangan, disposisi | BELUM |
 
 ## 12A · Portal Login Terpadu & Perbaikan Bug `FileUpload`
 - Perbaiki `FileUpload` Filament yang tertahan di *"Menunggu ukuran berkas / Memuat"* (Pengaturan Pondok, Galeri Pondok, dan seluruh form unggah gambar), plus tes regresi.
@@ -92,7 +93,8 @@ Dikerjakan dalam dua sesi.
   - akun COA baru Beban Reward dan Liabilitas Saldo Pegawai, dengan jurnal otomatis ISAK 35;
   - metode bayar **Saldo Pegawai** di POS Kasir tanpa mencampuri kas fisik shift;
   - riwayat reward dan belanja di akun pegawai.
+- Keputusan: D-213…D-218.
 
 ## 12G · Organisasi & Surat Menyurat
-- Struktur organisasi, SOP, tupoksi.
-- Surat Tugas, Surat Keterangan, SK, QR verifikasi, disposisi.
+- **12G-1** Struktur organisasi, tupoksi, dan SOP (D-219…D-223): masa khidmat, rangkap jabatan, bagan, sasaran dan konfirmasi SOP, Amanah & SOP Saya.
+- **12G-2** Surat resmi: profil kop dan nomor per unit, SK dengan Lampiran, SPA, Surat Tugas, Surat Keterangan, QR verifikasi, disposisi.

@@ -165,6 +165,7 @@ class ShiftKasirResource extends Resource
                 ['Kasir', $s->kasir->name ?? '—'], ['Modal awal', Rupiah::format($s->modal_awal), true], ['Penjualan tunai ('.$r['tunai_n'].')', Rupiah::format($r['tunai']), true],
                 ['Pengembalian tunai', Rupiah::format($r['kembali']), true], ['Kas seharusnya', Rupiah::format((int) $s->kas_sistem), true], ['Uang laci', Rupiah::format((int) $s->kas_fisik), true],
                 ['Selisih', RingkasanShift::teksSelisih((int) $s->selisih), true], ['Penjualan saldo ('.$r['saldo_n'].')', Rupiah::format($r['saldo']), true],
+                ['Penjualan saldo pegawai ('.$r['saldo_pegawai_n'].')', Rupiah::format($r['saldo_pegawai']), true],
             ],
             'dampak' => [...$dampak, 'Angka shift dikunci dan tidak bisa diubah lagi.'],
             'peringatan' => (int) $s->selisih === 0 ? [] : ['Catatan kasir: '.($s->catatan_kasir ?? '—')],

@@ -13,10 +13,13 @@ use App\Filament\Pages\InputNilai;
 use App\Filament\Pages\IsiJurnal;
 use App\Filament\Pages\Keuangan\KasirKoperasi;
 use App\Filament\Pages\Keuangan\LaporanKeuangan;
+use App\Filament\Pages\Keuangan\LaporanKoperasi;
 use App\Filament\Pages\Keuangan\PapanKendaliKeuangan;
 use App\Filament\Pages\Keuangan\TutupBuku;
 use App\Filament\Pages\Mutu\RaporPondokPage;
 use App\Filament\Pages\NaskahSaya;
+use App\Filament\Pages\Organisasi\AmanahSaya;
+use App\Filament\Pages\Organisasi\BaganOrganisasi;
 use App\Filament\Pages\Pembinaan\DasborPotensi;
 use App\Filament\Pages\Pembinaan\HasilPotensi;
 use App\Filament\Pages\Pembinaan\InstrumenPotensi;
@@ -34,6 +37,7 @@ use App\Filament\Pages\Pesan as HalamanPesan;
 use App\Filament\Pages\PusatImpor;
 use App\Filament\Pages\RaporKelas;
 use App\Filament\Pages\Ringkasan;
+use App\Filament\Pages\SaldoSaya;
 use App\Filament\Pages\SilabusTingkat;
 use App\Filament\Pages\TranskripNilai;
 use App\Filament\Resources\AbsensiWajah\AbsensiWajahResource;
@@ -44,6 +48,7 @@ use App\Filament\Resources\AsetTetap\AsetTetapResource;
 use App\Filament\Resources\BankSoal\BankSoalResource;
 use App\Filament\Resources\BelProfil\BelProfilResource;
 use App\Filament\Resources\BuktiTransfer\BuktiTransferResource;
+use App\Filament\Resources\Divisi\DivisiResource;
 use App\Filament\Resources\DokumenResmi\DokumenResmiResource;
 use App\Filament\Resources\Evoting\EvotingResource;
 use App\Filament\Resources\GajiPeriode\GajiPeriodeResource;
@@ -54,15 +59,19 @@ use App\Filament\Resources\JurnalMengajar\JurnalMengajarResource;
 use App\Filament\Resources\KartuRfid\KartuRfidResource;
 use App\Filament\Resources\KasTransaksi\KasTransaksiResource;
 use App\Filament\Resources\LaporanKerusakan\LaporanKerusakanResource;
+use App\Filament\Resources\MasaKhidmat\MasaKhidmatResource;
 use App\Filament\Resources\NotifikasiJenis\NotifikasiJenisResource;
 use App\Filament\Resources\Pelanggaran\PelanggaranResource;
 use App\Filament\Resources\Pembayaran\PembayaranResource;
 use App\Filament\Resources\Pengumuman\PengumumanResource;
+use App\Filament\Resources\PenugasanPengurus\PenugasanPengurusResource;
 use App\Filament\Resources\PerangkatAbsen\PerangkatAbsenResource;
 use App\Filament\Resources\PerpustakaanPinjam\PerpustakaanPinjamResource;
 use App\Filament\Resources\PesananBarang\PesananBarangResource;
 use App\Filament\Resources\RencanaAjar\RencanaAjarResource;
+use App\Filament\Resources\RewardPegawai\RewardPegawaiResource;
 use App\Filament\Resources\ShiftKasir\ShiftKasirResource;
+use App\Filament\Resources\ShuKoperasi\ShuKoperasiResource;
 use App\Filament\Resources\Silabus\SilabusResource;
 use App\Filament\Resources\Soal\SoalResource;
 use App\Filament\Resources\Sop\SopResource;
@@ -70,6 +79,7 @@ use App\Filament\Resources\SpmbGelombang\SpmbGelombangResource;
 use App\Filament\Resources\SpmbJalur\SpmbJalurResource;
 use App\Filament\Resources\SpmbPendaftar\SpmbPendaftarResource;
 use App\Filament\Resources\StockOpname\StockOpnameResource;
+use App\Filament\Resources\StrukturOrganisasi\StrukturOrganisasiResource;
 use App\Filament\Resources\Supervisi\SupervisiResource;
 use App\Filament\Resources\SuratKeluar\SuratKeluarResource;
 use App\Filament\Resources\Tagihan\TagihanResource;
@@ -172,6 +182,10 @@ final class Panduan
         ShiftKasirResource::class => ['judul' => 'Shift kasir', 'view' => 'panduan.koperasi-shift'],
         PesananBarangResource::class => ['judul' => 'Pesanan & penerimaan barang', 'view' => 'panduan.koperasi-pesanan'],
         StockOpnameResource::class => ['judul' => 'Stock opname', 'view' => 'panduan.koperasi-opname'],
+        LaporanKoperasi::class => ['judul' => 'Laporan koperasi', 'view' => 'panduan.koperasi-laporan'],
+        ShuKoperasiResource::class => ['judul' => 'SHU koperasi', 'view' => 'panduan.koperasi-shu'],
+        RewardPegawaiResource::class => ['judul' => 'Reward pegawai', 'view' => 'panduan.sdm-reward'],
+        SaldoSaya::class => ['judul' => 'Saldo saya', 'view' => 'panduan.saldo-saya'],
         TitipanMutasiResource::class => ['judul' => 'Titipan lebih bayar', 'view' => 'panduan.keuangan-titipan'],
         // Fase 8 — Komunikasi & Layanan
         HalamanPesan::class => ['judul' => 'Pesan & grup kelas', 'view' => 'panduan.layanan-pesan'],
@@ -190,6 +204,12 @@ final class Panduan
         RaporPondokPage::class => ['judul' => 'Rapor Pondok', 'view' => 'panduan.mutu-rapor-pondok'],
         SupervisiResource::class => ['judul' => 'Supervisi akademik', 'view' => 'panduan.kinerja-supervisi'],
         SopResource::class => ['judul' => 'SOP berversi', 'view' => 'panduan.mutu-sop'],
+        BaganOrganisasi::class => ['judul' => 'Bagan organisasi', 'view' => 'panduan.organisasi-bagan'],
+        AmanahSaya::class => ['judul' => 'Amanah & SOP saya', 'view' => 'panduan.organisasi-amanah'],
+        StrukturOrganisasiResource::class => ['judul' => 'Jabatan & tupoksi', 'view' => 'panduan.organisasi-jabatan'],
+        DivisiResource::class => ['judul' => 'Jabatan & tupoksi', 'view' => 'panduan.organisasi-jabatan'],
+        PenugasanPengurusResource::class => ['judul' => 'Penugasan pengurus', 'view' => 'panduan.organisasi-penugasan'],
+        MasaKhidmatResource::class => ['judul' => 'Penugasan pengurus', 'view' => 'panduan.organisasi-penugasan'],
         DokumenResmiResource::class => ['judul' => 'Dokumen resmi & pencarian', 'view' => 'panduan.mutu-dokumen'],
         // Fase 11 — REST API & webhook
         TokenApiResource::class => ['judul' => 'Token API', 'view' => 'panduan.sistem-token-api'],

@@ -37,6 +37,9 @@
         <tr><td>Disetor ke {{ $d['akun_setoran'] ?? 'rekening lain' }}</td><td class="u">{{ $rp($d['setoran']) }}</td></tr>
         <tr class="rekap"><td>Ditinggal sebagai modal berikutnya</td><td class="u">{{ $rp($d['kas_fisik'] - $d['setoran']) }}</td></tr>
         <tr><td>Penjualan dengan saldo {{ mb_strtolower(istilah('santri')) }} ({{ $d['saldo_n'] }} transaksi), tidak masuk laci</td><td class="u">{{ $rp($d['saldo']) }}</td></tr>
+        @if (($d['saldo_pegawai_n'] ?? 0) > 0)
+            <tr class="zebra"><td>Penjualan dengan saldo pegawai ({{ $d['saldo_pegawai_n'] }} transaksi), tidak masuk laci</td><td class="u">{{ $rp($d['saldo_pegawai']) }}</td></tr>
+        @endif
     </table>
 
     @if ($pecahan->isNotEmpty())

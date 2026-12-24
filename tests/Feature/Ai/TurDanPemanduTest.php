@@ -41,8 +41,8 @@ it('memfilter skenario tur per peran dan menyisipkan data hanya skenario milik p
     $wali = pengguna('wali_santri');
 
     expect(array_keys(RegistriTur::untuk(admin(), 'admin')))->toContain('admin_mudir')
-        ->and(array_keys(RegistriTur::untuk($ustadz, 'admin')))->toBe(['ustadz'])
-        ->and(array_keys(RegistriTur::untuk($bendahara, 'admin')))->toBe(['bendahara'])
+        ->and(array_keys(RegistriTur::untuk($ustadz, 'admin')))->toBe(['ustadz', 'amanah'])
+        ->and(array_keys(RegistriTur::untuk($bendahara, 'admin')))->toBe(['bendahara', 'amanah'])
         ->and(array_keys(RegistriTur::untuk($wali, 'portal')))->toBe(['wali'])
         ->and(RegistriTur::untuk($wali, 'admin'))->toBe([]);
 

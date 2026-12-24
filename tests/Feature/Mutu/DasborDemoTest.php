@@ -34,7 +34,7 @@ it('DemoSeeder Fase 9 mengisi data mutu; dasbor tampil < 1 detik dari cache deng
         ->and(Supervisi::query()->where('status', 'terjadwal')->count())->toBe(2)
         ->and(AdministrasiUstadz::query()->where('status', 'diverifikasi')->count())->toBeGreaterThan(10)
         ->and(RktProgram::query()->count())->toBe(7)
-        ->and(Sop::query()->where('status', 'berlaku')->count())->toBe(3)
+        ->and(Sop::query()->where('status', 'berlaku')->count())->toBe(6) // 3 unit TMI (DemoMutuSeeder) + 3 pondok (Demo12gSeeder)
         ->and(DokumenResmi::query()->count())->toBe(6)
         ->and(TracerRespon::query()->count())->toBeGreaterThanOrEqual(10)
         ->and(RaporPondokSnapshot::query()->count())->toBe(1);

@@ -45,6 +45,7 @@ class DemoSeeder extends Seeder
         'kasir_koperasi' => 'Rizki Ramadhan',
         'pustakawan' => 'Lutfi Hakim',
         'tendik' => 'Bambang Sutrisno',
+        'kesekretariatan' => 'Ust. Ilham Maulana',
         'santri' => 'Muhammad Iqbal',
         'wali_santri' => 'Slamet Riyadi',
         'alumni' => 'Ahmad Zaki',
@@ -86,7 +87,9 @@ class DemoSeeder extends Seeder
         $this->call(Demo12e1Seeder::class);
         $this->call(Demo12e2Seeder::class);
         $this->call(Demo12e3Seeder::class);
+        $this->call(Demo12f2Seeder::class); // sebelum Demo12fSeeder, yang membuka shift kasir
         $this->call(Demo12fSeeder::class);
+        $this->call(Demo12gSeeder::class);
     }
 
     /**

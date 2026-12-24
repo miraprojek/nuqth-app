@@ -1,0 +1,54 @@
+/* Organisasi & SOP (Tahap 12G-1). Satu markup daftar bertingkat: di layar lebar kelompok berjajar di bawah pimpinan, di HP menjadi satu kolom. */
+.nq-org-atas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: center; }
+.nq-org-atas .nq-lencana { align-self: flex-start; }
+.nq-org { display: flex; flex-direction: column; }
+.nq-org-puncak { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; padding-bottom: 2.5rem; position: relative; }
+.nq-org-puncak .nq-org-kelompok { width: min(100%, 30rem); }
+.nq-org-divisi { display: grid; grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); gap: 1rem; align-items: start; position: relative; }
+.nq-org-puncak::after { content: ''; position: absolute; left: 50%; bottom: 0; height: 2.5rem; border-left: 2px solid var(--nuqth-border); }
+.nq-org-puncak + .nq-org-divisi { border-top: 2px solid var(--nuqth-border); padding-top: 1.25rem; }
+.nq-org-puncak:last-child { padding-bottom: 0; }
+.nq-org-puncak:last-child::after { content: none; }
+
+.nq-org-kelompok { background: var(--nuqth-surface); border-radius: var(--nuqth-radius-card); box-shadow: var(--nq-elev-1); padding: 1rem; }
+.nq-org-kelompok > header { display: flex; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; color: var(--nuqth-ink-muted); font-size: 0.8125rem; }
+.nq-org-kelompok h2 { font-size: 1rem; font-weight: 700; color: var(--nuqth-primary); }
+
+.nq-org-pohon, .nq-org-pohon ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.nq-org-pohon ul { margin: 0.5rem 0 0 0.625rem; padding-left: 0.875rem; border-left: 2px solid var(--nuqth-border); }
+.nq-org-pohon ul > li { position: relative; }
+.nq-org-pohon ul > li::before { content: ''; position: absolute; left: -0.875rem; top: 1.375rem; width: 0.875rem; border-top: 2px solid var(--nuqth-border); }
+
+.nq-org-kartu {
+    display: flex; flex-direction: column; gap: 0.25rem; width: 100%; min-height: var(--nq-touch); text-align: left; padding: 0.625rem 0.75rem;
+    background: var(--nuqth-canvas); border: 1px solid transparent; border-radius: var(--nuqth-radius-control); position: relative;
+    transition: border-color var(--nq-dur-1) var(--nq-ease), transform var(--nq-dur-1) var(--nq-ease);
+}
+.nq-org-kartu:hover { border-color: var(--nuqth-primary-bright); }
+.nq-org-kartu:active { transform: scale(0.99); }
+.nq-org-kartu:focus-visible { outline: none; box-shadow: var(--nq-fokus); }
+.nq-org-jabatan { font-weight: 700; font-size: 0.875rem; color: var(--nuqth-ink); overflow-wrap: anywhere; }
+.nq-org-lapor { font-size: 0.75rem; color: var(--nuqth-ink-muted); }
+.nq-org-orang { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.5rem; font-size: 0.875rem; color: var(--nuqth-ink); overflow-wrap: anywhere; }
+.nq-org-kosong { color: var(--nuqth-ink-muted); font-style: italic; }
+
+.nq-org-tupoksi { display: flex; flex-direction: column; gap: 0.375rem; font-size: 0.875rem; line-height: 1.6; color: var(--nuqth-ink); }
+.nq-org-tupoksi h3 { font-weight: 700; margin-top: 0.5rem; }
+.nq-org-tupoksi ul { list-style: disc; padding-left: 1.25rem; }
+
+.nq-org-isi { white-space: pre-line; line-height: 1.7; color: var(--nuqth-ink); overflow-wrap: anywhere; }
+.nq-org-bagian { display: flex; flex-direction: column; gap: 0.625rem; }
+.nq-org-bagian > h2 { font-size: 1rem; font-weight: 700; color: var(--nuqth-ink); }
+.nq-org-amanah { background: var(--nuqth-surface); border-radius: var(--nuqth-radius-card); box-shadow: var(--nq-elev-1); padding: 0.875rem 1rem; }
+.nq-org-amanah summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; min-height: var(--nq-touch); cursor: pointer; color: var(--nuqth-ink); list-style: none; }
+.nq-org-amanah summary::-webkit-details-marker { display: none; }
+.nq-org-amanah summary:focus-visible { outline: none; box-shadow: var(--nq-fokus); border-radius: var(--nuqth-radius-control); }
+.nq-org-amanah summary .nq-ku-dampak-catatan, .nq-org-sop .nq-ku-dampak-catatan { display: block; }
+.nq-org-amanah .nq-org-tupoksi { border-top: 1px solid var(--nuqth-border); margin-top: 0.75rem; padding-top: 0.75rem; }
+.nq-org-sop { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; background: var(--nuqth-surface); box-shadow: var(--nq-elev-1); padding: 0.75rem 1rem; }
+
+@media (max-width: 767px) {
+    .nq-org-atas { grid-template-columns: minmax(0, 1fr); }
+    .nq-org-divisi { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .nq-org-kartu { transition: none; } .nq-org-kartu:active { transform: none; } }

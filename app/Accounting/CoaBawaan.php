@@ -50,11 +50,16 @@ final class CoaBawaan
             ['kode' => '2105', 'nama' => 'Utang Pajak (PPh 21/23)', 'tipe' => $liab, 'induk' => '21', 'sistem' => PetaAkun::UTANG_PAJAK],
             ['kode' => '2106', 'nama' => 'Utang Tabungan Santri', 'tipe' => $liab, 'induk' => '21', 'sistem' => PetaAkun::UTANG_TABUNGAN],
             ['kode' => '2107', 'nama' => 'Utang Saldo Koperasi Santri', 'tipe' => $liab, 'induk' => '21', 'sistem' => PetaAkun::UTANG_SALDO_SANTRI],
+            ['kode' => '2108', 'nama' => 'Utang Saldo Pegawai', 'tipe' => $liab, 'induk' => '21', 'sistem' => PetaAkun::UTANG_SALDO_PEGAWAI],
             ['kode' => '22', 'nama' => 'Liabilitas Jangka Panjang', 'tipe' => $liab, 'induk' => '2', 'header' => true],
             ['kode' => '2201', 'nama' => 'Utang Jangka Panjang', 'tipe' => $liab, 'induk' => '22', 'arus' => 'pendanaan'],
 
             ['kode' => '3', 'nama' => 'ASET NETO', 'tipe' => TipeAkun::AsetNetoTanpaPembatasan, 'induk' => null, 'header' => true],
             ['kode' => '3101', 'nama' => 'Aset Neto Tanpa Pembatasan', 'tipe' => TipeAkun::AsetNetoTanpaPembatasan, 'induk' => '3', 'sistem' => PetaAkun::ASET_NETO_TANPA],
+            ['kode' => '3102', 'nama' => 'Aset Neto Ditetapkan: Cadangan Usaha Koperasi', 'tipe' => TipeAkun::AsetNetoTanpaPembatasan, 'induk' => '3', 'sistem' => PetaAkun::SHU_CADANGAN],
+            ['kode' => '3103', 'nama' => 'Aset Neto Ditetapkan: Pengembangan Pondok', 'tipe' => TipeAkun::AsetNetoTanpaPembatasan, 'induk' => '3', 'sistem' => PetaAkun::SHU_PENGEMBANGAN],
+            ['kode' => '3104', 'nama' => 'Aset Neto Ditetapkan: Insentif Asatidz & Pegawai', 'tipe' => TipeAkun::AsetNetoTanpaPembatasan, 'induk' => '3', 'sistem' => PetaAkun::SHU_INSENTIF],
+            ['kode' => '3105', 'nama' => 'Aset Neto Ditetapkan: Dana Sosial Santri', 'tipe' => TipeAkun::AsetNetoTanpaPembatasan, 'induk' => '3', 'sistem' => PetaAkun::SHU_SOSIAL],
             ['kode' => '3201', 'nama' => 'Aset Neto Dengan Pembatasan', 'tipe' => TipeAkun::AsetNetoDenganPembatasan, 'induk' => '3', 'sistem' => PetaAkun::ASET_NETO_DENGAN],
 
             ['kode' => '4', 'nama' => 'PENDAPATAN', 'tipe' => $pend, 'induk' => null, 'header' => true],
@@ -83,6 +88,7 @@ final class CoaBawaan
             ['kode' => '5104', 'nama' => 'Beban Kitab & Bahan Ajar', 'tipe' => $beban, 'induk' => '51'],
             ['kode' => '5105', 'nama' => 'Beban Beasiswa', 'tipe' => $beban, 'induk' => '51', 'sistem' => PetaAkun::BEBAN_BEASISWA],
             ['kode' => '5106', 'nama' => 'Beban Subsidi Santri', 'tipe' => $beban, 'induk' => '51', 'sistem' => PetaAkun::BEBAN_SUBSIDI],
+            ['kode' => '5107', 'nama' => 'Beban Reward Kinerja Asatidz & Ustadzah', 'tipe' => $beban, 'induk' => '51', 'sistem' => PetaAkun::BEBAN_REWARD],
             ['kode' => '52', 'nama' => 'Beban Umum & Administrasi', 'tipe' => $beban, 'induk' => '5', 'header' => true],
             ['kode' => '5201', 'nama' => 'Beban Gaji Tenaga Kependidikan', 'tipe' => $beban, 'induk' => '52', 'sistem' => PetaAkun::BEBAN_GAJI_TENDIK],
             ['kode' => '5202', 'nama' => 'Beban Listrik, Air & Internet', 'tipe' => $beban, 'induk' => '52'],
@@ -93,6 +99,7 @@ final class CoaBawaan
             ['kode' => '5207', 'nama' => 'Beban Penyusutan', 'tipe' => $beban, 'induk' => '52', 'sistem' => PetaAkun::BEBAN_PENYUSUTAN],
             ['kode' => '5208', 'nama' => 'Harga Pokok Penjualan Koperasi', 'tipe' => $beban, 'induk' => '52', 'sistem' => PetaAkun::HPP_KOPERASI],
             ['kode' => '5209', 'nama' => 'Beban Selisih Persediaan', 'tipe' => $beban, 'induk' => '52', 'sistem' => PetaAkun::BEBAN_SELISIH_PERSEDIAAN],
+            ['kode' => '5210', 'nama' => 'Beban Operasional Koperasi & Laundry', 'tipe' => $beban, 'induk' => '52', 'sistem' => PetaAkun::BEBAN_OPERASIONAL_KOPERASI],
             ['kode' => '5299', 'nama' => 'Beban Lain-lain', 'tipe' => $beban, 'induk' => '52'],
         ];
     }
