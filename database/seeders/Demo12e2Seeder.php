@@ -61,6 +61,8 @@ class Demo12e2Seeder extends Seeder
         $bk = Actor::fromUser($konselor);
         $wali = Actor::fromUser($waliDemo);
 
+        $semula = Carbon::getTestNow();
+
         try {
             DB::transaction(function () use ($kelas, $bk, $wali): void {
                 Carbon::setTestNow(Carbon::parse('2026-09-07 09:00'));
@@ -122,7 +124,7 @@ class Demo12e2Seeder extends Seeder
                 }
             });
         } finally {
-            Carbon::setTestNow();
+            Carbon::setTestNow($semula);
         }
 
         foreach (['EQ.', 'SQ.', 'PP.'] as $awalan) {

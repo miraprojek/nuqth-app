@@ -53,6 +53,8 @@ class Demo12e1Seeder extends Seeder
             return;
         }
 
+        $semula = Carbon::getTestNow();
+
         try {
             DB::transaction(function () use ($tmi, $kelas): void {
                 // Waktu mundur supaya durasi mengisi wajar dan riwayat dua periode terbaca.
@@ -78,7 +80,7 @@ class Demo12e1Seeder extends Seeder
                 }
             });
         } finally {
-            Carbon::setTestNow();
+            Carbon::setTestNow($semula);
         }
 
         $this->command?->info('Contoh QR laporan KM: '.PotensiHasil::query()->withoutGlobalScopes()->whereNotNull('dokumen_verifikasi_id')->firstOrFail()->verifikasi?->kode);
