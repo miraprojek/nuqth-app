@@ -777,3 +777,8 @@ Semua dokumen Pusat Cetak, kartu peserta, dan kartu CBT lama pindah ke kerangka 
 
 ### D-233 · Kasir menolak NIS ganda
 NIS yang dimiliki lebih dari satu santri aktif tidak lagi dikenali di kasir. Kasir diminta memindai QR, yang selalu menunjuk satu santri. Kode itu juga tidak dicoba sebagai NIY pegawai. NIS yang hanya dimiliki satu santri aktif, kartu RFID, dan QR tetap seperti semula.
+
+### D-234 · 24 templat PDF lama pindah ke kerangka resmi
+PDF berkerangka dibuat lewat satu pintu, `DokumenAkademik::pdf()`; pembuat PDF di dokumen santri, layanan, pembinaan, keuangan, dan laporan kehadiran memakainya. Kop dokumen milik unit mengikuti unit, selain itu Pondok. Nama lembaga di rapor dan SKL tetap dari data beku. Tidak ada QR verifikasi baru: strip verifikasi hanya di SKL dan surat keluar, yang sudah punya kode publik.
+
+Kwitansi, kwitansi donasi, dan slip gaji berukuran setengah A4 supaya dua lembar pas dari satu A4. KKM di legger dan leger CBT dipindah ke kepala kolom supaya ikut berulang. Label ruang, kartu pemilih, dan kartu angket memakai `_lembar`, sehingga jumlah per halaman pasti. Partial `_gaya`, `_kop`, dan `_kop-akademik` dihapus karena tidak ada pemakainya. Cetak surat keluar lama yang gagal karena `$fontArab` tidak dikirim ikut beres.

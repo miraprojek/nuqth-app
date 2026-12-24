@@ -70,6 +70,7 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 ## Standar PDF, transkrip, ijazah & alumni (Tahap 12D-2, D-178…D-185)
 - Semua PDF resmi mengikuti `docs/STANDAR-PDF.md`: kerangka `dokumen/_layout-*`, komponen `<x-pdf.*>`, dan palet cetak SPEC §15A. Jangan membuat bingkai, kop, atau strip QR sendiri.
 - Tabel panjang lewat `<x-pdf.tabel>`; kartu/label potong lewat `dokumen/ujian/_lembar`. Isi Kartu Santri hanya lewat `DataKartuSantri` (tanpa NIK, NISN, tanggal lahir, PIN, saldo; 9 mm teratas kosong untuk lanyard) (D-231, D-232).
+- PDF berkerangka hanya dibuat lewat `DokumenAkademik::pdf()` dengan `kop` dari `DokumenAkademik::kop($unitId)` (null = Pondok) dan `@include('dokumen._kop-resmi')`. Struk dan label koperasi tetap HTML (D-234).
 - Dokumen ber-QR baru: `periode_label` WAJIB memuat jalur/unit, supaya dokumen Pondok dan Formal satu santri tidak saling menandai DIGANTI (D-180).
 - Isi transkrip lewat `DataTranskrip`, isi ijazah lewat `DataIjazah` + `RedaksiIjazah` (L/P); keduanya dibekukan di `data` saat terbit. Syarat ijazah hanya lewat `PeriksaClearance`, dihitung ulang saat terbit.
 - Nilai Niha'i & Ujian Praktik kelas akhir hanya dibaca lewat `NilaiKelasAkhir` (D-186, D-187). `nilai_ujian_sekolah` WAJIB difilter `jalur`; komponen praktik diubah lewat `id`, tidak dihapus.
