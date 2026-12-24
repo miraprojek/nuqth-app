@@ -30,10 +30,20 @@
 | 12F-1 Koperasi profesional: operasional | SELESAI | 2026-12-23 | **1358 test hijau** (13.686 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12f-1-koperasi-operasional`, belum di-push. SHU dan Saldo Reward Asatidz masuk 12F-2. D-205…D-212. |
 | 12F-2 SHU, laporan koperasi & Saldo Pegawai | SELESAI | 2026-12-23 | **1380 test hijau** (13.986 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12f-2-shu-reward`, belum di-push. D-213…D-218. Blok 12F selesai. |
 | 12G-1 Struktur organisasi, tupoksi & SOP | SELESAI | 2026-12-24 | **1406 test hijau** (suite paralel penuh, 4 proses: 1405 lolos dan 1 gagal acak di `IjazahTest`; penyebabnya angka pada kode QR acak, tesnya diperbaiki lalu lolos saat diulang), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, `Demo12gSeeder` idempoten, dicek di browser 1440 & 375. Branch `fase-12g-1-organisasi-sop`, belum di-push. D-219…D-223. |
-| 12G-2 Surat resmi (SK, SPA, surat tugas, disposisi) | SEDANG DIKERJAKAN | 2026-12-24 | Branch `fase-12g-2-surat-menyurat`. |
+| 12G-2 Surat resmi (SK, SPA, surat tugas, disposisi) | SELESAI | 2026-12-24 | **1438 test hijau** (14.541 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, `Demo12g2Seeder` idempoten, dicek di browser 1440 & 375. Branch `fase-12g-2-surat-menyurat`, belum di-push. D-224…D-229. Blok 12G selesai. |
 | 13 Pengerasan & rilis | BELUM | | Menunggu 12G ([peta jalan](docs/ROADMAP-PRA-FASE-13.md)). |
 
 ## Log sesi
+
+### 2026-12-24 — Tahap 12G-2 Surat resmi, SK, SPA & disposisi
+- **Kop dan nomor**: kop, logo, kode, dan penandatangan per penerbit (Pondok atau unit); nomor urut per penerbit, jenis, dan tahun, dengan isian nomor terakhir yang sudah dipakai. Tanggal Masehi dan Hijriah dengan koreksi hari.
+- **Alur**: Draf, Diajukan, Disahkan. Pengesah bukan pembuat atau pengaju. Nomor, isi beku, dan QR dibuat saat pengesahan; cabut dan ganti mengubah status QR.
+- **SK pengurus dan SPA**: Lampiran dari `SusunanPengurus`, SK susulan, SPA massal tanpa penandatangan SK, rangkap jabatan digabung dalam satu SPA.
+- **Surat Tugas dan Surat Keterangan** per unit, disahkan kepala unit atau Pimpinan.
+- **Surat masuk dan disposisi**: pindaian privat, klasifikasi, disposisi berjenjang, halaman Surat & Disposisi Saya, ekspor agenda. Isi surat rahasia tidak masuk notifikasi, audit, dasbor, atau ekspor.
+- **Demo**: `Demo12g2Seeder` (kop 4 penerbit, SK 016, 26 SPA, 1 Surat Tugas, 1 Surat Keterangan, 2 surat masuk; nama fiktif).
+
+**Batas**: PDF SK demo empat halaman; baris terakhir Lampiran sengaja menyatu dengan tanda tangan. Tanda tangan masih basah, bukan elektronik tersertifikasi. Surat `umum` tetap memakai alur Fase 8. Basis data lama perlu `php artisan migrate` lalu `php artisan db:seed --class=PeranSeeder`. Tool MCP ditunda ke Fase 13.
 
 ### 2026-12-24 — Tahap 12G-1 Struktur organisasi, tupoksi & SOP
 - **Divisi dan jabatan** (D-219): `struktur_organisasi` menjadi master jabatan dengan divisi, atasan, cakupan, formasi, dan tupoksi. Pondok = unit kosong. Pejabat lama dipindahkan migrasi ke masa khidmat "Data awal".

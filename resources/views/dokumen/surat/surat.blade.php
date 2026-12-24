@@ -11,7 +11,7 @@
     table.butir { width: 100%; border-collapse: collapse; }
     table.butir td { padding: 0 0 1.1mm; vertical-align: top; text-align: justify; line-height: 1.35; }
     table.butir tr { page-break-inside: avoid; }
-    table.butir td.l { width: 29mm; text-align: left; font-weight: bold; }
+    table.butir td.l { width: 33mm; text-align: left; font-weight: bold; }
     table.butir td.t { width: 4mm; }
     table.butir td.k { width: 6mm; }
     table.data { width: 100%; border-collapse: collapse; margin: 0 0 2.5mm; }
