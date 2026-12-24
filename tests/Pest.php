@@ -97,6 +97,7 @@ use App\Models\User;
 use App\Models\Wali;
 use App\Support\Cbt\TokenCbt;
 use App\Support\Cbt\UrutanBeku;
+use App\Support\Dokumen\MonogramPdf;
 use App\Support\Peran;
 use Carbon\CarbonImmutable;
 use Database\Seeders\KeuanganBawaanSeeder;
@@ -1219,4 +1220,10 @@ function organisasiUji(): array
 function tugaskanUji(array $o, string $jabatan, Pegawai $pegawai): int
 {
     return (int) jalankan(TugaskanPengurus::class, $o['sekretaris'], ['masa_khidmat_id' => $o['masa'], 'struktur_organisasi_id' => $o['jabatan'][$jabatan], 'pegawai_id' => $pegawai->id])->data['id'];
+}
+
+/** Logo PNG kecil; huruf berbeda = isi berbeda. */
+function logoUji(string $huruf): string
+{
+    return (string) base64_decode(substr(MonogramPdf::dataUri($huruf), strlen('data:image/png;base64,')));
 }

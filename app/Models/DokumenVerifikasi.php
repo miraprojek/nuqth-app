@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  * @property string $kode
  * @property JenisDokumenVerifikasi $jenis_dokumen
  * @property TipeRombel|null $jalur
- * @property int $unit_id
+ * @property int|null $unit_id
  * @property string $subjek_type
  * @property int $subjek_id
  * @property string|null $nomor_dokumen
@@ -34,7 +34,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $dicabut_at
  * @property int|null $dicabut_oleh
  * @property string|null $alasan_cabut
- * @property-read Unit $unit
+ * @property-read Unit|null $unit
  * @property-read DokumenVerifikasi|null $penggantinya
  */
 class DokumenVerifikasi extends Model

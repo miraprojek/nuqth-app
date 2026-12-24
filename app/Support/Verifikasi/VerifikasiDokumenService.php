@@ -22,7 +22,7 @@ final class VerifikasiDokumenService
     /** Kunci metadata yang boleh tampil di halaman publik. Kunci lain (nilai, NIK, alamat, HP, tunggakan) ditolak. */
     public const METADATA_PUBLIK = ['lembaga', 'pemilik', 'nis', 'cakupan', 'kelas'];
 
-    public const SUBJEK = ['santri', 'kelas', 'unit', 'alumni'];
+    public const SUBJEK = ['santri', 'kelas', 'unit', 'alumni', 'surat'];
 
     /** Kode aplikasi KM lama (`KM-XXXX-XXXX`): tanpa HMAC di kodenya, jadi sah hanya bila tanda tangan barisnya cocok (D-189). */
     private const POLA_LEGACY = '/^KM-[A-Z0-9]{4}-[A-Z0-9]{4}$/';
@@ -109,7 +109,7 @@ final class VerifikasiDokumenService
     /**
      * Terbitkan (idempoten): payload sama & masih SAH → kode lama; berbeda → baris baru, yang lama DIGANTI.
      *
-     * @param  array{jenis: JenisDokumenVerifikasi, jalur?: TipeRombel|null, unit_id: int, subjek_type: string, subjek_id: int,
+     * @param  array{jenis: JenisDokumenVerifikasi, jalur?: TipeRombel|null, unit_id: int|null, subjek_type: string, subjek_id: int,
      *     periode_label: string, tahun_semester: string, nomor_dokumen?: string|null, final?: bool, payload: array<mixed>,
      *     metadata?: array<string, string|null>, kode_lama?: string|null}  $data  `kode_lama` = kode aplikasi KM lama yang dipertahankan
      */

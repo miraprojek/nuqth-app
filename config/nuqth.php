@@ -120,6 +120,7 @@ return [
         'pondok.logo' => '',
         'pondok.status' => 'swasta',
         'pondok.kode_surat' => '',
+        'surat.koreksi_hijriah' => 1, // hari ditambahkan ke tanggal Hijriah tabular, hanya di surat resmi (D-225)
         'pondok.sambutan_mudir' => '',
         'pondok.foto_hero' => '',
         'pondok.janji_santri' => '',
