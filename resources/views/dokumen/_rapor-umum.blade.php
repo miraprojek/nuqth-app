@@ -1,20 +1,21 @@
 {{-- Mapel umum di rapor pondok (D-139): baca-saja dari rombel formal santri, dengan rata-rata sendiri. --}}
 @if (! empty($d['umum']))
-    <h2>Mata Pelajaran Umum (rombel formal {{ collect($d['umum'])->pluck('rombel')->unique()->implode(', ') }})</h2>
-    <table class="grid">
-        <thead><tr><th style="width:7mm">No</th><th>Mata Pelajaran</th><th style="width:12mm">KKM</th><th style="width:15mm">Nilai</th><th style="width:13mm">Predikat</th><th style="width:26mm">Keterangan</th></tr></thead>
+    @php($nilaiId = fn (mixed $n, int $desimal): string => \App\Support\Format\AngkaId::nilai($n === null ? null : (float) $n, $desimal))
+    <div class="bar">Mata Pelajaran Umum (rombel formal {{ collect($d['umum'])->pluck('rombel')->unique()->implode(', ') }})</div>
+    <table class="nilai">
+        <thead><tr><th style="width: 8mm">No</th><th>Mata Pelajaran</th><th style="width: 14mm">KKM</th><th style="width: 16mm">Nilai</th><th style="width: 18mm">Predikat</th><th style="width: 26mm">Keterangan</th></tr></thead>
         <tbody>
         @foreach ($d['umum'] as $i => $u)
-            <tr>
-                <td class="tengah">{{ $i + 1 }}</td>
-                <td style="text-align:left">{{ $u['nama'] }}</td>
-                <td class="angka">{{ $u['kkm'] }}</td>
-                <td class="angka"><strong>{{ $u['nilai'] === null ? '—' : number_format((float) $u['nilai'], 0) }}</strong></td>
-                <td class="tengah">{{ $u['predikat'] ?? '—' }}</td>
-                <td class="tengah">@if (! $u['final'])Belum final @elseif ($u['tuntas'])<span class="tuntas">✓ Tuntas</span>@else<span class="belum">✗ Belum</span>@endif</td>
+            <tr class="{{ $i % 2 ? 'zebra' : '' }}">
+                <td class="n">{{ $i + 1 }}</td>
+                <td>{{ $u['nama'] }}</td>
+                <td class="n">{{ $u['kkm'] }}</td>
+                <td class="n"><strong>{{ $nilaiId($u['nilai'], 0) }}</strong></td>
+                <td class="n">{{ $u['predikat'] ?? '–' }}</td>
+                <td class="n">@if (! $u['final'])Belum final @elseif ($u['tuntas'])<span class="tuntas">✓ Tuntas</span>@else<span class="merah">✗ Belum</span>@endif</td>
             </tr>
         @endforeach
-        <tr><td colspan="3" class="kanan"><strong>Rata-rata mapel umum</strong></td><td class="angka"><strong>{{ $d['rata_umum'] === null ? '—' : number_format((float) $d['rata_umum'], 2, ',', '.') }}</strong></td><td colspan="2"></td></tr>
+        <tr class="rekap"><td colspan="3" class="u">Rata-rata mapel umum</td><td class="n">{{ $nilaiId($d['rata_umum'], 2) }}</td><td colspan="2"></td></tr>
         </tbody>
     </table>
 @endif

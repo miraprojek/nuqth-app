@@ -149,6 +149,7 @@ it('template diniyah Arab RTL ikut pengaturan rapor unit', function () {
         'tanggal' => '14 Desember 2026',
         'pondok' => ['nama' => 'Pondok Uji', 'alamat' => '', 'telepon' => '', 'email' => '', 'kota' => '', 'logo' => null, 'yayasan' => null],
         'fontArab' => ['regular' => '', 'bold' => ''],
+        'kop' => DokumenAkademik::kop($k['unit']->id),
     ])->render();
 
     // Teks Arab dibentuk (Presentation Forms) dan angka memakai digit Arab-Indik.
