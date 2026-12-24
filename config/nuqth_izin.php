@@ -515,6 +515,17 @@ return [
             'label' => 'Persuratan',
             'aksi' => ['view' => 'Lihat', 'masuk' => 'Catat surat masuk', 'disposisi' => 'Disposisi', 'keluar' => 'Buat & terbitkan surat keluar', 'template' => 'Kelola templat'],
         ],
+        // Tahap 12G-2: terpisah dari `surat.*` supaya pembuat surat tidak otomatis bisa mengesahkan.
+        'surat_resmi' => [
+            'label' => 'Surat Resmi (SK, SPA, Tugas, Keterangan)',
+            'aksi' => [
+                'view' => 'Lihat surat resmi',
+                'kelola' => 'Buat, ajukan & ganti surat resmi',
+                'profil' => 'Atur kop, logo, kode & nomor surat',
+                'sahkan' => 'Sahkan atau kembalikan surat resmi',
+                'cabut' => 'Cabut surat resmi',
+            ],
+        ],
         'rapat' => [
             'label' => 'Rapat',
             'aksi' => ['view' => 'Lihat', 'kelola' => 'Jadwalkan, undang, notulen'],
@@ -663,7 +674,7 @@ return [
                 'tahfidz.*', 'asrama.*', 'bk.view', 'bk.kategori', 'uks.view', 'kesiswaan.*', 'ekskul.*',
                 'tagihan.view', 'pembayaran.view',
                 'cuti.view', 'cuti.ajukan', 'cuti.kelola',
-                'notifikasi.*', 'pengumuman.*', 'pesan.*', 'tiket.*', 'surat.*', 'rapat.*', 'survei.*', 'evoting.*', 'buku_tamu.*',
+                'notifikasi.*', 'pengumuman.*', 'pesan.*', 'tiket.*', 'surat.*', 'surat_resmi.view', 'surat_resmi.kelola', 'surat_resmi.profil', 'rapat.*', 'survei.*', 'evoting.*', 'buku_tamu.*',
                 'perpustakaan.view', 'sarpras.*', 'bel.*', 'alumni.*',
                 'kinerja.view', 'kinerja.tugas', 'mutu.view', 'mutu.kelola', 'mutu.dokumen', 'mutu.akreditasi', 'organisasi.*',
                 'cms.*', 'spmb.*', 'agent.view', 'agent.setujui', 'ai.pantau', 'ai_tutor.lihat_riwayat', 'potensi.*', 'kepribadian.*', 'koperasi.pin_reset'],
@@ -675,7 +686,7 @@ return [
             'istimewa' => true,
             'izin' => ['*.view', 'unit.akses_semua', 'rencana_ajar.setujui', 'absensi_wajah.mandiri', 'absensi_wajah.putuskan', 'bk.kirim',
                 'keuangan.laporan', 'keuangan.persetujuan', 'keuangan.tutup_buku_setujui', 'pembatalan.setujui', 'anggaran.sahkan', 'cuti.setujui', 'koperasi.po_setujui', 'koperasi.opname_sahkan', 'koperasi.shu_sahkan', 'reward.setujui',
-                'surat.disposisi', 'rapat.kelola', 'pengumuman.publish', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
+                'surat.disposisi', 'surat_resmi.sahkan', 'surat_resmi.cabut', 'rapat.kelola', 'pengumuman.publish', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view',
                 'kinerja.verifikasi', 'kinerja.supervisi', 'kinerja.pkg', 'mutu.kelola', 'mutu.akreditasi', 'mutu.evaluasi', 'mutu.analitik', 'organisasi.*', 'verifikasi_dokumen.cabut', 'analitik.cetak', 'ijazah.setujui', 'ijazah.dispensasi',
                 'potensi.hasil_semua', 'potensi.cetak', 'potensi_bk.iq_lihat', 'kepribadian.semua', 'kepribadian.cetak', 'cms.terbit', 'spmb.tetapkan', 'agent.setujui', 'ai.pantau', 'ai_tutor.lihat_riwayat'],
         ],
@@ -798,7 +809,7 @@ return [
             'label' => 'Kesekretariatan',
             'panel' => true,
             'istimewa' => true,
-            'izin' => ['unit.view', 'unit.akses_semua', 'kalender.view', 'pegawai.view', 'mutu.view', 'mutu.kelola', 'organisasi.*', 'surat.*', 'buku_tamu.*',
+            'izin' => ['unit.view', 'unit.akses_semua', 'kalender.view', 'pegawai.view', 'mutu.view', 'mutu.kelola', 'organisasi.*', 'surat.*', 'surat_resmi.view', 'surat_resmi.kelola', 'surat_resmi.profil', 'buku_tamu.*',
                 'absensi_wajah.mandiri', 'cuti.ajukan', 'pesan.kirim', 'tiket.ajukan', 'sarpras.lapor', 'sarpras.pinjam', 'survei.isi', 'evoting.pilih', 'rapat.view'],
         ],
         'santri' => [

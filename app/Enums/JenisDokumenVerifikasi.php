@@ -4,7 +4,7 @@ namespace App\Enums;
 
 use Filament\Support\Contracts\HasLabel;
 
-/** Jenis dokumen ber-QR verifikasi (Tahap 12D-1, D-164). Prefiks kode: R., ASTS., KHS., ANL., PRF., T., IJZ., KM., EQ., SQ., PP., KPR., SHF., PO., SO. */
+/** Jenis dokumen ber-QR verifikasi (Tahap 12D-1, D-164). Prefiks kode: R., ASTS., KHS., ANL., PRF., T., IJZ., KM., EQ., SQ., PP., KPR., SHF., PO., SO., SHU., SK., SPA., STG., SKT. */
 enum JenisDokumenVerifikasi: string implements HasLabel
 {
     case RaporPondok = 'rapor_pondok';
@@ -24,6 +24,10 @@ enum JenisDokumenVerifikasi: string implements HasLabel
     case PoKoperasi = 'po_koperasi';
     case BaOpname = 'ba_opname';
     case ShuKoperasi = 'shu_koperasi';
+    case SkPengurus = 'sk_pengurus';
+    case Spa = 'spa';
+    case SuratTugas = 'surat_tugas';
+    case SuratKeterangan = 'surat_keterangan';
 
     public function getLabel(): string
     {
@@ -45,6 +49,10 @@ enum JenisDokumenVerifikasi: string implements HasLabel
             self::PoKoperasi => 'Purchase Order Koperasi',
             self::BaOpname => 'Berita Acara Stock Opname',
             self::ShuKoperasi => 'Penetapan SHU Koperasi',
+            self::SkPengurus => 'Surat Keputusan Pengangkatan Pengurus',
+            self::Spa => 'Surat Pengangkatan dan Pemberian Amanah',
+            self::SuratTugas => 'Surat Tugas',
+            self::SuratKeterangan => 'Surat Keterangan',
         };
     }
 
@@ -67,6 +75,10 @@ enum JenisDokumenVerifikasi: string implements HasLabel
             self::PoKoperasi => 'PO',
             self::BaOpname => 'SO',
             self::ShuKoperasi => 'SHU',
+            self::SkPengurus => 'SK',
+            self::Spa => 'SPA',
+            self::SuratTugas => 'STG',
+            self::SuratKeterangan => 'SKT',
         };
     }
 
@@ -84,6 +96,7 @@ enum JenisDokumenVerifikasi: string implements HasLabel
             self::PoKoperasi => 'koperasi.po_setujui',
             self::BaOpname => 'koperasi.opname_sahkan',
             self::ShuKoperasi => 'koperasi.shu_sahkan',
+            self::SkPengurus, self::Spa, self::SuratTugas, self::SuratKeterangan => 'surat_resmi.sahkan',
             default => 'rapor.cetak',
         };
     }

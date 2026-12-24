@@ -13,6 +13,7 @@ Dokumen baru memakai `@extends('dokumen._layout-dokumen')` lalu mengisi `@sectio
 | `dokumen/_layout-gaya` | Seluruh gaya bersama (A4 potret, margin 12/13 mm) |
 | `dokumen/_layout-bingkai` | Garis ganda Zamrud luar + Kuningan dalam, `position: fixed` di area margin sehingga tidak menggeser isi. Pasang sekali, tepat setelah `<body>` |
 | `<x-pdf.kop>` | Logo bundar kiri (monogram bila kosong), yayasan tipis, lembaga tebal, alamat + kontak satu baris, garis ganda |
+| `<x-pdf.kop>` untuk surat | Prop opsional `subjudul`, `identitas` (NSPP atau NPSN), dan `logoKanan`; isinya dari `ProfilSurat`, bukan `KopLembaga` |
 | `<x-pdf.identitas>` | Identitas dua kolom |
 | `<x-pdf.ttd>` | Tanggal, jabatan, nama, nomor pegawai, dan strip QR dalam satu blok yang tidak terpotong |
 | `<x-pdf.qr-verifikasi>` | Strip QR |
@@ -30,6 +31,8 @@ Dokumen baru memakai `@extends('dokumen._layout-dokumen')` lalu mengisi `@sectio
 - **Halaman**: tidak boleh ada halaman yang hanya berisi tanda tangan/QR, dan tidak ada halaman kosong. Pada tabel panjang, satukan tiga baris terakhir, total, dan tanda tangan dalam satu blok `.utuh` (contoh `dokumen/koperasi/po`).
 - **Dokumen beku**: dokumen terbit yang menyimpan isi di kolom `data` (transkrip, ijazah, Laporan Kepribadian, dokumen koperasi) selalu dirender dari `data`. Pratinjau draf memakai tanda air `.draf` dan tanpa QR.
 - **Warna** hanya dari palet cetak SPEC §15A.7. Warna baru wajib didaftarkan di SPEC dan `tests/Feature/Desain/SesiBTest.php`.
+
+- **Surat resmi** (`dokumen/surat/surat`, 12G-2): SK dengan Lampiran, SPA dua halaman, Surat Tugas, dan Surat Keterangan satu halaman. Kepala tabel Lampiran berulang. Surat dicabut atau diganti bertanda air DICABUT atau DIGANTI.
 
 ## Daftar periksa sebelum merge
 

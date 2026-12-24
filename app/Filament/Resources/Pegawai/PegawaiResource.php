@@ -93,6 +93,7 @@ class PegawaiResource extends Resource
                 DatePicker::make('tanggal_lahir')->label('Tanggal lahir')->maxDate(now()),
                 TextInput::make('pendidikan_terakhir')->label('Pendidikan terakhir')->maxLength(20),
                 Textarea::make('alamat')->label('Alamat')->rows(2)->maxLength(500)->columnSpan(2),
+                TextInput::make('asal_daerah')->label('Konsulat/asal daerah')->maxLength(100)->helperText('Dicetak di SPA, mis. Madiun. Bukan alamat rumah.'),
             ]),
             Section::make('Data sensitif')
                 ->description('Disimpan terenkripsi; hanya terlihat oleh pemegang izin rekening.')

@@ -137,6 +137,9 @@ class PengaturanPondok extends Page
                                     ->label('Kode surat')
                                     ->helperText('Awalan nomor surat, mis. "PP-DN".')
                                     ->maxLength(30),
+                                Select::make('surat.koreksi_hijriah')->label('Koreksi tanggal Hijriah di surat resmi')->required()
+                                    ->options([-2 => 'Mundur 2 hari', -1 => 'Mundur 1 hari', 0 => 'Tanpa koreksi', 1 => 'Maju 1 hari', 2 => 'Maju 2 hari'])
+                                    ->helperText('Dipakai bila surat tidak punya koreksi sendiri. Tanggal di rapor dan ijazah tidak berubah.'),
                                 Textarea::make('pondok.janji_santri')
                                     ->label(fn (): string => 'Teks janji '.istilah('santri'))
                                     ->helperText(fn (): string => 'Dicetak di bagian belakang kartu '.istilah('santri').'.')

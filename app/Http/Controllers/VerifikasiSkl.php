@@ -24,7 +24,7 @@ final class VerifikasiSkl extends Controller
 
         // Bukan SKL → mungkin surat keluar terbit (kode QR sama formatnya).
         $surat = $skl === null && preg_match('/^[A-Z0-9]{6,20}$/', $kode) === 1
-            ? SuratKeluar::query()->withoutGlobalScopes()->where('kode_verifikasi', $kode)->whereIn('status', [StatusLayanan::Terbit->value, StatusLayanan::Dibatalkan->value])->first()
+            ? SuratKeluar::query()->withoutGlobalScopes()->where('jenis_surat', 'umum')->where('kode_verifikasi', $kode)->whereIn('status', [StatusLayanan::Terbit->value, StatusLayanan::Dibatalkan->value])->first()
             : null;
 
         $status = match (true) {

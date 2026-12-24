@@ -24,7 +24,7 @@ final class NomorSurat
     public static function berikut(string $kode, Carbon $tanggal): array
     {
         $tahun = (int) $tanggal->format('Y');
-        $terakhir = DB::table('surat_keluar')->where('kode', $kode)->where('tahun', $tahun)->lockForUpdate()->max('urut');
+        $terakhir = DB::table('surat_keluar')->where('kunci_penerbit', 'umum')->where('kode', $kode)->where('tahun', $tahun)->lockForUpdate()->max('urut');
         $urut = ((int) $terakhir) + 1;
 
         return ['nomor' => sprintf('%03d/%s/%s/%d', $urut, $kode, self::romawi((int) $tanggal->format('n')), $tahun), 'urut' => $urut, 'tahun' => $tahun];

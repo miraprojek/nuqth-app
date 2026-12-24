@@ -49,6 +49,11 @@ final class CabutVerifikasiDokumen extends Action
     {
         $dok = DokumenVerifikasi::query()->withoutGlobalScopes()->lockForUpdate()->findOrFail($input['dokumen_verifikasi_id']);
 
+        // Status QR surat resmi mengikuti suratnya (D-226).
+        if ($dok->subjek_type === 'surat') {
+            throw ValidationException::withMessages(['dokumen_verifikasi_id' => 'Kode ini milik surat resmi. Cabut suratnya di menu Surat Resmi.']);
+        }
+
         if ($dok->status === StatusDokumenVerifikasi::Dicabut) {
             throw ValidationException::withMessages(['dokumen_verifikasi_id' => 'Kode verifikasi ini sudah dicabut.']);
         }

@@ -7,9 +7,11 @@ use App\Actions\Concerns\CakupanUnit;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
+use App\Enums\JenisSurat;
 use App\Enums\StatusLayanan;
 use App\Models\SuratKeluar;
 use App\Support\Surat\NomorSurat;
+use Illuminate\Validation\Rule;
 
 /**
  * Terbitkan surat keluar: nomor otomatis 001/KODE/BULAN_ROMAWI/TAHUN (berurutan per kode per tahun, dikunci) +
@@ -41,7 +43,7 @@ final class TerbitkanSuratKeluar extends Action
 
     public function rules(array $input): array
     {
-        return ['surat_keluar_id' => ['required', 'integer', 'exists:surat_keluar,id']];
+        return ['surat_keluar_id' => ['required', 'integer', Rule::exists('surat_keluar', 'id')->where('jenis_surat', JenisSurat::Umum->value)]];
     }
 
     public function handle(Actor $actor, array $input): ActionResult

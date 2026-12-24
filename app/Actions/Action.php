@@ -78,6 +78,17 @@ abstract class Action
     }
 
     /**
+     * Input yang dicatat di audit. Ganti bila isinya kadang rahasia, tergantung datanya; kunci yang selalu rahasia cukup di Masker.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    public function auditInput(array $input): array
+    {
+        return $input;
+    }
+
+    /**
      * Cek izin. Default: sistem selalu boleh; selain itu harus punya permission().
      *
      * @param  array<string, mixed>  $input

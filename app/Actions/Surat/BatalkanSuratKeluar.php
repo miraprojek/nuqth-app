@@ -7,8 +7,10 @@ use App\Actions\Concerns\CakupanUnit;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
+use App\Enums\JenisSurat;
 use App\Enums\StatusLayanan;
 use App\Models\SuratKeluar;
+use Illuminate\Validation\Rule;
 
 /**
  * Batalkan surat keluar. Nomor tidak dipakai ulang (urutan tetap utuh untuk arsip); verifikasi QR menampilkan
@@ -40,7 +42,7 @@ final class BatalkanSuratKeluar extends Action
 
     public function rules(array $input): array
     {
-        return ['surat_keluar_id' => ['required', 'integer', 'exists:surat_keluar,id'], 'alasan' => ['required', 'string', 'min:5', 'max:255']];
+        return ['surat_keluar_id' => ['required', 'integer', Rule::exists('surat_keluar', 'id')->where('jenis_surat', JenisSurat::Umum->value)], 'alasan' => ['required', 'string', 'min:5', 'max:255']];
     }
 
     public function handle(Actor $actor, array $input): ActionResult

@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $tanggal_lahir
  * @property string|null $pendidikan_terakhir
  * @property string|null $alamat
+ * @property string|null $asal_daerah
  * @property string|null $nik
  * @property string|null $nik_hash
  * @property array{bank?: string, nomor?: string, atas_nama?: string}|null $rekening
@@ -48,7 +49,7 @@ class Pegawai extends Model
     /** Kolom biasa yang diubah lewat Action (urutan = urutan audit). NIK & rekening ditangani terpisah. */
     public const KOLOM = [
         'unit_id', 'niy', 'nuptk', 'jenis', 'status_kepegawaian', 'tmt', 'jk', 'tempat_lahir',
-        'tanggal_lahir', 'pendidikan_terakhir', 'alamat', 'foto',
+        'tanggal_lahir', 'pendidikan_terakhir', 'alamat', 'asal_daerah', 'foto',
     ];
 
     protected $fillable = [...self::KOLOM, 'user_id', 'nik', 'rekening', 'is_aktif'];

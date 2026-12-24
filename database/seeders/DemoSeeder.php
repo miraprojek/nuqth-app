@@ -90,6 +90,7 @@ class DemoSeeder extends Seeder
         $this->call(Demo12f2Seeder::class); // sebelum Demo12fSeeder, yang membuka shift kasir
         $this->call(Demo12fSeeder::class);
         $this->call(Demo12gSeeder::class);
+        $this->call(Demo12g2Seeder::class);
     }
 
     /**

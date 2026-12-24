@@ -37,6 +37,10 @@ use App\Actions\Potensi\Persetujuan\SimpanPersetujuanPotensi;
 use App\Actions\Potensi\Portal\MulaiLembarPotensi;
 use App\Actions\Potensi\Portal\SelesaikanLembarPotensi;
 use App\Actions\Sistem\UbahPengaturan;
+use App\Actions\Surat\AjukanSurat;
+use App\Actions\Surat\SahkanSurat;
+use App\Actions\Surat\SimpanProfilSurat;
+use App\Actions\Surat\SimpanSuratResmi;
 use App\Actions\Ujian\AturRuangEvent;
 use App\Actions\Ujian\DaftarkanPesertaEvent;
 use App\Actions\Ujian\ImporNilaiTulis;
@@ -83,6 +87,7 @@ use App\Models\PotensiSesi;
 use App\Models\Rapor;
 use App\Models\Ruang;
 use App\Models\Santri;
+use App\Models\SuratKeluar;
 use App\Models\TagihanJenis;
 use App\Models\TahunAjaran;
 use App\Models\Ujian;
@@ -97,6 +102,7 @@ use App\Models\User;
 use App\Models\Wali;
 use App\Support\Cbt\TokenCbt;
 use App\Support\Cbt\UrutanBeku;
+use App\Support\Dokumen\MonogramPdf;
 use App\Support\Peran;
 use Carbon\CarbonImmutable;
 use Database\Seeders\KeuanganBawaanSeeder;
@@ -1219,4 +1225,51 @@ function organisasiUji(): array
 function tugaskanUji(array $o, string $jabatan, Pegawai $pegawai): int
 {
     return (int) jalankan(TugaskanPengurus::class, $o['sekretaris'], ['masa_khidmat_id' => $o['masa'], 'struktur_organisasi_id' => $o['jabatan'][$jabatan], 'pegawai_id' => $pegawai->id])->data['id'];
+}
+
+/** Logo PNG kecil; huruf berbeda = isi berbeda. */
+function logoUji(string $huruf): string
+{
+    return (string) base64_decode(substr(MonogramPdf::dataUri($huruf), strlen('data:image/png;base64,')));
+}
+
+/* ---------- Surat resmi (Tahap 12G-2) ---------- */
+/**
+ * organisasiUji + Pimpinan (penandatangan), Hudzaifah sebagai Direktur dan Staf (rangkap), satu posisi staf kosong.
+ *
+ * @return array<string, mixed>
+ */
+function suratResmiUji(): array
+{
+    Storage::fake('local');
+    $o = organisasiUji();
+    $o['mudir'] = pengguna('mudir', attributes: ['name' => 'Pimpinan Pondok']);
+    $o['pimpinan'] = ustadzUji($o['unit'], 'Ust. Pimpinan');
+    [$salman, $hudzaifah] = $o['pegawai'];
+    tugaskanUji($o, 'pimpinan', $o['pimpinan']);
+    tugaskanUji($o, 'direktur', $hudzaifah);
+    tugaskanUji($o, 'staf', $hudzaifah);
+    jalankan(SimpanProfilSurat::class, $o['sekretaris'], ['kode_surat_lembaga' => 'PPTDA', 'lembaga' => 'Pondok Uji', 'yayasan' => 'Yayasan Uji', 'alamat' => 'Jalan Uji 1', 'kota' => 'Kota Uji', 'penandatangan_pegawai_id' => $o['pimpinan']->id, 'penandatangan_jabatan' => 'Pimpinan']);
+    $o['salman'] = $salman;
+    $o['hudzaifah'] = $hudzaifah;
+
+    return $o;
+}
+
+/** @param  array<string, mixed>  $o */
+function sahkanUji(array $o, int $id, ?User $pengaju = null, ?User $pengesah = null): SuratKeluar
+{
+    jalankan(AjukanSurat::class, $pengaju ?? $o['sekretaris'], ['surat_keluar_id' => $id]);
+    $h = jalankan(SahkanSurat::class, $pengesah ?? $o['mudir'], ['surat_keluar_id' => $id]);
+    expect($h->isOk())->toBeTrue((string) $h->message);
+
+    return SuratKeluar::query()->withoutGlobalScopes()->findOrFail($id);
+}
+
+/** @param  array<string, mixed>  $o */
+function skUji(array $o, array $isi = []): SuratKeluar
+{
+    $id = (int) jalankan(SimpanSuratResmi::class, $o['sekretaris'], ['jenis_surat' => 'sk_pengurus', 'masa_khidmat_id' => $o['masa'], 'tanggal' => '2026-07-06', 'rincian' => ['tanggal_rapat' => '2026-06-30'], ...$isi])->data['id'];
+
+    return sahkanUji($o, $id);
 }

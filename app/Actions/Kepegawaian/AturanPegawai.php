@@ -84,6 +84,7 @@ trait AturanPegawai
             'tanggal_lahir' => ['nullable', 'date', 'before:today'],
             'pendidikan_terakhir' => ['nullable', 'string', 'max:20'],
             'alamat' => ['nullable', 'string', 'max:500'],
+            'asal_daerah' => ['nullable', 'string', 'max:100'],
             'nik' => $nik,
             'rekening' => ['nullable', 'array:bank,nomor,atas_nama'],
             'rekening.bank' => ['required_with:rekening', 'string', 'max:50'],

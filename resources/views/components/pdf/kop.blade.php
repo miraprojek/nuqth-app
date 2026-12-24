@@ -1,5 +1,5 @@
-{{-- Kop surat dokumen akademik 12D-1: logo kiri, yayasan, nama lembaga, lalu alamat + kontak satu baris, ditutup garis ganda (docs/STANDAR-PDF.md). --}}
-@props(['logo' => null, 'nama', 'atas' => null, 'arab' => null, 'npsn' => null, 'alamat' => '', 'kontak' => '', 'bismillah' => false])
+{{-- Kop surat dokumen akademik 12D-1: logo kiri, yayasan, nama lembaga, lalu alamat + kontak satu baris, ditutup garis ganda (docs/STANDAR-PDF.md). Surat resmi (12G-2) menambah subjudul, identitas izin, dan logo kanan. --}}
+@props(['logo' => null, 'nama', 'atas' => null, 'arab' => null, 'npsn' => null, 'alamat' => '', 'kontak' => '', 'bismillah' => false, 'subjudul' => null, 'identitas' => null, 'logoKanan' => null])
 @php
     use App\Support\Dokumen\ArabPdf;
     $ket = implode(' · ', array_filter([$alamat, $npsn ? 'NPSN '.$npsn : null, $kontak]));
@@ -16,9 +16,11 @@
             @if ($atas) <div class="kop-an-atas">{{ $atas }}</div> @endif
             @if ($arab) <div class="kop-an-arab" lang="ar" dir="rtl">{{ ArabPdf::tampil($arab) }}</div> @endif
             <div class="kop-an-nama">{{ $nama }}</div>
+            @if ($subjudul) <div class="kop-an-ket" style="font-size: 8pt">{{ $subjudul }}</div> @endif
+            @if ($identitas) <div class="kop-an-ket" style="font-size: 7.2pt">{{ $identitas }}</div> @endif
             <div class="kop-an-ket" style="font-size: {{ $pt }}pt">{{ $ket }}</div>
         </td>
-        <td class="kop-an-logo"></td>
+        <td class="kop-an-logo">@if ($logoKanan)<x-pdf.logo :src="$logoKanan" :nama="$nama" :mm="18" />@endif</td>
     </tr>
 </table>
 <div class="kop-an-garis"></div>

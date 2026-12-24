@@ -117,3 +117,11 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - Daftar pengurus (bagan, ekspor, Lampiran SK, SPA) hanya lewat `SusunanPengurus::untuk()`; jangan menyusun ulang rangkap atau posisi kosong.
 - Jabatan utama hanya diubah lewat Action di `app/Actions/Organisasi`; `kunci_aktif` dan `kunci_utama` WAJIB ikut dikosongkan saat penugasan berakhir.
 - Sasaran dan status baca SOP lewat `SopPegawai`; pencabutan lewat `CabutSop`. Berkas SOP di disk `local`, dikirim `UnduhOrganisasi` (`private, no-store`).
+
+## Surat resmi & disposisi (Tahap 12G-2, D-224…D-229)
+- Kop, kode, logo, dan penandatangan hanya lewat `ProfilSurat::untuk($unitId)`; nomor hanya lewat `PenomoranSurat::berikut()` saat pengesahan. Rapor tetap memakai `KopLembaga`.
+- `surat_keluar.jenis_surat = 'umum'` = alur lama (Fase 8). Jenis lain WAJIB lewat `app/Actions/Surat/{SimpanSuratResmi,AjukanSurat,SahkanSurat,CabutSurat,GantiSurat}`; kueri alur lama wajib memfilter `umum`.
+- Isi surat hanya disusun `DataSurat`; surat sah dirender dari `data` beku lewat `DokumenSurat`. Berkas `surat-logo/<sha256>` DILARANG dihapus atau ditimpa.
+- Hak akses lewat `AksesSurat` (`kelola`, `putuskan`, `resmi`, `pemilik`, `bacaMasuk`, `saringRahasia`), bukan hanya izin; kepala unit tidak memegang izin `surat_resmi`.
+- Tanggal ganda lewat `TanggalSurat` (memuat koreksi Hijriah); jangan memanggil `Hijriah::dari()` langsung di surat.
+- Isi surat `rahasia` DILARANG masuk notifikasi, ekspor, dasbor, API, atau audit; Action yang menerimanya mengganti `auditInput()`.

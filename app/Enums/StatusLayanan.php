@@ -35,6 +35,9 @@ enum StatusLayanan: string implements HasColor, HasIcon, HasLabel
     case Dihitung = 'dihitung';
     case Selesai = 'selesai';
     case Dibatalkan = 'dibatalkan';
+    case Disahkan = 'disahkan';
+    case Dicabut = 'dicabut';
+    case Diganti = 'diganti';
 
     public function getLabel(): string
     {
@@ -64,6 +67,9 @@ enum StatusLayanan: string implements HasColor, HasIcon, HasLabel
             self::Dihitung => 'Dihitung',
             self::Selesai => 'Selesai',
             self::Dibatalkan => 'Dibatalkan',
+            self::Disahkan => 'Disahkan',
+            self::Dicabut => 'Dicabut',
+            self::Diganti => 'Diganti',
         };
     }
 
@@ -95,6 +101,9 @@ enum StatusLayanan: string implements HasColor, HasIcon, HasLabel
             self::Dihitung => 'success',
             self::Selesai => 'success',
             self::Dibatalkan => 'gray',
+            self::Disahkan => 'success',
+            self::Dicabut => 'danger',
+            self::Diganti => 'gray',
         };
     }
 
@@ -126,6 +135,9 @@ enum StatusLayanan: string implements HasColor, HasIcon, HasLabel
             self::Dihitung => Heroicon::OutlinedCalculator,
             self::Selesai => Heroicon::OutlinedCheckCircle,
             self::Dibatalkan => Heroicon::OutlinedNoSymbol,
+            self::Disahkan => Heroicon::OutlinedCheckBadge,
+            self::Dicabut => Heroicon::OutlinedXCircle,
+            self::Diganti => Heroicon::OutlinedArrowPathRoundedSquare,
         };
     }
 }

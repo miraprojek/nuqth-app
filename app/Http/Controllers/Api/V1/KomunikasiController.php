@@ -16,6 +16,7 @@ use App\Models\SuratKeluar;
 use App\Models\SuratMasuk;
 use App\Models\Tiket;
 use App\Models\TiketBalasan;
+use App\Support\Surat\AksesSurat;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -65,13 +66,13 @@ final class KomunikasiController extends ApiController
     {
         $this->wajibIzin($request, 'surat.view');
 
-        return $this->koleksi($request, SuratMasuk::query()->orderBy('id'), fn (SuratMasuk $s): array => Format::suratMasuk($s));
+        return $this->koleksi($request, AksesSurat::saringRahasia(SuratMasuk::query(), $this->actor($request))->orderBy('id'), fn (SuratMasuk $s): array => Format::suratMasuk($s));
     }
 
     public function suratKeluar(Request $request): JsonResponse
     {
         $this->wajibIzin($request, 'surat.view');
-        $q = SuratKeluar::query()->when($this->filterTeks($request, 'status'), fn (Builder $q, string $s) => $q->where('status', $s))->orderBy('id');
+        $q = SuratKeluar::query()->where('jenis_surat', 'umum')->when($this->filterTeks($request, 'status'), fn (Builder $q, string $s) => $q->where('status', $s))->orderBy('id');
 
         return $this->koleksi($request, $q, fn (SuratKeluar $s): array => Format::suratKeluar($s));
     }

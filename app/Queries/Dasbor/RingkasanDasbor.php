@@ -6,6 +6,7 @@ use App\Accounting\Rupiah;
 use App\Agent\Actor;
 use App\Agent\ActorContext;
 use App\Enums\Lampu;
+use App\Enums\SifatSurat;
 use App\Enums\StatusSantri;
 use App\Filament\Pages\AbsenSaya;
 use App\Filament\Pages\Keuangan\PapanKendaliKeuangan;
@@ -232,7 +233,7 @@ final class RingkasanDasbor
         if ($actor->can('surat.disposisi')) {
             $url = SuratMasukResource::getUrl();
             SuratMasuk::query()->where('status', 'baru')->latest()->limit(4)->get()
-                ->each(fn (SuratMasuk $s) => $item->push(['judul' => 'Surat: '.$s->perihal, 'ket' => 'Dari '.$s->pengirim, 'waktu' => $s->created_at, 'url' => $url]));
+                ->each(fn (SuratMasuk $s) => $item->push(['judul' => $s->sifat === SifatSurat::Rahasia ? 'Surat rahasia '.$s->nomor_agenda : 'Surat: '.$s->perihal, 'ket' => $s->sifat === SifatSurat::Rahasia ? 'Buka agenda untuk membacanya' : 'Dari '.$s->pengirim, 'waktu' => $s->created_at, 'url' => $url]));
         }
         if ($actor->can('tiket.tangani')) {
             $url = TiketResource::getUrl();

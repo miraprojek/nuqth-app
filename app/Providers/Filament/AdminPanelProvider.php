@@ -28,6 +28,7 @@ use App\Http\Controllers\UnduhLayanan;
 use App\Http\Controllers\UnduhOrganisasi;
 use App\Http\Controllers\UnduhPembinaan;
 use App\Http\Controllers\UnduhPotensi;
+use App\Http\Controllers\UnduhSurat;
 use App\Http\Controllers\UnduhUjian;
 use App\Http\Middleware\PastikanKeamananAkun;
 use App\Http\Middleware\WajibkanDuaLangkah;
@@ -197,6 +198,12 @@ class AdminPanelProvider extends PanelProvider
                 // Organisasi (Tahap 12G-1): ekspor susunan pengurus, tercatat lewat CatatEksporPengurus.
                 Route::get('organisasi/pengurus/{masa}.xlsx', [UnduhOrganisasi::class, 'pengurus'])->whereNumber('masa')->name('organisasi.pengurus');
                 Route::get('organisasi/sop/{versi}/berkas', [UnduhOrganisasi::class, 'sop'])->whereNumber('versi')->name('organisasi.sop');
+
+                // Surat resmi, pindaian surat masuk, dan agenda (Tahap 12G-2), tercatat lewat CatatUnduhSurat/CatatEksporAgenda.
+                Route::get('surat/resmi/{surat}.pdf', [UnduhSurat::class, 'surat'])->whereNumber('surat')->name('surat.resmi');
+                Route::get('surat/cetak/{cetak}.pdf', [UnduhSurat::class, 'cetak'])->whereNumber('cetak')->name('surat.cetak');
+                Route::get('surat/masuk/{surat}/berkas', [UnduhSurat::class, 'masuk'])->whereNumber('surat')->name('surat.masuk');
+                Route::get('surat/agenda-{arah}.xlsx', [UnduhSurat::class, 'agenda'])->whereIn('arah', ['masuk', 'keluar'])->name('surat.agenda');
                 // Web Push tickle (D-095).
                 Route::get('notifikasi/terbaru', [NotifikasiPeramban::class, 'terbaru'])->name('notifikasi.terbaru');
                 Route::post('notifikasi/langganan', [NotifikasiPeramban::class, 'langganan'])->middleware('throttle:20,1')->name('notifikasi.langganan');

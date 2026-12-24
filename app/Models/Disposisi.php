@@ -6,6 +6,7 @@ use App\Enums\StatusLayanan;
 use App\Models\Concerns\HasPembuat;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -13,6 +14,8 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int $surat_masuk_id
+ * @property int|null $induk_id
+ * @property int|null $divisi_id
  * @property int $dari_user_id
  * @property int $kepada_user_id
  * @property string $instruksi
@@ -31,7 +34,7 @@ class Disposisi extends Model
 
     protected $table = 'disposisi';
 
-    protected $fillable = ['surat_masuk_id', 'dari_user_id', 'kepada_user_id', 'instruksi', 'batas_waktu', 'status', 'catatan_tindak', 'selesai_pada'];
+    protected $fillable = ['surat_masuk_id', 'induk_id', 'dari_user_id', 'kepada_user_id', 'divisi_id', 'instruksi', 'batas_waktu', 'status', 'catatan_tindak', 'selesai_pada'];
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -42,7 +45,25 @@ class Disposisi extends Model
     /** @return BelongsTo<SuratMasuk, $this> */
     public function surat(): BelongsTo
     {
-        return $this->belongsTo(SuratMasuk::class, 'surat_masuk_id');
+        return $this->belongsTo(SuratMasuk::class, 'surat_masuk_id')->withoutGlobalScope('unit');
+    }
+
+    /** @return BelongsTo<Disposisi, $this> */
+    public function induk(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'induk_id');
+    }
+
+    /** @return HasMany<Disposisi, $this> */
+    public function turunan(): HasMany
+    {
+        return $this->hasMany(self::class, 'induk_id');
+    }
+
+    /** @return BelongsTo<Divisi, $this> */
+    public function divisi(): BelongsTo
+    {
+        return $this->belongsTo(Divisi::class)->withoutGlobalScope('unit')->withTrashed();
     }
 
     /** @return BelongsTo<User, $this> */
