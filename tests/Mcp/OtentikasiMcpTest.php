@@ -5,6 +5,7 @@ use App\Mcp\Tools\Santri\SantriCari;
 use App\Mcp\Tools\Sistem\SistemWhoami;
 use App\Models\AgentLogSesi;
 use App\Models\User;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Testing\TestResponse;
 
 /** Panggil JSON-RPC ke POST /mcp. @param array<string, mixed> $params */
@@ -81,4 +82,14 @@ it('mengirim seluruh katalog dalam satu halaman dan menyaringnya menurut skop to
         $harap = collect(PondokServer::TOOLS)->map(fn (string $k) => app($k))->filter(fn ($t): bool => in_array($t->scope(), ['', $skop], true))->map->name()->values()->all();
         expect(collect($daftar([$skop])->json('result.tools'))->pluck('name')->all())->toEqualCanonicalizing($harap);
     }
+});
+
+it('membatasi laju per token sehingga beberapa agent di satu IP tidak saling memblokir', function () {
+    $pj = admin();
+    [$a, $polosA] = tokenAgent($pj, ['dashboard:read']);
+    [, $polosB] = tokenAgent($pj, ['dashboard:read']);
+    RateLimiter::increment(md5('mcp'.'mcp:'.$a->id), 60, 240);
+
+    rpcMcp($polosA, 'tools/list')->assertStatus(429);
+    rpcMcp($polosB, 'tools/list')->assertOk();
 });

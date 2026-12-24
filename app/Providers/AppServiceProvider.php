@@ -9,6 +9,7 @@ use App\Agent\AuditLogger;
 use App\Agent\Channel;
 use App\Checkers\PenandaKerja;
 use App\Http\Responses\LoginResponse;
+use App\Mcp\AgentKonteks;
 use App\Models\PerangkatAbsen;
 use App\Models\TokenApi;
 use App\Models\User;
@@ -77,6 +78,11 @@ class AppServiceProvider extends ServiceProvider
         Sanctum::usePersonalAccessTokenModel(TokenApi::class);
         RateLimiter::for('api-v1', fn (Request $request): Limit => Limit::perMinute((int) config('nuqth.api.batas_per_menit', 120))->by(
             ($a = $request->attributes->get('actor')) instanceof Actor && $a->apiTokenId !== null ? 'token:'.$a->apiTokenId : 'ip:'.$request->ip(),
+        ));
+
+        // MCP (D-237): per token, bukan per IP, karena beberapa agent biasa berjalan di satu server.
+        RateLimiter::for('mcp', fn (Request $request): Limit => Limit::perMinute(240)->by(
+            ($k = AgentKonteks::saatIni()) !== null ? 'mcp:'.$k->token->id : 'ip:'.$request->ip(),
         ));
 
         // Empty State seragam (SPEC §15A): ikon garis + satu kalimat bantu. Resource boleh menimpa.
