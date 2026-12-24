@@ -69,3 +69,16 @@ it('menolak tool di luar skop meski dipanggil langsung', function () {
     PondokServer::tool(SantriCari::class, ['q' => 'a'])->assertNotRegistered();
     PondokServer::tool(SistemWhoami::class)->assertOk()->assertHasNoErrors();
 });
+
+it('mengirim seluruh katalog dalam satu halaman dan menyaringnya menurut skop token', function () {
+    $pj = admin();
+    $daftar = fn (array $skop) => rpcMcp(tokenAgent($pj, $skop)[1], 'tools/list')->assertOk();
+    $semua = $daftar(semuaSkopAgent());
+
+    expect($semua->json('result.tools'))->toHaveCount(count(PondokServer::TOOLS))->and($semua->json('result.nextCursor'))->toBeNull();
+
+    foreach (['koperasi:read', 'potensi:read', 'surat_resmi:draft'] as $skop) {
+        $harap = collect(PondokServer::TOOLS)->map(fn (string $k) => app($k))->filter(fn ($t): bool => in_array($t->scope(), ['', $skop], true))->map->name()->values()->all();
+        expect(collect($daftar([$skop])->json('result.tools'))->pluck('name')->all())->toEqualCanonicalizing($harap);
+    }
+});

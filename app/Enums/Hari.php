@@ -15,6 +15,12 @@ enum Hari: int implements HasLabel
     case Sabtu = 6;
     case Ahad = 7;
 
+    /** Nama hari dari parameter tool, tanpa peduli huruf besar. */
+    public static function dariNama(string $nama): ?self
+    {
+        return array_find(self::cases(), fn (self $h): bool => strcasecmp($h->name, trim($nama)) === 0);
+    }
+
     public function getLabel(): string
     {
         return match ($this) {

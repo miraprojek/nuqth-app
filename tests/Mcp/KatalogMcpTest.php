@@ -26,12 +26,6 @@ beforeEach(function () {
     $this->pj = admin();
 });
 
-/** Semua skop agent kecuali polling notifikasi (khusus aplikasi seluler). @return list<string> */
-function semuaSkopAgent(): array
-{
-    return array_values(array_diff(Skop::kode(), ['notifikasi:poll']));
-}
-
 it('mendeklarasikan 48 tool unik dengan skop terdaftar, risiko ≤ R2, dan skema lengkap', function () {
     $nama = [];
 

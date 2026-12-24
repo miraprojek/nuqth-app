@@ -60,7 +60,12 @@ use Laravel\Mcp\Server;
  */
 final class PondokServer extends Server
 {
-    /** Katalog inti Fase 12 (48 tool). Sisa §13.6 ditunda ke Fase 13. */
+    /** Satu halaman memuat seluruh katalog: sebagian klien MCP tidak mengikuti `nextCursor`. */
+    public int $defaultPaginationLength = 120;
+
+    public int $maxPaginationLength = 120;
+
+    /** Katalog lengkap SPEC §13.6 dan modul 12A–12G (48 tool, D-235). */
     public const TOOLS = [
         AgentAksiBatalkan::class,
         AgentAksiStatus::class,

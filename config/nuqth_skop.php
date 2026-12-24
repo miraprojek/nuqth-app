@@ -63,6 +63,26 @@ return [
     'pengumuman:publish' => ['label' => 'Ajukan terbit pengumuman (R2)', 'grup' => 'Komunikasi', 'izin' => ['pengumuman.view', 'pengumuman.publish'], 'sensitif' => false],
     'agent:self' => ['label' => 'Pantau & batalkan aksi agent sendiri', 'grup' => 'Sistem', 'izin' => [], 'sensitif' => false],
 
+    // Fase 13A (D-235): modul Tahap 12B–12G. Izin pembatas cakupan (kelas, kamar, unit) ikut dibuka supaya kelas Akses* membaca hak penanggung jawab dengan benar.
+    'ujian:read' => ['label' => 'Baca ujian & pantau CBT', 'grup' => 'Akademik', 'izin' => ['ujian.view', 'ujian.awasi', 'ujian_event.view'], 'sensitif' => false],
+    'kurikulum:read' => ['label' => 'Baca capaian kurikulum & analitik', 'grup' => 'Akademik', 'izin' => ['capaian_kurikulum.view', 'analitik.view', 'nilai.view', 'kelas.view', 'santri.view', 'santri.view_kelas'], 'sensitif' => false],
+    'soal:draft' => ['label' => 'Ajukan soal ke bank soal (R2)', 'grup' => 'Akademik', 'izin' => ['bank_soal.view', 'bank_soal.kelola', 'nilai.view'], 'sensitif' => false],
+    'rapor:draft' => ['label' => 'Buat PDF rapor kelas (tanpa menerbitkan)', 'grup' => 'Akademik', 'izin' => ['rapor.view', 'rapor.cetak', 'nilai.view', 'kelas.view'], 'sensitif' => false],
+    'ijazah:read' => ['label' => 'Baca syarat ijazah', 'grup' => 'Akademik', 'izin' => ['ijazah.view', 'santri.view', 'santri.view_kelas'], 'sensitif' => false],
+    'potensi:read' => ['label' => 'Baca Analisis Potensi (tanpa IQ)', 'grup' => 'Pembinaan', 'izin' => ['potensi.view', 'potensi.hasil_semua', 'potensi.hasil_kelas', 'potensi.hasil_kamar'], 'sensitif' => true],
+    'potensi:draft' => ['label' => 'Draf sesi & narasi potensi', 'grup' => 'Pembinaan', 'izin' => ['potensi.view', 'potensi.sesi', 'potensi_bk.profil_susun', 'santri.view', 'santri.view_kelas'], 'sensitif' => true],
+    'kepribadian:read' => ['label' => 'Baca kemajuan Laporan Kepribadian', 'grup' => 'Pembinaan', 'izin' => ['kepribadian.view', 'kepribadian.semua'], 'sensitif' => true],
+    'bk:write' => ['label' => 'Catat pelanggaran & draf surat panggilan', 'grup' => 'Pembinaan', 'izin' => ['bk.view', 'bk.catat', 'bk.surat'], 'sensitif' => true],
+    'asrama:record' => ['label' => 'Catat kejadian asrama', 'grup' => 'Pembinaan', 'izin' => ['asrama.view', 'asrama.kejadian'], 'sensitif' => false],
+    'koperasi:read' => ['label' => 'Baca stok, penjualan & SHU koperasi', 'grup' => 'Keuangan', 'izin' => ['koperasi.view', 'keuangan.laporan'], 'sensitif' => false],
+    'koperasi:draft' => ['label' => 'Draf pesanan barang koperasi', 'grup' => 'Keuangan', 'izin' => ['koperasi.view', 'koperasi.po'], 'sensitif' => false],
+    'reward:request' => ['label' => 'Ajukan reward pegawai (R2)', 'grup' => 'Keuangan', 'izin' => ['reward.view', 'reward.ajukan'], 'sensitif' => false],
+    'organisasi:read' => ['label' => 'Baca pengurus & konfirmasi SOP', 'grup' => 'Kepegawaian', 'izin' => ['organisasi.view', 'organisasi.pantau'], 'sensitif' => false],
+    'surat_resmi:read' => ['label' => 'Baca daftar surat resmi', 'grup' => 'Komunikasi', 'izin' => ['surat_resmi.view'], 'sensitif' => false],
+    'surat_resmi:draft' => ['label' => 'Draf surat resmi', 'grup' => 'Komunikasi', 'izin' => ['surat_resmi.view', 'surat_resmi.kelola'], 'sensitif' => false],
+    'survei:read' => ['label' => 'Baca hasil survei', 'grup' => 'Komunikasi', 'izin' => ['survei.view'], 'sensitif' => false],
+    'alumni:read' => ['label' => 'Baca ringkasan alumni', 'grup' => 'Komunikasi', 'izin' => ['alumni.view'], 'sensitif' => false],
+
     // Integrasi (bukan bagian §13.4; hanya REST API): polling notifikasi n8n.
     'notifikasi:poll' => ['label' => 'Ambil & laporkan notifikasi (n8n)', 'grup' => 'Integrasi', 'izin' => ['api.poll'], 'sensitif' => false],
 ];

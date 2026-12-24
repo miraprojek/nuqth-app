@@ -12,6 +12,8 @@ use App\Agent\Risk;
 use App\Api\Skop;
 use App\Models\AgentIdempotensi;
 use App\Models\AgentLogSesi;
+use App\Support\AksesUnit;
+use App\Support\FeatureFlags;
 use App\Support\Masker;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -47,6 +49,9 @@ abstract class AgentTool extends Tool
 
     /** @var list<string> Izin minimal (salah satu) untuk tool baca; tool tulis diperiksa Action. */
     protected array $izin = [];
+
+    /** Modul opsional yang harus aktif (FeatureFlags). */
+    protected ?string $fitur = null;
 
     /**
      * Parameter khusus tool (tanpa dry_run/idempotency_key/alasan yang ditambahkan otomatis untuk tool tulis).
@@ -142,6 +147,10 @@ abstract class AgentTool extends Tool
 
         if ($this->risk === Risk::R3) {
             return HasilTool::ditolak('risiko', 'Tindakan R3 tidak tersedia untuk AI agent.');
+        }
+
+        if ($this->fitur !== null && ! app(FeatureFlags::class)->enabled($this->fitur)) {
+            return HasilTool::ditolak('fitur', 'Modul ini sedang dinonaktifkan.');
         }
 
         if ($this->izin !== [] && ! collect($this->izin)->contains(fn (string $i): bool => $konteks->actor->can($i))) {
@@ -320,6 +329,26 @@ abstract class AgentTool extends Tool
     protected function actor(): Actor
     {
         return AgentKonteks::saatIni()->actor ?? throw new AuthorizationException;
+    }
+
+    /**
+     * Hanya parameter yang dikenal dan diisi, supaya kunci lain (mis. id draf milik orang) tidak ikut sampai ke Action.
+     *
+     * @param  list<string>  $kunci
+     * @return array<string, mixed>
+     */
+    protected function ambil(Request $request, array $kunci): array
+    {
+        return array_filter(array_intersect_key($request->all(), array_flip($kunci)), fn (mixed $v): bool => $v !== null);
+    }
+
+    /** Penolakan bila `unit_id` (kosong = Pondok) di luar cakupan token; null = boleh. */
+    protected function diUnit(Request $request): ?HasilTool
+    {
+        $unit = $request->get('unit_id');
+
+        return AksesUnit::boleh($this->actor(), $unit === null ? null : (int) $unit) ? null
+            : HasilTool::ditolak('izin', 'Unit penerbit di luar cakupan token. Isi unit_id dengan unit yang boleh diakses.');
     }
 
     /** Batas jumlah hasil baca (1..maks, bawaan). */

@@ -3,6 +3,7 @@
 namespace App\Mcp\Tools\Akademik;
 
 use App\Api\Format;
+use App\Enums\Hari;
 use App\Mcp\AgentKonteks;
 use App\Mcp\AgentTool;
 use App\Mcp\HasilTool;
@@ -33,7 +34,7 @@ final class JadwalKelas extends AgentTool
     {
         $jadwal = Jadwal::query()->with(['kelas', 'mapelKelas.mapel', 'jamPelajaran', 'ruang'])
             ->where('kelas_id', (int) $request->get('kelas_id'))
-            ->when($request->get('hari'), fn ($q, $h) => $q->where('hari', strtolower((string) $h)))
+            ->when($request->get('hari'), fn ($q, $h) => $q->where('hari', Hari::dariNama((string) $h)->value ?? 0))
             ->get()->sortBy(fn (Jadwal $j): string => $j->hari->value.sprintf('%03d', $j->jamPelajaran->urutan))->values();
 
         return HasilTool::ok($jadwal->map(fn (Jadwal $j): array => Format::jadwal($j))->all());

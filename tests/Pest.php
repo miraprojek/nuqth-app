@@ -67,6 +67,8 @@ use App\Enums\StatusSantri;
 use App\Enums\StatusSesiPotensi;
 use App\Integrations\Ai\PenyediaPalsu;
 use App\Mcp\AgentKonteks;
+use App\Mcp\AgentTool;
+use App\Mcp\Servers\PondokServer;
 use App\Models\AgentToken;
 use App\Models\Akun;
 use App\Models\BankSoal;
@@ -633,6 +635,24 @@ function sebagaiAgent(AgentToken $token): AgentKonteks
 function hasilMcp(McpTestResponse $r): array
 {
     return (fn (): array => $this->structuredContent() ?? [])->call($r);
+}
+
+/** Semua skop agent kecuali polling notifikasi (khusus aplikasi seluler). @return list<string> */
+function semuaSkopAgent(): array
+{
+    return array_values(array_diff(Skop::kode(), ['notifikasi:poll']));
+}
+
+/** Kelas tool menurut nama MCP-nya. @return class-string<AgentTool> */
+function kelasTool(string $nama): string
+{
+    return collect(PondokServer::TOOLS)->firstOrFail(fn (string $k): bool => app($k)->name() === $nama);
+}
+
+/** Panggil tool dengan konteks token terpasang. @param array<string, mixed> $arg @return array<string, mixed> */
+function panggilTool(string $nama, array $arg = []): array
+{
+    return hasilMcp(PondokServer::tool(kelasTool($nama), $arg));
 }
 
 /*
