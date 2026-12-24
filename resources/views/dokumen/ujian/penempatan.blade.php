@@ -1,12 +1,13 @@
 @include('dokumen.ujian._awal')
-@foreach ($ruang as $nama => $daftar)
+@forelse ($ruang as $nama => $daftar)
 <div class="halaman">
-    @include('dokumen.ujian._kepala', ['tambahan' => 'Ruang '.$nama])
-    <table class="grid">
-        <thead><tr><th style="width:12mm">Kursi</th><th style="width:34mm">No. peserta</th><th>Nama</th><th style="width:28mm">Rombel</th></tr></thead>
-        <tbody>@foreach ($daftar as $p)<tr><td class="tengah">{{ $p->kursi }}</td><td class="kode">{{ $p->no_peserta }}</td><td>{{ $p->santri->nama }}</td><td>{{ $p->kelas->nama }}</td></tr>@endforeach</tbody>
-    </table>
-    <p class="kecil">{{ $daftar->count() }} peserta</p>
+    @include('dokumen.ujian._kepala', ['tambahan' => $nama])
+    <x-pdf.tabel :kolom="[['Kursi', 14, 'n'], ['No. peserta', 38, 'kode'], ['Nama', null], ['Rombel', 32]]"
+        :baris="$daftar->map(fn ($p) => [$p->kursi, $p->no_peserta, $p->santri->nama, $p->kelas->nama])->all()">
+        <p class="kecil">{{ $daftar->count() }} peserta</p>
+    </x-pdf.tabel>
 </div>
-@endforeach
+@empty
+@include('dokumen.ujian._kosong', ['pesan' => 'Belum ada peserta yang ditempatkan di ruang.'])
+@endforelse
 @include('dokumen.ujian._akhir')

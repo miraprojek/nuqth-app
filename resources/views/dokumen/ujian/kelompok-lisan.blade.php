@@ -1,11 +1,11 @@
 @include('dokumen.ujian._awal')
-@foreach ($kelompok as $k)
+@forelse ($kelompok as $k)
 <div class="halaman">
     @include('dokumen.ujian._kepala', ['tambahan' => $k->nama])
-    <table class="grid">
-        <thead><tr><th style="width:10mm">Urut</th><th style="width:34mm">No. peserta</th><th>Nama</th><th style="width:30mm">Rombel</th></tr></thead>
-        <tbody>@foreach ($k->peserta as $i => $p)<tr><td class="tengah">{{ $i + 1 }}</td><td class="kode">{{ $p->no_peserta }}</td><td>{{ $p->santri->nama }}</td><td>{{ $p->kelas->nama }}</td></tr>@endforeach</tbody>
-    </table>
+    <x-pdf.tabel :kolom="[['Urut', 12, 'n'], ['No. peserta', 38, 'kode'], ['Nama', null], ['Rombel', 32]]"
+        :baris="$k->peserta->values()->map(fn ($p, $i) => [$i + 1, $p->no_peserta, $p->santri->nama, $p->kelas->nama])->all()" />
 </div>
-@endforeach
+@empty
+@include('dokumen.ujian._kosong')
+@endforelse
 @include('dokumen.ujian._akhir')

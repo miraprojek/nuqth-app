@@ -14,6 +14,7 @@ use App\Models\UjianLisanKelompok;
 use App\Models\UjianLisanMajelis;
 use App\Models\UjianLisanPenguji;
 use App\Models\UjianLisanPos;
+use App\Models\UjianRuangEvent;
 use App\Models\UjianRuangSesi;
 use App\Models\UjianSesiPengawas;
 use App\Models\UjianTugas;
@@ -30,8 +31,8 @@ use OpenSpout\Writer\XLSX\Writer;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Pusat cetak ujian (Tahap 12C-2, D-162): satu katalog dokumen tulis/lisan/umum, dirender DomPDF memakai kop &
- * gaya akademik (Arab lewat ArabPdf) atau XLSX lewat SelAman. Izin & audit tiap unduhan lewat CatatCetakUjian.
+ * Pusat cetak ujian (Tahap 12C-2, D-162): satu katalog dokumen tulis/lisan/umum, dirender DomPDF memakai kerangka
+ * resmi docs/STANDAR-PDF.md dan kop unit dari ProfilSurat (D-232; Arab lewat ArabPdf) atau XLSX lewat SelAman. Izin & audit tiap unduhan lewat CatatCetakUjian.
  * SK Panitia dan Surat Tugas selalu DRAF tanpa nomor (penomoran resmi menunggu modul persuratan 12G).
  */
 final class DokumenUjian
@@ -42,6 +43,9 @@ final class DokumenUjian
         'penempatan' => ['Penempatan ruang & kursi', 'Tabel', 'tulis', ['pdf']],
         'pengawas' => ['Jadwal pengawas', 'Tabel', 'tulis', ['pdf']],
         'daftar-hadir' => ['Daftar hadir per ruang', 'Blangko', 'tulis', ['pdf']],
+        'hadir-pengawas' => ['Daftar hadir pengawas', 'Blangko', 'tulis', ['pdf']],
+        'denah-ruang' => ['Denah tempat duduk ruang', 'Tabel', 'tulis', ['pdf']],
+        'nomor-meja' => ['Label nomor meja', 'Kartu & label', 'tulis', ['pdf']],
         'label-amplop' => ['Label amplop naskah', 'Kartu & label', 'tulis', ['pdf']],
         'berita-acara' => ['Berita acara pelaksanaan', 'Surat', 'tulis', ['pdf']],
         'leger' => ['Leger nilai tulis', 'Tabel', 'tulis', ['pdf', 'xlsx']],
@@ -86,7 +90,6 @@ final class DokumenUjian
     {
         $k = self::katalog($event)[$jenis] ?? throw new NotFoundHttpException;
         abort_unless(in_array($format, $k[3], true), 404);
-        $event->loadMissing('unit');
         $nama = str($k[0])->slug().'-'.str($event->nama)->slug().'.'.$format;
 
         if ($format === 'xlsx') {
@@ -95,7 +98,7 @@ final class DokumenUjian
 
         [$data, $orientasi] = $this->data($event, $jenis, $rincian);
 
-        return ['isi' => $this->dokumen->pdf("dokumen.ujian.{$jenis}", ['event' => $event, 'judul' => $k[0], ...$data], $orientasi), 'nama' => $nama, 'mime' => 'application/pdf'];
+        return ['isi' => $this->dokumen->pdf("dokumen.ujian.{$jenis}", ['event' => $event, 'judul' => $k[0], 'kop' => DokumenAkademik::kop($event->unit_id), 'lanskap' => $orientasi === 'landscape', ...$data], $orientasi), 'nama' => $nama, 'mime' => 'application/pdf'];
     }
 
     /**
@@ -112,6 +115,13 @@ final class DokumenUjian
             'pengawas' => [['tugas' => UjianSesiPengawas::query()->where('ujian_event_id', $e->id)->where('status', 'bertugas')->with(['pegawai.user:id,name', 'ruangSesi.ruang:id,nama'])
                 ->orderBy('tanggal')->orderBy('sesi_ke')->get()->groupBy(fn (UjianSesiPengawas $p): string => $p->tanggal->toDateString().'|'.$p->sesi_ke)], 'portrait'],
             'daftar-hadir', 'berita-acara' => [['ruang' => $this->ruangSesi($e, $r, $jenis === 'berita-acara')], 'portrait'],
+            'hadir-pengawas' => [['hari' => UjianSesiPengawas::query()->where('ujian_event_id', $e->id)->where('status', 'bertugas')
+                ->when(! empty($r['tanggal']), fn ($q) => $q->whereDate('tanggal', (string) $r['tanggal']))->with(['pegawai.user:id,name', 'ruangSesi.ruang:id,nama'])
+                ->orderBy('tanggal')->orderBy('sesi_ke')->orderByRaw('ujian_ruang_sesi_id is null')->orderBy('ujian_ruang_sesi_id')->get()->groupBy(fn (UjianSesiPengawas $p): string => $p->tanggal->toDateString()),
+                'ketua' => UjianKepanitiaan::query()->where('ujian_event_id', $e->id)->where('jabatan', 'like', 'Ketua%')->with('pegawai.user:id,name')->orderBy('urutan')->first()?->pegawai->nama()], 'portrait'],
+            'denah-ruang' => $this->denah($e),
+            'nomor-meja' => [['peserta' => UjianEventPeserta::query()->where('ujian_event_id', $e->id)->whereNotNull('ruang_id')->whereNotNull('kursi')
+                ->with(['santri:id,nama', 'kelas:id,nama', 'ruang:id,nama'])->orderBy('ruang_id')->orderBy('kursi')->get()], 'portrait'],
             'label-amplop' => [['amplop' => UjianAmplop::query()->whereIn('ujian_tulis_jadwal_id', UjianTulisJadwal::query()->where('ujian_event_id', $e->id)->select('id'))
                 ->with(['jadwal.mapel:id,nama', 'ruangSesi.ruang:id,nama'])->orderBy('kode')->get(), 'qr' => fn (string $isi): string => $this->santri->qr($isi)], 'portrait'],
             'leger' => [['leger' => LegerTulis::untuk($e, (int) ($r['kelas_id'] ?? 0)), 'kelas' => Kelas::query()->withoutGlobalScopes()->find($r['kelas_id'] ?? 0)], 'landscape'],
@@ -174,6 +184,20 @@ final class DokumenUjian
         return $baris;
     }
 
+    /**
+     * Denah semua ruang; lanskap bila ada ruang lebih dari lima kolom (DomPDF memakai satu orientasi per berkas).
+     *
+     * @return array{0: array<string, mixed>, 1: string}
+     */
+    private function denah(UjianEvent $e): array
+    {
+        $ruang = UjianRuangEvent::query()->where('ujian_event_id', $e->id)->with('ruang:id,nama')->orderBy('urutan')->orderBy('id')->get();
+
+        return [['ruang' => $ruang, 'peserta' => UjianEventPeserta::query()->where('ujian_event_id', $e->id)->whereNotNull('ruang_id')->whereNotNull('kursi')
+            ->with(['santri:id,nama', 'kelas:id,nama'])->get()->groupBy('ruang_id')->map(fn (Collection $p): Collection => $p->keyBy('kursi'))],
+            (int) $ruang->max('kolom') > 5 ? 'landscape' : 'portrait'];
+    }
+
     /** @return Collection<int, UjianLisanMajelis> */
     private function majelis(UjianEvent $e, mixed $id = null, bool $giliran = false): Collection
     {
@@ -185,7 +209,7 @@ final class DokumenUjian
 
     /**
      * @param  array<string, scalar|null>  $r
-     * @return list<array{rs: UjianRuangSesi, peserta: list<array<string, mixed>>, jadwal: string, pengawas: string, ttd: string|null}>
+     * @return list<array{rs: UjianRuangSesi, peserta: list<array<string, mixed>>, jadwal: string, pengawas: string, daftarPengawas: list<array{nama: string, nomor: string}>, ttd: string|null}>
      */
     private function ruangSesi(UjianEvent $e, array $r, bool $ba): array
     {
@@ -197,6 +221,7 @@ final class DokumenUjian
             'rs' => $x, 'peserta' => RosterRuang::peserta($x),
             'jadwal' => RosterRuang::jadwal($x)->map(fn (UjianTulisJadwal $j): string => $j->mapel->nama.' tk '.$j->tingkat)->implode(' · '),
             'pengawas' => ($pengawas[$x->id] ?? collect())->map(fn (UjianSesiPengawas $p): string => $p->pegawai->nama())->implode(', '),
+            'daftarPengawas' => ($pengawas[$x->id] ?? collect())->map(fn (UjianSesiPengawas $p): array => ['nama' => $p->pegawai->nama(), 'nomor' => NomorPegawai::label($p->pegawai->niy)])->values()->all(),
             'ttd' => $ba && $x->ttd_path !== null && Storage::disk(SimpanBeritaAcara::DISK)->exists($x->ttd_path)
                 ? 'data:image/png;base64,'.base64_encode((string) Storage::disk(SimpanBeritaAcara::DISK)->get($x->ttd_path)) : null,
         ])->all();

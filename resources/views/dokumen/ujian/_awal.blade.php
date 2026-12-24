@@ -1,17 +1,20 @@
-{{-- Pembuka dokumen ujian (Tahap 12C-2, D-162): gaya akademik + JetBrains Mono untuk kode/nomor. --}}
+{{-- Pembuka dokumen ujian (D-162, D-232): kerangka resmi docs/STANDAR-PDF.md, potret atau lanskap ($lanskap dari DokumenUjian). --}}
 <html>
 <head>
     <meta charset="utf-8">
     <title>{{ $judul }}</title>
     @include('dokumen._gaya-akademik')
+    @include('dokumen._layout-gaya')
     <style>
-        @font-face { font-family: "JetBrains Mono"; font-weight: normal; src: url("{{ str_replace('\\', '/', resource_path('fonts/JetBrainsMono-Regular.ttf')) }}") format("truetype"); }
-        @font-face { font-family: "JetBrains Mono"; font-weight: bold; src: url("{{ str_replace('\\', '/', resource_path('fonts/JetBrainsMono-Bold.ttf')) }}") format("truetype"); }
+        table.nilai th, table.nilai td { line-height: 1.1; }
         .kode { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; }
-        .kotak { border: 1px solid #DDE5E1; padding: 3mm; }
-        td.isi { height: 7mm; }
+        .kaki-ujian { position: fixed; bottom: -3.2mm; left: 0; right: 0; font-size: 6.4pt; line-height: 1; color: #5A6863; }
+        .ket { margin: 0 0 1.5mm; line-height: 1.3; }
+        .kotak-isi { border: .6pt solid #CBD5D1; padding: 2mm 2.6mm; line-height: 1.4; }
+        .paragraf { text-align: justify; font-size: 9pt; line-height: 1.5; margin: 2mm 0; }
     </style>
 </head>
 <body>
-<div class="kecil" style="position: fixed; bottom: -8mm; left: 0; right: 0;">{{ $event->nama }} · dicetak {{ now()->translatedFormat('d F Y H.i') }}</div>
+@include('dokumen._layout-bingkai')
+<div class="kaki-ujian">{{ $event->nama }} · dicetak {{ now()->translatedFormat('d F Y H.i') }}</div>
 @if (! empty($draf))<div class="draf">DRAF</div>@endif

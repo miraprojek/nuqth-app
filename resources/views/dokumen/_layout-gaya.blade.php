@@ -7,6 +7,11 @@
     .bingkai { position: fixed; top: -5mm; left: -6mm; width: 195mm; height: 282mm; border: 1.4pt solid #0B5D4B; }
     .bingkai-dalam { position: absolute; top: .8mm; left: .8mm; width: 193.1mm; height: 280.1mm; border: .6pt solid #C9A227; }
 
+    @if ($lanskap ?? false)
+        .bingkai { width: 282mm; height: 195mm; }
+        .bingkai-dalam { width: 280.1mm; height: 193.1mm; }
+    @endif
+
     /* Bar seksi */
     .bar { background: #0B5D4B; color: #FFFFFF; font-weight: bold; font-size: 8.5pt; line-height: 1.1; padding: .8mm 2.4mm; border-radius: 1.2mm; margin: 2mm 0 1mm; }
     .padat .bar { padding: .35mm 2.4mm; margin: 1.2mm 0 .6mm; font-size: 8pt; }
@@ -46,6 +51,12 @@
     table.nilai tr.rekap td { background: #EBF3F0; font-weight: bold; }
     table.nilai tr { page-break-inside: avoid; }
     table.nilai td.n, table.kotak td.n { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    /* Komponen pdf/tabel: kolom dikunci supaya bagian yang dipecah tetap sejajar */
+    table.tetap { table-layout: fixed; }
+    .utuh > table.lanjut { margin-top: -.6pt; }
+    table.nilai tr.ukur td { height: 0; padding-top: 0; padding-bottom: 0; border: none; line-height: 0; font-size: 1pt; }
+    table.nilai td.u { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    table.nilai td.kode { font-family: "JetBrains Mono", monospace; white-space: nowrap; }
     table.nilai th.nw { white-space: nowrap; }
     /* .padat: banyak mapel, dirapatkan agar sampai 20 mapel + mapel umum tetap satu halaman */
     .padat table.nilai { font-size: 8pt; }

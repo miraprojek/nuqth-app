@@ -1,6 +1,6 @@
 {{--
-    Blok tanda tangan + strip QR (opsional) yang tidak boleh terpotong halaman. $kolom: list {atas?, jabatan, nama?, nomor?};
-    teks Arab dikirim sebagai HtmlString dari ArabPdf. Slot = sel pertama (mis. pas foto). Baris terpisah supaya garis nama sejajar.
+    Blok tanda tangan + strip QR (opsional) yang tidak boleh terpotong halaman. $kolom: list {atas?, jabatan, nama?, nomor?, gambar? (data URI tanda tangan)};
+    teks Arab dikirim sebagai HtmlString dari ArabPdf. Kolom null = pengisi ruang. Slot = sel pertama (mis. pas foto). Baris terpisah supaya garis nama sejajar.
 --}}
 @props(['kolom', 'qr' => null, 'bahasa' => 'id'])
 @php
@@ -17,9 +17,9 @@
             @if ($foto) <td rowspan="5" style="width: {{ $lebar(0) }}%">{{ $slot }}</td> @endif
             @foreach ($kolom as $i => $k) <td class="{{ $kelas }} bawah{{ $tiga && $bahasa !== 'ar' ? ' tanggal' : '' }}" style="width: {{ $lebar($i) }}%">{{ $k['atas'] ?? '' }}&nbsp;</td> @endforeach
         </tr>
-        <tr>@foreach ($kolom as $k) <td class="{{ $kelas }}">{{ $k['jabatan'] }}</td> @endforeach</tr>
-        <tr>@foreach ($kolom as $k) <td class="ruang"></td> @endforeach</tr>
-        <tr>@foreach ($kolom as $k) <td class="tebal-garis latin" dir="ltr">{{ ($k['nama'] ?? null) ?: '...................................' }}</td> @endforeach</tr>
+        <tr>@foreach ($kolom as $k) <td class="{{ $kelas }}">{{ $k['jabatan'] ?? '' }}</td> @endforeach</tr>
+        <tr>@foreach ($kolom as $k) <td class="ruang">@if ($k['gambar'] ?? null)<img src="{{ $k['gambar'] }}" style="height: 12mm" alt="">@endif</td> @endforeach</tr>
+        <tr>@foreach ($kolom as $k) <td class="tebal-garis latin" dir="ltr">{{ $k === null ? '' : (($k['nama'] ?? null) ?: '...................................') }}</td> @endforeach</tr>
         <tr>@foreach ($kolom as $k) <td class="latin nomor" dir="ltr">{{ $k['nomor'] ?? '' }}&nbsp;</td> @endforeach</tr>
     </table>
     @if ($qr)

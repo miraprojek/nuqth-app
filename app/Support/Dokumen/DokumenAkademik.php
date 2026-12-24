@@ -17,6 +17,8 @@ use App\Models\UjianEventPeserta;
 use App\Models\UjianPeserta;
 use App\Models\Yayasan;
 use App\Queries\Akademik\DataRapor;
+use App\Support\Surat\LogoSurat;
+use App\Support\Surat\ProfilSurat;
 use App\Support\Ujian\QrPeserta;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Collection;
@@ -132,7 +134,7 @@ final class DokumenAkademik
             'kelas' => fn ($q) => $q->withoutGlobalScopes(),
         ]);
 
-        return $this->pdf('dokumen.kartu-ujian', ['ujian' => $ujian, 'peserta' => $peserta, 'url' => route('cbt.masuk')]);
+        return $this->pdf('dokumen.kartu-ujian', ['ujian' => $ujian, 'peserta' => $peserta, 'url' => route('cbt.masuk'), 'kop' => self::kop($ujian->unit_id)]);
     }
 
     /**
@@ -142,7 +144,7 @@ final class DokumenAkademik
      */
     public function kartuEvent(UjianEvent $event, array $pesertaIds): string
     {
-        $event->loadMissing(['unit', 'tahunAjaran', 'jenis']);
+        $event->loadMissing('tahunAjaran');
         $urutan = array_flip($pesertaIds);
         $peserta = UjianEventPeserta::query()->with(['santri', 'kelas', 'ruang'])->whereIn('id', $pesertaIds)->get()->sortBy(fn (UjianEventPeserta $p): int => $urutan[$p->id]);
 
@@ -150,7 +152,20 @@ final class DokumenAkademik
             'event' => $event,
             'kartu' => $peserta->map(fn (UjianEventPeserta $p): array => ['p' => $p, 'qr' => $this->dokumen->qr(QrPeserta::url($p))])->values(),
             'pakaiCbt' => $event->moda_utama->menerimaCbt(),
+            'kop' => self::kop($event->unit_id),
         ]);
+    }
+
+    /**
+     * Kop resmi unit (null = Pondok) dari ProfilSurat, logo sudah berupa data URI.
+     *
+     * @return array<string, string|null>
+     */
+    public static function kop(?int $unitId): array
+    {
+        $kop = ProfilSurat::kop(ProfilSurat::untuk($unitId));
+
+        return [...$kop, 'logo' => LogoSurat::dataUri($kop['logo']), 'logo_yayasan' => LogoSurat::dataUri($kop['logo_yayasan'])];
     }
 
     /** RPP (umum/kejuruan) atau I'dad Tadris (kepesantrenan), sesuai jenisnya. */
