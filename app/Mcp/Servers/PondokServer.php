@@ -10,18 +10,24 @@ use App\Mcp\Tools\Agent\AgentUndo;
 use App\Mcp\Tools\Akademik\AbsensiCatatHarian;
 use App\Mcp\Tools\Akademik\AbsensiKelasBelumDiabsen;
 use App\Mcp\Tools\Akademik\AbsensiRekap;
+use App\Mcp\Tools\Akademik\AnalitikBelajar;
+use App\Mcp\Tools\Akademik\CbtPantau;
+use App\Mcp\Tools\Akademik\IjazahStatusSyarat;
 use App\Mcp\Tools\Akademik\IzinSantriDaftar;
 use App\Mcp\Tools\Akademik\IzinSantriPutuskan;
 use App\Mcp\Tools\Akademik\JadwalKelas;
 use App\Mcp\Tools\Akademik\JadwalUstadz;
 use App\Mcp\Tools\Akademik\JurnalMengajarIsi;
 use App\Mcp\Tools\Akademik\JurnalMengajarKosong;
+use App\Mcp\Tools\Akademik\KurikulumCapaian;
 use App\Mcp\Tools\Akademik\NilaiInputBatch;
 use App\Mcp\Tools\Akademik\NilaiKetuntasan;
 use App\Mcp\Tools\Akademik\NilaiRekap;
 use App\Mcp\Tools\Akademik\RaporBuatDrafPdf;
 use App\Mcp\Tools\Akademik\RaporStatusKesiapan;
 use App\Mcp\Tools\Akademik\SoalBuatDraf;
+use App\Mcp\Tools\Akademik\UjianEventDaftar;
+use App\Mcp\Tools\Akademik\UjianKesiapan;
 use App\Mcp\Tools\Keuangan\BuktiTransferMenunggu;
 use App\Mcp\Tools\Keuangan\BuktiTransferUsulCocok;
 use App\Mcp\Tools\Keuangan\BuktiTransferVerifikasi;
@@ -33,6 +39,7 @@ use App\Mcp\Tools\Keuangan\TagihanDrafMassal;
 use App\Mcp\Tools\Keuangan\TagihanRingkasan;
 use App\Mcp\Tools\Keuangan\TagihanTerbitkan;
 use App\Mcp\Tools\Keuangan\TagihanTunggakan;
+use App\Mcp\Tools\Komunikasi\AlumniRingkasan;
 use App\Mcp\Tools\Komunikasi\CmsDrafBerita;
 use App\Mcp\Tools\Komunikasi\KbCari;
 use App\Mcp\Tools\Komunikasi\PengumumanDraf;
@@ -83,7 +90,7 @@ final class PondokServer extends Server
 
     public int $maxPaginationLength = 120;
 
-    /** Katalog lengkap SPEC §13.6 dan modul 12A–12G (66 tool, D-235). */
+    /** Katalog lengkap SPEC §13.6 dan modul 12A–12G (73 tool, D-235). */
     public const TOOLS = [
         AgentAksiBatalkan::class,
         AgentAksiStatus::class,
@@ -133,14 +140,21 @@ final class PondokServer extends Server
         KalenderHariIni::class,
         RaporPondok::class,
         SistemWhoami::class,
+        AnalitikBelajar::class,
+        CbtPantau::class,
+        IjazahStatusSyarat::class,
         JadwalUstadz::class,
+        KurikulumCapaian::class,
         NilaiKetuntasan::class,
         RaporBuatDrafPdf::class,
         SoalBuatDraf::class,
+        UjianEventDaftar::class,
+        UjianKesiapan::class,
         BuktiTransferUsulCocok::class,
         KoperasiPenjualanRekap::class,
         KoperasiStokMenipis::class,
         TagihanRingkasan::class,
+        AlumniRingkasan::class,
         CmsDrafBerita::class,
         SuratDrafKeluar::class,
         SuratMasukBelumDiproses::class,
