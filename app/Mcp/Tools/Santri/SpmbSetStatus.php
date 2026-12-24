@@ -8,7 +8,6 @@ use App\Agent\Risk;
 use App\Mcp\AgentKonteks;
 use App\Mcp\AgentTool;
 use App\Mcp\HasilTool;
-use App\Models\SpmbPendaftar;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 
@@ -33,7 +32,7 @@ final class SpmbSetStatus extends AgentTool
 
     protected function run(Request $request, AgentKonteks $konteks): HasilTool
     {
-        $p = SpmbPendaftar::query()->findOrFail((int) $request->get('spmb_pendaftar_id'));
+        $p = PendaftarTerjangkau::kueri($konteks)->findOrFail((int) $request->get('spmb_pendaftar_id'));
         $status = (string) $request->get('status');
         $konteks->ringkasan = "Tetapkan pendaftar {$p->nama} ({$p->nomor}) menjadi {$status}";
 

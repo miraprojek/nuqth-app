@@ -26,7 +26,7 @@ beforeEach(function () {
     $this->pj = admin();
 });
 
-it('mendeklarasikan 48 tool unik dengan skop terdaftar, risiko ≤ R2, dan skema lengkap', function () {
+it('mendeklarasikan 66 tool unik dengan skop terdaftar, risiko ≤ R2, dan skema lengkap', function () {
     $nama = [];
 
     foreach (PondokServer::TOOLS as $kelas) {
@@ -47,7 +47,7 @@ it('mendeklarasikan 48 tool unik dengan skop terdaftar, risiko ≤ R2, dan skema
         }
     }
 
-    expect($nama)->toHaveCount(48)->and(array_unique($nama))->toHaveCount(48);
+    expect($nama)->toHaveCount(66)->and(array_unique($nama))->toHaveCount(66);
 });
 
 it('menjalankan setiap tool baca tanpa parameter wajib dan menolak tool lain dengan galat validasi, bukan pengecualian', function () {

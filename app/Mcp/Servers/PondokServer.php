@@ -13,27 +13,43 @@ use App\Mcp\Tools\Akademik\AbsensiRekap;
 use App\Mcp\Tools\Akademik\IzinSantriDaftar;
 use App\Mcp\Tools\Akademik\IzinSantriPutuskan;
 use App\Mcp\Tools\Akademik\JadwalKelas;
+use App\Mcp\Tools\Akademik\JadwalUstadz;
 use App\Mcp\Tools\Akademik\JurnalMengajarIsi;
 use App\Mcp\Tools\Akademik\JurnalMengajarKosong;
 use App\Mcp\Tools\Akademik\NilaiInputBatch;
+use App\Mcp\Tools\Akademik\NilaiKetuntasan;
 use App\Mcp\Tools\Akademik\NilaiRekap;
+use App\Mcp\Tools\Akademik\RaporBuatDrafPdf;
 use App\Mcp\Tools\Akademik\RaporStatusKesiapan;
+use App\Mcp\Tools\Akademik\SoalBuatDraf;
 use App\Mcp\Tools\Keuangan\BuktiTransferMenunggu;
+use App\Mcp\Tools\Keuangan\BuktiTransferUsulCocok;
 use App\Mcp\Tools\Keuangan\BuktiTransferVerifikasi;
 use App\Mcp\Tools\Keuangan\KeuanganPapanKendali;
+use App\Mcp\Tools\Keuangan\KoperasiPenjualanRekap;
+use App\Mcp\Tools\Keuangan\KoperasiStokMenipis;
 use App\Mcp\Tools\Keuangan\LaporanKeuangan;
 use App\Mcp\Tools\Keuangan\TagihanDrafMassal;
+use App\Mcp\Tools\Keuangan\TagihanRingkasan;
 use App\Mcp\Tools\Keuangan\TagihanTerbitkan;
 use App\Mcp\Tools\Keuangan\TagihanTunggakan;
+use App\Mcp\Tools\Komunikasi\CmsDrafBerita;
 use App\Mcp\Tools\Komunikasi\KbCari;
 use App\Mcp\Tools\Komunikasi\PengumumanDraf;
 use App\Mcp\Tools\Komunikasi\PengumumanTerbitkan;
 use App\Mcp\Tools\Komunikasi\PesanKirim;
 use App\Mcp\Tools\Komunikasi\SarprasLaporanTerbuka;
 use App\Mcp\Tools\Komunikasi\SarprasUbahStatus;
+use App\Mcp\Tools\Komunikasi\SuratDrafKeluar;
+use App\Mcp\Tools\Komunikasi\SuratMasukBelumDiproses;
+use App\Mcp\Tools\Komunikasi\SurveiHasil;
 use App\Mcp\Tools\Komunikasi\TiketDaftarBelumDijawab;
 use App\Mcp\Tools\Komunikasi\TiketJawab;
+use App\Mcp\Tools\Pembinaan\AsramaCatatKejadian;
 use App\Mcp\Tools\Pembinaan\AsramaIzinPulangAktif;
+use App\Mcp\Tools\Pembinaan\AsramaPresensiMalamRekap;
+use App\Mcp\Tools\Pembinaan\BkCatatPelanggaran;
+use App\Mcp\Tools\Pembinaan\BkDrafSuratPanggilan;
 use App\Mcp\Tools\Pembinaan\BkRingkasanDisiplin;
 use App\Mcp\Tools\Pembinaan\TahfidzCatatSetoran;
 use App\Mcp\Tools\Pembinaan\TahfidzProgres;
@@ -41,10 +57,12 @@ use App\Mcp\Tools\Pembinaan\TahfidzSantriTertinggal;
 use App\Mcp\Tools\Pembinaan\UksKunjunganHariIni;
 use App\Mcp\Tools\Santri\SantriCari;
 use App\Mcp\Tools\Santri\SantriDetail;
+use App\Mcp\Tools\Santri\SantriDrafTambah;
 use App\Mcp\Tools\Santri\SantriRingkasan360;
 use App\Mcp\Tools\Santri\SantriUbahStatus;
 use App\Mcp\Tools\Santri\SpmbCekKelengkapan;
 use App\Mcp\Tools\Santri\SpmbPendaftarDaftar;
+use App\Mcp\Tools\Santri\SpmbPendaftarDetail;
 use App\Mcp\Tools\Santri\SpmbSetStatus;
 use App\Mcp\Tools\Sistem\AntreanKerja;
 use App\Mcp\Tools\Sistem\CariGlobal;
@@ -65,7 +83,7 @@ final class PondokServer extends Server
 
     public int $maxPaginationLength = 120;
 
-    /** Katalog lengkap SPEC §13.6 dan modul 12A–12G (48 tool, D-235). */
+    /** Katalog lengkap SPEC §13.6 dan modul 12A–12G (66 tool, D-235). */
     public const TOOLS = [
         AgentAksiBatalkan::class,
         AgentAksiStatus::class,
@@ -115,6 +133,24 @@ final class PondokServer extends Server
         KalenderHariIni::class,
         RaporPondok::class,
         SistemWhoami::class,
+        JadwalUstadz::class,
+        NilaiKetuntasan::class,
+        RaporBuatDrafPdf::class,
+        SoalBuatDraf::class,
+        BuktiTransferUsulCocok::class,
+        KoperasiPenjualanRekap::class,
+        KoperasiStokMenipis::class,
+        TagihanRingkasan::class,
+        CmsDrafBerita::class,
+        SuratDrafKeluar::class,
+        SuratMasukBelumDiproses::class,
+        SurveiHasil::class,
+        AsramaCatatKejadian::class,
+        AsramaPresensiMalamRekap::class,
+        BkCatatPelanggaran::class,
+        BkDrafSuratPanggilan::class,
+        SantriDrafTambah::class,
+        SpmbPendaftarDetail::class,
     ];
 
     protected string $name = 'NUQTH Pondok';

@@ -34,7 +34,7 @@ final class SpmbPendaftarDaftar extends AgentTool
     protected function run(Request $request, AgentKonteks $konteks): HasilTool
     {
         $q = trim((string) $request->get('q', ''));
-        $data = SpmbPendaftar::query()->with(['gelombang', 'jalur'])
+        $data = PendaftarTerjangkau::kueri($konteks)->with(['gelombang', 'jalur'])
             ->when($request->get('spmb_gelombang_id'), fn ($w, $id) => $w->where('spmb_gelombang_id', (int) $id))
             ->when($request->get('status'), fn ($w, $s) => $w->where('status', (string) $s))
             ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('nama', 'like', "%{$q}%")->orWhere('nomor', $q)))
