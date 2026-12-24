@@ -185,3 +185,25 @@ it('membuka modal PIN di halaman santri hanya untuk pemegang izin reset', functi
     masukSebagai(pengguna('wakil_kurikulum', [$k['unit']]));
     Livewire::test(ViewSantri::class, ['record' => $k['santri']->getRouteKey()])->assertActionHidden('pinBelanja');
 });
+
+it('menolak NIS yang dipakai dua unit dan tetap menerima QR', function () {
+    $k = kasirUji();
+    $nis = (string) $k['santri']->nis;
+    $kembar = santriUji(unit('SMK', 'smk'), null, ['nis' => $nis]);
+    $bayar = fn (string $kode) => jalankan(CatatPenjualan::class, $k['kasir'], belanja($k, ['santri_id' => null, 'kode_kartu' => $kode]));
+
+    expect(fn () => $bayar($nis))->toThrow(ValidationException::class, 'dipakai lebih dari satu')
+        ->and(Penjualan::query()->count())->toBe(0);
+
+    $this->actingAs($k['kasir']);
+    Livewire::test(KasirKoperasi::class)->set('outletId', $k['toko'])->set('kode', $nis)->call('pindai')
+        ->assertNotified('NIS tidak unik')->assertSet('santri', null)->assertSet('pegawai', null)
+        ->set('kode', $k['santri']->isiQr())->call('pindai')->assertSet('santri.santri_id', $k['santri']->id);
+
+    expect($bayar($k['santri']->isiQr())->isOk())->toBeTrue();
+
+    // Kembarannya tidak aktif lagi: NIS kembali menunjuk satu orang.
+    $kembar->forceFill(['status' => 'keluar'])->save();
+    expect($bayar($nis)->isOk())->toBeTrue()
+        ->and(SaldoSantri::saldo($k['santri']->id))->toBe(90_000);
+});

@@ -43,7 +43,7 @@
 - **Dokumen baru**: Daftar Hadir Pengawas, Denah Ruang, dan Label Nomor Meja.
 - **Komponen**: `<x-pdf.tabel>` untuk tabel panjang, `_lembar` untuk kartu dan label potong, bingkai lanskap.
 
-**Batas**: rute, izin, dan logika bisnis tidak berubah. Belum diuji dengan pemindai barcode fisik dan printer PVC. NIS hanya unik per unit, sehingga barcode bisa menunjuk santri yang salah bila dua unit punya NIS sama; QR tidak terdampak. Daftar templat Sesi 2 ada di `docs/STANDAR-PDF.md`.
+**Batas**: rute, izin, dan logika bisnis tidak berubah. Belum diuji dengan pemindai barcode fisik dan printer PVC. NIS hanya unik per unit; kasir menolak NIS yang dimiliki dua santri aktif dan meminta pindai QR (D-233, ditambah setelah suite penuh dan diuji dengan tes koperasi). Daftar templat Sesi 2 ada di `docs/STANDAR-PDF.md`.
 
 ### 2026-12-24 — Navigasi & menu panel berkelompok
 - **Panel menu**: flyout Filament diganti satu panel melayang yang selalu muat di layar, dengan 197 menu dalam 35 sub-kelompok yang bisa dibuka dan ditutup, ringkasan badge, dan kotak Cari menu. Pilihan buka/tutup diingat per pengguna.

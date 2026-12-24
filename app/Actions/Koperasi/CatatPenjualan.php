@@ -108,7 +108,7 @@ final class CatatPenjualan extends Action
         }
 
         if ($saldo && $santri === null) {
-            throw ValidationException::withMessages(['kode_kartu' => 'Kartu/QR '.istilah('santri').' tidak dikenali. Pembayaran saldo memerlukan kartu aktif.']);
+            throw ValidationException::withMessages(['kode_kartu' => KartuSantri::pesanNisGanda((string) ($input['kode_kartu'] ?? '')) ?? 'Kartu/QR '.istilah('santri').' tidak dikenali. Pembayaran saldo memerlukan kartu aktif.']);
         }
 
         if ($dariPegawai && $pegawai === null) {

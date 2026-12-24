@@ -1,4 +1,4 @@
-<p>Kasir koperasi & laundry. Satu kotak pindai untuk barcode barang, kartu RFID, QR kartu, dan NIS.</p>
+<p>Kasir koperasi & laundry. Satu kotak pindai untuk barcode barang, kartu RFID, QR kartu, dan NIS. Bila NIS dipakai lebih dari satu {{ istilah('santri') }}, pindai QR di kartunya.</p>
 <h3>Urutan kerja</h3>
 <ol>
     <li><strong>Buka shift</strong> dengan modal awal yang benar-benar ada di laci. Satu outlet hanya punya satu shift terbuka.</li>
