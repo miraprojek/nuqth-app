@@ -766,3 +766,11 @@ Flyout bawaan (dropdown Filament) terpotong di bawah layar dan menampilkan sampa
 `MenuPanel` membaca item langsung dari tiap kelas yang `canAccess()`, bukan dari `filament()->getNavigation()`. Filament membuang menu anak bila menu induknya tidak boleh dibuka, sehingga *Pelanggaran* hilang untuk ustadz dan musyrif, dan *Ekstrakurikuler* hilang untuk wakil kurikulum, padahal mereka berhak. Keduanya kini tampil tanpa perubahan izin. `navigationParentItem` tidak lagi memengaruhi tampilan menu.
 
 Klik tab pil topbar kini membuka panel, tidak lagi langsung ke menu pertama. Label panjang tab dihapus karena enam tab tidak muat bahkan di 1920 px. Panel bergantung pada `translate: none` di `.fi-sidebar`; `transform` tidak boleh ikut ditulis di aturan itu karena minifier melebur keduanya menjadi `translate(0)`, yang membuat panel terjangkar ke rel.
+
+### D-231 · Kartu Santri portrait untuk lanyard
+Kartu menjadi CR80 portrait. NISN serta tempat dan tanggal lahir dihapus karena kartu tergantung di leher dan mudah hilang. QR tetap `NUQTH:S:<uuid>`. Barcode berisi NIS karena UUID terlalu panjang untuk lebar 46 mm. Rute dan izin tidak berubah; `?lembar=a4` memilih lembar 3 × 3 bolak-balik.
+
+NIS hanya unik per unit. Kasir (`App\Support\Keuangan\KartuSantri::cari()`) mengambil santri pertama bila dua unit punya NIS yang sama. Ini perilaku lama, tetapi barcode membuatnya lebih mungkin terjadi. Belum diubah; saran: tolak NIS ganda dan minta pindai QR.
+
+### D-232 · Dokumen ujian memakai kerangka resmi
+Semua dokumen Pusat Cetak, kartu peserta, dan kartu CBT lama pindah ke kerangka 12D-2 dengan kop unit dari `ProfilSurat`. Tiga dokumen baru: Daftar Hadir Pengawas, Denah Ruang, dan Label Nomor Meja; ketiganya hanya butuh `ujian_event.view` dan diaudit seperti dokumen lain. Denah seluruh ruang memakai lanskap bila ada ruang lebih dari lima kolom, karena satu berkas DomPDF hanya punya satu orientasi.
