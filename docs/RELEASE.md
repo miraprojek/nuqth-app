@@ -9,13 +9,13 @@ Sumber butir: `docs/SPEC.md` §13.13, §14, §15, §17 (Fase 13), §19, dan §20
 
 ## A. MCP & AI Agent (13A)
 
-- [ ] Setiap tool punya tes skop, risiko, `dry_run`, dan `idempotency_key`.
-- [ ] `tools/list` memuat semua tool sesuai skop token dalam satu halaman.
-- [ ] Tidak ada kebocoran NIK, IQ, penalaran, konseling, kunci soal, isi surat rahasia, atau PIN lewat tool.
-- [ ] MCP Inspector menampilkan dan menjalankan tool terhadap server lokal.
-- [ ] Uji beban: 5 agent × 60 panggilan per menit tanpa galat.
-- [ ] 15+ skenario `tests/AgentEvals` dijalankan dengan Claude Code.
-- [ ] Hermes tersambung dan menjalankan alur baca, R1, dan R2.
+- [x] Setiap tool punya tes skop, risiko, `dry_run`, dan `idempotency_key`. Bukti: `KatalogMcpTest`, `TataKelolaRisikoTest`, `TulisKatalogTest` (2026-12-25).
+- [x] `tools/list` memuat semua tool sesuai skop token dalam satu halaman. Bukti: `OtentikasiMcpTest`; Inspector menerima 89 tool untuk skop penuh dan 23 untuk token tipikal, tanpa `nextCursor` (2026-12-25).
+- [x] Tidak ada kebocoran NIK, IQ, penalaran, konseling, kunci soal, isi surat rahasia, atau PIN lewat tool. Bukti: `BocorKatalogTest`, `IsolasiKatalogTest` (2026-12-25).
+- [x] MCP Inspector menampilkan dan menjalankan tool terhadap server lokal. Bukti: `tools/list` dan 10 tool dari domain berbeda berstatus `ok` pada data demo (2026-12-25).
+- [x] Uji beban: 5 agent × 60 panggilan per menit tanpa galat. Bukti: 300 panggilan dalam 60 detik, 0 galat, p95 488 ms, dengan OPcache aktif dan satu proses PHP per agent. Tanpa OPcache tetap 0 galat, tetapi selesai dalam 88 detik dan p95 27 detik (2026-12-25, laptop Windows).
+- [ ] 15+ skenario `tests/AgentEvals` dijalankan dengan Claude Code. Belum: `claude` meminta login. Dua puluh skenario lolos secara luring lewat `AgentEvalsTest`; langkah uji ada di `docs/AGENT.md` §4.
+- [x] Hermes tersambung dan menjalankan alur baca, R1, dan R2. Bukti: Hermes 1.0.7 lewat stdio: baca, `dry_run` lalu simpan draf, dan pengajuan R2. Pengajuan disetujui lewat Action `PutuskanAksiAgent`, bukan klik di panel (2026-12-25). Sambungan HTTP dari Hermes belum dicoba.
 - [ ] **Wajib di server**: `/mcp` hanya lewat HTTPS dengan batas laju sendiri.
 
 ## B. Keamanan & privasi (13B)
@@ -46,7 +46,7 @@ Sumber butir: `docs/SPEC.md` §13.13, §14, §15, §17 (Fase 13), §19, dan §20
 
 - [ ] `php artisan pondok:install`. Audit 13A: belum ada.
 - [ ] `docs/INSTALASI.md` dan `.env.example` berkomentar lengkap untuk produksi.
-- [ ] **Wajib di server**: HTTPS wildcard, Nginx, PHP-FPM, Supervisor, dan cron berjalan.
+- [ ] **Wajib di server**: HTTPS wildcard, Nginx, PHP-FPM, Supervisor, cron, dan OPcache berjalan (uji beban 13A: tanpa OPcache satu panggilan sekitar 0,85 detik).
 - [ ] **Wajib di server**: gateway WA dan pembayaran diuji dengan kredensial pondok.
 
 ## E. Performa & skala (13C)

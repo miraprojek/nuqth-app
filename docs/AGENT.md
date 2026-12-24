@@ -40,7 +40,7 @@ Authorization: Bearer nqa_xxxxxxxx
 Content-Type: application/json
 ```
 
-Lokal: `php artisan serve` → `http://127.0.0.1:8000/mcp`. Batas laju kasar 240/menit per IP; batas per token & kuota harian
+Lokal: `php artisan serve` → `http://127.0.0.1:8000/mcp`. Batas laju kasar 240/menit per token; batas panggilan tool & kuota harian
 ditegakkan tiap tool.
 
 Uji cepat dengan curl:
@@ -101,6 +101,15 @@ mcp_servers:
       Authorization: Bearer nqa_xxxxxxxx
 ```
 
+Tool NUQTH di Hermes berada di toolset `mcp-<nama server>`, misalnya `hermes chat -t mcp-nuqth`. Hermes juga bisa memakai stdio:
+`hermes mcp add nuqth --command php --env "NUQTH_AGENT_TOKEN=nqa_…" --args <folder aplikasi>/artisan mcp:start nuqth`.
+
+**Uji klien baru** (pakai basis data uji dan token yang dicabut setelahnya; skop `dashboard:read`, `pengumuman:draft`, `pengumuman:publish`, `agent:self`):
+1. Baca: minta agent memanggil `sistem_whoami`.
+2. R1: `pengumuman_draf` dengan `dry_run: true`, lalu ulangi dengan `idempotency_key`.
+3. R2: `pengumuman_terbitkan` dengan `alasan`. Hasilnya harus `pending_approval`.
+4. Setujui di *Sistem › Antrean Persetujuan Agent*, lalu minta agent memanggil `agent_aksi_status`. Statusnya harus `dieksekusi`.
+
 **MCP Inspector**: `npx @modelcontextprotocol/inspector` → transport *Streamable HTTP*, URL `/mcp`, header Authorization.
 
 ## 5. Bentuk respons (SPEC §13.8)
@@ -122,19 +131,26 @@ Setiap tool mengembalikan JSON terstruktur:
   hasil tersimpan, input berbeda → ditolak).
 - Panggilan tulis dibatasi 200 baris per panggilan.
 
-## 6. Katalog tool (48)
+## 6. Katalog tool (89)
 
 | Domain | R0 (baca) | R1 (tulis langsung) | R2 (antrean persetujuan) |
 | --- | --- | --- | --- |
 | Sistem | `sistem_whoami`, `dasbor_ringkasan`, `antrean_kerja`, `rapor_pondok`, `kalender_hari_ini`, `cari_global` | | |
-| Santri & SPMB | `santri_cari`, `santri_detail`, `santri_ringkasan_360`, `spmb_pendaftar_daftar`, `spmb_cek_kelengkapan` | | `santri_ubah_status`, `spmb_set_status` |
-| Akademik | `jadwal_kelas`, `absensi_rekap`, `absensi_kelas_belum_diabsen`, `jurnal_mengajar_kosong`, `izin_santri_daftar`, `nilai_rekap`, `rapor_status_kesiapan` | `absensi_catat_harian`, `jurnal_mengajar_isi`, `nilai_input_batch` | `izin_santri_putuskan` |
-| Pembinaan | `tahfidz_progres`, `tahfidz_santri_tertinggal`, `asrama_izin_pulang_aktif`, `bk_ringkasan_disiplin`*, `uks_kunjungan_hari_ini`* | `tahfidz_catat_setoran` | |
-| Keuangan | `keuangan_papan_kendali`, `tagihan_tunggakan`, `bukti_transfer_menunggu`, `laporan_keuangan`, `tagihan_draf_massal` (pratinjau) | | `tagihan_terbitkan`, `bukti_transfer_verifikasi` |
-| Komunikasi | `tiket_daftar_belum_dijawab`, `kb_cari`, `sarpras_laporan_terbuka` | `pengumuman_draf`, `tiket_jawab`, `sarpras_ubah_status`, `pesan_kirim` (1 penerima internal) | `pengumuman_terbitkan`, `pesan_kirim` (massal / ke wali) |
+| Santri & SPMB | `santri_cari`, `santri_detail`, `santri_ringkasan_360`, `spmb_pendaftar_daftar`, `spmb_pendaftar_detail`, `spmb_cek_kelengkapan` | | `santri_ubah_status`, `santri_draf_tambah`, `spmb_set_status` |
+| Akademik | `jadwal_kelas`, `jadwal_ustadz`, `absensi_rekap`, `absensi_kelas_belum_diabsen`, `jurnal_mengajar_kosong`, `izin_santri_daftar`, `nilai_rekap`, `nilai_ketuntasan`, `rapor_status_kesiapan`, `kurikulum_capaian`, `analitik_hasil_belajar`, `ijazah_status_syarat` | `absensi_catat_harian`, `jurnal_mengajar_isi`, `nilai_input_batch`, `rapor_buat_draf_pdf` | `izin_santri_putuskan`, `soal_buat_draf` |
+| Ujian & CBT | `ujian_event_daftar`, `ujian_kesiapan`, `cbt_pantau` | | |
+| Pembinaan | `tahfidz_progres`, `tahfidz_santri_tertinggal`, `asrama_izin_pulang_aktif`, `asrama_presensi_malam_rekap`, `bk_ringkasan_disiplin`*, `uks_kunjungan_hari_ini`*, `kepribadian_status`* | `tahfidz_catat_setoran`, `asrama_catat_kejadian`, `bk_catat_pelanggaran`*, `bk_draf_surat_panggilan`* | `bk_catat_pelanggaran`* (bila melewati ambang) |
+| Analisis Potensi | `potensi_list_sesi`*, `potensi_monitor_sesi`*, `potensi_rekap_kelas`*, `potensi_profil_santri`*, `potensi_kualitas_instrumen`*, `potensi_draf_pesan_wali`* (hanya teks) | `potensi_draf_sesi`*, `potensi_draf_narasi`* | |
+| Keuangan & Koperasi | `keuangan_papan_kendali`, `tagihan_ringkasan`, `tagihan_tunggakan`, `bukti_transfer_menunggu`, `laporan_keuangan`, `tagihan_draf_massal` (pratinjau), `koperasi_stok_menipis`, `koperasi_penjualan_rekap`, `koperasi_shu_status` | `koperasi_po_draf` | `tagihan_terbitkan`, `bukti_transfer_verifikasi`, `bukti_transfer_usul_cocok`, `reward_ajukan` |
+| Komunikasi & Surat | `tiket_daftar_belum_dijawab`, `kb_cari`, `sarpras_laporan_terbuka`, `surat_masuk_belum_diproses`, `surat_resmi_daftar`, `survei_hasil`, `alumni_ringkasan` | `pengumuman_draf`, `tiket_jawab`, `sarpras_ubah_status`, `pesan_kirim` (1 penerima internal), `surat_draf_keluar`, `surat_resmi_draf`, `cms_draf_berita` | `pengumuman_terbitkan`, `pesan_kirim` (massal / ke wali) |
+| Organisasi | `organisasi_pengurus`, `sop_status_konfirmasi` | | |
 | Agent | `agent_aksi_status` | `agent_aksi_batalkan`, `agent_undo` | |
 
-\* skop sensitif, setiap panggilan diaudit. Tool §13.6 lain (soal, rapor PDF, koperasi, surat, CMS, survei) ditunda ke Fase 13.
+\* skop sensitif, setiap panggilan diaudit. `tools/list` mengirim semua tool sesuai skop token dalam satu halaman.
+
+**Tidak pernah tersedia untuk agent**: angka IQ, hasil penalaran, jawaban dan kunci soal, kunci dan dimensi butir potensi, isi surat rahasia, catatan konseling, PIN, saldo per pegawai, serta pengesahan surat, SHU, ijazah, dan profil BK. `santri_impor_periksa` (SPEC §13.6) tidak dibuat karena MCP tidak menerima unggahan berkas; pakai Pusat Impor.
+
+**Batas laju**: 240 permintaan HTTP per menit dan 120 panggilan tool per menit, keduanya per token (D-237).
 
 **Resources**: `pondok://profil`, `pondok://panduan-agent`, `pondok://struktur-data`, `pondok://kalender/{tahun_ajaran}`, `pondok://kb/{slug}`.
 **Prompts**: `brief_pagi`, `rekap_mingguan_mudir`, `penagihan_bulanan`, `jawab_tiket_bantuan`, `pantau_tahfidz`, `persiapan_rapor`.
