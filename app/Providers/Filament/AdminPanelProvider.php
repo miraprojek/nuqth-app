@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Actions\Potensi\Cetak\CatatUnduhPotensi;
+use App\Filament\Livewire\SidebarMenu;
 use App\Filament\Pages\Auth\MasukTerpadu;
 use App\Filament\Pages\Auth\Profil;
 use App\Filament\Pages\PengaturanPondok;
@@ -94,6 +95,7 @@ class AdminPanelProvider extends PanelProvider
             ->darkMode(false)
             // Rel ikon putih melayang ≥ 1024 px (D-113): sidebar selalu ringkas; 5,5rem = rel ±64 px + margin.
             ->sidebarCollapsibleOnDesktop()
+            ->sidebarLivewireComponent(SidebarMenu::class)
             ->collapsedSidebarWidth('5.5rem')
             ->globalSearchKeyBindings(['mod+k']) // ⌘K di Mac, Ctrl+K di Windows/Android (sufiks ikut platform)
             ->globalSearchFieldKeyBindingSuffix()

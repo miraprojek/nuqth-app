@@ -6,10 +6,14 @@
 
 import { nqGridNilai } from './nilai';
 import { nqPerekam } from './perekam';
+import { daftarkanMenu } from './menu';
 import { mesinTur } from '../tur/mesin.js';
 import { pasangPemandu } from '../pemandu.js';
 
 function daftarkan(Alpine) {
+    // Rel dan panel menu berkelompok (D-230).
+    daftarkanMenu(Alpine);
+
     // Lembar input nilai (Fase 4).
     Alpine.data('nqGridNilai', nqGridNilai);
 
@@ -108,28 +112,6 @@ if (window.Alpine) {
 }
 
 /*
- * Sidebar: hanya grup yang berisi halaman aktif yang terbuka (§15A.5 A).
- * Dijalankan saat muat & setelah wire:navigate; pengguna tetap bisa membuka grup lain secara manual.
- */
-function rapikanGrupSidebar() {
-    const store = window.Alpine?.store?.('sidebar');
-    const grup = [...document.querySelectorAll('.fi-sidebar-group.fi-collapsible[data-group-label]')];
-    const aktif = grup.find((g) => g.classList.contains('fi-active'));
-
-    if (!store || !aktif) {
-        return;
-    }
-
-    // Grup tanpa label (Ringkasan, Pesan) tidak pernah diciutkan: di rel ia adalah ikon Beranda.
-    store.collapsedGroups = grup
-        .filter((g) => g !== aktif && g.dataset.groupLabel !== '')
-        .map((g) => g.dataset.groupLabel);
-}
-
-document.addEventListener('livewire:navigated', () => requestAnimationFrame(rapikanGrupSidebar));
-document.addEventListener('alpine:initialized', () => requestAnimationFrame(rapikanGrupSidebar));
-
-/*
  * Zona Showcase (D-112): modul gerak dimuat terpisah (import dinamis) hanya bila halaman memerlukannya,
  * sehingga layar operasional tidak mengunduh Motion/kanvas sama sekali.
  */
@@ -156,9 +138,9 @@ document.addEventListener('livewire:init', () => {
 
 /*
  * Shell Light Fintech (UI v2, D-113).
- * 1) ≥ 1024 px sidebar SELALU ringkas (rel ikon + flyout). CSS sudah mengunci lebar & menyembunyikan label (anti-kedip);
+ * 1) ≥ 1024 px sidebar SELALU ringkas (rel ikon + panel menu). CSS sudah mengunci lebar & menyembunyikan label (anti-kedip);
  *    di sini status Alpine ikut ditutup agar localStorage "terbuka" tidak membuat konten bergeser. < 1024 px: laci tak diubah.
- * 2) Tab pil grup topbar disinkronkan dengan grup aktif sidebar setelah wire:navigate.
+ * 2) Tab pil grup topbar disinkronkan dengan pilar aktif di rel setelah wire:navigate.
  * 3) Aksi tombol kapsul navigasi bawah: Cari (fokus pencarian global) & Notifikasi (modal notifikasi database Filament).
  */
 const LEBAR_DESKTOP = window.matchMedia('(min-width: 1024px)');
@@ -175,10 +157,9 @@ function selaraskanTabGrup() {
     if (tab.length === 0) {
         return;
     }
-    const aktif = document.querySelector('.fi-sidebar-group.fi-active[data-group-label]');
-    const label = aktif?.dataset.groupLabel ?? '';
+    const pilar = document.querySelector('[data-nq-rel].nq-aktif')?.dataset.nqRel;
     tab.forEach((a) => {
-        const cocok = label !== '' ? a.getAttribute('title') === label : a.dataset.grup === 'Ringkasan' && location.pathname.replace(/\/$/, '') === new URL(a.href).pathname.replace(/\/$/, '');
+        const cocok = pilar ? a.dataset.grup === pilar : a.dataset.grup === 'Ringkasan' && location.pathname.replace(/\/$/, '') === new URL(a.href).pathname.replace(/\/$/, '');
         a.classList.toggle('nq-aktif', cocok);
         if (cocok) {
             a.setAttribute('aria-current', 'page');

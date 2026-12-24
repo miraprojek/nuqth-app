@@ -3,12 +3,11 @@
 namespace App\Filament\Support;
 
 use App\Filament\Pages\Ringkasan;
-use Filament\Navigation\NavigationItem;
 
 /**
- * Tab pil grup di tengah topbar desktop (UI v2, SPEC v1.3 §15A.5, D-113): Ringkasan + satu tab per grup navigasi
- * yang punya minimal satu menu yang boleh diakses. Klik membuka menu pertama grup tersebut.
- * Sumber data = navigasi Filament yang sudah tersaring izin (tanpa daftar rute ganda).
+ * Tab pil grup di tengah topbar desktop (UI v2, SPEC v1.3 §15A.5, D-113): Ringkasan + satu tab per pilar yang punya
+ * minimal satu menu yang boleh dibuka. Klik membuka panel menu pilar itu (D-230); tautannya menuju menu pertama
+ * pilar untuk klik-tengah dan bila JavaScript mati.
  */
 final class TabGrup
 {
@@ -17,44 +16,27 @@ final class TabGrup
      */
     public static function daftar(): array
     {
-        return once(function (): array {
-            $tab = [];
-            $adaAktif = false;
+        $tab = array_map(fn (array $p): array => [
+            'label' => $p['label'],
+            'pendek' => $p['pendek'],
+            'url' => $p['url'],
+            'aktif' => $p['aktif'],
+            'grup' => $p['kunci'],
+        ], MenuPanel::pilar());
 
-            foreach (filament()->getNavigation() as $group) {
-                $case = GrupNavigasi::dariLabel($group->getLabel());
-                $pertama = collect($group->getItems())->first(fn (mixed $item): bool => $item instanceof NavigationItem && filled($item->getUrl()));
+        if ($tab === []) {
+            return [];
+        }
 
-                if ($case === null || ! $pertama instanceof NavigationItem) {
-                    continue;
-                }
+        $adaAktif = in_array(true, array_column($tab, 'aktif'), true);
 
-                $aktif = $group->isActive();
-                $adaAktif = $adaAktif || $aktif;
-
-                $tab[] = [
-                    'label' => $case->label(),
-                    'pendek' => $case->labelPendek(),
-                    'url' => (string) $pertama->getUrl(),
-                    'aktif' => $aktif,
-                    'grup' => $case->name,
-                ];
-            }
-
-            if ($tab === []) {
-                return [];
-            }
-
-            array_unshift($tab, [
-                'label' => 'Ringkasan',
-                'pendek' => 'Ringkasan',
-                'url' => Ringkasan::getUrl(),
-                'aktif' => ! $adaAktif && request()->routeIs(Ringkasan::getRouteName()),
-                'grup' => 'Ringkasan',
-            ]);
-
-            return $tab;
-        });
+        return [[
+            'label' => 'Ringkasan',
+            'pendek' => 'Ringkasan',
+            'url' => Ringkasan::getUrl(),
+            'aktif' => ! $adaAktif && request()->routeIs(Ringkasan::getRouteName()),
+            'grup' => 'Ringkasan',
+        ], ...$tab];
     }
 
     public static function render(): string

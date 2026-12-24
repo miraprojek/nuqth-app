@@ -31,9 +31,18 @@
 | 12F-2 SHU, laporan koperasi & Saldo Pegawai | SELESAI | 2026-12-23 | **1380 test hijau** (13.986 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, dicek di browser 1440 & 375. Branch `fase-12f-2-shu-reward`, belum di-push. D-213…D-218. Blok 12F selesai. |
 | 12G-1 Struktur organisasi, tupoksi & SOP | SELESAI | 2026-12-24 | **1406 test hijau** (suite paralel penuh, 4 proses: 1405 lolos dan 1 gagal acak di `IjazahTest`; penyebabnya angka pada kode QR acak, tesnya diperbaiki lalu lolos saat diulang), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, `Demo12gSeeder` idempoten, dicek di browser 1440 & 375. Branch `fase-12g-1-organisasi-sop`, belum di-push. D-219…D-223. |
 | 12G-2 Surat resmi (SK, SPA, surat tugas, disposisi) | SELESAI | 2026-12-24 | **1438 test hijau** (14.541 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, `composer audit` 0 advisori, `migrate:fresh --seed --seeder=DemoSeeder` bersih, `Demo12g2Seeder` idempoten, dicek di browser 1440 & 375. Branch `fase-12g-2-surat-menyurat`, belum di-push. D-224…D-229. Blok 12G selesai. |
+| Navigasi & menu panel | SELESAI | 2026-12-24 | **1451 test hijau** (14.847 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, dicek di browser 1280 sampai 1920 & 375. Branch `fix/navigasi-menu-berkelompok`, belum di-push. D-230. |
 | 13 Pengerasan & rilis | BELUM | | Menunggu 12G ([peta jalan](docs/ROADMAP-PRA-FASE-13.md)). |
 
 ## Log sesi
+
+### 2026-12-24 — Navigasi & menu panel berkelompok
+- **Panel menu**: flyout Filament diganti satu panel melayang yang selalu muat di layar, dengan 197 menu dalam 35 sub-kelompok yang bisa dibuka dan ditutup, ringkasan badge, dan kotak Cari menu. Pilihan buka/tutup diingat per pengguna.
+- **Topbar**: enam tab memakai label pendek di semua lebar; tidak ada yang terpotong di 1280, 1366, 1440, 1536, 1664, dan 1920 px (diukur di browser).
+- **HP**: laci memakai panel yang sama, dengan ikon bagian di atas.
+- **Perbaikan ikutan**: menu Pelanggaran (ustadz, musyrif) dan Ekstrakurikuler (wakil kurikulum) tampil lagi. Izin tidak berubah.
+
+**Batas**: rute, izin, dan logika bisnis tidak disentuh. Diuji di browser dengan akun demo Admin Unit; peran lain lewat `MenuPanelTest`.
 
 ### 2026-12-24 — Tahap 12G-2 Surat resmi, SK, SPA & disposisi
 - **Kop dan nomor**: kop, logo, kode, dan penandatangan per penerbit (Pondok atau unit); nomor urut per penerbit, jenis, dan tahun, dengan isian nomor terakhir yang sudah dipakai. Tanggal Masehi dan Hijriah dengan koreksi hari.
