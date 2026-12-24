@@ -33,8 +33,11 @@ use App\Mcp\Tools\Keuangan\BuktiTransferUsulCocok;
 use App\Mcp\Tools\Keuangan\BuktiTransferVerifikasi;
 use App\Mcp\Tools\Keuangan\KeuanganPapanKendali;
 use App\Mcp\Tools\Keuangan\KoperasiPenjualanRekap;
+use App\Mcp\Tools\Keuangan\KoperasiPoDraf;
+use App\Mcp\Tools\Keuangan\KoperasiShuStatus;
 use App\Mcp\Tools\Keuangan\KoperasiStokMenipis;
 use App\Mcp\Tools\Keuangan\LaporanKeuangan;
+use App\Mcp\Tools\Keuangan\RewardAjukan;
 use App\Mcp\Tools\Keuangan\TagihanDrafMassal;
 use App\Mcp\Tools\Keuangan\TagihanRingkasan;
 use App\Mcp\Tools\Keuangan\TagihanTerbitkan;
@@ -49,9 +52,13 @@ use App\Mcp\Tools\Komunikasi\SarprasLaporanTerbuka;
 use App\Mcp\Tools\Komunikasi\SarprasUbahStatus;
 use App\Mcp\Tools\Komunikasi\SuratDrafKeluar;
 use App\Mcp\Tools\Komunikasi\SuratMasukBelumDiproses;
+use App\Mcp\Tools\Komunikasi\SuratResmiDaftar;
+use App\Mcp\Tools\Komunikasi\SuratResmiDraf;
 use App\Mcp\Tools\Komunikasi\SurveiHasil;
 use App\Mcp\Tools\Komunikasi\TiketDaftarBelumDijawab;
 use App\Mcp\Tools\Komunikasi\TiketJawab;
+use App\Mcp\Tools\Organisasi\OrganisasiPengurus;
+use App\Mcp\Tools\Organisasi\SopStatusKonfirmasi;
 use App\Mcp\Tools\Pembinaan\AsramaCatatKejadian;
 use App\Mcp\Tools\Pembinaan\AsramaIzinPulangAktif;
 use App\Mcp\Tools\Pembinaan\AsramaPresensiMalamRekap;
@@ -99,7 +106,7 @@ final class PondokServer extends Server
 
     public int $maxPaginationLength = 120;
 
-    /** Katalog lengkap SPEC §13.6 dan modul 12A–12G (82 tool, D-235). */
+    /** Katalog lengkap SPEC §13.6 dan modul 12A–12G (89 tool, D-235). */
     public const TOOLS = [
         AgentAksiBatalkan::class,
         AgentAksiStatus::class,
@@ -161,13 +168,20 @@ final class PondokServer extends Server
         UjianKesiapan::class,
         BuktiTransferUsulCocok::class,
         KoperasiPenjualanRekap::class,
+        KoperasiPoDraf::class,
+        KoperasiShuStatus::class,
         KoperasiStokMenipis::class,
+        RewardAjukan::class,
         TagihanRingkasan::class,
         AlumniRingkasan::class,
         CmsDrafBerita::class,
         SuratDrafKeluar::class,
         SuratMasukBelumDiproses::class,
+        SuratResmiDaftar::class,
+        SuratResmiDraf::class,
         SurveiHasil::class,
+        OrganisasiPengurus::class,
+        SopStatusKonfirmasi::class,
         AsramaCatatKejadian::class,
         AsramaPresensiMalamRekap::class,
         BkCatatPelanggaran::class,

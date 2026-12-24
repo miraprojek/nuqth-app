@@ -86,6 +86,9 @@ dataset('tool tulis 13A', [
     'soal_buat_draf' => ['soal_buat_draf', 'pending_approval'],
     'potensi_draf_sesi' => ['potensi_draf_sesi', 'ok'],
     'potensi_draf_narasi' => ['potensi_draf_narasi', 'ok'],
+    'koperasi_po_draf' => ['koperasi_po_draf', 'ok'],
+    'surat_resmi_draf' => ['surat_resmi_draf', 'ok'],
+    'reward_ajukan' => ['reward_ajukan', 'pending_approval'],
 ]);
 
 it('menjaga skop, dry_run, idempotensi, dan antrean persetujuan', function (string $tool, string $status) {
