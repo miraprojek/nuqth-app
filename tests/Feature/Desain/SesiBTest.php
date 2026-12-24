@@ -64,7 +64,8 @@ it('tidak ada HEX palet lama Toska–Emas di views, css, maupun app', function (
 });
 
 it('template PDF hanya memakai palet cetak D-115', function () {
-    $boleh = ['161A19', '5A6863', '0B5D4B', 'C9A227', 'DDE5E1', 'F3F5F4', 'E3F1EC', '22C55E', '0E1A16', '166534', 'B91C1C', '1E40AF', 'FFFFFF', 'EBF3F0', 'F8FAF9', 'CBD5D1']; // tiga terakhir: tabel dokumen 12D-1 (D-172)
+    $boleh = ['161A19', '5A6863', '0B5D4B', 'C9A227', 'DDE5E1', 'F3F5F4', 'E3F1EC', '22C55E', '0E1A16', '166534', 'B91C1C', '1E40AF', 'FFFFFF', 'EBF3F0', 'F8FAF9', 'CBD5D1', // tiga terakhir: tabel dokumen 12D-1 (D-172)
+        '073D31', 'FBF8EF']; // kartu santri (D-231)
     $asing = [];
     foreach (berkasDesain('resources/views/dokumen', '*.blade.php') as $nama => $isi) {
         preg_match_all('/#([0-9a-f]{6}|[0-9a-f]{3})\b/i', $isi, $m);

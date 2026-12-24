@@ -144,6 +144,11 @@ class KelasResource extends Resource
                         ->icon(Heroicon::OutlinedIdentification)
                         ->visible(fn (): bool => auth()->user()?->can('santri.cetak') ?? false)
                         ->url(fn (Kelas $record): string => route('filament.admin.cetak.kartu-santri', ['kelas' => $record->id]), shouldOpenInNewTab: true),
+                    Action::make('kartuA4')
+                        ->label('Kartu lembar A4')
+                        ->icon(Heroicon::OutlinedIdentification)
+                        ->visible(fn (): bool => auth()->user()?->can('santri.cetak') ?? false)
+                        ->url(fn (Kelas $record): string => route('filament.admin.cetak.kartu-santri', ['kelas' => $record->id, 'lembar' => 'a4']), shouldOpenInNewTab: true),
                     Action::make('hapus')
                         ->label('Hapus')
                         ->icon(Heroicon::OutlinedTrash)

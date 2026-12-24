@@ -16,25 +16,43 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Pembuat PDF dokumen santri (SPEC §6.1): kartu santri CR80 depan-belakang + QR, buku induk,
+ * Pembuat PDF dokumen santri (SPEC §6.1): kartu santri CR80 portrait depan-belakang, buku induk,
  * dan surat mutasi. Hanya membaca data; pencatatan akses lewat Action CatatCetakDokumen.
  */
 final class DokumenSantri
 {
-    /** Ukuran CR80 (85,6 × 54 mm) dalam point. */
-    private const KARTU_PT = [0, 0, 242.65, 153.07];
+    /** CR80 portrait (54 × 85,6 mm) dalam point. */
+    private const KARTU_PT = [0, 0, 153.07, 242.65];
 
-    /** @param Collection<int, Santri> $santri */
-    public function kartu(Collection $santri): string
+    /**
+     * Kartu santri portrait: satu kartu dua halaman (printer PVC), atau lembar A4 3 × 3 bolak-balik (D-231).
+     *
+     * @param  Collection<int, Santri>  $santri
+     */
+    public function kartu(Collection $santri, bool $a4 = false): string
     {
-        $santri->loadMissing(['unit', 'kelas']);
+        $isi = Pdf::loadView($a4 ? 'dokumen.kartu-santri-a4' : 'dokumen.kartu-santri', $this->dataKartu($santri))
+            ->setPaper($a4 ? 'a4' : self::KARTU_PT)->output();
+        gc_collect_cycles(); // rujukan melingkar DomPDF, sama seperti DokumenAkademik::pdf()
 
-        return Pdf::loadView('dokumen.kartu-santri', [
-            'santri' => $santri,
-            'pondok' => $this->pondok(),
-            'qr' => $santri->mapWithKeys(fn (Santri $s): array => [$s->id => $this->qr($s->isiQr())])->all(),
-            'foto' => $santri->mapWithKeys(fn (Santri $s): array => [$s->id => $this->gambar($s->foto, 'local')])->all(),
-        ])->setPaper(self::KARTU_PT)->output();
+        return $isi;
+    }
+
+    /**
+     * @param  Collection<int, Santri>  $santri
+     * @return array<string, mixed>
+     */
+    public function dataKartu(Collection $santri): array
+    {
+        $pondok = $this->pondok();
+        $janji = trim($pondok['janji']);
+
+        return [
+            'kartu' => DataKartuSantri::untuk($santri),
+            'pola' => DataKartuSantri::pola(),
+            'janji' => $janji !== '' && mb_strlen($janji) <= DataKartuSantri::MAKS_JANJI ? $janji : null,
+            'sponsor' => $pondok['sponsor'],
+        ];
     }
 
     public function bukuInduk(Santri $santri): string
