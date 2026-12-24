@@ -203,6 +203,7 @@ class DemoKehadiranSeeder extends Seeder
         }
 
         $sekarang = CarbonImmutable::now();
+        $jamDikunci = CarbonImmutable::hasTestNow();
         $kandidat = $anggota->where('unit_id', $tmi->id)->reject(fn (Santri $s): bool => isset($rawan[$s->id]))->values();
         $keperluan = [
             'keluar' => ['Membeli kitab di toko buku', 'Berobat ke klinik', 'Potong rambut', 'Mengambil kiriman di kantor pos', 'Fotokopi tugas'],
@@ -264,7 +265,7 @@ class DemoKehadiranSeeder extends Seeder
                 $this->jalankan(CatatGerbangIzin::class, ['izin_id' => $id, 'aksi' => 'kembali'], $pengaju);
             }
         } finally {
-            $this->putarWaktu(null);
+            $this->putarWaktu($jamDikunci ? $sekarang : null); // kembali ke jam sebelumnya supaya tes bisa mengunci tanggal
         }
     }
 
