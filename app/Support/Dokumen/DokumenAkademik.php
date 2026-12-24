@@ -78,6 +78,7 @@ final class DokumenAkademik
 
         return $this->pdf($view, [
             'rapor' => $halaman,
+            'kop' => self::kop($kelas->unit_id),
             'pengaturan' => $pengaturan,
             'tanggal' => ($pengaturan->tanggal_rapor ?? now())->translatedFormat('d F Y'),
         ]);
@@ -87,7 +88,7 @@ final class DokumenAkademik
     {
         $kelas->loadMissing('unit');
 
-        return $this->pdf('dokumen.legger', ['kelas' => $kelas, 'rekap' => $this->data->kelas($kelas, $semester)], 'landscape');
+        return $this->pdf('dokumen.legger', ['kelas' => $kelas, 'rekap' => $this->data->kelas($kelas, $semester), 'kop' => self::kop($kelas->unit_id), 'lanskap' => true], 'landscape');
     }
 
     /** Legger sebagai berkas XLSX sementara; kembalikan path-nya. */
@@ -123,7 +124,10 @@ final class DokumenAkademik
 
     public function skl(Skl $skl): string
     {
-        return $this->pdf('dokumen.skl', ['skl' => $skl, 'qr' => $this->dokumen->qr($skl->urlVerifikasi())]);
+        // Nama unit di kop mengikuti isi beku SKL, bukan nama unit sekarang.
+        $kop = [...self::kop($skl->unit_id), ...array_filter(['lembaga' => $skl->data['unit']['nama'] ?? null])];
+
+        return $this->pdf('dokumen.skl', ['skl' => $skl, 'd' => $skl->data ?? [], 'kop' => $kop, 'qr' => ['kode' => $skl->kode_verifikasi, 'url' => $skl->urlVerifikasi()]]);
     }
 
     /** @param Collection<int, UjianPeserta> $peserta */
@@ -177,14 +181,17 @@ final class DokumenAkademik
             'rencana' => $rencana,
             'mapel' => $rencana->mapelKelas->mapel,
             'tahunAjaran' => TahunAjaran::query()->withoutGlobalScopes()->whereKey($rencana->kelas->tahun_ajaran_id)->value('nama'),
-            'unitNama' => $rencana->kelas->unit->nama,
+            'kop' => self::kop($rencana->kelas->unit_id),
         ]);
     }
 
     /**
+     * Satu-satunya pembuat PDF berkerangka resmi (docs/STANDAR-PDF.md).
+     *
      * @param  array<string, mixed>  $data
+     * @param  string|array<int, float|int>  $kertas
      */
-    public function pdf(string $view, array $data, string $orientasi = 'portrait'): string
+    public function pdf(string $view, array $data, string $orientasi = 'portrait', string|array $kertas = 'a4'): string
     {
         File::ensureDirectoryExists(storage_path('fonts'));
 
@@ -192,7 +199,7 @@ final class DokumenAkademik
             ...$data,
             'pondok' => $this->pondok(),
             'fontArab' => FontArab::berkas(),
-        ])->setPaper('a4', $orientasi)->output();
+        ])->setPaper($kertas, $orientasi)->output();
         // DomPDF meninggalkan ±6 MB rujukan melingkar per PDF; tanpa ini cetak massal dan worker tes bisa melewati memory_limit.
         gc_collect_cycles();
 

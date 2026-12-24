@@ -1,6 +1,6 @@
 @include('dokumen.ujian._awal', ['draf' => true])
 <div class="halaman">
-    @include('dokumen.ujian._kop')
+    @include('dokumen._kop-resmi')
     <div class="judul">KEPUTUSAN TENTANG PANITIA {{ mb_strtoupper($event->nama) }}</div>
     <div class="subjudul">Nomor: …………… (draf, belum bernomor)</div>
     <p class="paragraf">Menetapkan susunan panitia {{ $event->nama }} yang dilaksanakan pada {{ $event->tanggal_mulai->translatedFormat('d F') }}–{{ $event->tanggal_selesai->translatedFormat('d F Y') }} sebagai berikut:</p>

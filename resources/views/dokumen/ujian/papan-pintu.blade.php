@@ -1,7 +1,7 @@
 @include('dokumen.ujian._awal')
 @forelse ($pos as $p)
 <div class="halaman tengah">
-    @include('dokumen.ujian._kop')
+    @include('dokumen._kop-resmi')
     <div class="kode" style="font-size: 80pt; font-weight: bold; color: #0B5D4B; line-height: .95">{{ $p->kode }}</div>
     <div style="font-size: 26pt; font-weight: bold; line-height: 1.15">{{ $p->mapel->nama }}</div>
     @if (! empty($p->template_json['nama']))<div style="font-size: 13pt; color: #5A6863">{{ $p->template_json['nama'] }}</div>@endif

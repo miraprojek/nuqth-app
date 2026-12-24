@@ -1,7 +1,7 @@
 @include('dokumen.ujian._awal', ['draf' => true])
 @forelse ($orang as $o)
 <div class="halaman">
-    @include('dokumen.ujian._kop')
+    @include('dokumen._kop-resmi')
     <div class="judul">SURAT TUGAS</div>
     <div class="subjudul">Nomor: …………… (draf, belum bernomor)</div>
     <p class="paragraf">Yang bertanda tangan di bawah ini menugaskan <strong>{{ $o['nama'] }}</strong> untuk melaksanakan tugas pada {{ $event->nama }} sebagai berikut:</p>
