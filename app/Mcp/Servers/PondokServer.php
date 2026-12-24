@@ -58,10 +58,19 @@ use App\Mcp\Tools\Pembinaan\AsramaPresensiMalamRekap;
 use App\Mcp\Tools\Pembinaan\BkCatatPelanggaran;
 use App\Mcp\Tools\Pembinaan\BkDrafSuratPanggilan;
 use App\Mcp\Tools\Pembinaan\BkRingkasanDisiplin;
+use App\Mcp\Tools\Pembinaan\KepribadianStatus;
 use App\Mcp\Tools\Pembinaan\TahfidzCatatSetoran;
 use App\Mcp\Tools\Pembinaan\TahfidzProgres;
 use App\Mcp\Tools\Pembinaan\TahfidzSantriTertinggal;
 use App\Mcp\Tools\Pembinaan\UksKunjunganHariIni;
+use App\Mcp\Tools\Potensi\PotensiDrafNarasi;
+use App\Mcp\Tools\Potensi\PotensiDrafPesanWali;
+use App\Mcp\Tools\Potensi\PotensiDrafSesi;
+use App\Mcp\Tools\Potensi\PotensiKualitasInstrumen;
+use App\Mcp\Tools\Potensi\PotensiListSesi;
+use App\Mcp\Tools\Potensi\PotensiMonitorSesi;
+use App\Mcp\Tools\Potensi\PotensiProfilSantri;
+use App\Mcp\Tools\Potensi\PotensiRekapKelas;
 use App\Mcp\Tools\Santri\SantriCari;
 use App\Mcp\Tools\Santri\SantriDetail;
 use App\Mcp\Tools\Santri\SantriDrafTambah;
@@ -90,7 +99,7 @@ final class PondokServer extends Server
 
     public int $maxPaginationLength = 120;
 
-    /** Katalog lengkap SPEC §13.6 dan modul 12A–12G (73 tool, D-235). */
+    /** Katalog lengkap SPEC §13.6 dan modul 12A–12G (82 tool, D-235). */
     public const TOOLS = [
         AgentAksiBatalkan::class,
         AgentAksiStatus::class,
@@ -163,6 +172,15 @@ final class PondokServer extends Server
         AsramaPresensiMalamRekap::class,
         BkCatatPelanggaran::class,
         BkDrafSuratPanggilan::class,
+        KepribadianStatus::class,
+        PotensiDrafNarasi::class,
+        PotensiDrafPesanWali::class,
+        PotensiDrafSesi::class,
+        PotensiKualitasInstrumen::class,
+        PotensiListSesi::class,
+        PotensiMonitorSesi::class,
+        PotensiProfilSantri::class,
+        PotensiRekapKelas::class,
         SantriDrafTambah::class,
         SpmbPendaftarDetail::class,
     ];
