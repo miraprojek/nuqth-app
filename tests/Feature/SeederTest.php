@@ -140,6 +140,8 @@ it('ProductionSeeder membuat peran & izin bawaan tanpa menimpa kustomisasi pondo
 });
 
 it('DemoSeeder membuat unit, tahun ajaran, agenda, akun per peran, dan data master Fase 2 secara idempoten', function () {
+    // Riwayat demo dihitung mundur dari hari ini dan melewati libur semester (21 Des 2026–2 Jan 2027), jadi tanggal dikunci.
+    hariUji('2026-12-24 21:00:00');
     Storage::fake('public'); // DemoPublikSeeder menyalin foto galeri & berkas SPMB (Fase 10)
     Storage::fake('local');
     $this->seed(DatabaseSeeder::class);

@@ -196,13 +196,15 @@ class DemoKeuanganSeeder extends Seeder
 
         $menunggu = $santri->values()->filter(fn ($s, int $i): bool => in_array($i % 10, [4, 5], true))->take(5)->values();
 
+        $semula = Carbon::getTestNow();
+
         foreach ($menunggu as $n => $s) {
-            Carbon::setTestNow($n < 2 ? $hariIni->copy()->subDays(4)->setTime(9, 0) : null);
+            Carbon::setTestNow($n < 2 ? $hariIni->copy()->subDays(4)->setTime(9, 0) : $semula);
             $this->jalankan(CatatBuktiTransfer::class, ['santri_id' => $s->id, 'tanggal_transfer' => Carbon::today()->toDateString(),
                 'jumlah_transfer' => 1_350_000 + (int) $s->kode_unik_bayar, 'bank_pengirim' => ['BSI', 'BRI', 'Mandiri', 'BCA', 'BNI'][$n],
                 'nama_pengirim' => istilah('wali').' '.$s->nama, 'sumber' => 'wali'], $this->bendahara);
         }
-        Carbon::setTestNow();
+        Carbon::setTestNow($semula);
 
         // Satu bukti diverifikasi, satu ditolak (dana tidak ditemukan di mutasi).
         $bukti = BuktiTransfer::query()->withoutGlobalScopes(['unit'])->where('status', 'menunggu')->orderByDesc('id')->limit(2)->pluck('id');
