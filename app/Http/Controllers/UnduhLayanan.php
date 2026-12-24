@@ -33,7 +33,7 @@ final class UnduhLayanan extends Controller
 
     public function suratKeluar(Request $request, int $surat): Response
     {
-        $s = SuratKeluar::query()->withoutGlobalScopes(['unit'])->findOrFail($surat);
+        $s = SuratKeluar::query()->withoutGlobalScopes(['unit'])->where('jenis_surat', 'umum')->findOrFail($surat);
         $this->catat($request, ['jenis' => CatatUnduhLayanan::SURAT_KELUAR, 'id' => $s->id]);
 
         return response($this->dokumen->suratKeluar($s), 200, $this->kepala('application/pdf', 'inline', 'surat-'.Str::slug($s->nomor ?? 'draf-'.$s->id).'.pdf'));

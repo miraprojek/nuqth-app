@@ -8,11 +8,13 @@ use App\Actions\Concerns\MengubahModel;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
+use App\Enums\JenisSurat;
 use App\Enums\StatusLayanan;
 use App\Models\Santri;
 use App\Models\SuratKeluar;
 use App\Models\SuratTemplate;
 use App\Support\Surat\IsiSurat;
+use Illuminate\Validation\Rule;
 
 /**
  * Buat/ubah draf surat keluar. Dari templat: kode & isi diambil dari templat lalu penanda santri diisi
@@ -41,7 +43,8 @@ final class BuatSuratKeluar extends Action
 
     public function authorize(Actor $actor, array $input): bool
     {
-        return parent::authorize($actor, $input) && $this->bolehUnitInput($actor, $input) && $this->bolehUnitTarget($actor, Santri::class, self::id($input, 'santri_id'));
+        return parent::authorize($actor, $input) && $this->bolehUnitInput($actor, $input) && $this->bolehUnitTarget($actor, Santri::class, self::id($input, 'santri_id'))
+            && $this->bolehUnitTarget($actor, SuratKeluar::class, self::id($input, 'surat_keluar_id'));
     }
 
     public function rules(array $input): array
@@ -49,7 +52,7 @@ final class BuatSuratKeluar extends Action
         $tanpaTemplat = ! isset($input['surat_template_id']);
 
         return [
-            'surat_keluar_id' => ['nullable', 'integer', 'exists:surat_keluar,id'],
+            'surat_keluar_id' => ['nullable', 'integer', Rule::exists('surat_keluar', 'id')->where('jenis_surat', JenisSurat::Umum->value)],
             'surat_template_id' => ['nullable', 'integer', 'exists:surat_template,id'],
             'santri_id' => ['nullable', 'integer', 'exists:santri,id'],
             'kode' => [$tanpaTemplat ? 'required' : 'nullable', 'string', 'max:20', 'regex:/^[A-Z0-9][A-Z0-9.\-]*$/'],

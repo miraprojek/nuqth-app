@@ -5,6 +5,7 @@ namespace App\Filament\Resources\SuratKeluar;
 use App\Actions\Surat\BatalkanSuratKeluar;
 use App\Actions\Surat\BuatSuratKeluar;
 use App\Actions\Surat\TerbitkanSuratKeluar;
+use App\Enums\JenisSurat;
 use App\Enums\StatusLayanan;
 use App\Filament\Resources\SuratKeluar\Pages\ManageSuratKeluar;
 use App\Filament\Support\Aksi;
@@ -26,6 +27,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 /**
@@ -75,6 +77,7 @@ class SuratKeluarResource extends Resource
     {
         return $table
             ->defaultSort('id', 'desc')
+            ->modifyQueryUsing(fn (Builder $query) => $query->where('jenis_surat', JenisSurat::Umum->value))
             ->emptyStateIcon(Heroicon::OutlinedPaperAirplane)
             ->emptyStateHeading('Belum ada surat keluar')
             ->columns([
