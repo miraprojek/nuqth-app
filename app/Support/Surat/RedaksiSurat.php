@@ -40,7 +40,7 @@ final class RedaksiSurat
             'menimbang' => [
                 'bahwa untuk menjaga kesinambungan khidmat serta tertib pendidikan, pengasuhan, dan dakwah di {lembaga}, perlu ditetapkan susunan pengurus masa khidmat {masa};',
                 'bahwa nama-nama yang tercantum dalam Lampiran keputusan ini dipandang mampu dan memenuhi syarat untuk mengemban amanah kepengurusan;',
-                'bahwa berdasarkan pertimbangan pada huruf a dan huruf b, perlu ditetapkan Surat Keputusan {jabatan_penandatangan} {lembaga}.',
+                'bahwa berdasarkan pertimbangan pada huruf a dan huruf b, perlu ditetapkan Surat Keputusan {pejabat_lembaga}.',
             ],
             'mengingat' => [
                 'Undang-Undang Nomor 18 Tahun 2019 tentang Pesantren;',

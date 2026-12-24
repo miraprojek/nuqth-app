@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property string $pengirim
  * @property string $perihal
  * @property SifatSurat $sifat
+ * @property string|null $klasifikasi
  * @property string|null $ringkasan
  * @property string|null $berkas
  * @property StatusLayanan $status
@@ -37,7 +38,7 @@ class SuratMasuk extends Model
 
     protected $table = 'surat_masuk';
 
-    protected $fillable = ['nomor_agenda', 'unit_id', 'nomor_surat', 'tanggal_surat', 'tanggal_terima', 'pengirim', 'perihal', 'sifat', 'ringkasan', 'berkas', 'status'];
+    protected $fillable = ['nomor_agenda', 'unit_id', 'nomor_surat', 'tanggal_surat', 'tanggal_terima', 'pengirim', 'perihal', 'sifat', 'klasifikasi', 'ringkasan', 'berkas', 'status'];
 
     /** @return array<string, string> */
     protected function casts(): array

@@ -26,6 +26,12 @@ final class ProfilSurat
         return $unitId === null ? 'pondok' : 'unit-'.$unitId;
     }
 
+    /** "Pimpinan Pondok" + "Pondok Pesantren X" → "Pimpinan Pondok Pesantren X", tanpa kata yang dobel. */
+    public static function sebutan(string $jabatan, string $lembaga): string
+    {
+        return (string) preg_replace('/(?<!\pL)(\pL+) \1(?!\pL)/iu', '$1', trim($jabatan.' '.$lembaga), 1);
+    }
+
     /** Kode yang berlaku bila profil belum disimpan. */
     public static function kodeBawaan(?Unit $unit): string
     {
@@ -39,7 +45,7 @@ final class ProfilSurat
         $p = SuratProfil::query()->withoutGlobalScope('unit')->with('penandatangan.user')->where('kunci', self::kunci($unitId))->first();
         $kop = $unit === null ? null : KopLembaga::untuk($unit);
         $yayasan = Yayasan::query()->first();
-        $nama = $p?->penandatangan?->nama() ?? $p?->penandatangan_nama ?? $kop['kepala'] ?? '';
+        $nama = $p?->penandatangan?->nama() ?? $p->penandatangan_nama ?? $kop['kepala'] ?? '';
         $logoPondok = LogoSurat::simpan('public', pengaturan('pondok.logo'));
 
         return [
@@ -59,8 +65,8 @@ final class ProfilSurat
             'kode_jenis' => [...array_combine(array_column(JenisSurat::resmi(), 'value'), array_map(fn (JenisSurat $j): string => $j->kodeBawaan(), JenisSurat::resmi())), ...($p->kode_jenis ?? [])],
             'penandatangan' => [
                 'pegawai_id' => $p?->penandatangan_pegawai_id, 'nama' => $nama,
-                'jabatan' => (string) ($p?->penandatangan_jabatan ?? $kop['jabatan'] ?? istilah('mudir')),
-                'nomor' => NomorPegawai::label($p?->penandatangan?->niy ?? $p?->penandatangan_nomor ?? ($p?->penandatangan_nama === null ? ($kop['nomor'] ?? null) : null)),
+                'jabatan' => (string) ($p->penandatangan_jabatan ?? $kop['jabatan'] ?? istilah('mudir')),
+                'nomor' => NomorPegawai::label($p->penandatangan->niy ?? $p->penandatangan_nomor ?? ($p?->penandatangan_nama === null ? ($kop['nomor'] ?? null) : null)),
             ],
         ];
     }

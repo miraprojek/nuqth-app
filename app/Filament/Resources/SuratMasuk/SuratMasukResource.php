@@ -13,10 +13,14 @@ use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\PenandaMenu;
 use App\Filament\Support\Pilihan;
 use App\Models\Disposisi;
+use App\Models\Divisi;
 use App\Models\SuratMasuk;
+use App\Support\Dokumen\BerkasPrivat;
+use App\Support\Surat\AksesSurat;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -36,7 +40,7 @@ class SuratMasukResource extends Resource
 
     protected static function kunciPenanda(): array
     {
-        return ['surat_masuk', 'disposisi'];
+        return ['surat_masuk']; // disposisi milik sendiri ada di Surat & Disposisi Saya
     }
 
     protected static ?string $model = SuratMasuk::class;
@@ -55,6 +59,15 @@ class SuratMasukResource extends Resource
 
     protected static ?int $navigationSort = 73;
 
+    /** @return Builder<SuratMasuk> */
+    public static function getEloquentQuery(): Builder
+    {
+        /** @var Builder<SuratMasuk> $q */
+        $q = parent::getEloquentQuery();
+
+        return AksesSurat::saringRahasia($q, Aksi::actor());
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -66,7 +79,7 @@ class SuratMasukResource extends Resource
                 TextColumn::make('nomor_agenda')->label('Agenda')->fontFamily('mono')->searchable(),
                 TextColumn::make('tanggal_terima')->label('Diterima')->date('d/m/Y')->sortable(),
                 TextColumn::make('pengirim')->label('Pengirim')->searchable()->wrap(),
-                TextColumn::make('perihal')->label('Perihal')->searchable()->wrap()->description(fn (SuratMasuk $r): ?string => $r->nomor_surat),
+                TextColumn::make('perihal')->label('Perihal')->searchable()->wrap()->description(fn (SuratMasuk $r): ?string => implode(' · ', array_filter([$r->nomor_surat, $r->klasifikasi])) ?: null),
                 TextColumn::make('sifat')->label('Sifat')->badge(),
                 TextColumn::make('disposisi.kepada.name')->label('Disposisi')->listWithLineBreaks()->limitList(2)->placeholder('—'),
                 TextColumn::make('status')->label('Status')->badge(),
@@ -85,20 +98,30 @@ class SuratMasukResource extends Resource
                         DatePicker::make('tanggal_surat')->label('Tanggal surat')->native(false)->displayFormat('d/m/Y'),
                         TextInput::make('perihal')->label('Perihal')->required()->maxLength(255)->columnSpanFull(),
                         Select::make('sifat')->label('Sifat')->options(SifatSurat::class)->default(SifatSurat::Biasa->value),
+                        TextInput::make('klasifikasi')->label('Klasifikasi')->maxLength(100)->datalist(['Undangan', 'Permohonan', 'Pemberitahuan', 'Edaran', 'Kerja sama']),
                         Select::make('unit_id')->label('Unit')->options(fn (): array => Pilihan::unit())->placeholder('Yayasan'),
                         Textarea::make('ringkasan')->label('Ringkasan')->rows(3)->maxLength(3000)->columnSpanFull(),
+                        FileUpload::make('berkas')->label('Pindaian surat (PDF atau foto, maks. 8 MB)')->disk('local')->directory(CatatSuratMasuk::FOLDER)->visibility('private')
+                            ->acceptedFileTypes(BerkasPrivat::MIME)->maxSize(BerkasPrivat::MAKS_KB)->columnSpanFull(),
                     ])])
                     ->action(fn (array $data) => Aksi::modal(app(CatatSuratMasuk::class), Aksi::polos($data))),
+                Action::make('ekspor')->label('Ekspor agenda')->icon(Heroicon::OutlinedArrowDownTray)->color('gray')->url(fn (): string => route('filament.admin.surat.agenda', ['arah' => 'masuk'])),
             ])
             ->recordActions([
+                Action::make('berkas')->label('Pindaian')->icon(Heroicon::OutlinedPaperClip)->color('gray')->visible(fn (SuratMasuk $r): bool => $r->berkas !== null)
+                    ->url(fn (SuratMasuk $r): string => route('filament.admin.surat.masuk', $r->id), shouldOpenInNewTab: true),
+                Action::make('rantai')->label('Riwayat')->icon(Heroicon::OutlinedListBullet)->color('gray')->visible(fn (SuratMasuk $r): bool => $r->disposisi->isNotEmpty())
+                    ->modalHeading(fn (SuratMasuk $r): string => 'Disposisi '.$r->nomor_agenda)->modalContent(fn (SuratMasuk $r) => view('filament.pages.surat.rantai', ['disposisi' => $r->disposisi()->with(['dari', 'kepada', 'divisi'])->orderBy('id')->get()->groupBy('induk_id'), 'induk' => '']))
+                    ->modalSubmitAction(false)->modalCancelActionLabel('Tutup'),
                 Action::make('disposisi')->label('Disposisi')->icon(Heroicon::OutlinedArrowUturnRight)
                     ->visible(fn (SuratMasuk $r): bool => Aksi::bisa('surat.disposisi') && $r->status !== StatusLayanan::Selesai)
                     ->schema([
-                        Pilihan::pengguna('kepada', 'Kepada', banyak: true)->required(),
+                        Pilihan::pengguna('kepada', 'Kepada', banyak: true)->requiredWithout('divisi_id'),
+                        Select::make('divisi_id')->label('Atau divisi')->options(fn (): array => Divisi::query()->orderBy('urutan')->pluck('nama', 'id')->all())->helperText('Diterima pejabat teratas divisi itu.'),
                         Textarea::make('instruksi')->label('Instruksi')->required()->rows(3)->maxLength(500),
                         DatePicker::make('batas_waktu')->label('Batas waktu')->minDate(now())->native(false)->displayFormat('d/m/Y'),
                     ])
-                    ->action(fn (array $data, SuratMasuk $r) => Aksi::modal(app(DisposisikanSurat::class), [...Aksi::polos($data), 'surat_masuk_id' => $r->id, 'kepada' => array_map('intval', (array) $data['kepada'])])),
+                    ->action(fn (array $data, SuratMasuk $r) => Aksi::modal(app(DisposisikanSurat::class), [...Aksi::polos(array_diff_key($data, ['kepada' => 1])), 'surat_masuk_id' => $r->id, ...(blank($data['kepada'] ?? null) ? [] : ['kepada' => array_map('intval', (array) $data['kepada'])])])),
                 Action::make('tindak')->label('Tindak lanjut')->icon(Heroicon::OutlinedCheckCircle)->color('gray')
                     ->visible(fn (SuratMasuk $r): bool => $r->disposisi->contains(fn (Disposisi $d): bool => $d->kepada_user_id === auth()->id() && $d->status !== StatusLayanan::Selesai))
                     ->schema([Textarea::make('catatan')->label('Catatan tindak lanjut')->required()->rows(3)->maxLength(500)])

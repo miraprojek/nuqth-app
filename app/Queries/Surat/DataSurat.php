@@ -33,7 +33,8 @@ final class DataSurat
         $profil = ProfilSurat::untuk($s->unit_id);
         $dasar = [
             'jenis' => $s->jenis_surat->value, 'kop' => ProfilSurat::kop($profil), 'tanggal' => TanggalSurat::ganda($s->tanggal, $s->koreksi_hijriah), 'perihal' => $s->perihal, 'tujuan' => $s->tujuan,
-            'penandatangan' => ['pegawai_id' => $s->penandatangan_pegawai_id, 'nama' => (string) $s->penandatangan_nama, 'jabatan' => (string) $s->penandatangan_jabatan, 'nomor' => (string) $s->penandatangan_nomor],
+            'penandatangan' => ['pegawai_id' => $s->penandatangan_pegawai_id, 'nama' => (string) $s->penandatangan_nama, 'jabatan' => (string) $s->penandatangan_jabatan, 'nomor' => (string) $s->penandatangan_nomor,
+                'sebutan' => ProfilSurat::sebutan((string) $s->penandatangan_jabatan, $profil['lembaga'])],
         ];
 
         return [...$dasar, 'isi' => match ($s->jenis_surat) {
@@ -177,7 +178,7 @@ final class DataSurat
     {
         return [
             '{lembaga}' => $d['kop']['lembaga'], '{pondok}' => $d['kop']['lembaga'], '{yayasan}' => $d['kop']['yayasan'], '{kota}' => $d['kop']['kota'], '{tanggal}' => $d['tanggal']['masehi'], '{tanggal_hijriah}' => $d['tanggal']['hijriah'],
-            '{penandatangan}' => $d['penandatangan']['nama'], '{jabatan_penandatangan}' => $d['penandatangan']['jabatan'],
+            '{penandatangan}' => $d['penandatangan']['nama'], '{jabatan_penandatangan}' => $d['penandatangan']['jabatan'], '{pejabat_lembaga}' => $d['penandatangan']['sebutan'],
         ];
     }
 
@@ -198,7 +199,7 @@ final class DataSurat
     }
 
     /**
-     * @param  list<string>  $daftar
+     * @param  array<array-key, string>  $daftar
      * @param  array<string, string>  $peta
      * @return list<string>
      */

@@ -27,6 +27,7 @@ use App\Checkers\Kerja\SesiBelumDiabsen;
 use App\Checkers\Kerja\ShuMenunggu;
 use App\Checkers\Kerja\SopBelumDikonfirmasi;
 use App\Checkers\Kerja\SuratMasukBaru;
+use App\Checkers\Kerja\SuratMenungguPengesahan;
 use App\Checkers\Kerja\TiketBelumDijawab;
 use App\Checkers\Kerja\TopupKoperasiMenunggu;
 use App\Checkers\Kerja\TransaksiBesarMenunggu;
@@ -68,6 +69,7 @@ final class PenandaKerja
         PendaftarSpmbBelumDiverifikasi::class,
         SuratMasukBaru::class,
         DisposisiSaya::class,
+        SuratMenungguPengesahan::class,
         TiketBelumDijawab::class,
         KerusakanTerbuka::class,
         BukuTerlambat::class,

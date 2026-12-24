@@ -52,3 +52,14 @@
     .nq-org-divisi { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .nq-org-kartu { transition: none; } .nq-org-kartu:active { transform: none; } }
+
+/* ---------- Surat resmi (Tahap 12G-2) ---------- */
+.nq-surat-tombol { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
+.nq-surat-kop { border: 1px solid var(--nuqth-border); border-radius: var(--nuqth-radius-card); background: var(--nuqth-surface); padding: 1rem; color: var(--nuqth-ink); }
+.nq-surat-kop-baris { display: grid; grid-template-columns: 4rem minmax(0, 1fr) 4rem; align-items: center; gap: 0.75rem; text-align: center; border-bottom: 2px solid var(--nuqth-primary); padding-bottom: 0.75rem; }
+.nq-surat-kop-baris img { width: 4rem; height: 4rem; object-fit: contain; }
+.nq-surat-kop-baris strong { display: block; font-size: 1.125rem; color: var(--nuqth-primary); overflow-wrap: anywhere; }
+.nq-surat-kop-baris small { display: block; font-size: 0.75rem; color: var(--nuqth-ink-muted); overflow-wrap: anywhere; }
+.nq-surat-kop-kosong { display: grid; place-items: center; width: 4rem; height: 4rem; border: 1px dashed var(--nuqth-border); border-radius: 50%; font-size: 0.75rem; color: var(--nuqth-ink-muted); }
+.nq-surat-kop p { margin-top: 0.75rem; font-size: 0.875rem; }
+@media (max-width: 767px) { .nq-surat-kop-baris { grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; gap: 0.5rem; } .nq-surat-kop-baris img, .nq-surat-kop-kosong { width: 2.75rem; height: 2.75rem; } }

@@ -29,7 +29,7 @@ function tugasUji(array $o, array $isi = [], ?User $oleh = null): int
 }
 
 it('mengesahkan oleh orang lain, memberi nomor, dan membekukan kop serta logo', function (): void {
-    $o = suratUji();
+    $o = suratResmiUji();
     $kop = ['kode_surat_lembaga' => 'PPTDA', 'lembaga' => 'Pondok Uji', 'kota' => 'Kota Uji'];
     Storage::disk('local')->put('surat-logo/a.png', logoUji('A'));
     jalankan(SimpanProfilSurat::class, $o['sekretaris'], [...$kop, 'logo_path' => 'surat-logo/a.png']);
@@ -51,7 +51,7 @@ it('mengesahkan oleh orang lain, memberi nomor, dan membekukan kop serta logo', 
 });
 
 it('menolak pengesahan oleh pembuat atau pengaju', function (): void {
-    $o = suratUji();
+    $o = suratResmiUji();
     $o['sekretaris']->givePermissionTo('surat_resmi.sahkan');
     $id = tugasUji($o);
     jalankan(AjukanSurat::class, $o['sekretaris'], ['surat_keluar_id' => $id]);
@@ -62,7 +62,7 @@ it('menolak pengesahan oleh pembuat atau pengaju', function (): void {
 });
 
 it('menolak pengesahan bila isi atau kop berubah sejak diajukan', function (): void {
-    $o = suratUji();
+    $o = suratResmiUji();
     $id = tugasUji($o);
     jalankan(AjukanSurat::class, $o['sekretaris'], ['surat_keluar_id' => $id]);
     jalankan(SimpanProfilSurat::class, $o['sekretaris'], ['kode_surat_lembaga' => 'PPTDA', 'lembaga' => 'Diubah Diam-diam', 'kota' => 'Kota Uji']);
@@ -73,7 +73,7 @@ it('menolak pengesahan bila isi atau kop berubah sejak diajukan', function (): v
 });
 
 it('membatasi surat ke unit penerbit dan memberi kepala unit hak mengesahkan surat unitnya saja', function (): void {
-    $o = suratUji();
+    $o = suratResmiUji();
     $lain = unit('SMK', 'smk');
     $admin = pengguna('admin_unit', [$o['unit']]);
     $kepala = pengguna('ustadz', [$o['unit']]);
@@ -99,7 +99,7 @@ it('membatasi surat ke unit penerbit dan memberi kepala unit hak mengesahkan sur
 });
 
 it('mengubah status QR saat surat dicabut atau diganti, tanpa data pribadi di halaman publik', function (): void {
-    $o = suratUji();
+    $o = suratResmiUji();
     $s = sahkanUji($o, tugasUji($o));
     $url = $s->verifikasi->url();
     $this->get($url)->assertOk()->assertSee('001/ST-01/PPTDA/VIII/2026')->assertSee('Penugasan pegawai')->assertDontSee('Hudzaifah')->assertDontSee('pramuka')->assertDontSee('Ust. Pimpinan');
@@ -120,7 +120,7 @@ it('mengubah status QR saat surat dicabut atau diganti, tanpa data pribadi di ha
 });
 
 it('menolak penanda yang belum terisi dan NIK sebagai nomor penandatangan', function (): void {
-    $o = suratUji();
+    $o = suratResmiUji();
     $id = tugasUji($o, ['isi' => 'Tugas untuk {nama_yang_salah}.']);
 
     expect(fn () => jalankan(AjukanSurat::class, $o['sekretaris'], ['surat_keluar_id' => $id]))->toThrow(ValidationException::class, '{nama_yang_salah}')
@@ -128,7 +128,7 @@ it('menolak penanda yang belum terisi dan NIK sebagai nomor penandatangan', func
 });
 
 it('menerangkan pegawai dan santri, serta menolak santri unit lain', function (): void {
-    $o = suratUji();
+    $o = suratResmiUji();
     $admin = pengguna('admin_unit', [$o['unit']]);
     $buat = fn (array $isi) => jalankan(SimpanSuratResmi::class, $admin, ['jenis_surat' => 'keterangan', 'unit_id' => $o['unit']->id, 'tanggal' => '2026-08-03', 'penandatangan_nama' => 'Kepala Uji', ...$isi]);
     $santri = santriUji($o['unit']);
@@ -144,7 +144,7 @@ it('menerangkan pegawai dan santri, serta menolak santri unit lain', function ()
 });
 
 it('menolak surat resmi di alur surat umum', function (): void {
-    $o = suratUji();
+    $o = suratResmiUji();
     $s = sahkanUji($o, tugasUji($o));
     $o['sekretaris']->givePermissionTo('surat.keluar');
 

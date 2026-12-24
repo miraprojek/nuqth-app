@@ -1239,7 +1239,7 @@ function logoUji(string $huruf): string
  *
  * @return array<string, mixed>
  */
-function suratUji(): array
+function suratResmiUji(): array
 {
     Storage::fake('local');
     $o = organisasiUji();

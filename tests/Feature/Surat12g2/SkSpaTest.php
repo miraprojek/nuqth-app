@@ -15,7 +15,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
 
 it('memuat rangkap jabatan dan posisi kosong di Lampiran SK serta mencatat nomornya di penugasan', function (): void {
-    $o = suratUji();
+    $o = suratResmiUji();
     $sk = skUji($o);
     $baris = collect($sk->data['isi']['lampiran']);
 
@@ -29,7 +29,7 @@ it('memuat rangkap jabatan dan posisi kosong di Lampiran SK serta mencatat nomor
 });
 
 it('mewajibkan SK susulan atau pengganti untuk masa khidmat yang sudah ber-SK', function (): void {
-    $o = suratUji();
+    $o = suratResmiUji();
     $sk = skUji($o);
     expect(fn () => skUji($o))->toThrow(ValidationException::class, 'sudah punya SK yang sah');
 
@@ -41,7 +41,7 @@ it('mewajibkan SK susulan atau pengganti untuk masa khidmat yang sudah ber-SK', 
 });
 
 it('membuat satu SPA per orang dengan rangkap digabung, melewati penandatangan, dan menolak duplikat', function (): void {
-    $o = suratUji();
+    $o = suratResmiUji();
     $o['hudzaifah']->update(['asal_daerah' => 'Kuningan']);
     $sk = skUji($o);
     $h = jalankan(BuatSpaMassal::class, $o['sekretaris'], ['surat_keluar_id' => $sk->id]);
@@ -62,7 +62,7 @@ it('membuat satu SPA per orang dengan rangkap digabung, melewati penandatangan, 
 });
 
 it('hanya membuka SPA sah untuk pemiliknya', function (): void {
-    $o = suratUji();
+    $o = suratResmiUji();
     $sk = skUji($o);
     $id = jalankan(BuatSpaMassal::class, $o['sekretaris'], ['surat_keluar_id' => $sk->id])->data['ids'][0];
     $pemilik = $o['hudzaifah']->user;
@@ -74,7 +74,7 @@ it('hanya membuka SPA sah untuk pemiliknya', function (): void {
 });
 
 it('mencabut SPA bersama SK-nya dan menggantinya lewat SK pengganti', function (): void {
-    $o = suratUji();
+    $o = suratResmiUji();
     $sk = skUji($o);
     $spa = sahkanUji($o, jalankan(BuatSpaMassal::class, $o['sekretaris'], ['surat_keluar_id' => $sk->id])->data['ids'][0]);
     $sk2 = sahkanUji($o, (int) jalankan(GantiSurat::class, $o['sekretaris'], ['surat_keluar_id' => $sk->id, 'alasan' => 'Perbaikan redaksi SK'])->data['id']);
@@ -89,7 +89,7 @@ it('mencabut SPA bersama SK-nya dan menggantinya lewat SK pengganti', function (
 });
 
 it('menggabungkan surat sah dalam satu PDF dan menutup unduhannya bila ada yang dicabut', function (): void {
-    $o = suratUji();
+    $o = suratResmiUji();
     $sk = skUji($o);
     $spa = sahkanUji($o, jalankan(BuatSpaMassal::class, $o['sekretaris'], ['surat_keluar_id' => $sk->id])->data['ids'][0]);
     $c = SuratCetak::query()->findOrFail(jalankan(CetakSuratMassal::class, $o['sekretaris'], ['surat_ids' => [$sk->id, $spa->id]])->data['cetak_id']);

@@ -1,7 +1,7 @@
 <div class="judul-garis">SURAT TUGAS</div>
 <div class="nomor-surat">Nomor: {{ $nomor }}</div>
 @if ($i['dasar'])<p>Dasar: {{ $i['dasar'] }}</p>@endif
-<p>Yang bertanda tangan di bawah ini, {{ $d['penandatangan']['jabatan'] }} {{ $d['kop']['lembaga'] }}, menugaskan kepada:</p>
+<p>Yang bertanda tangan di bawah ini, {{ $d['penandatangan']['sebutan'] }}, menugaskan kepada:</p>
 <table class="nilai" style="margin-bottom: 3mm">
     <thead><tr><th style="width: 8mm">No</th><th>Nama</th><th style="width: 50mm">NIY/NIP</th><th style="width: 55mm">Jabatan</th></tr></thead>
     <tbody>

@@ -5,7 +5,7 @@ namespace App\Checkers\Kerja;
 use App\Agent\Actor;
 use App\Enums\Lampu;
 use App\Enums\StatusLayanan;
-use App\Filament\Resources\SuratMasuk\SuratMasukResource;
+use App\Filament\Pages\Surat\SuratSaya;
 use App\Models\Disposisi;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -31,6 +31,12 @@ final class DisposisiSaya extends CheckerKueri
         return ['surat.view', 'surat.disposisi'];
     }
 
+    /** Penerima disposisi bisa pegawai tanpa izin surat; hitungannya selalu milik sendiri (D-229). */
+    public function berlakuUntuk(Actor $actor): bool
+    {
+        return parent::berlakuUntuk($actor) || self::pegawaiId($actor) !== null;
+    }
+
     public function roles(): array
     {
         return ['wakil_humas', 'tendik'];
@@ -43,7 +49,7 @@ final class DisposisiSaya extends CheckerKueri
 
     public function url(): string
     {
-        return SuratMasukResource::getUrl();
+        return SuratSaya::getUrl();
     }
 
     /** @return Builder<Disposisi> */

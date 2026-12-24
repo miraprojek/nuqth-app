@@ -99,7 +99,9 @@ final class SahkanSurat extends Action
      */
     private function terapkanSk(SuratKeluar $s, ?SuratKeluar $lama): array
     {
-        $lampiran = collect($s->data['isi']['lampiran'] ?? []);
+        /** @var list<array<string, mixed>> $baris */
+        $baris = $s->data['isi']['lampiran'] ?? [];
+        $lampiran = collect($baris);
         PenugasanPengurus::query()->withoutGlobalScope('unit')->whereIn('id', $lampiran->pluck('penugasan_id')->filter())->update(['nomor_sk' => $s->nomor]);
         $lepas = $lama === null ? 0 : SuratKeluar::query()->withoutGlobalScope('unit')->where('induk_id', $lama->id)->where('jenis_surat', JenisSurat::Spa->value)
             ->where('status', StatusLayanan::Disahkan->value)->whereNotIn('pegawai_id', $lampiran->pluck('pegawai_id')->filter())->count();

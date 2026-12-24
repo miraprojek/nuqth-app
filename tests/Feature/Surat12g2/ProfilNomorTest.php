@@ -68,3 +68,8 @@ it('menulis tanggal ganda sesuai dokumen contoh dengan koreksi bawaan satu hari'
         ->and(TanggalSurat::teks('2026-07-20', null))->toBe('20 Juli 2026 M / 5 Safar 1448 H')
         ->and(TanggalSurat::teks('2026-07-06', 0))->toBe('6 Juli 2026 M / 20 Muharram 1448 H');
 });
+
+it('tidak mengulang kata yang sama di antara jabatan dan lembaga', function (): void {
+    expect(ProfilSurat::sebutan('Pimpinan Pondok', 'Pondok Pesantren Uji'))->toBe('Pimpinan Pondok Pesantren Uji')
+        ->and(ProfilSurat::sebutan('Kepala Sekolah', 'SMP Uji'))->toBe('Kepala Sekolah SMP Uji');
+});

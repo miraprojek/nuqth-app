@@ -3,6 +3,7 @@
 namespace App\Support\Surat;
 
 use App\Enums\StatusLayanan;
+use App\Models\DokumenVerifikasi;
 use App\Models\SuratKeluar;
 use App\Queries\Surat\DataSurat;
 use App\Support\Dokumen\DokumenAkademik;
@@ -34,7 +35,7 @@ final class DokumenSurat
 
         $beku = $s->data;
         $d = $beku ?? $this->data->susun($s);
-        $dok = $s->verifikasi;
+        $dok = $beku === null ? null : DokumenVerifikasi::query()->withoutGlobalScope('unit')->find($s->dokumen_verifikasi_id);
 
         if ($beku !== null && $dok === null) {
             throw new LogicException("Surat sah {$s->id} tanpa QR.");
@@ -44,7 +45,7 @@ final class DokumenSurat
         $yayasan = LogoSurat::dataUri($d['kop']['logo_yayasan']);
 
         return [
-            'd' => $d, 'qr' => $beku === null || $dok === null ? null : ['kode' => $dok->kode, 'url' => $dok->url()],
+            'd' => $d, 'qr' => $dok === null ? null : ['kode' => $dok->kode, 'url' => $dok->url()],
             'tanda' => match ($s->status) {
                 StatusLayanan::Disahkan => null,
                 StatusLayanan::Dicabut => 'DICABUT',

@@ -34,7 +34,7 @@ final class AuditLogger
                 'api_token_id' => $actor->apiTokenId,
                 'agent_aksi_id' => $actor->agentAksiId,
                 'disetujui_oleh' => $actor->disetujuiOleh,
-                'input' => Masker::payload($input),
+                'input' => Masker::payload($action->auditInput($input)),
                 'warnings' => $result->warnings ?: null,
             ]),
             'ip' => $actor->ip,
