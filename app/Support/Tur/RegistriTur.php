@@ -27,8 +27,8 @@ final class RegistriTur
 
         $shell = [
             ['target' => 'shell-tab', 'target_hp' => 'shell-navbawah', 'judul' => 'Pindah antarbagian',
-                'isi' => 'Tab pil di atas (HP: kapsul di bawah) membuka lima bagian: Akademik, Pembinaan, Keuangan, SDM & Layanan, serta AI & Sistem.'],
-            ['pilih' => '.fi-sidebar-nav', 'judul' => 'Rel menu', 'isi' => 'Ikon di sisi kiri membuka seluruh menu bagian itu. Arahkan kursor untuk melihat daftarnya.'],
+                'isi' => 'Tab pil di atas membuka menu tiap bagian: Akademik, Pembinaan, Keuangan, SDM & Layanan, serta AI & Sistem. Di HP, pakai tombol Menu di kapsul bawah.'],
+            ['pilih' => '.fi-sidebar-nav', 'judul' => 'Rel menu', 'isi' => 'Klik ikon di sisi kiri untuk membuka menu bagian itu. Menunya dibagi per kelompok yang bisa dibuka dan ditutup, dan kotak Cari menu menemukan menu di semua bagian.'],
             ['pilih' => '.fi-global-search-field', 'judul' => 'Cari apa saja', 'isi' => 'Tekan Ctrl+K (⌘K di Mac) untuk mencari '.$santri.', pegawai, tagihan, atau menu.'],
             ['target' => 'shell-panduan', 'target_hp' => 'shell-panduan', 'judul' => 'Panduan & Pemandu AI',
                 'isi' => 'Bingung? Buka Panduan & Contoh. Di sana juga ada Tanya Pemandu AI dan tombol untuk mengulang tur ini.'],

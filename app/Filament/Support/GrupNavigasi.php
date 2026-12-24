@@ -10,8 +10,8 @@ use Filament\Support\Icons\Heroicon;
  * Label dievaluasi saat render (bukan saat boot) agar istilah dari pengaturan dipakai
  * dan provider tidak menyentuh DB sebelum migrasi.
  *
- * UI v2 (SPEC v1.3 §15A.5, D-113): tiap grup punya ikon → di desktop Filament merender grup sebagai
- * tombol ikon rel + flyout berisi seluruh menu grup (badge, status aktif tetap). Label pendek dipakai tab pil topbar.
+ * UI v2 (SPEC v1.3 §15A.5, D-113): tiap grup = satu pilar dengan ikon di rel. Isinya dibagi per sub-kelompok
+ * di SubNavigasi dan disusun MenuPanel (D-230). Label pendek dipakai tab pil topbar.
  */
 enum GrupNavigasi
 {

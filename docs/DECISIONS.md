@@ -759,3 +759,10 @@ SPA hanya dibuat dari SK sah, satu per orang, dengan rangkap jabatan digabung. P
 
 ### D-229 · Disposisi berjenjang dan surat rahasia
 Penerima disposisi boleh meneruskannya ke pegawai lain atau ke divisi (diterima pejabat teratas yang aktif). Disposisi tidak bisa selesai selama terusannya masih terbuka. Penerima tidak memerlukan izin surat; ia hanya melihat miliknya di Surat & Disposisi Saya. Surat rahasia hanya terlihat oleh pencatat, pemegang hak disposisi, dan penerimanya, dan isinya tidak ikut ke notifikasi, ekspor, dasbor, atau audit. Untuk yang terakhir, `Action::auditInput()` memungkinkan sebuah Action menyembunyikan input yang kerahasiaannya bergantung pada datanya.
+
+### D-230 · Menu panel berkelompok menggantikan flyout Filament
+Flyout bawaan (dropdown Filament) terpotong di bawah layar dan menampilkan sampai 60 menu tanpa kelompok. Gantinya satu panel `position: fixed` berisi sub-kelompok accordion, dipasang lewat API resmi `sidebarLivewireComponent()` (`App\Filament\Livewire\SidebarMenu`), jadi tidak ada view vendor yang ditimpa dan tidak ada dependensi baru. `SubNavigasi` adalah satu-satunya peta kelompok dan urutan menu; `navigationGroup`, rute, dan izin di tiap Resource/Page tidak berubah. Menu yang lupa dipetakan tetap tampil di kelompok "Lainnya", dan `MenuPanelTest` gagal.
+
+`MenuPanel` membaca item langsung dari tiap kelas yang `canAccess()`, bukan dari `filament()->getNavigation()`. Filament membuang menu anak bila menu induknya tidak boleh dibuka, sehingga *Pelanggaran* hilang untuk ustadz dan musyrif, dan *Ekstrakurikuler* hilang untuk wakil kurikulum, padahal mereka berhak. Keduanya kini tampil tanpa perubahan izin. `navigationParentItem` tidak lagi memengaruhi tampilan menu.
+
+Klik tab pil topbar kini membuka panel, tidak lagi langsung ke menu pertama. Label panjang tab dihapus karena enam tab tidak muat bahkan di 1920 px. Panel bergantung pada `translate: none` di `.fi-sidebar`; `transform` tidak boleh ikut ditulis di aturan itu karena minifier melebur keduanya menjadi `translate(0)`, yang membuat panel terjangkar ke rel.
