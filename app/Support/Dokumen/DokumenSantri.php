@@ -65,11 +65,11 @@ final class DokumenSantri
             'mutasi' => fn ($q) => $q->orderBy('tanggal'),
         ]);
 
-        return Pdf::loadView('dokumen.buku-induk', [
+        return app(DokumenAkademik::class)->pdf('dokumen.buku-induk', [
             'santri' => $santri,
-            'pondok' => $this->pondok(),
+            'kop' => DokumenAkademik::kop(null),
             'foto' => $this->gambar($santri->foto, 'local'),
-        ])->setPaper('a4')->output();
+        ]);
     }
 
     public function suratMutasi(MutasiSantri $mutasi): string
@@ -77,24 +77,25 @@ final class DokumenSantri
         $mutasi->loadMissing(['santri' => fn ($q) => $q->withoutGlobalScopes()->withTrashed(), 'unitAsal', 'unitTujuan']);
         $unit = $mutasi->unitAsal ?? $mutasi->unitTujuan;
 
-        return Pdf::loadView('dokumen.surat-mutasi', [
+        return app(DokumenAkademik::class)->pdf('dokumen.surat-mutasi', [
             'mutasi' => $mutasi,
             'santri' => $mutasi->santri,
-            'pondok' => $this->pondok(),
+            'kop' => DokumenAkademik::kop($unit?->id),
             'penandatangan' => $unit instanceof Unit ? $unit->kepala?->name : null,
-        ])->setPaper('a4')->output();
+        ]);
     }
 
     public function suratIzin(IzinSantri $izin): string
     {
         $izin->loadMissing(['santri' => fn ($q) => $q->withoutGlobalScopes()->withTrashed()->with(['kelas' => fn ($k) => $k->withoutGlobalScopes()]), 'unit', 'pemutus']);
 
-        return Pdf::loadView('dokumen.surat-izin', [
+        return app(DokumenAkademik::class)->pdf('dokumen.surat-izin', [
             'izin' => $izin,
             'santri' => $izin->santri,
-            'pondok' => $this->pondok(),
+            'kop' => DokumenAkademik::kop(null),
             'qr' => $this->qr('NUQTH:IZN:'.$izin->nomor),
-        ])->setPaper('a5')->output();
+            'ukuranKertas' => [148, 210],
+        ], kertas: 'a5');
     }
 
     /**
