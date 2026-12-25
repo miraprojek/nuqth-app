@@ -29,7 +29,7 @@
     aspect-ratio: 203 / 268;
     border-radius: var(--nuqth-radius-card);
     overflow: hidden;
-    color: #FFFFFF;
+    color: var(--on-obsidian);
     text-decoration: none;
     background: var(--warna, var(--nq-sc-surface));
     box-shadow: var(--nq-elev-1);
@@ -50,7 +50,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgb(7 18 15 / 0.18) 0%, rgb(7 18 15 / 0) 30%, rgb(7 18 15 / 0) 48%, rgb(7 18 15 / 0.82) 100%);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--nq-sc-bg) 18%, transparent) 0%, color-mix(in srgb, var(--nq-sc-bg) 0%, transparent) 30%, color-mix(in srgb, var(--nq-sc-bg) 0%, transparent) 48%, color-mix(in srgb, var(--nq-sc-bg) 82%, transparent) 100%);
     pointer-events: none;
 }
 
@@ -67,7 +67,7 @@
     gap: 6px;
     padding: 6px 11px;
     border-radius: var(--nq-radius-pil);
-    background: rgb(7 18 15 / 0.32);
+    background: color-mix(in srgb, var(--nq-sc-bg) 32%, transparent);
     border: 1px solid rgb(255 255 255 / 0.24);
     backdrop-filter: blur(12px) saturate(1.3);
     -webkit-backdrop-filter: blur(12px) saturate(1.3);
@@ -89,7 +89,7 @@
     border: 0;
     border-radius: 50%;
     background: transparent;
-    color: #FFFFFF;
+    color: var(--on-obsidian);
     cursor: pointer;
 }
 
@@ -99,7 +99,7 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: rgb(7 18 15 / 0.32);
+    background: color-mix(in srgb, var(--nq-sc-bg) 32%, transparent);
     border: 1px solid rgb(255 255 255 / 0.24);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);

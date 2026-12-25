@@ -21,7 +21,7 @@
     min-height: clamp(19rem, 46dvh, 26rem);
     padding: 2.5rem 1.5rem 4.75rem;
     overflow: hidden;
-    color: #FFFFFF;
+    color: var(--on-primary);
     text-align: center;
 }
 
@@ -39,8 +39,8 @@
     inset: 0;
     z-index: -2;
     background:
-        radial-gradient(120% 80% at 50% 0%, rgb(11 93 75 / 0.55), transparent 70%),
-        linear-gradient(180deg, rgb(7 18 15 / 0.62) 0%, rgb(7 18 15 / 0.86) 62%, var(--nq-sc-bg) 100%);
+        radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--nuqth-primary) 55%, transparent), transparent 70%),
+        linear-gradient(180deg, color-mix(in srgb, var(--nq-sc-bg) 62%, transparent) 0%, color-mix(in srgb, var(--nq-sc-bg) 86%, transparent) 62%, var(--nq-sc-bg) 100%);
 }
 
 .nq-masuk-hero__pola {
@@ -69,7 +69,7 @@
     border-radius: 9999px;
     background: var(--nuqth-surface);
     border: 2px solid var(--nuqth-gold-warm);
-    box-shadow: 0 0 0 5px rgb(227 195 106 / 0.18), 0 10px 30px rgb(0 0 0 / 0.35);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--nuqth-gold-warm) 18%, transparent), 0 10px 30px rgb(0 0 0 / 0.35);
     overflow: hidden;
 }
 
@@ -80,7 +80,7 @@
     font-family: var(--nq-font-editorial);
     font-size: clamp(1.45rem, 5.4vw, 1.9rem);
     line-height: 1.2;
-    color: #FFFFFF;
+    color: var(--on-primary);
     text-wrap: balance;
 }
 
@@ -112,6 +112,7 @@
     padding: 1.9rem 1.35rem 1.4rem;
     border-radius: 26px;
     background: var(--nuqth-surface);
+    border: 1px solid var(--nq-garis-emas);
     box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
     overflow: hidden;
     animation: nq-masuk var(--nq-dur-3) var(--nq-ease) both;
@@ -121,7 +122,7 @@
     content: '';
     position: absolute;
     inset: 0 0 auto;
-    height: 4px;
+    height: 3px;
     background: linear-gradient(90deg, var(--nuqth-gold) 0%, var(--nuqth-gold-warm) 35%, var(--nuqth-primary) 100%);
 }
 
@@ -183,7 +184,7 @@
 .nq-masuk-medan input:focus {
     outline: none;
     border-color: var(--nuqth-primary);
-    box-shadow: 0 0 0 3px rgb(31 143 117 / 0.22);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--nuqth-primary-bright) 22%, transparent);
 }
 
 .nq-masuk-medan input[aria-invalid='true'] { border-color: var(--status-danger); }
@@ -231,14 +232,14 @@
     min-height: 3.25rem;
     border-radius: 14px;
     background: linear-gradient(135deg, var(--nuqth-primary) 0%, var(--nuqth-primary-hover) 100%);
-    color: #FFFFFF; /* 7,8:1 di Zamrud */
+    color: var(--on-primary); /* 7,4:1 di Emerald Teal */
     font-size: 1rem;
     font-weight: 700;
-    box-shadow: 0 8px 20px rgb(11 93 75 / 0.28);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--nuqth-primary) 28%, transparent);
     transition: transform var(--nq-dur-1) var(--nq-ease-press), box-shadow var(--nq-dur-2) var(--nq-ease), opacity var(--nq-dur-1);
 }
 
-.nq-masuk-tombol:hover { box-shadow: 0 10px 26px rgb(11 93 75 / 0.36); }
+.nq-masuk-tombol:hover { box-shadow: 0 10px 26px color-mix(in srgb, var(--nuqth-primary) 36%, transparent); }
 .nq-masuk-tombol:active { transform: scale(0.985); }
 .nq-masuk-tombol:disabled { opacity: 0.7; cursor: progress; }
 
@@ -345,8 +346,8 @@
 
     .nq-masuk-hero__lapis {
         background:
-            radial-gradient(90% 70% at 30% 20%, rgb(11 93 75 / 0.55), transparent 70%),
-            linear-gradient(180deg, rgb(7 18 15 / 0.5) 0%, rgb(7 18 15 / 0.88) 100%);
+            radial-gradient(90% 70% at 30% 20%, color-mix(in srgb, var(--nuqth-primary) 55%, transparent), transparent 70%),
+            linear-gradient(180deg, color-mix(in srgb, var(--nq-sc-bg) 50%, transparent) 0%, color-mix(in srgb, var(--nq-sc-bg) 88%, transparent) 100%);
     }
 
     .nq-masuk-logo { width: 6.5rem; height: 6.5rem; }
@@ -360,12 +361,26 @@
         min-height: 100dvh;
         margin-top: 0;
         padding: 2.5rem 2rem;
+        isolation: isolate;
+    }
+
+    /* Bintang-8 samar di tepi kanvas; memudar ke tengah supaya kartu isian tetap bersih. */
+    .nq-masuk-sisi::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--nq-pola-bintang) 0 0 / 104px;
+        opacity: 0.3;
+        -webkit-mask-image: radial-gradient(closest-side, transparent 55%, #000);
+        mask-image: radial-gradient(closest-side, transparent 55%, #000);
+        pointer-events: none;
     }
 
     .nq-masuk-kartu {
         width: 100%;
         padding: 2.25rem 2rem 1.6rem;
-        box-shadow: 0 1px 2px rgb(22 26 25 / 0.06), 0 18px 48px rgb(22 26 25 / 0.1);
+        box-shadow: 0 1px 2px color-mix(in srgb, var(--nq-sc-bg) 6%, transparent), 0 18px 48px color-mix(in srgb, var(--nq-sc-bg) 10%, transparent);
     }
 
     .nq-masuk-kaki { color: var(--nuqth-ink-muted); }

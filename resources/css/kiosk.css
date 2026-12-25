@@ -1,6 +1,6 @@
 /*
  * Kiosk Gerbang — Zona Showcase gelap (SPEC v1.3 §15A.8; D-111).
- * Latar Zamrud Malam (#07120F), kartu #0D1D19, teks #E8F1EE; panel hasil scan tetap warna status
+ * Latar Midnight Teal (--nq-sc-bg), kartu --nq-sc-surface, teks --nq-sc-ink (D-252); panel hasil scan tetap warna status
  * solid + ikon + teks, terbaca dari jarak 1–2 meter. Gerak showcase ada di resources/js/kiosk.js (Motion);
  * file ini hanya tata letak, warna, dan animasi CSS ringan.
  */
@@ -18,7 +18,7 @@ body {
     --nuqth-border: var(--nq-sc-border);
     --nuqth-ink: var(--nq-sc-ink);
     --nuqth-ink-muted: var(--nq-sc-muted);
-    --nuqth-primary-soft: rgb(60 198 160 / 0.16);
+    --nuqth-primary-soft: color-mix(in srgb, var(--nq-sc-primary) 16%, transparent);
 }
 
 html, body {
@@ -49,7 +49,7 @@ body.nq-k { overflow: hidden; }
     padding: 1rem clamp(1rem, 3vw, 2rem);
     padding-top: max(1rem, env(safe-area-inset-top));
     background:
-        radial-gradient(30rem 8rem at 85% 0%, rgb(201 162 39 / 0.14), transparent 70%),
+        radial-gradient(30rem 8rem at 85% 0%, color-mix(in srgb, var(--nuqth-gold) 14%, transparent), transparent 70%),
         var(--nq-sc-surface);
     color: var(--nq-sc-ink);
 }
@@ -139,10 +139,10 @@ body.nq-k { overflow: hidden; }
     border: 4px dashed rgb(255 255 255 / 0.7);
     border-radius: 50%;
     pointer-events: none;
-    box-shadow: 0 0 0 200vmax rgb(14 26 22 / 0.28);
+    box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--nq-sc-bg) 28%, transparent);
 }
 
-.nq-k-bingkai[data-keadaan='siap'] .nq-k-oval { border-color: var(--nq-sc-primary); border-style: solid; }
+.nq-k-bingkai[data-keadaan='siap'] .nq-k-oval { border-color: var(--nq-sc-ok); border-style: solid; }
 
 /* ---------- Panel petunjuk & kesiapan ---------- */
 .nq-k-panel {
@@ -210,7 +210,7 @@ body.nq-k { overflow: hidden; }
     gap: clamp(1rem, 3vw, 2.5rem);
     padding: clamp(1.25rem, 4vw, 3rem);
     border-radius: 1.25rem;
-    color: #FFFFFF;
+    color: var(--on-obsidian);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -264,8 +264,8 @@ body.nq-k { overflow: hidden; }
     overflow: hidden;
     isolation: isolate;
     background:
-        radial-gradient(60rem 30rem at 85% -10%, rgb(60 198 160 / 0.14), transparent 70%),
-        radial-gradient(40rem 24rem at -10% 110%, rgb(201 162 39 / 0.12), transparent 70%),
+        radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb, var(--nq-sc-primary) 14%, transparent), transparent 70%),
+        radial-gradient(40rem 24rem at -10% 110%, color-mix(in srgb, var(--nuqth-gold) 12%, transparent), transparent 70%),
         var(--nq-sc-bg);
 }
 
@@ -290,9 +290,9 @@ body.nq-k { overflow: hidden; }
     padding: 0 2.25rem;
     border: 0;
     border-radius: 999px;
-    background: var(--nq-sc-primary);
-    color: var(--nq-sc-bg); /* 8,6:1 */
-    box-shadow: var(--nq-tekan-sorot), 0 8px 24px -8px rgb(60 198 160 / 0.45);
+    background: var(--nuqth-gold);
+    color: var(--on-gold); /* 7,2:1 */
+    box-shadow: var(--nq-tekan-sorot), 0 8px 24px -8px color-mix(in srgb, var(--nuqth-gold) 45%, transparent);
     font: inherit;
     font-size: 1.25rem;
     font-weight: 800;
@@ -300,7 +300,7 @@ body.nq-k { overflow: hidden; }
     transition: background-color var(--nq-dur-1) var(--nq-ease), transform var(--nq-dur-1) var(--nq-ease-press);
 }
 
-.nq-k-tombol:hover { background: #5AD3B1; }
+.nq-k-tombol:hover { background: var(--nuqth-gold-warm); }
 .nq-k-tombol:active { transform: scale(0.97); }
 .nq-k-tombol:focus-visible { outline: 3px solid var(--nuqth-gold-warm); outline-offset: 3px; }
 

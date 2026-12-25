@@ -1,4 +1,4 @@
-{{-- Latar halaman Login/2FA (Zona Showcase §15A.8, D-112): kanvas konstelasi zamrud + bintang-8 Kuningan
+{{-- Latar halaman Login/2FA (Zona Showcase §15A.8, D-112): kanvas konstelasi + bintang-8 emas
      (resources/js/showcase/latar.js). SVG statis di bawahnya = cadangan bila kanvas/JS tidak jalan. Dekoratif saja. --}}
 <div class="nq-login-hiasan" aria-hidden="true" wire:ignore>
     <svg viewBox="0 0 200 200" style="width:min(34rem,70vw); right:-8rem; top:-8rem; opacity:.18" fill="none" stroke="currentColor" stroke-width="1.2">

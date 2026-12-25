@@ -32,13 +32,13 @@
         will-change: transform;
     }
 
-    .nq-kursor.is-klik { --ukuran: 44px; background: rgb(22 26 25 / 0.12); border-color: var(--nq-obsidian); }
+    .nq-kursor.is-klik { --ukuran: 44px; background: color-mix(in srgb, var(--nq-sc-bg) 12%, transparent); border-color: var(--nq-obsidian); }
     .nq-kursor.is-tekan { --ukuran: 34px; background: transparent; border-color: var(--nq-obsidian); }
-    .nq-kursor.is-gelap { background: #FFFFFF; box-shadow: 0 0 0 1.5px rgb(7 18 15 / 0.6); }
+    .nq-kursor.is-gelap { background: #FFFFFF; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--nq-sc-bg) 60%, transparent); }
     .nq-kursor.is-gelap.is-klik { background: rgb(255 255 255 / 0.18); border-color: #FFFFFF; }
     .nq-kursor.is-gelap.is-tekan { background: transparent; border-color: #FFFFFF; }
     .nq-kursor.is-sembunyi { opacity: 0; }
 
-    .nq-kursor--rekam { --ukuran: 22px; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.95), 0 0 0 5px rgb(7 18 15 / 0.5); }
+    .nq-kursor--rekam { --ukuran: 22px; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.95), 0 0 0 5px color-mix(in srgb, var(--nq-sc-bg) 50%, transparent); }
     .nq-kursor--rekam.is-klik { --ukuran: 64px; }
 }

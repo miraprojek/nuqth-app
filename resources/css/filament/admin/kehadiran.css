@@ -185,7 +185,7 @@ a.nq-kartu:focus-visible { outline: 2px solid var(--nuqth-primary-bright); outli
     transition: border-color var(--nq-dur-1) var(--nq-ease), box-shadow var(--nq-dur-1) var(--nq-ease);
 }
 
-.nq-input:focus { outline: none; border-color: var(--nuqth-primary-bright); box-shadow: 0 0 0 3px rgb(31 143 117 / 0.18); }
+.nq-input:focus { outline: none; border-color: var(--nuqth-primary-bright); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nuqth-primary-bright) 18%, transparent); }
 textarea.nq-input { min-height: 4.5rem; }
 
 .nq-bawah {
@@ -207,7 +207,7 @@ textarea.nq-input { min-height: 4.5rem; }
     position: fixed;
     inset: 0;
     z-index: 60;
-    background: rgb(14 26 22 / 0.94); /* --nuqth-ink */
+    background: color-mix(in srgb, var(--nq-sc-bg) 94%, transparent); /* --nuqth-ink */
     display: flex;
     flex-direction: column;
     align-items: center;

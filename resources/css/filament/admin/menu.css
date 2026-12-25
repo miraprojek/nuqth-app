@@ -29,19 +29,30 @@
 .nq-rel-btn[aria-expanded='true'] { box-shadow: inset 0 0 0 1.5px var(--nuqth-primary); color: var(--nuqth-primary); }
 .nq-rel-btn:active { transform: scale(0.94); }
 
-/* Halaman aktif: lingkaran Obsidian berikon putih (17,6:1) */
-.nq-rel-btn.nq-aktif { background: var(--nq-obsidian); color: var(--on-obsidian); box-shadow: 0 6px 14px -6px rgb(22 26 25 / 0.55); }
+/* Halaman aktif: lingkaran Midnight Teal berikon ivory (14,4:1) + Nuqthoh emas di bawah ikon */
+.nq-rel-btn.nq-aktif { background: var(--nq-obsidian); color: var(--on-obsidian); box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--nq-sc-bg) 55%, transparent); }
 .nq-rel-btn.nq-aktif[aria-expanded='true'] { box-shadow: 0 0 0 2px var(--nuqth-surface), 0 0 0 3.5px var(--nuqth-primary); }
 
-/* Titik Kuningan: pilar AI Agent & Sistem */
+.nq-rel-btn.nq-aktif::before {
+    content: '';
+    position: absolute;
+    bottom: 0.25rem;
+    left: calc(50% - 0.125rem);
+    width: 0.25rem;
+    height: 0.25rem;
+    background: var(--nuqth-gold);
+    transform: rotate(45deg);
+}
+
+/* Nuqthoh emas: pilar AI Agent & Sistem */
 .nq-rel-btn[data-nq-rel='Sistem']::after {
     content: '';
     position: absolute;
     top: 0.4rem;
     right: 0.4rem;
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 999px;
+    width: 0.4rem;
+    height: 0.4rem;
+    transform: rotate(45deg);
     background: var(--nuqth-gold);
     box-shadow: 0 0 0 2px var(--nuqth-surface);
 }

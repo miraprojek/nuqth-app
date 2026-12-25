@@ -838,6 +838,8 @@ Cakupan 70%, tes browser tujuh alur, alur umum salinan data UU PDP, penanda izin
 ## Beranda publik senada website induk (2026-12-25)
 
 ### D-250 · Beranda `/` sebagai pintu masuk operasional
+> Bagian "halaman publik lain, login, dan panel tetap memakai palet D-110" digantikan D-252.
+
 **Palet.** Beranda memakai palet `nuqth-web` lewat token `--nq-pb-*` dan hanya di `body.nq-pb--beranda`. Halaman publik lain, login, dan panel tetap memakai palet D-110. `#D4AF37` pernah dilarang sebagai sisa Toska–Emas; kini boleh di satu baris `tokens.css` saja, dijaga `SesiBTest` dan `PortalPublikDesainTest`. Emas itu hanya 3,7:1 di atas teal, jadi teks emas memakai `#F0D27A` dan teks di tombol emas memakai `#062B28`.
 
 **Isi.** Karusel, awan, bilah SPMB, angka pondok, dan konten contoh dihapus dari beranda. Galeri, berita, agenda, unit, logo, dan kontak hanya tampil bila datanya ada. Galeri beranda berisi paling banyak 8 foto Unggulan; foto Hero punya kartu sendiri (D-251).
@@ -858,3 +860,22 @@ Cakupan 70%, tes browser tujuh alur, alur umum salinan data UU PDP, penanda izin
 **Layanan.** Pita gading berisi paling banyak lima kartu. Kartu SPMB dan Koperasi mengikuti modulnya. Kartu Koperasi menuju `/portal/tagihan`, tempat saldo dan riwayat belanja tampil. Panduan pemasangan memakai `<details>`; di layar lebar isinya melayang supaya kartu lain tidak ikut meninggi.
 
 **Akibatnya.** Foto hero tidak lagi menautkan ke halaman programnya dari beranda, dan foto Hero keempat dan seterusnya hanya tampil di `/galeri`.
+
+## Tema aplikasi senada nuqth.id (2026-12-26)
+
+### D-252 · Satu palet untuk seluruh aplikasi
+**Keputusan.** Panel, portal, login, kiosk, CBT, dan halaman publik memakai palet website induk: Ivory, Emerald Teal, Midnight Teal, dan Antique Gold. Ini menggantikan palet D-110 dan pembatasan palet di D-250. Menu, label, rute, dan logika tidak berubah.
+
+**Sumber warna.** Warna induk ditulis sekali di `--nq-pb-*`. Token `--nuqth-*` dan `--nq-*` menjadi alias, sehingga CSS modul ikut berganti tanpa diubah satu per satu. `@theme` di `app.css` juga merujuk token. `SesiBTest` tidak dilonggarkan: `#D4AF37` tetap hanya boleh di satu baris `tokens.css`.
+
+**Emas.** `--nq-sc-primary` berubah dari mint menjadi `#F0D27A` dan hanya untuk teks, ikon, dan fokus. Latar tombol memakai `--nuqth-gold` bertinta `--on-gold`. `#D4AF37` di atas teal hanya 3,7:1, jadi hanya untuk garis dan ornamen.
+
+**Hijau yang tersisa.** `#22C55E` hanya untuk grafik dan juz berstatus hijau. Oval wajah kiosk saat siap memakai `--nq-sc-ok` supaya artinya tetap hijau. Warna mint lama dilarang `SistemDesainTest`.
+
+**Ornamen.** Bintang-8 (SVG yang sudah ada) dan garis emas hanya di kartu KPI unggulan, header HP dan portal, banner Rapor Mutu, dan login. Nuqthoh menandai pil peran dan menu aktif. Antrean, tabel, dan formulir tetap polos.
+
+**Header HP.** Topbar teal berlaku di semua halaman panel di bawah 768 px, bukan hanya beranda, supaya pergantian halaman tidak berkedip dari gelap ke terang. Kolom ketiga sapaan dicadangkan untuk dua tombol 44 px, dan pil peran selalu di baris sendiri.
+
+**Yang tetap.** Palet cetak PDF (D-115), warna semantik, cincin skor, dan warna `gold` Filament `#C9A227` (larangan `#D4AF37` di PHP dari `SesiBTest`).
+
+**Yang ditolak.** WebGL, aset 3D, `filter: blur` baru, dan pustaka baru.

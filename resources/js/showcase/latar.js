@@ -4,11 +4,12 @@
  *
  * - Hanya hiasan: kanvas aria-hidden, dibungkus wire:ignore di Blade.
  * - Berhenti saat tab tersembunyi / kanvas di luar layar / kanvas dilepas dari DOM (wire:navigate).
- * - prefers-reduced-motion: satu bingkai statis, tanpa loop.
+ * - prefers-reduced-motion: satu bingkai statis, tanpa loop; loop yang sedang berjalan ikut berhenti bila setelan berubah.
  * - DPR dibatasi 2 dan jumlah titik dibatasi luas layar agar ringan di tablet gerbang.
  */
 
-const kurangiGerak = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const gerakMinim = window.matchMedia('(prefers-reduced-motion: reduce)');
+const kurangiGerak = () => gerakMinim.matches;
 
 function warnaToken(nama, cadangan) {
     const v = getComputedStyle(document.documentElement).getPropertyValue(nama).trim();
@@ -42,8 +43,8 @@ function hidupkan(kanvas) {
         return;
     }
 
-    const [zr, zg, zb] = hexKeRgb(warnaToken('--nq-sc-primary', '#3CC6A0'));
-    const [kr, kg, kb] = hexKeRgb(warnaToken('--nuqth-gold', '#C9A227'));
+    const [zr, zg, zb] = hexKeRgb(warnaToken('--nq-sc-primary', '#F0D27A'));
+    const [kr, kg, kb] = hexKeRgb(warnaToken('--nuqth-gold', '#E0BE55'));
     const kepadatan = Number(kanvas.dataset.nqKepadatan || 1);
 
     let lebar = 0;
@@ -130,7 +131,7 @@ function hidupkan(kanvas) {
     }
 
     function langkah(t) {
-        if (!kanvas.isConnected) {
+        if (!kanvas.isConnected || kurangiGerak()) {
             berhenti();
             return;
         }

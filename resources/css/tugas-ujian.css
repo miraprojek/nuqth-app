@@ -61,7 +61,7 @@
 
 /* Lapis pindai kamera (sama dengan panel). */
 .nq-tugas .nq-pindai { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1rem;
-    background: rgb(14 26 22 / 0.94); color: var(--on-obsidian); }
+    background: color-mix(in srgb, var(--nq-sc-bg) 94%, transparent); color: var(--on-obsidian); }
 .nq-tugas .nq-pindai video { width: 100%; max-width: 28rem; border-radius: var(--nuqth-radius-card); background: var(--nq-sc-bg); box-shadow: 0 0 0 3px var(--nuqth-primary-bright); }
 .nq-tugas .nq-pindai .cbt-input { max-width: 28rem; }
 
@@ -77,7 +77,7 @@
 .tgs-aksi { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.5rem; }
 .tgs-aksi button { min-height: var(--nq-touch); padding: 0 0.875rem; border-radius: 0.625rem; background: var(--nuqth-surface-2); font-size: 0.8125rem; font-weight: 600; color: var(--nuqth-ink);
     transition: transform var(--nq-dur-1, 150ms) ease, background-color var(--nq-dur-1, 150ms) ease; }
-.tgs-aksi button:first-child { background: var(--nuqth-primary); color: #fff; }
+.tgs-aksi button:first-child { background: var(--nuqth-primary); color: var(--on-primary); }
 .tgs-aksi button:active { transform: scale(0.96); }
 .tgs-aksi button:focus-visible { outline: 2px solid var(--nuqth-primary-bright); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .tgs-aksi button { transition: none; } .tgs-aksi button:active { transform: none; } }

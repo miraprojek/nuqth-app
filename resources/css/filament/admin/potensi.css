@@ -1,7 +1,7 @@
 /* Analisis Potensi (Tahap 12E-1): heatmap, matriks band, dan papan kelompok. Angka selalu tertulis; warna hanya penguat. */
 .nq-pot-tab { display: flex; flex-wrap: wrap; gap: .5rem; }
 .nq-pot-tab button { min-height: 2.5rem; padding: 0 1rem; border-radius: var(--nq-radius-pil); border: 1px solid var(--nuqth-border-strong); background: var(--nuqth-surface); font-size: .875rem; font-weight: 600; transition: background-color var(--nq-dur-1) ease; }
-.nq-pot-tab button[aria-pressed="true"] { background: var(--nuqth-primary); border-color: var(--nuqth-primary); color: #fff; }
+.nq-pot-tab button[aria-pressed="true"] { background: var(--nuqth-primary); border-color: var(--nuqth-primary); color: var(--on-primary); }
 .nq-pot-aksi { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .nq-pot-kepala { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; justify-content: space-between; }
 .nq-pot-redup { color: var(--nuqth-ink-muted); font-size: .8125rem; }
@@ -16,8 +16,8 @@
 .nq-pot-sel[data-t="0"] { background: var(--nuqth-surface-2); }
 .nq-pot-sel[data-t="1"] { background: color-mix(in srgb, var(--nuqth-primary) 12%, var(--nuqth-surface)); }
 .nq-pot-sel[data-t="2"] { background: color-mix(in srgb, var(--nuqth-primary) 28%, var(--nuqth-surface)); }
-.nq-pot-sel[data-t="3"] { background: color-mix(in srgb, var(--nuqth-primary) 82%, var(--nuqth-surface)); color: #fff; }
-.nq-pot-sel[data-t="4"] { background: var(--nuqth-primary); color: #fff; }
+.nq-pot-sel[data-t="3"] { background: color-mix(in srgb, var(--nuqth-primary) 82%, var(--nuqth-surface)); color: var(--on-primary); }
+.nq-pot-sel[data-t="4"] { background: var(--nuqth-primary); color: var(--on-primary); }
 .nq-pot-sel[data-dominan="1"] { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .nq-pot-narasi { display: grid; gap: .75rem; max-width: 68ch; line-height: 1.65; }
 .nq-pot-papan { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }

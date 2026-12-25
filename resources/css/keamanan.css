@@ -13,8 +13,8 @@
 .nq-keamanan-daftarkan { display: grid; gap: 0.5rem; }
 .nq-keamanan-daftarkan label { font-size: 0.85rem; font-weight: 600; }
 .nq-keamanan-daftarkan input { min-height: 2.75rem; padding: 0.55rem 0.8rem; border: 1px solid var(--nuqth-border-strong); border-radius: 12px; background: var(--nuqth-surface); font-size: 1rem; color: var(--nuqth-ink); }
-.nq-keamanan-daftarkan input:focus { outline: none; border-color: var(--nuqth-primary); box-shadow: 0 0 0 3px rgb(31 143 117 / 0.22); }
-.nq-keamanan-tombol { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 12px; background: var(--nuqth-primary); color: #FFFFFF; font-size: 0.9rem; font-weight: 600; transition: background-color var(--nq-dur-1) var(--nq-ease); }
+.nq-keamanan-daftarkan input:focus { outline: none; border-color: var(--nuqth-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nuqth-primary-bright) 22%, transparent); }
+.nq-keamanan-tombol { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 12px; background: var(--nuqth-primary); color: var(--on-primary); font-size: 0.9rem; font-weight: 600; transition: background-color var(--nq-dur-1) var(--nq-ease); }
 .nq-keamanan-tombol:hover { background: var(--nuqth-primary-hover); }
 .nq-keamanan-tombol:disabled { opacity: 0.7; cursor: progress; }
 .nq-keamanan-tombol:focus-visible { outline: none; box-shadow: var(--nq-fokus); }
