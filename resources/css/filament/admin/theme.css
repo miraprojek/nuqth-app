@@ -672,7 +672,7 @@ kbd {
     position: relative;
     isolation: isolate;
     background:
-        radial-gradient(60rem 34rem at 110% -10%, color-mix(in srgb, var(--nq-sc-primary) 16%, transparent), transparent 60%),
+        radial-gradient(60rem 34rem at 110% -10%, color-mix(in srgb, var(--nuqth-primary) 70%, transparent), transparent 60%),
         radial-gradient(44rem 26rem at -10% 110%, color-mix(in srgb, var(--nuqth-gold) 14%, transparent), transparent 60%),
         var(--nq-sc-bg);
     color: var(--nq-sc-ink);
@@ -692,7 +692,7 @@ kbd {
     inset: 0 1.75rem auto;
     height: 3px;
     border-radius: 0 0 3px 3px;
-    background: linear-gradient(90deg, var(--nuqth-primary), var(--nuqth-gold) 60%, var(--nq-zamrud-cerah));
+    background: linear-gradient(90deg, var(--nuqth-gold), var(--nuqth-gold-warm) 35%, var(--nuqth-primary));
 }
 
 .fi-simple-layout .fi-simple-header-heading { letter-spacing: -0.025em; font-weight: 800; }
