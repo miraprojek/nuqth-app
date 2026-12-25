@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Integrations\Ai\PabrikPenyedia;
 use App\Models\User;
+use App\Support\Cadangan\ArsipCadangan;
 use App\Support\Peran;
 use App\Support\Sistem\Detak;
 use Illuminate\Console\Command;
@@ -56,6 +57,9 @@ final class PondokPeriksa extends Command
             $this->wajib("Tulis {$folder}", is_writable(base_path($folder)), 'Folder tidak ada atau tidak bisa ditulis oleh pengguna PHP.');
         }
 
+        $backup = ArsipCadangan::terbaru();
+        $this->saran('Backup', $backup !== null && $backup > now()->subHours(26)->getTimestamp(), 'Belum ada backup dalam 26 jam terakhir. Jalankan php artisan cadangan:buat.');
+        $this->saran('Salinan backup luar', filled(config('nuqth_cadangan.folder_luar')), 'CADANGAN_FOLDER_LUAR kosong; backup hanya ada di server ini.');
         $this->saran('Tautan berkas publik', file_exists(public_path('storage')), 'Jalankan php artisan storage:link.');
         $this->saran('Pengiriman email', ! in_array(config('mail.default'), ['log', 'array'], true), 'MAIL_MAILER belum mengirim email; kode masuk dan lupa sandi tidak akan sampai.');
 

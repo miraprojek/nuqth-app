@@ -186,3 +186,7 @@ Schedule::command('agent:bersihkan')->dailyAt('03:20');
 // Tahap 13B: tanda hidup untuk `pondok:periksa` (D-241).
 Schedule::call(fn () => Detak::catat(Detak::PENJADWAL))->everyMinute()->name('detak-penjadwal');
 Schedule::job(new DetakAntrean)->everyFiveMinutes();
+
+// Tahap 13B: backup terenkripsi (D-243). Hanya di production supaya laptop pengembang tidak menumpuk arsip.
+Schedule::command('cadangan:buat --jenis=harian')->dailyAt('01:00')->environments(['production'])->withoutOverlapping();
+Schedule::command('cadangan:buat --jenis=mingguan')->weeklyOn(0, '02:00')->environments(['production'])->withoutOverlapping();
