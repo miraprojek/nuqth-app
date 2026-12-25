@@ -5,6 +5,7 @@ use App\Http\Middleware\Api\AutentikasiApi;
 use App\Http\Middleware\Api\Idempoten;
 use App\Http\Middleware\Api\PeriksaSkop;
 use App\Http\Middleware\AutentikasiPerangkat;
+use App\Http\Middleware\HeaderKeamanan;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(HeaderKeamanan::class);
         $middleware->alias(['perangkat' => AutentikasiPerangkat::class, 'api.token' => AutentikasiApi::class, 'skop' => PeriksaSkop::class, 'idempoten' => Idempoten::class]);
 
         // Kiosk berjalan seharian (token CSRF sesi kedaluwarsa); autentikasinya cookie perangkat

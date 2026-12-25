@@ -40,7 +40,7 @@
         @endif
     </div>
 
-    <div class="nq-keamanan-blok nq-keamanan-blok--tumpuk" x-data="{ nama: '', sibuk: false, galat: null }">
+    <div class="nq-keamanan-blok nq-keamanan-blok--tumpuk">
         <div>
             <h3>Perangkat sidik jari / wajah</h3>
             <p class="nq-keamanan-redup">Daftarkan HP atau laptop ini agar bisa masuk dengan sidik jari, wajah, atau PIN perangkat.</p>
@@ -54,7 +54,7 @@
                             <strong>{{ $p->name }}</strong>
                             <small class="nq-keamanan-redup">{{ $p->last_used_at ? 'Terakhir dipakai '.$p->last_used_at->diffForHumans() : 'Didaftarkan '.$p->created_at?->diffForHumans() }}</small>
                         </span>
-                        <form method="POST" action="{{ route('akun.keamanan.passkey.hapus', $p->id) }}" onsubmit="return confirm('Hapus perangkat ini? Perangkat tidak bisa lagi dipakai untuk masuk.')">
+                        <form method="POST" action="{{ route('akun.keamanan.passkey.hapus', $p->id) }}" data-nq-konfirmasi="Hapus perangkat ini? Perangkat tidak bisa lagi dipakai untuk masuk.">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="nq-keamanan-tombol nq-keamanan-tombol--garis">Hapus</button>
@@ -64,11 +64,11 @@
             </ul>
         @endif
 
-        <form class="nq-keamanan-daftarkan" x-on:submit.prevent="galat = null; sibuk = true; window.nqPasskey('daftar', { opsiUrl: @js(route('akun.keamanan.passkey.opsi')), simpanUrl: @js(route('akun.keamanan.passkey.simpan')), nama: nama || 'Perangkat' }).catch((e) => { galat = e.message; sibuk = false; })">
+        <form class="nq-keamanan-daftarkan" data-nq-passkey-daftar data-opsi-url="{{ route('akun.keamanan.passkey.opsi') }}" data-simpan-url="{{ route('akun.keamanan.passkey.simpan') }}">
             <label for="nama-perangkat">Nama perangkat</label>
-            <input id="nama-perangkat" type="text" x-model="nama" maxlength="60" placeholder="mis. HP Samsung pribadi">
-            <button type="submit" class="nq-keamanan-tombol" x-bind:disabled="sibuk" x-text="sibuk ? 'Menunggu perangkat…' : 'Daftarkan perangkat ini'">Daftarkan perangkat ini</button>
-            <p class="nq-keamanan-pesan nq-keamanan-pesan--galat" role="alert" x-show="galat" x-text="galat" x-cloak></p>
+            <input id="nama-perangkat" name="nama" type="text" maxlength="60" placeholder="mis. HP Samsung pribadi">
+            <button type="submit" class="nq-keamanan-tombol">Daftarkan perangkat ini</button>
+            <p class="nq-keamanan-pesan nq-keamanan-pesan--galat" role="alert" data-galat hidden></p>
         </form>
     </div>
 </section>

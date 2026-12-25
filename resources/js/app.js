@@ -1,4 +1,5 @@
 import './bootstrap';
+import './formulir';
 import './cbt';
 import './cbt-ruang';
 import './tugas-ujian';

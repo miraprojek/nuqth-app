@@ -348,6 +348,7 @@ class MesinTur {
         sessionStorage.removeItem(KUNCI_SESI);
         this.lepasGlobal();
         this.catat(sk, status, indeks);
+        document.querySelectorAll('.nq-tur-tawaran').forEach((el) => { el.hidden = true; });
         document.dispatchEvent(new CustomEvent('nq-tur-selesai', { detail: { skenario: sk?.kunci, status } }));
         this.pemicu?.focus?.({ preventScroll: true });
         this.pemicu = null;

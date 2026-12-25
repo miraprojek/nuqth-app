@@ -11,7 +11,7 @@
             <div class="mt-6 rounded-xl border border-ok bg-white p-5 font-semibold text-ok" role="status">✓ Terima kasih! Jawabanmu sudah tersimpan tanpa nama.</div>
         @elseif ($survei === null)
             <form method="get" action="{{ route('bsan.survei') }}" class="mt-6 flex flex-wrap items-end gap-3 rounded-xl border border-garis bg-white p-5"
-                  onsubmit="event.preventDefault(); window.location = '{{ url('/survei-aman') }}/' + encodeURIComponent(this.kode.value.trim().toUpperCase());">
+                  data-nq-kode-url="{{ url('/survei-aman') }}">
                 <label class="block flex-1 text-sm"><span class="font-semibold">Kode survei (8 huruf)</span>
                     <input type="text" name="kode" required maxlength="8" class="mt-1 min-h-11 w-full rounded-lg border border-garis px-3 font-mono uppercase" value="{{ $kode }}">
                 </label>

@@ -74,7 +74,7 @@
 </div>
 <input id="rfid" type="text" autocomplete="off" inputmode="none" aria-label="Pembaca kartu">
 <script src="{{ asset('js/nuqth/wajah.js') }}"></script>
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
 (function () {
     'use strict';
     const URL_FACE_API = @js($urlFaceApi), URL_MODEL = @js($urlModel);

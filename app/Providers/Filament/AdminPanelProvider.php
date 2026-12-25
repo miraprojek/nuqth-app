@@ -8,6 +8,7 @@ use App\Filament\Pages\Auth\MasukTerpadu;
 use App\Filament\Pages\Auth\Profil;
 use App\Filament\Pages\PengaturanPondok;
 use App\Filament\Pages\Ringkasan;
+use App\Filament\Support\AvatarInisial;
 use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\NavigasiBawah;
 use App\Filament\Support\Palet;
@@ -75,6 +76,7 @@ class AdminPanelProvider extends PanelProvider
                 isRequired: true,
             )
             ->multiFactorAuthenticationRequiredMiddlewareName(WajibkanDuaLangkah::class)
+            ->defaultAvatarProvider(AvatarInisial::class)
             ->brandName(fn (): string => (string) pengaturan('pondok.nama', config('app.name')))
             ->brandLogo(fn (): ?string => self::urlLogo())
             ->brandLogoHeight('2.5rem')
