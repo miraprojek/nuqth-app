@@ -36,7 +36,7 @@
 | Standar PDF (Sesi 2 dari 2) | SELESAI | 2026-12-24 | **1503 test** (15.015 asersi, suite paralel penuh, 4 proses: 1502 lulus, 1 gagal karena nama kolom salah di data tes baru; diperbaiki dan lulus saat `StandarPdfTest` dijalankan ulang), Pint & Larastan lolos, `npm run build` lolos, PDF diperiksa lewat PNG. Branch `polish/standarisasi-pdf-sesi-2`, belum di-push. D-234. |
 | 13A Katalog MCP final | SELESAI | 2026-12-25 | Branch `fase-13a-katalog-mcp`: 41 tool baru (total 89), skop baru, uji klien nyata, uji beban, kerangka [`docs/RELEASE.md`](docs/RELEASE.md). |
 | 13B Keamanan, backup & instalasi | SELESAI | 2026-12-25 | Branch `fase-13b-keamanan-backup`: ASVS L1 ([`docs/KEAMANAN.md`](docs/KEAMANAN.md)), header HTTP, sapuan rute, backup dan uji pulih, `pondok:install`. |
-| 13C Performa, panduan & rilis | BELUM | | Seed 3.000 santri, benchmark, panduan tiap halaman, penutupan `docs/RELEASE.md`. |
+| 13C Performa, panduan & rilis | SEDANG DIKERJAKAN | | Seed 3.000 santri, benchmark, panduan tiap halaman, penutupan `docs/RELEASE.md`. |
 
 ## Log sesi
 
