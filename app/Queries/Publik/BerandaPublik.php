@@ -7,6 +7,8 @@ use App\Enums\SlotPublik;
 use App\Models\Berita;
 use App\Models\GaleriPondok;
 use App\Models\SpmbGelombang;
+use App\Models\Unit;
+use App\Support\FeatureFlags;
 use App\Support\Publik\AsetPublik;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -92,6 +94,39 @@ final class BerandaPublik
     public static function lupakan(): void
     {
         Cache::forever('publik:versi', self::versi() + 1);
+    }
+
+    /**
+     * Unit pendidikan aktif (id => nama), tanpa dibatasi cakupan unit pengguna yang sedang masuk.
+     *
+     * @return array<int, string>
+     */
+    public static function unit(): array
+    {
+        /** @var array<int, string> */
+        return Unit::query()->withoutGlobalScopes()->whereNull('deleted_at')->orderBy('id')->pluck('nama', 'id')->all();
+    }
+
+    /**
+     * Gelombang SPMB yang benar-benar terbuka, atau null bila modul SPMB mati di semua tingkat (D-250).
+     * Modul dinilai dengan unit milik gelombang: baris unit mengalahkan baris global, jadi global mati dengan
+     * satu unit nyala tetap menampilkan gelombang unit itu. Tanpa cache karena bergantung tanggal hari ini.
+     *
+     * @return list<array{id: int, nama: string, unit: string, tutup: string}>|null
+     */
+    public static function spmb(): ?array
+    {
+        $modul = app(FeatureFlags::class);
+        $unit = array_filter(self::unit(), fn (int $id): bool => $modul->enabled('spmb', $id), ARRAY_FILTER_USE_KEY);
+
+        if ($unit === [] && ! $modul->enabled('spmb')) {
+            return null;
+        }
+
+        return SpmbGelombang::query()->terbuka()->whereIn('unit_id', array_keys($unit))->orderBy('tutup')->orderBy('id')
+            ->get(['id', 'nama', 'unit_id', 'tutup'])
+            ->map(fn (SpmbGelombang $g): array => ['id' => $g->id, 'nama' => $g->nama, 'unit' => $unit[$g->unit_id], 'tutup' => $g->tutup->toDateString()])
+            ->values()->all();
     }
 
     /**

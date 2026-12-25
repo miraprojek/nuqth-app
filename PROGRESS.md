@@ -37,6 +37,7 @@
 | 13A Katalog MCP final | SELESAI | 2026-12-25 | Branch `fase-13a-katalog-mcp`: 41 tool baru (total 89), skop baru, uji klien nyata, uji beban, kerangka [`docs/RELEASE.md`](docs/RELEASE.md). |
 | 13B Keamanan, backup & instalasi | SELESAI | 2026-12-25 | Branch `fase-13b-keamanan-backup`: ASVS L1 ([`docs/KEAMANAN.md`](docs/KEAMANAN.md)), header HTTP, sapuan rute, backup dan uji pulih, `pondok:install`. |
 | 13C Performa, panduan & rilis | SELESAI (lokal) | 2026-12-25 | Branch `fase-13c-performa-rilis`: skala 3.000 santri ([`docs/PERFORMA.md`](docs/PERFORMA.md)), penjaga jumlah kueri, panduan semua halaman menu, penutupan [`docs/RELEASE.md`](docs/RELEASE.md). **Fase 13 selesai secara lokal, siap verifikasi server.** **1.715 test** (18.057 asersi, suite penuh 4 proses: 1.713 lulus, 2 gagal karena kesalahan tes; diperbaiki dan lulus saat berkasnya dijalankan ulang), Pint & Larastan lolos, `npm run build`, `composer audit`, dan `npm audit` lolos. Belum di-push. D-245…D-249. |
+| Beranda publik senada nuqth-web | SEDANG DIKERJAKAN | 2026-12-25 | Branch `feat/beranda-senada-nuqth-web` (dari `origin/main` `0349bf2`). D-250. |
 
 ## Log sesi
 
