@@ -31,8 +31,11 @@ function rasioKontras(string $a, string $b): float
 }
 
 it('pasangan warna teks dan latar di tokens.css memenuhi kontras 4,5:1', function (string $teks, string $latar) {
-    preg_match_all('/^\s*(--[a-z0-9-]+):\s*(#[0-9A-Fa-f]{6})\b/m', File::get(resource_path('css/tokens.css')), $m);
-    $token = array_combine($m[1], $m[2]);
+    // Token aplikasi merujuk warna induk --nq-pb-* (D-252): var() diikuti satu tingkat.
+    preg_match_all('/^\s*(--[a-z0-9-]+):\s*(#[0-9A-Fa-f]{6}|var\((--[a-z0-9-]+)\));/m', File::get(resource_path('css/tokens.css')), $m);
+    $nilai = array_combine($m[1], $m[2]);
+    $token = array_map(fn (string $n, string $rujukan): string => $rujukan === '' ? $n : $nilai[$rujukan], $nilai, $m[3]);
+    $token = array_combine($m[1], $token);
 
     expect(rasioKontras($token[$teks], $token[$latar]))->toBeGreaterThanOrEqual(4.5);
 })->with([
@@ -45,6 +48,8 @@ it('pasangan warna teks dan latar di tokens.css memenuhi kontras 4,5:1', functio
     ['--on-ok', '--status-ok'], ['--on-warn', '--status-warn'], ['--on-danger', '--status-danger'], ['--on-info', '--status-info'],
     ['--status-ok-ink', '--status-ok-bg'], ['--status-warn-ink', '--status-warn-bg'],
     ['--status-danger-ink', '--status-danger-bg'], ['--status-info-ink', '--status-info-bg'],
+    // D-252: tab aktif nav bawah HP dan teks di tiap titik gradien resmi.
+    ['--nq-sc-primary', '--nq-nav-aktif'], ['--nq-sc-primary', '--nq-sc-bg'], ['--on-primary', '--nq-sc-bg'], ['--nuqth-primary', '--nuqth-canvas'],
 ]);
 
 it('teks Arab selalu ditandai lang="ar" dan rtl di layar, dan dokumen berbahasa Arab memakai rtl', function () {

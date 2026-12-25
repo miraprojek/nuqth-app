@@ -1,4 +1,4 @@
-/* CSS portal (santri/wali/ustadz) & halaman publik — SPEC v1.3 §15A.7 (Light Fintech Zamrud, Obsidian & Kuningan, D-110). */
+/* CSS portal (santri/wali/ustadz) & halaman publik — SPEC v1.3 §15A.7 (palet senada nuqth.id, D-252). */
 @import 'tailwindcss';
 @import './tokens.css';
 @import '@fontsource-variable/plus-jakarta-sans/wght.css';
@@ -23,33 +23,33 @@
     --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
     --font-arab: Amiri, 'Noto Naskh Arabic', serif;
 
-    --color-canvas: #F3F5F4;
-    --color-surface: #FFFFFF;
-    --color-garis: #E2E8E5;
-    --color-ink: #161A19;
-    --color-obsidian: #161A19;
-    --color-ink-muted: #5A6863;
-    --color-primary: #0B5D4B;
-    --color-primary-hover: #084839;
-    --color-primary-bright: #1F8F75;
-    --color-primary-soft: #E3F1EC;
-    --color-cerah: #22C55E;
-    --color-gold: #C9A227;
-    --color-gold-warm: #E3C36A;
-    --color-gold-soft: #FAF4DF;
-    --color-ok: #15803D;
-    --color-warn: #B45309;
-    --color-danger: #B91C1C;
-    --color-info: #1D4ED8;
+    --color-canvas: var(--nuqth-canvas);
+    --color-surface: var(--nuqth-surface);
+    --color-garis: var(--nuqth-border);
+    --color-ink: var(--nuqth-ink);
+    --color-obsidian: var(--nq-obsidian);
+    --color-ink-muted: var(--nuqth-ink-muted);
+    --color-primary: var(--nuqth-primary);
+    --color-primary-hover: var(--nuqth-primary-hover);
+    --color-primary-bright: var(--nuqth-primary-bright);
+    --color-primary-soft: var(--nuqth-primary-soft);
+    --color-cerah: var(--nq-zamrud-cerah);
+    --color-gold: var(--nuqth-gold);
+    --color-gold-warm: var(--nuqth-gold-warm);
+    --color-gold-soft: var(--nuqth-gold-soft);
+    --color-ok: var(--status-ok);
+    --color-warn: var(--status-warn);
+    --color-danger: var(--status-danger);
+    --color-info: var(--status-info);
 
     /* Zona Showcase gelap (D-111) */
-    --color-sc-bg: #07120F;
-    --color-sc-surface: #0D1D19;
-    --color-sc-raised: #132A24;
-    --color-sc-border: #1F3A33;
-    --color-sc-ink: #E8F1EE;
-    --color-sc-muted: #9DB3AB;
-    --color-sc-primary: #3CC6A0;
+    --color-sc-bg: var(--nq-sc-bg);
+    --color-sc-surface: var(--nq-sc-surface);
+    --color-sc-raised: var(--nq-sc-raised);
+    --color-sc-border: var(--nq-sc-border);
+    --color-sc-ink: var(--nq-sc-ink);
+    --color-sc-muted: var(--nq-sc-muted);
+    --color-sc-primary: var(--nq-sc-primary);
 }
 
 body {

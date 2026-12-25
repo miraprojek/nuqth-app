@@ -1,62 +1,75 @@
 /*
- * Token desain NUQTH APP v2 — "Light Fintech Zamrud, Obsidian & Kuningan" (SPEC v1.3 §15A.2, §15A.7, §15A.8; D-110…D-114).
+ * Token desain NUQTH APP v3 — "Ivory, Emerald Teal, Midnight Teal & Antique Gold" (D-252, SPEC §15A.2 & §15A.7), senada nuqth.id.
  * Satu sumber warna/tipografi/elevasi/gerak untuk Panel (Filament), Portal, Publik, dan Kiosk.
  * Jangan menulis HEX baru di view: pakai variabel di bawah. Nama --nuqth-* dipertahankan dari v1
  * agar CSS modul (kehadiran, akademik, pembinaan, keuangan, mutu, cbt) ikut berganti otomatis.
- * Kontras dihitung dengan rumus WCAG 2.x (tabel lengkap di SPEC §15A.2).
+ * Warna induk ditulis sekali di --nq-pb-*; token aplikasi merujuknya. CSS komponen memakai --nuqth-* / --nq-*, bukan --nq-pb-*.
+ * Kontras dihitung dengan rumus WCAG 2.x (tabel lengkap di SPEC §15A.2; dijaga KesiapanRilisTest).
  */
 :root {
+    /* ---------- Warna induk nuqth-web (D-250) ---------- */
+    --nq-pb-teal: #0D5C58;       /* ivory di atasnya 7,4:1 */
+    --nq-pb-emerald: #004D40;
+    --nq-pb-ink: #062B28;        /* di ivory 14,4:1 · di --nq-pb-gold 7,2:1 */
+    --nq-pb-ivory: #FAF9F6;
+    --nq-pb-gold: #D4AF37;       /* latar tombol & garis; sebagai teks hanya 3,7:1 di teal, jadi DILARANG */
+    --nq-pb-gold-teks: #F0D27A;  /* teks & ikon emas di latar gelap (5,3:1 di teal) */
+    --nq-pb-bayang: 0 1px 2px rgb(3 26 24 / 0.18), 0 8px 18px -10px rgb(3 26 24 / 0.32), 0 26px 48px -28px rgb(3 26 24 / 0.55);
+    --nq-pb-bayang-naik: 0 2px 4px rgb(3 26 24 / 0.2), 0 14px 26px -12px rgb(3 26 24 / 0.4), 0 38px 64px -30px rgb(3 26 24 / 0.7);
+
     /* ---------- Permukaan kerja terang (desktop & sub-halaman HP) ---------- */
-    --nuqth-canvas: #F3F5F4;
+    --nuqth-canvas: var(--nq-pb-ivory);
     --nuqth-surface: #FFFFFF;
-    --nuqth-surface-2: #F6F8F7;    /* sub-kartu, kepala tabel, hover */
-    --nuqth-border: #E2E8E5;       /* garis rambut (dekoratif) */
-    --nuqth-border-strong: #CBD5D0;
-    --nuqth-ink: #161A19;          /* Obsidian — 17,6:1 di putih · 16,1:1 di kanvas */
-    --nuqth-ink-muted: #5A6863;    /* 5,8:1 di putih · 5,3:1 di kanvas */
+    --nuqth-surface-2: #F5F3EC;    /* sub-kartu, kepala tabel, hover */
+    --nuqth-border: #E7E1D3;       /* garis rambut hangat (dekoratif) */
+    --nuqth-border-strong: #CFC6B1;
+    --nuqth-ink: var(--nq-pb-ink); /* 15,2:1 di putih · 14,4:1 di kanvas */
+    --nuqth-ink-muted: #4F635F;    /* 6,1:1 di kanvas · 5,8:1 di surface-2 */
 
-    /* ---------- Obsidian: navigasi aktif, teks utama, batang grafik gelap ---------- */
-    --nq-obsidian: #161A19;        /* teks putih di atasnya 17,6:1 */
-    --on-obsidian: #FFFFFF;
+    /* ---------- Midnight Teal: navigasi aktif, avatar, batang grafik gelap (nama lama "obsidian" dipertahankan) ---------- */
+    --nq-obsidian: var(--nq-pb-ink);  /* ivory di atasnya 14,4:1 */
+    --on-obsidian: var(--nq-pb-ivory);
 
-    /* ---------- Struktur brand — Zamrud ---------- */
-    --nuqth-primary: #0B5D4B;        /* teks putih 7,8:1 */
-    --nuqth-primary-hover: #084839;  /* teks putih 10,5:1 */
-    --nuqth-primary-bright: #1F8F75; /* 4,0:1 — HANYA fokus, ikon, garis (non-teks ≥ 3:1) */
-    --nuqth-primary-soft: #E3F1EC;   /* primary di atasnya 6,7:1 */
+    /* ---------- Struktur brand — Emerald Teal ---------- */
+    --nuqth-primary: var(--nq-pb-teal);          /* ivory 7,4:1 */
+    --nuqth-primary-hover: var(--nq-pb-emerald); /* ivory 9,3:1 */
+    --nuqth-primary-bright: #2A8A7F;             /* 4,0:1 — HANYA fokus, ikon, garis (non-teks ≥ 3:1) */
+    --nuqth-primary-soft: #E3EFEC;               /* primary di atasnya 6,6:1 */
 
-    /* ---------- Zamrud cerah & gradien sorotan (1 kartu KPI unggulan, CTA kapsul, batang grafik terang) ---------- */
+    /* ---------- Zamrud cerah: HANYA grafik & juz berstatus hijau, bukan hiasan atau tombol ---------- */
     --nq-zamrud-cerah: #22C55E;      /* tinta WAJIB --on-cerah (7,8:1); teks putih 2,3:1 DILARANG */
     --nq-zamrud-cerah-hover: #16A34A;
     --on-cerah: #0E1A16;
-    /* Teks putih hanya di sisi zamrud tua (≤ #0E6B50, ≥ 6:1); #16A34A/#22C55E hanya cahaya sudut tanpa teks. */
-    --nq-sorot:
-        radial-gradient(22rem 14rem at 108% 112%, rgb(34 197 94 / 0.55), transparent 62%),
-        linear-gradient(135deg, #0B5D4B 0%, #0D6550 50%, #0E6B50 72%, #138A4C 100%);
-    --nq-sorot-kaca: rgb(7 18 15 / 0.28); /* alas teks kecil/pil di atas --nq-sorot */
 
-    /* ---------- Aksen mewah — Kuningan: AI/MCP, Mutu, prestasi, pil peran ---------- */
-    --nuqth-gold: #C9A227;       /* tinta WAJIB --nuqth-ink (7,4:1); putih 2,4:1 DILARANG */
-    --nuqth-gold-warm: #E3C36A;  /* untuk latar gelap (11,1:1 di --nq-sc-bg) */
-    --nuqth-gold-soft: #FAF4DF;
-    --nuqth-gold-ink: #7A5F0E;   /* teks kuningan di atas --nuqth-gold-soft (5,5:1) */
+    /* ---------- Gradien resmi: kartu KPI unggulan & header HP. Teks terang ≥ 7,4:1 di titik mana pun ---------- */
+    --nq-sorot: linear-gradient(135deg, var(--nq-pb-teal) 0%, var(--nq-pb-emerald) 52%, var(--nq-pb-ink) 100%);
+    --nq-sorot-kaca: rgb(6 43 40 / 0.28); /* alas teks kecil/pil di atas --nq-sorot */
 
-    /* ---------- Zamrud Malam (selektif, D-111): header HP, kapsul nav bawah, login, kiosk, hero publik ---------- */
-    --nq-sc-bg: #07120F;
-    --nq-sc-surface: #0D1D19;
-    --nq-sc-raised: #132A24;
-    --nq-sc-border: #1F3A33;
-    --nq-sc-ink: #E8F1EE;        /* 16,6:1 */
-    --nq-sc-muted: #9DB3AB;      /* 8,6:1 di latar · 7,9:1 di kartu */
-    --nq-sc-primary: #3CC6A0;    /* zamrud terang 8,1:1 di kartu gelap; sebagai latar tombol bertinta --on-cerah (8,3:1) */
-    --nq-sc-glass: rgb(60 198 160 / 0.14);
-    --nq-sc-glass-hover: rgb(60 198 160 / 0.08);
+    /* ---------- Aksen — Antique Gold: AI/MCP, Mutu, prestasi, pil peran, tombol di zona gelap ---------- */
+    --nuqth-gold: var(--nq-pb-gold);            /* tinta WAJIB --on-gold (7,2:1); putih DILARANG */
+    --nuqth-gold-warm: var(--nq-pb-gold-teks);  /* teks/ikon emas di latar gelap */
+    --nuqth-gold-soft: #FBF5E3;
+    --nuqth-gold-ink: #7A5F0E;                  /* teks kuningan di atas --nuqth-gold-soft (5,6:1) */
+    --nq-garis-emas: rgb(212 175 55 / 0.55);    /* garis rambut emas pada kartu sorotan */
+    --nq-pola-bintang: url('/images/publik/pola-bintang8.svg'); /* Rub el Hizb; hanya kartu sorotan, header HP, dan login */
+
+    /* ---------- Zona gelap (selektif, D-111): header HP, kapsul nav bawah, login, kiosk, hero publik ---------- */
+    --nq-sc-bg: var(--nq-pb-ink);
+    --nq-sc-surface: #0A3632;
+    --nq-sc-raised: #0F4540;
+    --nq-sc-border: #1C4F49;
+    --nq-sc-ink: #E8F1EE;        /* 13,2:1 */
+    --nq-sc-muted: #A9BEB7;      /* 7,8:1 di latar · 6,8:1 di kartu */
+    --nq-sc-primary: var(--nq-pb-gold-teks); /* teks, ikon, cincin fokus. Latar tombol memakai --nuqth-gold + --on-gold */
+    --nq-sc-glass: rgb(240 210 122 / 0.14);
+    --nq-sc-glass-hover: rgb(240 210 122 / 0.08);
+    --nq-nav-aktif: var(--nq-pb-teal);       /* latar tab aktif kapsul nav bawah; label --nq-sc-primary 5,3:1 */
     --nq-sc-ok: #4ADE80;
     --nq-sc-warn: #FBBF24;
     --nq-sc-danger: #F87171;
     --nq-sc-info: #60A5FA;
-    --nq-header-hp: linear-gradient(160deg, #07120F 0%, #0A2E25 48%, #0B5D4B 100%);
-    --nq-header-hp-redup: #CFE0DA; /* teks redup di header HP: 5,7:1 di #0B5D4B (--nq-sc-muted hanya 3,5:1 di sana) */
+    --nq-header-hp: linear-gradient(180deg, var(--nq-pb-teal) 0%, var(--nq-pb-emerald) 56%, var(--nq-pb-ink) 100%);
+    --nq-header-hp-redup: #CFE0DA; /* teks redup di header HP: 5,7:1 di titik paling terang */
 
     /* ---------- Semantik lampu lalu lintas — selalu disertai ikon/teks (§15A.3 butir 3) ---------- */
     --status-ok: #15803D;
@@ -72,13 +85,13 @@
     --status-info-bg: #DBEAFE;
     --status-info-ink: #1E40AF;
 
-    /* Tinta di atas warna solid. Keempat status lolos teks putih (≥ 5:1); kuningan & zamrud cerah tinta gelap. */
-    --on-primary: #FFFFFF;
+    /* Tinta di atas warna solid. Keempat status lolos teks putih (≥ 5:1); emas & zamrud cerah tinta gelap. */
+    --on-primary: var(--nq-pb-ivory);
     --on-ok: #FFFFFF;
     --on-danger: #FFFFFF;
     --on-info: #FFFFFF;
     --on-warn: #FFFFFF;          /* #B45309: putih 5,0:1 — tinta gelap gagal (3,5:1) */
-    --on-gold: #0E1A16;
+    --on-gold: var(--nq-pb-ink);
 
     /* Tingkat risiko AI Agent (§15A.2) */
     --risk-r0-bg: var(--nuqth-primary-soft);
@@ -113,16 +126,16 @@
     --nq-radius-pil: 999px;
     --nq-radius-rel: 1.75rem;        /* rel ikon melayang */
     --nq-elev-0: 0 0 0 1px var(--nuqth-border);
-    --nq-elev-1: 0 0 0 1px rgb(22 26 25 / 0.04), 0 1px 2px rgb(22 26 25 / 0.03), 0 6px 20px -14px rgb(22 26 25 / 0.10);
-    --nq-elev-2: 0 0 0 1px rgb(22 26 25 / 0.05), 0 2px 4px rgb(22 26 25 / 0.03), 0 16px 36px -20px rgb(22 26 25 / 0.18);
-    --nq-elev-3: 0 0 0 1px rgb(22 26 25 / 0.06), 0 4px 8px rgb(22 26 25 / 0.04), 0 28px 56px -24px rgb(7 18 15 / 0.30);
+    --nq-elev-1: 0 0 0 1px rgb(6 43 40 / 0.04), 0 1px 2px rgb(6 43 40 / 0.03), 0 6px 20px -14px rgb(6 43 40 / 0.10);
+    --nq-elev-2: 0 0 0 1px rgb(6 43 40 / 0.05), 0 2px 4px rgb(6 43 40 / 0.03), 0 16px 36px -20px rgb(6 43 40 / 0.18);
+    --nq-elev-3: 0 0 0 1px rgb(6 43 40 / 0.06), 0 4px 8px rgb(6 43 40 / 0.04), 0 28px 56px -24px rgb(6 43 40 / 0.30);
     --nq-tekan-sorot: inset 0 1px 0 rgb(255 255 255 / 0.14); /* highlight tombol tactile */
     --nq-fokus: 0 0 0 2px var(--nuqth-surface), 0 0 0 4px var(--nuqth-primary-bright);
 
     /* ---------- Gerak (§15A.8) ---------- */
-    --nq-dur-1: 150ms;   /* Zona Operasional 150–250 ms */
+    --nq-dur-1: 150ms;   /* Zona Operasional 150–220 ms */
     --nq-dur-2: 200ms;
-    --nq-dur-3: 250ms;
+    --nq-dur-3: 220ms;
     --nq-dur-sc: 560ms;  /* Zona Showcase */
     --nq-ease: cubic-bezier(0.22, 1, 0.36, 1);       /* keluar cepat, mendarat lembut */
     --nq-ease-press: cubic-bezier(0.3, 0, 0.5, 1);
@@ -138,16 +151,6 @@
     --nq-dur-terbang: 900ms;    /* foto kartu terbang ke layar detail */
     --nq-ease-inout-kubik: cubic-bezier(0.65, 0, 0.35, 1);
     --nq-navbar-tinggi: 74px;
-
-    /* ---------- Beranda publik senada website induk nuqth-web (D-250), hanya di body.nq-pb--beranda ---------- */
-    --nq-pb-teal: #0D5C58;       /* ivory di atasnya 7,4:1 */
-    --nq-pb-emerald: #004D40;
-    --nq-pb-ink: #062B28;        /* di ivory 14,4:1 · di --nq-pb-gold 7,2:1 */
-    --nq-pb-ivory: #FAF9F6;
-    --nq-pb-gold: #D4AF37;       /* latar tombol & garis; sebagai teks hanya 3,7:1 di teal, jadi DILARANG */
-    --nq-pb-gold-teks: #F0D27A;  /* teks & ikon emas di latar gelap (5,3:1 di teal) */
-    --nq-pb-bayang: 0 1px 2px rgb(3 26 24 / 0.18), 0 8px 18px -10px rgb(3 26 24 / 0.32), 0 26px 48px -28px rgb(3 26 24 / 0.55);
-    --nq-pb-bayang-naik: 0 2px 4px rgb(3 26 24 / 0.2), 0 14px 26px -12px rgb(3 26 24 / 0.4), 0 38px 64px -30px rgb(3 26 24 / 0.7);
 }
 
 /* ---------- Utilitas bersama ---------- */

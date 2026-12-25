@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="@yield('warna-tema', '#07120F')">
+    <meta name="theme-color" content="@yield('warna-tema', '#062B28')">
     <meta name="description" content="@yield('deskripsi', pengaturan('pondok.tagline') ?: 'Profil, program, dan pendaftaran santri baru '.pengaturan('pondok.nama'))">
     <title>@yield('title', pengaturan('pondok.nama')) — {{ config('app.name') }}</title>
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">

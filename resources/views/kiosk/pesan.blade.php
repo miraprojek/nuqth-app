@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#07120F">
+    <meta name="theme-color" content="#062B28">
     @isset($lanjut)<meta http-equiv="refresh" content="2;url={{ $lanjut }}">@endisset
     <title>{{ $judul }} · Kiosk</title>
     @vite('resources/css/kiosk.css')

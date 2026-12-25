@@ -11,12 +11,12 @@ use Filament\Pages\Dashboard;
 use Filament\Support\Colors\Color;
 use Livewire\Livewire;
 
-// Sinkronisasi Sistem Desain (SPEC v1.3 §15A, §15A.8, Lampiran A; Light Fintech D-110…D-114). Hanya tampilan, tanpa perilaku bisnis.
+// Sinkronisasi Sistem Desain (SPEC v1.3 §15A, §15A.8, Lampiran A; palet senada nuqth.id D-252). Hanya tampilan, tanpa perilaku bisnis.
 
 it('panel memakai token Zamrud, rel ikon ringkas, tema Vite, dan dark mode mati', function () {
     $panel = Filament::getPanel('admin');
 
-    expect($panel->getColors()['primary'][600])->toBe(Color::convertToOklch('#0B5D4B'))
+    expect($panel->getColors()['primary'][600])->toBe(Color::convertToOklch('#0D5C58'))
         ->and($panel->hasDarkMode())->toBeFalse()
         ->and($panel->getViteTheme())->toBe('resources/css/filament/admin/theme.css')
         ->and($panel->isSidebarCollapsibleOnDesktop())->toBeTrue()
@@ -135,23 +135,24 @@ it('layar kiosk memakai tampilan Showcase gelap dengan latar kanvas, panel umpan
         ->assertSee('nq-k-hasil', false)
         ->assertSee('Kartu RFID')
         ->assertSee('Kamera')
-        ->assertSee('<meta name="theme-color" content="#07120F">', false)
+        ->assertSee('<meta name="theme-color" content="#062B28">', false)
         ->assertSee('data-nq-latar', false)
         ->assertDontSee('#D4AF37', false);
 });
 
-it('tokens.css memuat semua token wajib §15A.7 (palet Light Fintech v1.3)', function () {
+it('tokens.css memuat semua token wajib §15A.7 (palet senada nuqth.id, D-252)', function () {
     $css = (string) file_get_contents(resource_path('css/tokens.css'));
 
     foreach ([
-        '--nuqth-primary: #0B5D4B', '--nuqth-primary-hover: #084839', '--nuqth-primary-bright: #1F8F75', '--nuqth-primary-soft: #E3F1EC',
-        '--nuqth-canvas: #F3F5F4', '--nuqth-surface: #FFFFFF', '--nuqth-surface-2: #F6F8F7', '--nuqth-border: #E2E8E5',
-        '--nuqth-ink: #161A19', '--nuqth-ink-muted: #5A6863', '--nq-obsidian: #161A19',
+        '--nq-pb-teal: #0D5C58', '--nq-pb-emerald: #004D40', '--nq-pb-ink: #062B28', '--nq-pb-ivory: #FAF9F6', '--nq-pb-gold: #D4AF37', '--nq-pb-gold-teks: #F0D27A',
+        '--nuqth-primary: var(--nq-pb-teal)', '--nuqth-primary-hover: var(--nq-pb-emerald)', '--nuqth-primary-bright: #2A8A7F', '--nuqth-primary-soft: #E3EFEC',
+        '--nuqth-canvas: var(--nq-pb-ivory)', '--nuqth-surface: #FFFFFF', '--nuqth-surface-2: #F5F3EC', '--nuqth-border: #E7E1D3',
+        '--nuqth-ink: var(--nq-pb-ink)', '--nuqth-ink-muted: #4F635F', '--nq-obsidian: var(--nq-pb-ink)',
         '--nq-zamrud-cerah: #22C55E', '--on-cerah: #0E1A16', '--nq-sorot-kaca:',
-        '--nuqth-gold: #C9A227', '--nuqth-gold-warm: #E3C36A', '--nuqth-gold-soft: #FAF4DF',
+        '--nuqth-gold: var(--nq-pb-gold)', '--nuqth-gold-warm: var(--nq-pb-gold-teks)', '--nuqth-gold-soft: #FBF5E3',
         '--status-ok: #15803D', '--status-warn: #B45309', '--status-danger: #B91C1C', '--status-info: #1D4ED8',
-        '--nq-sc-bg: #07120F', '--nq-sc-primary: #3CC6A0',
-        '--on-gold: #0E1A16', '--on-warn: #FFFFFF', 'prefers-reduced-motion', 'tabular-nums',
+        '--nq-sc-bg: var(--nq-pb-ink)', '--nq-sc-primary: var(--nq-pb-gold-teks)', '--nq-nav-aktif: var(--nq-pb-teal)',
+        '--on-gold: var(--nq-pb-ink)', '--on-warn: #FFFFFF', 'prefers-reduced-motion', 'tabular-nums',
     ] as $token) {
         expect($css)->toContain($token);
     }
