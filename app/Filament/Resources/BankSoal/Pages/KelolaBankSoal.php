@@ -79,7 +79,7 @@ class KelolaBankSoal extends Page
             Action::make('impor')->label('Impor Excel')->icon(Heroicon::OutlinedArrowUpTray)->color('gray')->visible(fn (): bool => $this->bisaUbah())
                 ->modalDescription('Semua baris diperiksa dulu. Satu baris salah berarti tidak ada soal yang disimpan.')
                 ->schema([
-                    FileUpload::make('berkas')->label('Berkas .xlsx')->required()->storeFiles(false)->maxSize(5120)
+                    FileUpload::make('berkas')->label('Berkas .xlsx')->required()->storeFiles(false)->disk('local')->maxSize(5120)
                         ->acceptedFileTypes(['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']),
                     Radio::make('mode')->label('Cara impor')->required()->default('tambah')
                         ->options(['tambah' => 'Tambahkan setelah soal yang ada', 'ganti' => 'Ganti semua soal'])->descriptions(['ganti' => 'Soal lama diarsipkan.']),

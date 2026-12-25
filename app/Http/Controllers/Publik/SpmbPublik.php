@@ -14,6 +14,7 @@ use App\Models\SpmbGelombang;
 use App\Models\SpmbJalur;
 use App\Models\SpmbPendaftar;
 use App\Models\TautanSandi;
+use App\Support\AksesUnit;
 use App\Support\Dokumen\DokumenLayanan;
 use App\Support\Publik\Captcha;
 use Illuminate\Http\RedirectResponse;
@@ -169,6 +170,7 @@ final class SpmbPublik extends Controller
     {
         $user = $request->user();
         abort_unless($user !== null && ($user->can('spmb.verifikasi') || $user->can('spmb.view')), 403);
+        abort_unless(AksesUnit::boleh(Actor::fromUser($user), $dokumen->pendaftar->unit_id), 403);
 
         return Storage::disk('local')->response($dokumen->path, $dokumen->label().' '.$dokumen->pendaftar->nomor.'.'.pathinfo($dokumen->path, PATHINFO_EXTENSION),
             ['Content-Type' => (string) $dokumen->mime, 'X-Content-Type-Options' => 'nosniff'], 'inline');

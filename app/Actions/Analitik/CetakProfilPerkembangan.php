@@ -46,7 +46,7 @@ final class CetakProfilPerkembangan extends Action
 
     public function authorize(Actor $actor, array $input): bool
     {
-        return parent::authorize($actor, $input) && AksesNilai::bolehKelas($actor, Kelas::query()->find(self::id($input, 'kelas_id')));
+        return parent::authorize($actor, $input) && AksesNilai::bolehKelas($actor, Kelas::query()->withoutGlobalScopes()->find(self::id($input, 'kelas_id')));
     }
 
     public function rules(array $input): array

@@ -50,7 +50,7 @@ final class CatatUnduhKeuangan extends Action
         }
 
         if (($input['jenis'] ?? null) === self::SLIP_GAJI) {
-            $slip = GajiSlip::query()->with('pegawai')->find(self::id($input, 'gaji_slip_id'));
+            $slip = GajiSlip::query()->with(['pegawai' => fn ($q) => $q->withoutGlobalScopes()])->find(self::id($input, 'gaji_slip_id'));
 
             if ($slip !== null && $actor->userId !== null && $slip->pegawai?->user_id === $actor->userId) {
                 return true; // slip milik sendiri

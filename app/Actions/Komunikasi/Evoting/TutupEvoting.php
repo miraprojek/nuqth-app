@@ -3,6 +3,7 @@
 namespace App\Actions\Komunikasi\Evoting;
 
 use App\Actions\Action;
+use App\Actions\Concerns\CakupanUnit;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
@@ -17,6 +18,8 @@ use App\Models\EvotingSuara;
  */
 final class TutupEvoting extends Action
 {
+    use CakupanUnit;
+
     public function risk(): Risk
     {
         return Risk::R2;
@@ -35,6 +38,11 @@ final class TutupEvoting extends Action
     public function feature(): string
     {
         return 'evoting';
+    }
+
+    public function authorize(Actor $actor, array $input): bool
+    {
+        return parent::authorize($actor, $input) && $this->bolehUnitTarget($actor, Evoting::class, self::id($input, 'evoting_id'));
     }
 
     public function rules(array $input): array

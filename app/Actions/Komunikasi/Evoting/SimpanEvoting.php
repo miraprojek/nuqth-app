@@ -41,7 +41,8 @@ final class SimpanEvoting extends Action
 
     public function authorize(Actor $actor, array $input): bool
     {
-        return parent::authorize($actor, $input) && $this->bolehUnitInput($actor, $input);
+        return parent::authorize($actor, $input) && $this->bolehUnitInput($actor, $input)
+            && $this->bolehUnitTarget($actor, Evoting::class, self::id($input, 'evoting_id'));
     }
 
     public function rules(array $input): array

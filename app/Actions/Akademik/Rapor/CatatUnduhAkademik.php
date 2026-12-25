@@ -67,15 +67,15 @@ final class CatatUnduhAkademik extends Action
         }
 
         return match ($input['jenis'] ?? null) {
-            self::RAPOR, self::LEGGER => $actor->can('rapor.cetak') && AksesNilai::bolehKelas($actor, Kelas::query()->find(self::id($input, 'kelas_id'))),
-            self::RAPOR_CETAK => $actor->can('rapor.cetak') && AksesNilai::bolehKelas($actor, Kelas::query()->find(RaporCetak::query()->whereKey(self::id($input, 'rapor_cetak_id'))->value('kelas_id'))),
+            self::RAPOR, self::LEGGER => $actor->can('rapor.cetak') && AksesNilai::bolehKelas($actor, Kelas::query()->withoutGlobalScopes()->find(self::id($input, 'kelas_id'))),
+            self::RAPOR_CETAK => $actor->can('rapor.cetak') && AksesNilai::bolehKelas($actor, Kelas::query()->withoutGlobalScopes()->find(RaporCetak::query()->whereKey(self::id($input, 'rapor_cetak_id'))->value('kelas_id'))),
             self::SKL => $actor->can('skl.view') && Skl::query()->whereKey(self::id($input, 'skl_id'))->exists(),
             self::TRANSKRIP => $actor->can('transkrip.view') && Transkrip::query()->whereKey(self::id($input, 'transkrip_id'))->exists(),
             self::KARTU_UJIAN => $actor->can('ujian.view') && $this->bolehAwasiUjian($actor, Ujian::query()->find(self::id($input, 'ujian_id'))),
             self::RENCANA_AJAR => $actor->can('rencana_ajar.view') && $this->bolehRencana($actor, RencanaAjar::query()->find(self::id($input, 'rencana_ajar_id'))),
             self::REKAP_CBT => ($ujian = Ujian::query()->find(self::id($input, 'ujian_id'))) !== null && AksesHasil::boleh($actor, $ujian),
             // Leger memuat nilai semua mapel: hanya kurikulum dan wali kelas rombelnya.
-            self::LEGER_CBT => $actor->can('ujian.view') && ($kelas = Kelas::query()->find(self::id($input, 'kelas_id'))) !== null && AksesNilai::bolehKelas($actor, $kelas),
+            self::LEGER_CBT => $actor->can('ujian.view') && ($kelas = Kelas::query()->withoutGlobalScopes()->find(self::id($input, 'kelas_id'))) !== null && AksesNilai::bolehKelas($actor, $kelas),
             default => false,
         };
     }
