@@ -819,3 +819,18 @@ Beberapa Action mencari data dengan scope unit aktif, mendapat hasil kosong, lal
 
 ### D-244 · `pondok:install`
 Tabel dan data bawaan dipasang dulu, lalu identitas, unit pertama, dan Super Admin disimpan dalam satu transaksi lewat Action yang sudah ada. Yang sudah ada tidak ditimpa. Sandi hanya lewat `NUQTH_ADMIN_PASSWORD` atau dibuat acak dan tampil sekali, karena argumen perintah terlihat di daftar proses.
+
+### D-245 · Data skala hanya di `nuqth_bench`
+`PenjagaSkala` menolak production dan basis data selain `nuqth_bench`, sebelum kueri tulis pertama. `SkalaSeeder` menyisipkan massal di atas data demo; kebenarannya dibuktikan oleh pemeriksaan integritas dan subledger Papan Kendali, bukan oleh Action satu per satu. `skala:ukur` meminta halaman lewat kernel HTTP dalam proses, jadi angkanya untuk membandingkan, bukan janji untuk server.
+
+### D-246 · Optimasi yang dibuktikan
+Urutannya: hilangkan N+1, perbaiki predikat, indeks, lalu cache. Indeks baru hanya dipasang bila waktunya turun dengan dan tanpa indeks itu; calon yang ditolak dicatat di `docs/PERFORMA.md`. `Settings` dan `FeatureFlags` memakai `Cache::memo()`, sehingga nilainya tetap selama satu permintaan. Laporan keuangan sengaja tidak di-cache supaya saldo selalu terbaru. Cache analitik memakai kunci bersidik data (jumlah, waktu ubah terakhir, total) karena nilai diubah dari banyak jalur; konsekuensinya, pembukaan pertama setelah ada perubahan tetap sekitar 5 detik pada 3.000 santri.
+
+### D-247 · Penjaga jumlah kueri, bukan waktu
+CI membandingkan jumlah kueri pada 3 dan 12 santri serta plafonnya. Waktu tidak diuji karena bergantung pada mesin. Cache dalam tes ini memakai basis data seperti di server, supaya pembacaan cache per baris ikut terhitung.
+
+### D-248 · Satu panduan untuk sekelompok halaman
+107 halaman yang belum punya panduan dilayani 34 view bersama ditambah beberapa view lama. Yang membedakan halaman adalah `ringkas`, satu kalimat di `Panduan::PETA`. Kalimat itu tampil di atas panduan dan dipakai Pemandu AI. `PanduanLengkapTest` gagal bila halaman menu baru belum punya panduan, bila ada view yatim, atau bila tur menunjuk elemen yang tidak ada.
+
+### D-249 · Butir rilis yang sengaja dibiarkan terbuka
+Cakupan 70%, tes browser tujuh alur, alur umum salinan data UU PDP, penanda izin foto galeri, dan skenario agent lewat Claude Code tidak dikerjakan di Fase 13. Masing-masing dicatat di `docs/RELEASE.md` dengan alasan, dampak, dan cara menutupnya. Butir yang membutuhkan VPS tidak pernah dicentang dari laptop.

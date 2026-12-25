@@ -71,8 +71,8 @@ final class FeatureFlags
 
     public function flush(): void
     {
-        Cache::forget(self::CACHE_KEY);
-        DB::afterCommit(fn () => Cache::forget(self::CACHE_KEY));
+        Cache::memo()->forget(self::CACHE_KEY);
+        DB::afterCommit(fn () => Cache::memo()->forget(self::CACHE_KEY));
     }
 
     /**
@@ -88,9 +88,10 @@ final class FeatureFlags
      */
     private function rows(): array
     {
+        // memo(): cache dibaca sekali per permintaan, bukan sekali per baris tabel (D-246).
         try {
             /** @var array<string, bool> */
-            return Cache::remember(self::CACHE_KEY, (int) config('nuqth.cache_ttl', 3600), fn (): array => FeatureFlag::query()
+            return Cache::memo()->remember(self::CACHE_KEY, (int) config('nuqth.cache_ttl', 3600), fn (): array => FeatureFlag::query()
                 ->get(['key', 'unit_id', 'enabled'])
                 ->mapWithKeys(fn (FeatureFlag $flag): array => ["{$flag->key}|{$flag->unit_id}" => $flag->enabled])
                 ->all());

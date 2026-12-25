@@ -110,7 +110,9 @@ class AnalitikHasilBelajar extends Page
         $rekap = app(RekapSemester::class); // satu cache untuk analitik, profil & daftar santri
         $laporan = $acuan === null || ($kelas === null && ! $bolehLembaga)
             ? null
-            : (new DataAnalitik($rekap))->hitung($jalur, $acuan->unit_id, $acuan->tahun_ajaran_id, $smt, $kelas?->id);
+            : ($kelas === null
+                ? (new DataAnalitik($rekap))->lembaga($jalur, $acuan->unit_id, $acuan->tahun_ajaran_id, $smt)
+                : (new DataAnalitik($rekap))->hitung($jalur, $acuan->unit_id, $acuan->tahun_ajaran_id, $smt, $kelas->id));
         $profil = null;
 
         if ($kelas !== null && $this->santriId !== null) {

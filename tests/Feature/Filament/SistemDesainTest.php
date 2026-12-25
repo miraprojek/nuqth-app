@@ -80,7 +80,9 @@ it('menampilkan tombol Panduan & Contoh di Absen Kelas (terhubung ke pil topbar)
         ->assertSee('Tandai Semua Hadir');
 
     // Fase 12 (D-130): slide-over selalu ada (Tanya Pemandu AI · Tur); tab Panduan hanya bila kontennya ada.
-    $this->get('/admin/rekap-bolos')->assertOk()->assertSee('data-nq-panduan', false)->assertSee('Tanya Pemandu AI')
+    // Semua halaman menu punya panduan (D-248), jadi contohnya halaman profil, yang bukan halaman menu.
+    $this->get('/admin/rekap-bolos')->assertOk()->assertSee('nq-panduan-tab-panduan', false);
+    $this->get('/admin/profile')->assertOk()->assertSee('data-nq-panduan', false)->assertSee('Tanya Pemandu AI')
         ->assertDontSee('nq-panduan-tab-panduan', false);
 });
 

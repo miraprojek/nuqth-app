@@ -54,7 +54,7 @@ it('mencetak PDF satu halaman, memakai kode yang sama, dan tidak membocorkan nom
         ->and(array_keys($dok->metadata_publik_json))->toEqualCanonicalizing(['lembaga', 'cakupan'])
         ->and(AuditLog::query()->where('after->format', 'pdf')->count())->toBe(2);
 
-    $this->get('/verifikasi/dokumen/'.$dok->kode)->assertOk()->assertSee('SAH')->assertSee($dok->nomor_dokumen)->assertDontSee('Rahasia')->assertDontSee('Rp');
+    $this->get('/verifikasi/dokumen/'.$dok->kode)->assertOk()->assertSee('SAH')->assertSee($dok->nomor_dokumen)->assertDontSee('Rahasia')->assertDontSeeText('Rp'); // teks saja: nonce CSP acak bisa memuat "Rp"
 
     masukSebagai(pengguna('kasir_koperasi', [unit('SMP', 'smp')]));
     $this->get($url)->assertForbidden();

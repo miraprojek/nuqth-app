@@ -17,7 +17,11 @@ use App\Models\Remedial;
 use App\Models\TahunAjaran;
 use App\Support\Akademik\HitungKhs;
 use App\Support\Akademik\HitungNilai;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 /**
  * Lembar nilai satu mapel-kelas per semester: komponen berlaku + bobot, santri, angka, nilai akhir,
@@ -30,6 +34,7 @@ use Illuminate\Support\Facades\DB;
  * @phpstan-type Khs array{mentah: array<string, float|null>, bobot: array<string, int|float>, sumbangan: array<string, float>, akhir: float, nk_dinilai: bool, nk_otomatis: bool}
  * @phpstan-type Baris array{santri_id: int, nis: string, nama: string, nilai: array<int, float|null>, deskripsi: string|null, akhir: float|null, lengkap: bool, remedial: float|null, rapor: float|null, tuntas: bool|null, khs: Khs|null}
  * @phpstan-type AturKhs array{bobot: array<string, int>, pemetaan: array<string, list<string>>, kolom: array<int, string>, tak_terpetakan: list<string>}
+ * @phpstan-type Bekal array{kelas: Collection<int, Kelas>, mapel: Collection<int, Mapel>, penilaian: Collection<int, Penilaian>, santri: array<int, list<array{id: int, nis: string, nama: string}>>, nilai: Collection<int|string, Collection<int, stdClass>>, remedial: Collection<int|string, Collection<int, stdClass>>, komponen: Collection<int|string, \Illuminate\Database\Eloquent\Collection<int, KomponenNilai>>, atur: Collection<int, PengaturanRapor>}
  * @phpstan-type Lembar array{mapel_kelas: MapelKelas, kelas: Kelas, mapel: Mapel, semester: Semester, tahun_ajaran_id: int, komponen: list<Komponen>, kkm: int, penilaian: Penilaian|null, final: bool, baris: list<Baris>, khs: AturKhs|null}
  */
 final class LembarNilai
@@ -37,30 +42,59 @@ final class LembarNilai
     /** @var array<string, array<int, array{hari: int, alpa: int}>> memo absensi per kelas-semester */
     private array $absensi = [];
 
-    /** @return Lembar */
-    public function untuk(MapelKelas $mk, Semester $semester): array
+    /**
+     * Semua baris basis data yang dibutuhkan untuk() bagi sekumpulan mapel-kelas, dalam jumlah kueri tetap (D-246).
+     *
+     * @param  iterable<MapelKelas>  $daftar
+     * @return Bekal
+     */
+    public function bekal(iterable $daftar, Semester $semester): array
     {
-        $kelas = Kelas::query()->withoutGlobalScopes()->findOrFail($mk->kelas_id);
-        $mapel = Mapel::query()->withoutGlobalScopes()->withTrashed()->findOrFail($mk->mapel_id);
-        $penilaian = Penilaian::query()->where('mapel_kelas_id', $mk->id)->where('semester', $semester->value)->first();
+        $mk = collect($daftar);
+        $ids = $mk->pluck('id')->all();
+        $kelas = Kelas::query()->withoutGlobalScopes()->whereIn('id', $mk->pluck('kelas_id')->unique()->values())->get()->keyBy('id');
+        $unit = $kelas->pluck('unit_id')->unique()->values();
+
+        return [
+            'kelas' => $kelas,
+            'mapel' => Mapel::query()->withoutGlobalScopes()->whereIn('id', $mk->pluck('mapel_id')->unique()->values())->get()->keyBy('id'),
+            'penilaian' => Penilaian::query()->whereIn('mapel_kelas_id', $ids)->where('semester', $semester->value)->get()->keyBy('mapel_kelas_id'),
+            'santri' => $kelas->map(fn (Kelas $k): array => $this->santri($k->id))->all(),
+            'nilai' => Nilai::query()->whereIn('mapel_kelas_id', $ids)->where('semester', $semester->value)->orderBy('id')
+                ->toBase()->get(['mapel_kelas_id', 'santri_id', 'komponen_nilai_id', 'angka', 'deskripsi'])->groupBy('mapel_kelas_id'),
+            'remedial' => Remedial::query()->whereIn('mapel_kelas_id', $ids)->where('semester', $semester->value)
+                ->toBase()->get(['mapel_kelas_id', 'santri_id', 'nilai_akhir'])->groupBy('mapel_kelas_id'),
+            'komponen' => KomponenNilai::query()->withoutGlobalScopes()->whereIn('unit_id', $unit)->orderBy('urutan')->orderBy('id')->get()->groupBy('unit_id'),
+            'atur' => $unit->mapWithKeys(fn (int $id): array => [$id => PengaturanRapor::untukUnit($id)]),
+        ];
+    }
+
+    /**
+     * @param  Bekal|null  $bekal  dari bekal(), bila banyak mapel dibaca berurutan
+     * @return Lembar
+     */
+    public function untuk(MapelKelas $mk, Semester $semester, ?array $bekal = null): array
+    {
+        $bekal ??= $this->bekal([$mk], $semester);
+        $kelas = $bekal['kelas'][$mk->kelas_id] ?? throw (new ModelNotFoundException)->setModel(Kelas::class, [$mk->kelas_id]);
+        $mapel = $bekal['mapel'][$mk->mapel_id] ?? throw (new ModelNotFoundException)->setModel(Mapel::class, [$mk->mapel_id]);
+        $penilaian = $bekal['penilaian'][$mk->id] ?? null;
         $final = $penilaian?->isFinal() ?? false;
 
-        $komponen = $this->komponen($kelas->unit_id, $mapel, $final ? $penilaian->bobot : null);
+        $komponen = $this->komponen($mapel, $final ? $penilaian->bobot : null, $bekal['komponen'][$kelas->unit_id] ?? new EloquentCollection);
         $kkm = $final && $penilaian->kkm !== null ? $penilaian->kkm : $mapel->kkm;
 
-        $santri = $this->santri($kelas->id);
+        $santri = $bekal['santri'][$kelas->id];
         $ids = array_column($santri, 'id');
-
-        $nilai = Nilai::query()
-            ->where('mapel_kelas_id', $mk->id)
-            ->where('semester', $semester->value)
-            ->whereIn('santri_id', $ids === [] ? [0] : $ids)
-            ->get(['santri_id', 'komponen_nilai_id', 'angka', 'deskripsi']);
-
+        $anggota = array_flip($ids);
         $peta = [];
         $deskripsi = [];
 
-        foreach ($nilai as $n) {
+        foreach ($bekal['nilai'][$mk->id] ?? [] as $n) {
+            if (! isset($anggota[$n->santri_id])) {
+                continue;
+            }
+
             $peta[$n->santri_id][$n->komponen_nilai_id] = $n->angka === null ? null : (float) $n->angka;
 
             if ($n->deskripsi !== null && $n->deskripsi !== '') {
@@ -68,9 +102,7 @@ final class LembarNilai
             }
         }
 
-        $remedial = Remedial::query()
-            ->where('mapel_kelas_id', $mk->id)
-            ->where('semester', $semester->value)
+        $remedial = collect($bekal['remedial'][$mk->id] ?? [])
             ->pluck('nilai_akhir', 'santri_id')
             ->map(fn (mixed $v): float => (float) $v)
             ->all();
@@ -83,7 +115,7 @@ final class LembarNilai
 
         // Nilai final sebelum 12D-1 (tanpa snapshot KHS) tetap memakai rumus lama agar angka historis tidak bergeser.
         $pakaiKhs = $kelas->tipe_rombel === TipeRombel::PondokTmi && (! $final || $penilaian->khs !== null);
-        $khs = $pakaiKhs ? $this->aturKhs($kelas, $komponen, $final ? $penilaian->khs : null) : null;
+        $khs = $pakaiKhs ? $this->aturKhs($bekal['atur'][$kelas->unit_id], $komponen, $final ? $penilaian->khs : null) : null;
         $hadir = $khs === null ? [] : $this->absensi($kelas, $semester, $ids);
         $baris = [];
 
@@ -136,9 +168,8 @@ final class LembarNilai
      * @param  array<string, mixed>|null  $snapshot
      * @return array{bobot: array<string, int>, pemetaan: array<string, list<string>>, kolom: array<int, string>}
      */
-    private function aturKhs(Kelas $kelas, array $komponen, ?array $snapshot): array
+    private function aturKhs(PengaturanRapor $atur, array $komponen, ?array $snapshot): array
     {
-        $atur = PengaturanRapor::untukUnit($kelas->unit_id);
         $bobot = isset($snapshot['bobot']) ? array_map('intval', $snapshot['bobot']) : $atur->khsBobot();
         $pemetaan = isset($snapshot['pemetaan']) ? $snapshot['pemetaan'] : $atur->khsPemetaan();
         $kolom = [];
@@ -275,22 +306,15 @@ final class LembarNilai
      * Komponen aktif unit yang berlaku untuk kelompok mapel. Bila sudah final, bobot memakai snapshot.
      *
      * @param  array<int|string, int>|null  $snapshot  komponen_id => bobot
+     * @param  EloquentCollection<int, KomponenNilai>  $semua  komponen unit termasuk yang nonaktif dan terhapus
      * @return list<Komponen>
      */
-    public function komponen(int $unitId, Mapel $mapel, ?array $snapshot = null): array
+    private function komponen(Mapel $mapel, ?array $snapshot, EloquentCollection $semua): array
     {
-        $query = KomponenNilai::query()->withoutGlobalScopes()->where('unit_id', $unitId)->orderBy('urutan')->orderBy('id');
-
-        if ($snapshot !== null) {
-            $query->withTrashed()->whereIn('id', array_map('intval', array_keys($snapshot)));
-        } else {
-            $query->whereNull('deleted_at')->where('is_aktif', true);
-        }
-
         $hasil = [];
 
-        foreach ($query->get() as $k) {
-            if ($snapshot === null && ! $k->berlakuUntuk($mapel->kelompok)) {
+        foreach ($semua as $k) {
+            if ($snapshot === null ? $k->trashed() || ! $k->is_aktif || ! $k->berlakuUntuk($mapel->kelompok) : ! array_key_exists($k->id, $snapshot)) {
                 continue;
             }
 
@@ -299,7 +323,7 @@ final class LembarNilai
                 'kode' => $k->kode,
                 'nama' => $k->nama,
                 'nama_arab' => $k->nama_arab,
-                'bobot' => $snapshot !== null ? (int) ($snapshot[$k->id] ?? $snapshot[(string) $k->id] ?? 0) : $k->bobot,
+                'bobot' => $snapshot !== null ? (int) $snapshot[$k->id] : $k->bobot,
             ];
         }
 

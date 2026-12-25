@@ -4,6 +4,7 @@ namespace App\Support\Pemandu;
 
 use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Panduan;
+use App\Filament\Support\SubNavigasi;
 use App\Integrations\Ai\AiGateway;
 use App\Models\User;
 use App\Support\Portal\KonteksPortal;
@@ -104,17 +105,34 @@ final class PetaFitur
         };
     }
 
+    /** Nama kelompok menu panel (D-230), supaya jawaban Pemandu menyebut letak yang sama dengan yang dilihat pengguna. */
+    private static function subGrup(string $kelas): string
+    {
+        foreach (SubNavigasi::cases() as $sub) {
+            if (in_array($kelas, $sub->kelas(), true)) {
+                return $sub->label();
+            }
+        }
+
+        return '';
+    }
+
     /** @return array{kunci: string, judul: string, url: string, grup: string, ringkasan: string} */
     private static function butir(string $kelas, string $judul, string $url, string $grup): array
     {
         $panduan = Panduan::untuk([$kelas]);
-        $ringkas = $panduan !== null ? Str::of(view($panduan['view'])->render())->stripTags()->squish()->limit(320)->toString() : '';
+        // Halaman yang berbagi satu view dibedakan lewat `ringkas`; tanpa itu Pemandu melihat ringkasan yang sama persis.
+        $ringkas = match (true) {
+            $panduan === null => '',
+            $panduan['ringkas'] !== null => strip_tags($panduan['ringkas']),
+            default => Str::of(view($panduan['view'])->render())->stripTags()->squish()->limit(320)->toString(),
+        };
 
         return [
             'kunci' => Str::of(class_basename($kelas))->snake()->replace('_resource', '')->toString(),
             'judul' => $judul,
             'url' => $url,
-            'grup' => $grup,
+            'grup' => trim($grup.' › '.self::subGrup($kelas), ' ›'),
             'ringkasan' => $ringkas,
         ];
     }

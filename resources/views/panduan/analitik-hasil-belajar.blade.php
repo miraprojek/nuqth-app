@@ -9,6 +9,7 @@
 </ol>
 <h3>Perlu diketahui</h3>
 <ul>
+    <li>Tampilan seluruh rombel disimpan sementara. Perubahan nilai dan absensi langsung terhitung; perubahan nama atau KKM tampil paling lambat 15 menit.</li>
     <li>Ambang EWS diatur di Rapor & Legger → <strong>Bobot KHS & EWS</strong> (bawaan: turun 5 poin, 2 mapel di bawah KKM, alpa 5 hari).</li>
     <li>Wali kelas hanya melihat rombel perwaliannya; cakupan seluruh rombel untuk pimpinan & kurikulum.</li>
     <li>Halaman verifikasi QR publik tidak pernah menampilkan angka nilai, NIK, alamat, nomor HP, atau tunggakan.</li>

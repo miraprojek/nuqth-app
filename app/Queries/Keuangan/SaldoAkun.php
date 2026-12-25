@@ -30,7 +30,13 @@ final class SaldoAkun
     /** Σ debit − Σ kredit sebuah akun (positif = saldo debit). */
     public static function bersih(int $akunId, ?string $sampai = null, ?int $unitId = null, ?string $dana = null, ?string $dari = null): int
     {
-        $r = self::baris($dari, $sampai, $unitId, $dana)
+        // Tanpa batas tanggal tidak ada kolom `jurnal` yang dipakai, jadi join-nya dilewati (D-246).
+        $baris = $dari === null && $sampai === null
+            ? DB::table('jurnal_baris as jb')
+                ->when($unitId !== null, fn (Builder $q) => $q->where('jb.unit_id', $unitId))
+                ->when($dana !== null, fn (Builder $q) => $q->where('jb.dana', $dana))
+            : self::baris($dari, $sampai, $unitId, $dana);
+        $r = $baris
             ->where('jb.akun_id', $akunId)
             ->selectRaw('COALESCE(SUM(jb.debit), 0) AS d, COALESCE(SUM(jb.kredit), 0) AS k')
             ->first();

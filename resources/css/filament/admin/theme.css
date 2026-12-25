@@ -742,3 +742,17 @@ kbd {
     .fi-topbar { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: #FFFFFF !important; }
     .nq-navbawah { animation: none; }
 }
+
+/* Sasaran sentuh ≥ 44 px di HP dan tablet (SPEC §15A, RELEASE F). Tombol bawaan Filament setinggi 20–40 px; area
+   sentuhnya diperluas dengan ::after tak terlihat supaya tata letak tidak bergeser. `position` ada di layer base agar
+   kalah dari aturan posisi Filament (mis. tombol tutup modal yang absolute). */
+@layer base {
+    :where(.fi-btn, .fi-icon-btn, .fi-link, .fi-user-menu-trigger, .fi-ta-header-cell-sort-btn, .nq-panduan-tombol) { position: relative; }
+}
+
+@media (max-width: 1023px) {
+    :is(.fi-btn, .fi-icon-btn, .fi-link, .fi-user-menu-trigger, .fi-ta-header-cell-sort-btn, .nq-panduan-tombol)::after {
+        content: ''; position: absolute; top: 50%; left: 50%; width: max(100%, 2.75rem); height: max(100%, 2.75rem); transform: translate(-50%, -50%);
+    }
+    .fi-input, .fi-select-input { min-height: 2.75rem; }
+}

@@ -45,8 +45,8 @@ final class Settings
 
     public function flush(): void
     {
-        Cache::forget(self::CACHE_KEY);
-        DB::afterCommit(fn () => Cache::forget(self::CACHE_KEY));
+        Cache::memo()->forget(self::CACHE_KEY);
+        DB::afterCommit(fn () => Cache::memo()->forget(self::CACHE_KEY));
     }
 
     /** Istilah yang dapat diatur, mis. istilah('santri') → "Santri" (SPEC §2 prinsip 6). */
@@ -60,9 +60,10 @@ final class Settings
      */
     private function stored(): array
     {
+        // memo(): cache dibaca sekali per permintaan, bukan sekali per baris tabel (D-246).
         try {
             /** @var array<string, mixed> */
-            return Cache::remember(self::CACHE_KEY, (int) config('nuqth.cache_ttl', 3600), fn (): array => Setting::query()
+            return Cache::memo()->remember(self::CACHE_KEY, (int) config('nuqth.cache_ttl', 3600), fn (): array => Setting::query()
                 ->get(['key', 'value'])
                 ->mapWithKeys(fn (Setting $setting): array => [$setting->key => $setting->value])
                 ->all());

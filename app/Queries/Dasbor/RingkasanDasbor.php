@@ -125,7 +125,7 @@ final class RingkasanDasbor
         }
 
         if ($staf && $actor->can('absensi.view')) {
-            $q = DB::table('absensi_harian')->whereNull('deleted_at')->whereDate('tanggal', $hariIni);
+            $q = DB::table('absensi_harian')->whereNull('deleted_at')->where('tanggal', $hariIni->toDateString());
             $unit !== null && $q->whereIn('unit_id', $unit);
             $r = $q->selectRaw("count(*) as n, coalesce(sum(case when status in ('hadir','dispensasi') then 1 else 0 end), 0) as hadir")->first();
             $n = (int) ($r->n ?? 0);
@@ -310,7 +310,7 @@ final class RingkasanDasbor
         $ids = $kelas->pluck('id')->all();
         $dari = today()->subDays(29)->toDateString();
         $santri = AnggotaRombel::jumlah($ids);
-        $hariIni = DB::table('absensi_harian')->whereNull('deleted_at')->whereDate('tanggal', today())->whereIn('kelas_id', $ids)->distinct()->pluck('kelas_id')->flip();
+        $hariIni = DB::table('absensi_harian')->whereNull('deleted_at')->where('tanggal', today()->toDateString())->whereIn('kelas_id', $ids)->distinct()->pluck('kelas_id')->flip();
         $hadir = DB::table('absensi_harian')->whereNull('deleted_at')->where('tanggal', '>=', $dari)->whereIn('kelas_id', $ids)->groupBy('kelas_id')
             ->selectRaw("kelas_id, count(*) as n, sum(case when status in ('hadir','dispensasi') then 1 else 0 end) as hadir")->get()->keyBy('kelas_id');
         $alpa = DB::table('absensi_harian')->whereNull('deleted_at')->where('tanggal', '>=', $dari)->whereIn('kelas_id', $ids)->where('status', 'alpa')

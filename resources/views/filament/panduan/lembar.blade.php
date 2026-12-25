@@ -37,6 +37,10 @@
 
                 @if ($panduan !== null)
                     <div class="nq-panduan-isi" id="nq-isi-panduan" role="tabpanel" aria-labelledby="nq-tab-panduan" x-show="tab === 'panduan'">
+                        @if ($panduan['ringkas'] !== null)
+                            {{-- Kalimat khusus halaman; penanda <strong> berasal dari Panduan::PETA, bukan masukan pengguna. --}}
+                            <p data-nq-panduan-ringkas><strong>Di halaman ini:</strong> {!! $panduan['ringkas'] !!}</p>
+                        @endif
                         @include($panduan['view'])
                     </div>
                 @endif
