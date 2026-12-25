@@ -130,3 +130,11 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - Hak akses lewat `AksesSurat` (`kelola`, `putuskan`, `resmi`, `pemilik`, `bacaMasuk`, `saringRahasia`), bukan hanya izin; kepala unit tidak memegang izin `surat_resmi`.
 - Tanggal ganda lewat `TanggalSurat` (memuat koreksi Hijriah); jangan memanggil `Hijriah::dari()` langsung di surat.
 - Isi surat `rahasia` DILARANG masuk notifikasi, ekspor, dasbor, API, atau audit; Action yang menerimanya mengganti `auditInput()`.
+
+## Keamanan, backup & instalasi (Tahap 13B, D-239…D-244)
+- Acuan: `docs/KEAMANAN.md`, `docs/RESTORE.md`, `docs/INSTALASI.md`. Header dan CSP hanya di `HeaderKeamanan`; view publik, portal, dan kiosk DILARANG memakai handler inline, dan `<script>`-nya wajib ber-nonce.
+- `authorize()` yang mencari data WAJIB `withoutGlobalScopes()` lalu memeriksa unit (`AksesUnit::boleh`, `CakupanUnit::bolehUnitTarget`). Hasil `null` tidak boleh dianggap boleh.
+- Rute unduhan ber-ID baru didaftarkan di `IsolasiUnduhanTest`; rute publik baru di `SapuanRuteTest` beserta alasannya; rute tulis publik wajib `throttle`.
+- `FileUpload` baru wajib `disk('local')`, `acceptedFileTypes`, dan `maxSize` (dijaga `SapuanUnggahanTest`).
+- Backup hanya lewat `ArsipCadangan`; sandi basis data tidak pernah menjadi argumen proses. Folder data baru di `storage/app` di luar `private` dan `public` tidak ikut dicadangkan.
+- Pengaturan yang wajib untuk production ditambahkan di `pondok:periksa` dan blok PRODUCTION `.env.example`.

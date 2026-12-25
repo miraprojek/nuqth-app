@@ -1,6 +1,6 @@
 {{-- Tawaran "Mulai Tur Interaktif?" pertama kali (Fase 12, D-129). Hilang setelah tur selesai/dilewati, "Nanti" = sesi ini. --}}
 @props(['skenario', 'judul' => 'Tur Interaktif'])
-<section class="nq-tur-tawaran" x-data="{ tampil: true }" x-show="tampil" x-on:nq-tur-selesai.document="tampil = false"
+<section class="nq-tur-tawaran"
     aria-labelledby="nq-tawaran-judul" data-testid="tawaran-tur">
     <strong id="nq-tawaran-judul">Baru di sini? Mulai Tur Interaktif</strong>
     <p>Kenali layar ini dalam kurang dari satu menit: {{ rtrim($judul, '.') }}. Bisa dihentikan kapan saja dengan Esc.</p>

@@ -1,14 +1,18 @@
 <?php
 
 use App\Api\Masalah;
+use App\Http\Middleware\AksesPortal;
+use App\Http\Middleware\AksesTugasUjian;
 use App\Http\Middleware\Api\AutentikasiApi;
 use App\Http\Middleware\Api\Idempoten;
 use App\Http\Middleware\Api\PeriksaSkop;
 use App\Http\Middleware\AutentikasiPerangkat;
+use App\Http\Middleware\HeaderKeamanan;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -18,7 +22,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(HeaderKeamanan::class);
         $middleware->alias(['perangkat' => AutentikasiPerangkat::class, 'api.token' => AutentikasiApi::class, 'skop' => PeriksaSkop::class, 'idempoten' => Idempoten::class]);
+
+        // Satu halaman masuk untuk semua peran; tanpa ini rute ber-`auth` membalas 500 karena rute `login` tidak ada.
+        $middleware->redirectGuestsTo(fn (): string => route('filament.admin.auth.login'));
+
+        // Login diperiksa sebelum data dicari, supaya tamu tidak bisa membedakan ID yang ada dan yang tidak ada.
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: AksesPortal::class);
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: AksesTugasUjian::class);
 
         // Kiosk berjalan seharian (token CSRF sesi kedaluwarsa); autentikasinya cookie perangkat
         // SameSite=Strict yang tidak terkirim pada permintaan lintas situs (D-042).

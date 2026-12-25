@@ -801,3 +801,21 @@ Batas 240 permintaan per menit semula dihitung per IP, sehingga lima agent di sa
 `potensi_profil_santri` membuang bagian IQ dan penalaran, dan menyembunyikan EQ/SQ bila izin wali tidak aktif. `potensi_draf_narasi` tidak menyebut adanya data IQ atau penalaran dan menolak profil yang sudah disetujui BK. `potensi_kualitas_instrumen` tidak memasangkan kode butir dengan dimensinya. `kepribadian_status` hanya berisi jumlah per rombel karena `AksesKepribadian` menolak agent. Surat bersifat rahasia tidak muncul di `surat_masuk_belum_diproses`. Rincian rupiah syarat ijazah hanya keluar bila token juga punya `keuangan:read`.
 
 Audit katalog lama menemukan tiga tool SPMB yang tidak menyaring unit karena `SpmbPendaftar` tidak punya global scope. Semua tool SPMB kini lewat `PendaftarTerjangkau`.
+
+### D-239 · Header keamanan dan CSP dua tingkat
+`HeaderKeamanan` dipasang global dan tidak menimpa header yang sudah diisi pengendali. Halaman publik, portal, dan kiosk memakai CSP ber-nonce. Zona Livewire (panel, CBT, Tugas Ujian, angket, pengisian potensi) memakai `unsafe-inline` dan `unsafe-eval`, karena Filament menulis skrip inline dan Alpine mengevaluasi ekspresi. Halaman baru di zona ketat tidak boleh memakai atribut `onclick` dan sejenisnya. Avatar inisial dibuat sendiri, sehingga nama pengguna tidak lagi terkirim ke `ui-avatars.com`.
+
+### D-240 · Proxy tepercaya lewat `TRUSTED_PROXIES`
+Dibaca lewat config, bukan `env()` di `bootstrap/app.php`, karena `env()` kosong setelah `config:cache`. Header Host dari proxy sengaja tidak dipercaya. Kosong berarti tidak ada proxy yang dipercaya.
+
+### D-241 · Detak dan `pondok:periksa`
+Penjadwal mencatat detak tiap menit dan antrean tiap lima menit di cache. `pondok:periksa` hanya membaca, dan keluar dengan kode 1 bila ada syarat wajib yang gagal. Hal yang bergantung pada pilihan pondok (backup, email, 2FA) hanya peringatan.
+
+### D-242 · Pemeriksaan hak tidak memakai scope unit
+Beberapa Action mencari data dengan scope unit aktif, mendapat hasil kosong, lalu menganggap kosong sebagai boleh. `authorize()` wajib mencari dengan `withoutGlobalScopes()` dan memeriksa unitnya. Pemilihan e-voting tanpa unit hanya dikelola pengguna lintas unit. `IsolasiUnduhanTest` gagal bila ada rute unduhan baru yang belum punya kasus lintas unit.
+
+### D-243 · Backup terenkripsi tanpa paket baru
+`mysqldump` dan zip dienkripsi dengan `sodium` memakai kunci turunan `APP_KEY`, sehingga pondok hanya menyimpan satu kunci. Akibatnya `APP_KEY` wajib disimpan terpisah. Pemulihan selalu ke target kosong dan tidak punya opsi paksa. Salinan luar berupa folder terpasang (NAS atau rclone), bukan driver S3. Folder luar yang hilang membuat perintah gagal, bukan dibuat ulang, supaya salinan tidak diam-diam jatuh di disk yang sama.
+
+### D-244 · `pondok:install`
+Tabel dan data bawaan dipasang dulu, lalu identitas, unit pertama, dan Super Admin disimpan dalam satu transaksi lewat Action yang sudah ada. Yang sudah ada tidak ditimpa. Sandi hanya lewat `NUQTH_ADMIN_PASSWORD` atau dibuat acak dan tampil sekali, karena argumen perintah terlihat di daftar proses.

@@ -75,6 +75,7 @@ jobs:
           php artisan key:generate
 
       - run: composer audit
+      - run: npm audit --audit-level=high
       - run: vendor/bin/pint --test
       - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
       - run: php artisan migrate:fresh --seed --force

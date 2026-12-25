@@ -3,9 +3,11 @@
 namespace App\Actions\Dokumen;
 
 use App\Actions\Action;
+use App\Actions\Concerns\CakupanUnit;
 use App\Agent\ActionResult;
 use App\Agent\Actor;
 use App\Agent\Risk;
+use App\Models\Evoting;
 use App\Models\LaporanKerusakan;
 use App\Models\SuratKeluar;
 use App\Support\AksesUnit;
@@ -19,6 +21,8 @@ use Illuminate\Validation\Rule;
  */
 final class CatatUnduhLayanan extends Action
 {
+    use CakupanUnit;
+
     public const SURAT_KELUAR = 'surat_keluar';
 
     public const LABEL_RUANG = 'label_ruang';
@@ -69,9 +73,14 @@ final class CatatUnduhLayanan extends Action
             return false;
         }
 
+        // Kartu pemilih memuat kode suara: pemilihan tingkat yayasan hanya untuk aktor lintas unit.
+        if ($jenis === self::KARTU_PEMILIH) {
+            return $this->bolehUnitTarget($actor, Evoting::class, self::id($input, 'id'));
+        }
+
         $unitId = match ($jenis) {
             self::SURAT_KELUAR => SuratKeluar::query()->withoutGlobalScopes()->whereKey(self::id($input, 'id'))->value('unit_id'),
-            self::FOTO_KERUSAKAN => LaporanKerusakan::query()->withoutGlobalScopes()->with('ruang')->find(self::id($input, 'id'))?->ruang?->unit_id,
+            self::FOTO_KERUSAKAN => LaporanKerusakan::query()->withoutGlobalScopes()->with(['ruang' => fn ($q) => $q->withoutGlobalScopes()])->find(self::id($input, 'id'))?->ruang?->unit_id,
             default => null,
         };
 

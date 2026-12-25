@@ -30,7 +30,7 @@
             <h1 class="text-2xl font-bold text-ink">{{ $e->judul }}</h1>
             @if ($e->deskripsi)<p class="mt-2 text-ink-muted">{{ $e->deskripsi }}</p>@endif
             <form method="post" action="{{ route('evoting.pilih') }}" class="mt-6 space-y-3"
-                  x-data="{ pilih: null }" x-on:submit="if (! confirm('Kirim pilihan? Suara tidak dapat diubah.')) $event.preventDefault()">
+                  data-nq-konfirmasi="Kirim pilihan? Suara tidak dapat diubah.">
                 @csrf
                 <input type="hidden" name="evoting_id" value="{{ $e->id }}">
                 <input type="hidden" name="kode" value="{{ $kode }}">

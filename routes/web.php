@@ -57,7 +57,7 @@ Route::get('/daftar/bukti/{nomor}/pdf', [SpmbPublik::class, 'buktiPdf'])->middle
 Route::get('/daftar/status', [SpmbPublik::class, 'status'])->name('spmb.status');
 Route::post('/daftar/status', [SpmbPublik::class, 'cekStatus'])->middleware('throttle:10,1')->name('spmb.status.cek');
 Route::post('/daftar/status/berkas', [SpmbPublik::class, 'unggahPerbaikan'])->middleware('throttle:10,10')->name('spmb.status.berkas');
-Route::post('/daftar/status/keluar', [SpmbPublik::class, 'keluarStatus'])->name('spmb.status.keluar');
+Route::post('/daftar/status/keluar', [SpmbPublik::class, 'keluarStatus'])->middleware('throttle:30,1')->name('spmb.status.keluar');
 Route::get('/sandi/atur/{token}', [SpmbPublik::class, 'sandi'])->name('sandi.atur');
 Route::post('/sandi/atur/{token}', [SpmbPublik::class, 'aturSandi'])->middleware('throttle:6,10')->name('sandi.atur.kirim');
 Route::get('/spmb/berkas/{dokumen}', [SpmbPublik::class, 'berkas'])->middleware('signed')->name('spmb.berkas');
@@ -79,7 +79,7 @@ Route::middleware('auth')->prefix('akun/keamanan')->name('akun.keamanan.')->grou
 // Portal santri & wali (SPEC §2 prinsip 5, Fase 10, D-118): login email/HP + sandi, isolasi lewat KonteksPortal.
 Route::get('/portal/masuk', [MasukPortal::class, 'formulir'])->name('portal.masuk');
 Route::post('/portal/masuk', [MasukPortal::class, 'masuk'])->middleware('throttle:10,1')->name('portal.masuk.kirim');
-Route::post('/portal/keluar', [MasukPortal::class, 'keluar'])->name('portal.keluar');
+Route::post('/portal/keluar', [MasukPortal::class, 'keluar'])->middleware('throttle:30,1')->name('portal.keluar');
 Route::get('/portal/luring', [HalamanPortal::class, 'luring'])->name('portal.luring');
 Route::middleware(AksesPortal::class)->prefix('portal')->group(function (): void {
     Route::get('/', [HalamanPortal::class, 'beranda'])->name('portal');

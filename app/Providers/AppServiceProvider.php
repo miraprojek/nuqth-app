@@ -24,6 +24,7 @@ use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Event;
@@ -58,6 +59,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Lewat config karena `env()` kosong setelah `config:cache`. Header Host dari proxy sengaja tidak dipercaya.
+        if (filled($proxy = config('nuqth.proxy_tepercaya'))) {
+            TrustProxies::at($proxy === '*' ? '*' : array_map(trim(...), explode(',', (string) $proxy)));
+            TrustProxies::withHeaders(Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
+        }
+
         Model::shouldBeStrict(! $this->app->isProduction());
 
         // Super Admin aktif memegang semua izin (SPEC §5.1).

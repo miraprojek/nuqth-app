@@ -258,6 +258,9 @@ return [
     | REST API v1 & webhook keluar (Fase 11, D-120…D-123)
     |--------------------------------------------------------------------------
     */
+    // Alamat proxy/load balancer di depan aplikasi, dipisah koma, atau `*` (D-240). Kosong = tidak ada proxy tepercaya.
+    'proxy_tepercaya' => env('TRUSTED_PROXIES'),
+
     // Fase 12: AI agent MCP (D-125/D-126). Token stdio hanya dibaca di konsol (php artisan mcp:start nuqth).
     'agent' => [
         'batas_per_menit' => (int) env('NUQTH_AGENT_BATAS_PER_MENIT', 120),

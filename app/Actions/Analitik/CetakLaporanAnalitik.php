@@ -53,7 +53,7 @@ final class CetakLaporanAnalitik extends Action
             return false;
         }
 
-        $kelas = Kelas::query()->find(self::id($input, 'kelas_id'));
+        $kelas = Kelas::query()->withoutGlobalScopes()->find(self::id($input, 'kelas_id'));
 
         return $kelas !== null
             ? AksesNilai::bolehKelas($actor, $kelas)

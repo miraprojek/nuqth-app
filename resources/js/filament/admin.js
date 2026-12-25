@@ -4,6 +4,7 @@
  * Aman terhadap morphing Livewire: hanya Alpine.data + event dokumen, tidak menyentuh DOM komponen.
  */
 
+import '../formulir';
 import { nqGridNilai } from './nilai';
 import { nqPerekam } from './perekam';
 import { daftarkanMenu } from './menu';

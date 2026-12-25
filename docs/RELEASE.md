@@ -20,32 +20,32 @@ Sumber butir: `docs/SPEC.md` §13.13, §14, §15, §17 (Fase 13), §19, dan §20
 
 ## B. Keamanan & privasi (13B)
 
-- [ ] Matriks OWASP ASVS L1 di `docs/KEAMANAN.md`.
-- [ ] Header CSP, HSTS, `X-Frame-Options`, dan `nosniff`. Audit 13A: belum ada secara global.
-- [ ] Cookie `secure`, `httponly`, dan `samesite=lax`. Audit 13A: `SESSION_SECURE_COOKIE` belum ada di `.env.example`.
-- [ ] `trustProxies` diatur untuk server di belakang Nginx. Audit 13A: belum ada.
-- [ ] 2FA wajib untuk Super Admin, Bendahara, dan Mudir.
-- [ ] Batas laju masuk (5 per menit) dan API.
-- [ ] Kolom sensitif terenkripsi (NIK, rekening, konseling, kesehatan, IQ).
-- [ ] Unggahan sensitif di disk privat dan berkasnya menolak pengguna unit lain.
-- [ ] Semua rute non-publik menolak tamu.
-- [ ] Audit log tidak bisa diubah dan disimpan minimal 2 tahun.
-- [ ] UU PDP: Kebijakan Privasi, permintaan akses dan hapus data, persetujuan GPS dan foto wajah, catatan pihak ketiga.
-- [ ] Foto santri tidak tampil di halaman publik tanpa izin; direktori alumni bersifat opt-in.
-- [ ] Rahasia (kunci API gateway dan AI) tidak pernah ditampilkan utuh.
-- [ ] `composer audit` dan `npm audit` tanpa temuan. Audit 13A: `npm audit` belum ada di CI.
+- [x] Matriks OWASP ASVS L1 di `docs/KEAMANAN.md`, termasuk risiko sisa. Audit internal, bukan uji penetrasi (2026-12-25).
+- [x] Header CSP, HSTS, `X-Frame-Options`, dan `nosniff`. Bukti: `HeaderKeamananTest` dan pemeriksaan browser di panel, portal, kiosk, dan halaman publik (2026-12-25). CSP panel masih memuat `unsafe-inline` dan `unsafe-eval` (R4). HSTS hanya diuji dengan permintaan HTTPS tiruan.
+- [ ] Cookie `secure`, `httponly`, dan `samesite=lax`. `.env.example` sudah memuatnya dan `pondok:periksa` gagal bila `secure` mati (2026-12-25). **Wajib di server**: periksa cookie nyata lewat HTTPS.
+- [x] `trustProxies` diatur lewat `TRUSTED_PROXIES`. Bukti: `PondokPeriksaTest` (header proxy hanya dipercaya dari alamat terdaftar) (2026-12-25).
+- [x] 2FA wajib untuk Super Admin, Bendahara, dan Mudir. Bukti: `KeamananAkunTest` (2026-12-25).
+- [x] Batas laju masuk (5 per menit) dan API. Bukti: `KeamananAkunTest`, `FondasiApiTest`, `SapuanRuteTest` (2026-12-25).
+- [x] Kolom sensitif terenkripsi (NIK, rekening, konseling, kesehatan, IQ). Bukti: `SantriTest`, `PegawaiTest`, `DisiplinKonselingTest`, `AsramaUksKesiswaanTest`, `IqEksternalTest` (2026-12-25).
+- [x] Unggahan sensitif di disk privat dan berkasnya menolak pengguna unit lain. Bukti: `SapuanUnggahanTest`, `IsolasiUnduhanTest`; lima celah lintas unit ditemukan dan ditutup (2026-12-25).
+- [x] Semua rute non-publik menolak tamu. Bukti: `SapuanRuteTest` (2026-12-25).
+- [x] Audit log tidak bisa diubah lewat aplikasi dan tidak pernah dihapus berkala. Bukti: `AuditLogTest`; tidak ada kode yang menghapus `audit_logs` (2026-12-25). Akses langsung ke basis data tetap bisa mengubahnya (R3).
+- [ ] UU PDP: Kebijakan Privasi, permintaan akses dan hapus data, persetujuan GPS dan foto wajah, catatan pihak ketiga. Audit 13B: hapus data, persetujuan, dan daftar pihak ketiga sudah ada. Permintaan **salinan data** baru ada untuk data potensi; alur umumnya belum ada.
+- [ ] Foto santri tidak tampil di halaman publik tanpa izin; direktori alumni bersifat opt-in. Audit 13B: halaman publik tidak memakai foto data santri dan direktori menyaring persetujuan, tetapi galeri bergantung pada petugas dan belum punya penanda izin.
+- [ ] Rahasia (kunci API gateway dan AI) tidak pernah ditampilkan utuh. Audit 13B: kunci WA terenkripsi dan tersembunyi dari model, kunci AI dan pembayaran hanya di `.env`. Belum ada tes khusus.
+- [x] `composer audit` dan `npm audit` tanpa temuan; keduanya ada di CI (2026-12-25).
 
 ## C. Backup & pemulihan (13B)
 
-- [ ] Perintah backup terenkripsi, harian dan mingguan, dengan retensi. Audit 13A: belum ada.
-- [ ] Uji pulih ke basis data kosong: jumlah baris, checksum berkas, jurnal seimbang, kolom terenkripsi terbaca.
-- [ ] `docs/RESTORE.md` lengkap. Audit 13A: baru berisi judul.
+- [x] Perintah backup terenkripsi, harian dan mingguan, dengan retensi. Bukti: `cadangan:buat`, `CadanganTest` (2026-12-25).
+- [x] Uji pulih ke basis data kosong. Bukti: 328 tabel dan 22.735 berkas cocok, jurnal seimbang, NIK dan konseling terbaca, login berhasil; dibuat 41,6 detik dan dipulihkan 101,4 detik (2026-12-25, laptop Windows).
+- [x] `docs/RESTORE.md` lengkap (2026-12-25).
 - [ ] **Wajib di server**: salinan backup ke luar server dan uji pulih tiap bulan.
 
 ## D. Instalasi & deployment (13B)
 
-- [ ] `php artisan pondok:install`. Audit 13A: belum ada.
-- [ ] `docs/INSTALASI.md` dan `.env.example` berkomentar lengkap untuk produksi.
+- [x] `php artisan pondok:install`, idempoten. Bukti: `PondokInstallTest` (2026-12-25).
+- [x] `docs/INSTALASI.md` dan `.env.example` berkomentar lengkap untuk produksi (2026-12-25). Panduannya belum dijalankan di VPS.
 - [ ] **Wajib di server**: HTTPS wildcard, Nginx, PHP-FPM, Supervisor, cron, dan OPcache berjalan (uji beban 13A: tanpa OPcache satu panggilan sekitar 0,85 detik).
 - [ ] **Wajib di server**: gateway WA dan pembayaran diuji dengan kredensial pondok.
 

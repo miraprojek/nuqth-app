@@ -13,6 +13,7 @@ use App\Filament\Support\GrupNavigasi;
 use App\Filament\Support\Pilihan;
 use App\Models\Evoting;
 use App\Models\EvotingKandidat;
+use App\Support\AksesUnit;
 use App\Support\FeatureFlags;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -63,6 +64,11 @@ class EvotingResource extends Resource
     public static function canViewAny(): bool
     {
         return Aksi::bisa('evoting.view') || Aksi::bisa('evoting.pilih');
+    }
+
+    private static function bolehKelola(Evoting $e): bool
+    {
+        return Aksi::bisa('evoting.kelola') && AksesUnit::boleh(Aksi::actor(), $e->unit_id);
     }
 
     /** @return array<int, Component> */
@@ -118,14 +124,14 @@ class EvotingResource extends Resource
                         ->descriptions($r->kandidat()->whereNotNull('visi_misi')->pluck('visi_misi', 'id')->all())])
                     ->action(fn (array $data, Evoting $r) => Aksi::modal(app(BeriSuara::class), ['evoting_id' => $r->id, 'evoting_kandidat_id' => (int) $data['evoting_kandidat_id']])),
                 Action::make('buka')->label('Buka pemilihan')->icon(Heroicon::OutlinedPlay)
-                    ->visible(fn (Evoting $r): bool => $r->status === StatusLayanan::Draf && Aksi::bisa('evoting.kelola'))
+                    ->visible(fn (Evoting $r): bool => $r->status === StatusLayanan::Draf && self::bolehKelola($r))
                     ->requiresConfirmation()->modalDescription('Daftar pemilih dikunci dan kode pemilih dibuat. Kandidat tidak dapat diubah lagi.')
                     ->action(fn (Evoting $r) => Aksi::jalankanAtauBeritahu(app(BukaEvoting::class), ['evoting_id' => $r->id])),
                 Action::make('kartu')->label('Kartu pemilih')->icon(Heroicon::OutlinedPrinter)->color('gray')
-                    ->visible(fn (Evoting $r): bool => $r->status === StatusLayanan::Dibuka && Aksi::bisa('evoting.kelola'))
+                    ->visible(fn (Evoting $r): bool => $r->status === StatusLayanan::Dibuka && self::bolehKelola($r))
                     ->url(fn (Evoting $r): string => route('filament.admin.layanan.kartu-pemilih', $r->id), shouldOpenInNewTab: true),
                 Action::make('tutup')->label('Tutup & hitung')->icon(Heroicon::OutlinedStop)->color('danger')
-                    ->visible(fn (Evoting $r): bool => $r->status === StatusLayanan::Dibuka && Aksi::bisa('evoting.kelola'))
+                    ->visible(fn (Evoting $r): bool => $r->status === StatusLayanan::Dibuka && self::bolehKelola($r))
                     ->requiresConfirmation()->modalDescription('Suara dihitung, semua kode pemilih dan kunci rahasia dihapus permanen.')
                     ->action(fn (Evoting $r) => Aksi::jalankanAtauBeritahu(app(TutupEvoting::class), ['evoting_id' => $r->id])),
                 Action::make('hasil')->label('Hasil')->icon(Heroicon::OutlinedChartBar)->color('gray')
