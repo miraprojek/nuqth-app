@@ -38,7 +38,7 @@
 | 13B Keamanan, backup & instalasi | SELESAI | 2026-12-25 | Branch `fase-13b-keamanan-backup`: ASVS L1 ([`docs/KEAMANAN.md`](docs/KEAMANAN.md)), header HTTP, sapuan rute, backup dan uji pulih, `pondok:install`. |
 | 13C Performa, panduan & rilis | SELESAI (lokal) | 2026-12-25 | Branch `fase-13c-performa-rilis`: skala 3.000 santri ([`docs/PERFORMA.md`](docs/PERFORMA.md)), penjaga jumlah kueri, panduan semua halaman menu, penutupan [`docs/RELEASE.md`](docs/RELEASE.md). **Fase 13 selesai secara lokal, siap verifikasi server.** **1.715 test** (18.057 asersi, suite penuh 4 proses: 1.713 lulus, 2 gagal karena kesalahan tes; diperbaiki dan lulus saat berkasnya dijalankan ulang), Pint & Larastan lolos, `npm run build`, `composer audit`, dan `npm audit` lolos. Belum di-push. D-245…D-249. |
 | Beranda publik senada nuqth-web | SELESAI (lokal) | 2026-12-26 | 1732 test hijau (18.178 assertion), Pint & Larastan lolos, `npm run build` lolos. Diperiksa di Chrome pada 1440×900, 1280×720, dan 375×812. Branch `feat/beranda-senada-nuqth-web` (dari `origin/main` `0349bf2`), belum di-push. D-250, D-251. |
-| Tema aplikasi senada nuqth.id | SELESAI (lokal), menunggu merge | 2026-12-26 | 1.737 test (suite penuh 4 proses: 1.731 lulus, 6 gagal di `PusatCetakTest`; berkas itu dijalankan ulang sendiri: 6/6 lulus), Pint & Larastan lolos, `npm run build` lolos, diukur di Chrome pada 1440×900, 1280×720, 375, dan 360 px. Branch `feat/tema-aplikasi-senada-nuqth-web`, belum di-push. D-252. |
+| Tema aplikasi senada nuqth.id | SELESAI (lokal) | 2026-12-26 | 1.737 test (suite penuh 4 proses: 1.731 lulus, 6 gagal di `PusatCetakTest`; berkas itu dijalankan ulang sendiri: 6/6 lulus), Pint & Larastan lolos, `npm run build` lolos, diukur di Chrome pada 1440×900, 1280×720, 375, dan 360 px. Branch `feat/tema-aplikasi-senada-nuqth-web`, belum di-push. D-252. |
 
 ## Log sesi
 
@@ -48,7 +48,7 @@
 - **Kontras**: teks contoh isian (semula ± 2,7:1) dan tanda wajib isi (4,3:1) kini di atas 4,5:1.
 - **Pemeriksaan browser**: tanpa gulir mendatar, tanpa galat konsol atau CSP, dan animasi berhenti pada `prefers-reduced-motion`.
 - **Suite penuh**: enam kegagalan `PusatCetakTest` (`DivisionByZeroError` di `Cpdf.php:6324`) tidak berasal dari perubahan tema; kode PDF sama dengan `main`. `Helpers::dompdf_getimagesize()` menyimpan jenis gambar per nama berkas sementara selama proses hidup. Bila nama itu terpakai ulang, logo PNG dibaca sebagai SVG, dan tes berikutnya di proses yang sama ikut gagal. Galatnya sudah direproduksi terpisah; pemakaian ulang nama di Windows disimpulkan, tidak diamati langsung. Belum ada perbaikan kode.
-- **Belum**: merge dan push; belum dicek di HP sungguhan.
+- **Belum**: push; belum dicek di HP sungguhan.
 
 ### 2026-12-26 — Foto hero dan Layanan ringkas di beranda
 - **Hero**: foto pondok kembali dalam bingkai emas (D-251). Urutannya slot Hero, lalu "Foto utama beranda", lalu emblem. Lebih dari satu foto berganti perlahan dengan titik dan tombol jeda.
