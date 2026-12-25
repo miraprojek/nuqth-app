@@ -2,6 +2,7 @@
  * Memasang modul publik sesuai elemen yang ada. Satu cek prefers-reduced-motion: bila "reduce", efek berat
  * (terbang, kursor) tidak dipasang — tampilan statis dari CSS tetap utuh.
  */
+import { pasangHeroFoto } from './hero-foto.js';
 import { pasangNavbar } from './navbar.js';
 import { pasangTerbang } from './terbang.js';
 import { pasangMunculKartu } from './muncul-kartu.js';
@@ -18,6 +19,7 @@ export function pasangPublik() {
     html.classList.add('nq-js');
 
     pasangNavbar();
+    pasangHeroFoto();
     pasangSimpan();
     document.querySelectorAll('[data-nq-langkah-form]').forEach((f) => pasangLangkah(f));
 

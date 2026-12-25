@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Portal Publik (Fase 10, D-117; beranda D-250): beranda, detail program (target foto terbang), galeri, berita,
+ * Portal Publik (Fase 10, D-117; beranda D-250, D-251): beranda, detail program (target foto terbang), galeri, berita,
  * privasi & permintaan hapus data. Hanya membaca; penulisan (hapus data) lewat Action dengan Actor::publik().
  */
 final class PortalPublik extends Controller
@@ -29,11 +29,15 @@ final class PortalPublik extends Controller
         $data = $this->beranda->data();
 
         return view('publik.beranda', [
-            'galeri' => array_slice([...($data['cadangan']['hero'] ? [] : $data['hero']), ...($data['cadangan']['unggulan'] ? [] : $data['unggulan'])], 0, 8),
+            'hero' => $this->beranda->hero(),
+            // Foto hero sudah tampil di kartu hero, jadi tidak diulang di galeri bawah (D-251).
+            'galeri' => $data['cadangan']['unggulan'] ? [] : $data['unggulan'],
+            'adaGaleri' => ! $data['cadangan']['hero'] || ! $data['cadangan']['unggulan'],
             'berita' => $data['berita'],
             'agenda' => $data['agenda'],
             'unit' => BerandaPublik::unit(),
             'spmb' => BerandaPublik::spmb(),
+            'koperasi' => BerandaPublik::modulAktif('koperasi'),
         ]);
     }
 

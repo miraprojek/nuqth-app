@@ -12,6 +12,7 @@ use App\Support\FeatureFlags;
 use App\Support\Publik\AsetPublik;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Data Portal Publik dari Galeri Pondok & CMS (D-117), di-cache dengan kunci berversi `publik:versi`.
@@ -97,6 +98,28 @@ final class BerandaPublik
     }
 
     /**
+     * Foto kartu hero beranda (D-251): Galeri Pondok slot hero, lalu pengaturan `pondok.foto_hero`, lalu kosong (emblem).
+     * Pengaturan dibaca di luar cache karena mengubahnya tidak menaikkan `publik:versi`.
+     *
+     * @return list<array{src: string, alt: string, judul: string|null, warna: string}>
+     */
+    public function hero(): array
+    {
+        $data = $this->data();
+
+        if (! $data['cadangan']['hero']) {
+            return array_map(fn (array $k): array => ['src' => (string) $k['detail'], 'alt' => (string) $k['alt'], 'judul' => (string) $k['judul'], 'warna' => (string) $k['warna']], $data['hero']);
+        }
+
+        $foto = (string) pengaturan('pondok.foto_hero');
+
+        // Berkas yang sudah hilang dari disk tidak boleh menjadi gambar rusak.
+        return $foto !== '' && Storage::disk('public')->exists($foto)
+            ? [['src' => AsetPublik::url($foto), 'alt' => 'Foto '.pengaturan('pondok.nama'), 'judul' => null, 'warna' => '#1F3A33']]
+            : [];
+    }
+
+    /**
      * Unit pendidikan aktif (id => nama), tanpa dibatasi cakupan unit pengguna yang sedang masuk.
      *
      * @return array<int, string>
@@ -105,6 +128,12 @@ final class BerandaPublik
     {
         /** @var array<int, string> */
         return Unit::query()->withoutGlobalScopes()->whereNull('deleted_at')->orderBy('id')->pluck('nama', 'id')->all();
+    }
+
+    /** Modul aktif global atau di salah satu unit. */
+    public static function modulAktif(string $modul): bool
+    {
+        return self::unitModul($modul) !== [] || app(FeatureFlags::class)->enabled($modul);
     }
 
     /**
@@ -116,12 +145,11 @@ final class BerandaPublik
      */
     public static function spmb(): ?array
     {
-        $modul = app(FeatureFlags::class);
-        $unit = array_filter(self::unit(), fn (int $id): bool => $modul->enabled('spmb', $id), ARRAY_FILTER_USE_KEY);
-
-        if ($unit === [] && ! $modul->enabled('spmb')) {
+        if (! self::modulAktif('spmb')) {
             return null;
         }
+
+        $unit = self::unitModul('spmb');
 
         return SpmbGelombang::query()->terbuka()->whereIn('unit_id', array_keys($unit))->orderBy('tutup')->orderBy('id')
             ->get(['id', 'nama', 'unit_id', 'tutup'])
@@ -132,6 +160,12 @@ final class BerandaPublik
     public static function versi(): int
     {
         return (int) Cache::get('publik:versi', 1);
+    }
+
+    /** @return array<int, string> */
+    private static function unitModul(string $modul): array
+    {
+        return array_filter(self::unit(), fn (int $id): bool => app(FeatureFlags::class)->enabled($modul, $id), ARRAY_FILTER_USE_KEY);
     }
 
     private static function kunci(string $nama): string

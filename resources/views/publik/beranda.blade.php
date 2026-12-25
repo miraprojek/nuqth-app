@@ -1,8 +1,8 @@
 @extends('layouts.publik')
 
 {{--
-    Beranda sebagai pintu masuk operasional, senada website induk (D-250). Semua isi dari pengaturan dan basis data:
-    $unit, $spmb (null = modul mati, [] = belum dibuka), $galeri, $berita, $agenda. Bagian yang kosong tidak dirender.
+    Beranda sebagai pintu masuk operasional, senada website induk (D-250, D-251). Semua isi dari pengaturan dan basis data:
+    $hero, $unit, $spmb (null = modul mati, [] = belum dibuka), $koperasi, $galeri (tanpa foto hero), $berita, $agenda. Bagian yang kosong tidak dirender.
 --}}
 @section('title', pengaturan('pondok.nama'))
 @section('warna-tema', '#0D5C58')
@@ -13,8 +13,11 @@
     $portalLabel = 'Portal '.$santri.' & '.istilah('wali');
     $pola = "--pola: url('".asset('images/publik/pola-bintang8.svg')."')";
 
+    // Satu gelombang terbuka langsung dipilihkan; lebih dari satu dipilih di halaman pendaftaran.
+    $urlDaftar = url('/daftar').(count($spmb ?? []) === 1 ? '?gelombang='.$spmb[0]['id'] : '');
+
     // Topbar, lembar menu, dan kaki di layout mengikuti isi yang benar-benar ada.
-    $navSembunyi = array_keys(array_filter(['program' => true, 'galeri' => $galeri === [], 'spmb' => $spmb === null, 'berita' => $berita === []]));
+    $navSembunyi = array_keys(array_filter(['program' => true, 'galeri' => ! $adaGaleri, 'spmb' => $spmb === null, 'berita' => $berita === []]));
     $navAksi = [[$portalLabel, route('portal'), 'emas'], ['Masuk', route('filament.admin.auth.login'), 'garis']];
 @endphp
 
@@ -38,93 +41,100 @@
                 @endif
                 <p class="nq-muka-ringkas nq-masuk-halus" style="--i: 3">Nilai, kehadiran, hafalan, dan tagihan {{ $santri }} dalam satu akun. Pengurus dan {{ istilah('ustadz') }} bekerja lewat panel.</p>
                 <div class="nq-muka-aksi nq-masuk-halus" style="--i: 4">
-                    <a href="{{ route('portal') }}" class="nq-pil nq-pil--emas nq-kilau">{{ $portalLabel }}</a>
-                    @if (! empty($spmb))
-                        <a href="{{ url('/daftar') }}" class="nq-pil nq-pil--ivory">Daftar SPMB</a>
-                    @endif
+                    <a href="{{ route('portal') }}" class="nq-pil nq-pil--emas nq-kilau">{{ $portalLabel }}<x-nq.ikon nama="panah" /></a>
                     <a href="{{ route('filament.admin.auth.login') }}" class="nq-pil nq-pil--tepi">Masuk Panel Pengurus/{{ istilah('ustadz') }}</a>
+                    @if (! empty($spmb))
+                        <a href="{{ $urlDaftar }}" class="nq-muka-spmb"><b>Daftar SPMB Online</b><small>{{ count($spmb) > 1 ? count($spmb).' gelombang' : $spmb[0]['nama'] }} dibuka</small></a>
+                    @endif
                 </div>
             </div>
 
-            {{-- Emblem Rub el Hizb bertingkat dengan Nuqthoh di pusat. --}}
-            <svg class="nq-emblem" viewBox="-200 -200 400 400" width="440" height="440" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">
-                <circle r="196" stroke-opacity="0.35" />
-                <circle r="184" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 12.04" />
-                <g stroke-width="1.5"><rect x="-122" y="-122" width="244" height="244" style="fill: var(--nq-pb-ink); fill-opacity: 0.22" /><rect x="-122" y="-122" width="244" height="244" transform="rotate(45)" style="fill: var(--nq-pb-ink); fill-opacity: 0.22" /></g>
-                <g stroke-opacity="0.5"><rect x="-108" y="-108" width="216" height="216" /><rect x="-108" y="-108" width="216" height="216" transform="rotate(45)" /></g>
-                <path stroke-opacity="0.75" d="M0-108 76.4 76.4-108 0 76.4-76.4 0 108-76.4-76.4 108 0-76.4 76.4Z" />
-                <circle r="41" style="fill: var(--nq-pb-ink); fill-opacity: 0.5" stroke-opacity="0.75" />
-                <g stroke="none" fill="currentColor">
-                    <rect x="-11" y="-11" width="22" height="22" transform="rotate(45)" />
-                    @foreach (range(0, 315, 45) as $sudut)
-                        <rect x="-4" y="-4" width="8" height="8" transform="rotate({{ $sudut }}) translate(0 -152) rotate(45)" />
+            {{-- Foto pondok (D-251): Galeri slot hero, lalu "Foto utama beranda", lalu emblem. --}}
+            @if ($hero === [])
+                @include('publik.partials.emblem', ['kelas' => 'nq-emblem'])
+            @else
+                <div class="nq-bingkai" @if (count($hero) > 1) data-nq-hero-foto role="group" aria-roledescription="karusel" aria-label="Foto {{ $nama }}" @endif>
+                    @include('publik.partials.emblem', ['kelas' => 'nq-emblem nq-emblem--latar'])
+                    @foreach (range(1, 4) as $sudut)
+                        <i class="nq-bingkai-sudut" aria-hidden="true"></i>
                     @endforeach
-                </g>
-            </svg>
+                    <div class="nq-bingkai-foto">
+                        @foreach ($hero as $i => $f)
+                            <figure @class(['nq-bingkai-slide', 'is-aktif' => $i === 0]) data-nq-hero-slide style="--warna: {{ $f['warna'] }}"{{ $i > 0 ? ' hidden' : '' }}>
+                                <img src="{{ $f['src'] }}" alt="{{ $f['alt'] }}" width="1600" height="1200" decoding="async" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif>
+                                @if (filled($f['judul']))
+                                    <figcaption class="nq-bingkai-judul">{{ $f['judul'] }}</figcaption>
+                                @endif
+                            </figure>
+                        @endforeach
+                    </div>
+                    @if (count($hero) > 1)
+                        <div class="nq-bingkai-kendali" data-nq-hero-kendali hidden>
+                            @foreach ($hero as $i => $f)
+                                <button type="button" class="nq-bingkai-titik" data-nq-hero-ke="{{ $i }}" aria-current="{{ $i === 0 ? 'true' : 'false' }}" aria-label="Foto {{ $i + 1 }} dari {{ count($hero) }}: {{ $f['judul'] }}"></button>
+                            @endforeach
+                            <button type="button" class="nq-bingkai-jeda" data-nq-hero-jeda aria-label="Jeda pergantian foto">
+                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="is-ikon-jeda" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /><path class="is-ikon-putar" d="M8 5v14l11-7z" /></svg>
+                            </button>
+                        </div>
+                    @endif
+                </div>
+            @endif
         </div>
     </section>
 @endsection
 
 @section('content')
-    <section class="nq-seksi" id="layanan" aria-labelledby="judul-layanan">
+    <section class="nq-gading" id="layanan" aria-labelledby="judul-layanan">
         <div class="nq-wadah">
-            <h2 class="nq-judul-seksi" id="judul-layanan"><i class="nq-nuqthoh" aria-hidden="true"></i>Layanan</h2>
-            <div class="nq-pintu">
-                <article @class(['nq-pintu-kartu nq-pintu-kartu--utama is-tautan nq-masuk-halus', 'nq-pintu-kartu--lebar' => $spmb !== null, 'nq-pintu-kartu--penuh' => $spmb === null]) style="--i: 5">
-                    <h3>{{ $portalLabel }}</h3>
-                    <p>Masuk dengan email, NISN, atau nomor HP yang terdaftar di pondok.</p>
-                    <ul class="nq-pintu-isi">
-                        @foreach (['nilai' => 'Nilai dan rapor', 'absen' => 'Kehadiran', 'tahfidz' => 'Hafalan', 'tagihan' => 'Tagihan', 'izin' => 'Izin pulang', 'pesan' => 'Pesan'] as $ikon => $isi)
-                            <li><x-nq.ikon :nama="$ikon" />{{ $isi }}</li>
-                        @endforeach
-                    </ul>
-                    <div class="nq-pintu-kaki"><a href="{{ route('portal') }}" class="nq-pil nq-pil--zamrud nq-tautan-penuh">Buka Portal</a></div>
+            <h2 class="nq-judul-seksi" id="judul-layanan"><x-nq.ikon nama="mutu" />Akses Layanan &amp; Portal Operasional</h2>
+            <div class="nq-layan">
+                <article class="nq-layan-kartu is-tautan nq-masuk-halus" style="--i: 5">
+                    <x-nq.ikon nama="pengguna" />
+                    <h3><a href="{{ route('portal') }}" class="nq-tautan-penuh">{{ $portalLabel }}</a></h3>
+                    <p>Kehadiran, setoran tahfidz, nilai rapor, dan izin pulang.</p>
                 </article>
 
                 @if ($spmb !== null)
-                    <article class="nq-pintu-kartu is-tautan nq-masuk-halus" style="--i: 6">
-                        <span class="nq-pintu-ikon"><x-nq.ikon nama="daftar" /></span>
-                        <h3>Pendaftaran {{ $santri }} baru</h3>
+                    <article class="nq-layan-kartu is-tautan nq-masuk-halus" style="--i: 6">
+                        <x-nq.ikon nama="kalender" />
+                        <h3><a href="{{ $spmb === [] ? url('/daftar/status') : $urlDaftar }}" class="nq-tautan-penuh">Pendaftaran SPMB</a></h3>
                         @if ($spmb === [])
-                            <p>Pendaftaran belum dibuka. Yang sudah mendaftar tetap bisa melihat status seleksinya.</p>
+                            <p>Pendaftaran belum dibuka. Status seleksi tetap bisa dilihat.</p>
                         @else
-                            <ul class="nq-gelombang">
-                                @foreach ($spmb as $g)
-                                    <li><a href="{{ url('/daftar') }}?gelombang={{ $g['id'] }}">
-                                        <b>{{ $g['nama'] }}@if (count($unit) > 1), {{ $g['unit'] }}@endif</b>
-                                        <small>Dibuka sampai {{ \Illuminate\Support\Carbon::parse($g['tutup'])->translatedFormat('j F Y') }}</small>
-                                    </a></li>
-                                @endforeach
-                            </ul>
+                            <p>{{ $spmb[0]['nama'] }}@if (count($unit) > 1), {{ $spmb[0]['unit'] }}@endif sampai <span class="nq-angka">{{ \Illuminate\Support\Carbon::parse($spmb[0]['tutup'])->translatedFormat('j F Y') }}</span>@if (count($spmb) > 1), dan {{ count($spmb) - 1 }} gelombang lain @endif.</p>
                         @endif
-                        <div class="nq-pintu-kaki">
-                            @if ($spmb !== [])
-                                <a href="{{ url('/daftar') }}" class="nq-pil nq-pil--zamrud nq-tautan-penuh">Daftar SPMB</a>
-                            @endif
-                            <a href="{{ url('/daftar/status') }}" @class(['nq-pil nq-pil--pucat', 'nq-tautan-penuh' => $spmb === []])>Cek Status</a>
-                        </div>
+                        <a href="{{ url('/daftar/status') }}" class="nq-layan-tautan">Cek Status</a>
                     </article>
                 @endif
 
-                <article class="nq-pintu-kartu nq-masuk-halus" style="--i: 7">
-                    <span class="nq-pintu-ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" /><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM13.5 13.5h.01M16 16h.01M16 13.5h.01M13.5 16h.01" /></svg></span>
-                    <h3>Verifikasi dokumen</h3>
-                    <p>Arahkan kamera HP ke kode QR pada rapor, transkrip, ijazah, atau surat resmi. Hasil keasliannya terbuka di <b>{{ request()->getHost() }}</b>.</p>
+                @if ($koperasi)
+                    <article class="nq-layan-kartu is-tautan nq-masuk-halus" style="--i: 7">
+                        <x-nq.ikon nama="saldo" />
+                        <h3><a href="{{ route('portal.tagihan') }}" class="nq-tautan-penuh">Koperasi &amp; POS Cashless</a></h3>
+                        <p>Pantau saldo uang saku dan riwayat belanja {{ $santri }}.</p>
+                    </article>
+                @endif
+
+                <article class="nq-layan-kartu nq-masuk-halus" style="--i: 8">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" /><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM13.5 13.5h.01M16 16h.01M16 13.5h.01M13.5 16h.01" /></svg>
+                    <h3>Verifikasi Dokumen QR</h3>
+                    <p>Arahkan kamera HP ke kode QR rapor, ijazah, atau surat resmi. Hasilnya terbuka di <b>{{ request()->getHost() }}</b>.</p>
                 </article>
 
-                <article class="nq-pintu-kartu nq-pintu-kartu--lebar nq-masuk-halus" style="--i: 8">
-                    <h3>Pasang Portal di HP</h3>
-                    <p>Portal bisa dibuka dari layar utama seperti aplikasi, tanpa mengunduh dari toko aplikasi.</p>
-                    <div class="nq-pasang">
-                        <div>
+                <article class="nq-layan-kartu nq-masuk-halus" style="--i: 9">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="3" width="11" height="18" rx="2.5" /><path d="M10.5 18h3" /></svg>
+                    <h3>Pasang Portal PWA</h3>
+                    <p>Buka Portal dari layar utama HP, tanpa toko aplikasi.</p>
+                    <details class="nq-pasang">
+                        <summary class="nq-layan-tautan">Cara memasang</summary>
+                        <div class="nq-pasang-isi">
                             <h4>Android, lewat Chrome</h4>
                             <ol><li>Buka Portal lalu masuk.</li><li>Ketuk menu titik tiga di kanan atas.</li><li>Pilih Tambahkan ke layar utama.</li></ol>
-                        </div>
-                        <div>
                             <h4>iPhone, lewat Safari</h4>
                             <ol><li>Buka Portal lalu masuk.</li><li>Ketuk tombol Bagikan.</li><li>Pilih Tambahkan ke Layar Utama.</li></ol>
                         </div>
-                    </div>
+                    </details>
                 </article>
             </div>
         </div>

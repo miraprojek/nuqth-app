@@ -8,8 +8,8 @@ use Filament\Support\Contracts\HasLabel;
 use Filament\Support\Icons\Heroicon;
 
 /**
- * Penempatan foto Galeri Pondok di Portal Publik (D-117): hero (3 kartu pertama di beranda),
- * unggulan (kartu berikutnya, total 8 di beranda), umum (hanya halaman Galeri).
+ * Penempatan foto Galeri Pondok di Portal Publik (D-117): hero (kartu foto di atas beranda, D-251),
+ * unggulan (galeri beranda), umum (hanya halaman Galeri).
  */
 enum SlotPublik: string implements HasColor, HasIcon, HasLabel
 {

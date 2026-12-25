@@ -520,7 +520,7 @@ Dapodik/EMIS ⚙ (ekspor format resmi; sinkron otomatis hanya bila API resmi ter
 
 ## 11. Halaman publik & keamanan halaman publik
 
-* `/` Beranda (D-250): hero (nama, nama Arab, tagline, unit), tombol Portal, Daftar SPMB, dan Masuk Panel, kartu layanan (Portal, SPMB, verifikasi QR, pasang di HP), galeri, berita terbaru, agenda, kontak, footer (Kebijakan Privasi, Permintaan Hapus Data).
+* `/` Beranda (D-250, D-251): hero (nama, nama Arab, tagline, unit, kartu foto pondok), tombol Portal, Masuk Panel, dan Daftar SPMB, kartu layanan (Portal, SPMB, koperasi, verifikasi QR, pasang di HP), galeri, berita terbaru, agenda, kontak, footer (Kebijakan Privasi, Permintaan Hapus Data).
 
 * `/daftar`, `/daftar/status`, `/berita/{slug}`, `/galeri`, `/agenda`, `/verifikasi/{kode}` (SKL/surat), `/lapor/{kode-ruang}` (laporan kerusakan via QR), `/tracer/{token}`, `/privasi`, `/hapus-data`.
 

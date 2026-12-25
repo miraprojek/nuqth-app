@@ -102,3 +102,13 @@ it('animasi beranda tidak pernah menyembunyikan isi tanpa gerak atau tanpa JS (D
         ->and(strpos(bacaPublik('resources/js/publik/index.js'), 'pasangMunculKartu(reduksi)'))
         ->toBeLessThan(strpos(bacaPublik('resources/js/publik/index.js'), "classList.add('nq-js')"));
 });
+
+it('pergantian foto hero otomatis berhenti saat gerak dikurangi dan tidak terkunci oleh foto rusak (D-251)', function () {
+    $js = bacaPublik('resources/js/publik/hero-foto.js');
+
+    expect($js)->toContain('prefers-reduced-motion: reduce')->toContain('document.hidden')->toContain(':focus-within')
+        ->and($js)->toMatch('/\.decode\(\)\.catch\(/')
+        // Atribut hidden harus lepas sebelum decode(), kalau tidak foto lazy tidak pernah diunduh.
+        ->and(strpos($js, '.hidden = false'))->toBeLessThan(strpos($js, '.decode()'))
+        ->and(bacaPublik('resources/js/publik/index.js'))->toContain('pasangHeroFoto()');
+});
