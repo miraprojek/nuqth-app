@@ -68,6 +68,17 @@ final class RegistriTur
                     ...$shell,
                 ],
             ],
+            // Tahap 13C: peran layanan yang belum punya tur utama. Langkah yang targetnya tidak tampil dilewati.
+            'umum' => [
+                'judul' => 'Tur Pengenalan Aplikasi', 'ringkas' => 'Ringkasan hari ini, menu, pencarian, dan panduan.',
+                'zona' => 'admin', 'peran' => ['psikolog', 'petugas_uks', 'pustakawan', 'tendik', 'kesekretariatan'], 'url' => '/admin',
+                'langkah' => [
+                    ['target' => 'ringkasan-sapaan', 'judul' => 'Selamat datang', 'isi' => 'Halaman ini merangkum pekerjaan Anda hari ini.'],
+                    ['target' => 'ringkasan-kerja', 'judul' => 'Yang perlu dikerjakan', 'isi' => 'Pekerjaan yang menunggu Anda tampil di sini. Ketuk Buka untuk langsung ke datanya.'],
+                    ['target' => 'ringkasan-akses', 'judul' => 'Akses cepat', 'isi' => 'Pintasan ke pekerjaan harian sesuai izin Anda.'],
+                    ...$shell,
+                ],
+            ],
             // Tahap 12F-1: tur kasir (dimulai di halaman Kasir Koperasi); langkah yang targetnya tidak tampil dilewati.
             'kasir_koperasi' => [
                 'judul' => 'Tur Kasir Koperasi', 'ringkas' => 'Shift, pindai, keranjang, dan pembayaran.',
@@ -108,7 +119,7 @@ final class RegistriTur
                     ['target' => 'lisan-pos', 'judul' => 'Pos ujian', 'isi' => 'Satu pos untuk satu mata uji putra atau putri, dengan 1–3 penguji.'],
                     ['target' => 'lisan-kelompok', 'judul' => 'Kelompok', 'isi' => 'Dibagi merata per kelas. Pindahkan anggota sebelum penilaian dimulai bila perlu.'],
                     ['target' => 'lisan-rotasi', 'judul' => 'Rotasi', 'isi' => 'Tiap kelompok menempuh setiap pos tepat sekali dan tidak pernah di dua tempat sekaligus.'],
-                    ['target' => 'lisan-penguji', 'judul' => 'Penguji', 'isi' => 'Pengampu diutamakan, satu ketua per pos per hari. Santri senior boleh menjadi anggota.'],
+                    ['target' => 'lisan-penguji', 'judul' => 'Penguji', 'isi' => 'Pengampu diutamakan, satu ketua per pos per hari. '.istilah('santri').' senior boleh menjadi anggota.'],
                     ['target' => 'lisan-antrean', 'judul' => 'Antrean', 'isi' => 'Pantau giliran tiap majelis secara langsung; layar ruang tunggu diatur dari tombol di atas.'],
                     ['target' => 'lisan-rekap', 'judul' => 'Rekap & finalisasi', 'isi' => 'Koreksi ketua, impor rekap kertas, lalu finalkan majelis.'],
                 ],
@@ -126,7 +137,7 @@ final class RegistriTur
             ],
             // Tahap 12D-1: tur analitik (dimulai di halaman Analitik Hasil Belajar).
             'analitik' => [
-                'judul' => 'Tur Analitik Hasil Belajar', 'ringkas' => 'Jalur, KPI, EWS, profil per santri, dan cetak ber-QR.',
+                'judul' => 'Tur Analitik Hasil Belajar', 'ringkas' => 'Jalur, KPI, EWS, profil per '.$santri.', dan cetak ber-QR.',
                 'zona' => 'admin', 'peran' => [Peran::SUPER_ADMIN, 'mudir', 'admin_unit', 'wakil_kurikulum', 'wali_kelas'], 'izin' => 'analitik.view',
                 'langkah' => [
                     ['target' => 'analitik-jalur', 'judul' => 'Pilih jalur', 'isi' => 'Pondok TMI dan Formal dianalisis terpisah karena skala semesternya berbeda.'],
