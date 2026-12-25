@@ -6,7 +6,6 @@ use App\Enums\StatusDokumenSpmb;
 use App\Mcp\AgentKonteks;
 use App\Mcp\AgentTool;
 use App\Mcp\HasilTool;
-use App\Models\SpmbPendaftar;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 
@@ -28,7 +27,7 @@ final class SpmbCekKelengkapan extends AgentTool
 
     protected function run(Request $request, AgentKonteks $konteks): HasilTool
     {
-        $p = SpmbPendaftar::query()->with(['jalur', 'dokumen'])->findOrFail((int) $request->get('spmb_pendaftar_id'));
+        $p = PendaftarTerjangkau::kueri($konteks)->with(['jalur', 'dokumen'])->findOrFail((int) $request->get('spmb_pendaftar_id'));
         $wajib = $p->jalur->dokumen();
         $ada = $p->dokumenTerkini();
         $rincian = [];

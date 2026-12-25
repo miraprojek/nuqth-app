@@ -782,3 +782,22 @@ NIS yang dimiliki lebih dari satu santri aktif tidak lagi dikenali di kasir. Kas
 PDF berkerangka dibuat lewat satu pintu, `DokumenAkademik::pdf()`; pembuat PDF di dokumen santri, layanan, pembinaan, keuangan, dan laporan kehadiran memakainya. Kop dokumen milik unit mengikuti unit, selain itu Pondok. Nama lembaga di rapor dan SKL tetap dari data beku. Tidak ada QR verifikasi baru: strip verifikasi hanya di SKL dan surat keluar, yang sudah punya kode publik.
 
 Kwitansi, kwitansi donasi, dan slip gaji berukuran setengah A4 supaya dua lembar pas dari satu A4. KKM di legger dan leger CBT dipindah ke kepala kolom supaya ikut berulang. Label ruang, kartu pemilih, dan kartu angket memakai `_lembar`, sehingga jumlah per halaman pasti. Partial `_gaya`, `_kop`, dan `_kop-akademik` dihapus karena tidak ada pemakainya. Cetak surat keluar lama yang gagal karena `$fontArab` tidak dikirim ikut beres.
+
+### D-235 · Katalog MCP final: 89 tool dan 18 skop baru
+Sisa SPEC §13.6 dan modul 12B–12G masuk katalog. `tools/list` dikirim dalam satu halaman (batas 120) karena sebagian klien tidak mengikuti `nextCursor`; isinya tetap disaring menurut skop token. Izin efektif token adalah izin penanggung jawab yang juga dibuka skopnya, jadi tiap skop baru ikut memuat izin pembatas cakupan (misalnya `santri.view_kelas` atau `nilai.view`). Tanpa itu kelas `Akses*` salah membaca hak penanggung jawab.
+
+### D-236 · Tool yang memakai antrean R2 sebagai pengganti status draf
+- `santri_draf_tambah`: santri tidak punya status draf dan `BuatSantri` langsung mengaktifkan.
+- `soal_buat_draf`: bank soal tidak punya penanda "perlu ditinjau".
+- `bukti_transfer_usul_cocok`: bukti transfer tidak punya penanda usulan. Verifikasi hanya diajukan bila tepat satu bukti cocok (nominal sama, tanggal ±3 hari); selain itu tool hanya menampilkan calon.
+- `bk_catat_pelanggaran`: R1, naik ke R2 bila poinnya memicu tindakan disiplin, karena surat panggilan bernomor terbit otomatis.
+
+`santri_impor_periksa` tidak dibuat karena MCP tidak menerima unggahan berkas.
+
+### D-237 · Batas laju `/mcp` per token
+Batas 240 permintaan per menit semula dihitung per IP, sehingga lima agent di satu server saling memblokir. Sekarang per token (`RateLimiter::for('mcp')`). Batas 120 panggilan tool per menit per token di `AgentTool` tidak berubah.
+
+### D-238 · Data yang sengaja dihilangkan dari hasil tool
+`potensi_profil_santri` membuang bagian IQ dan penalaran, dan menyembunyikan EQ/SQ bila izin wali tidak aktif. `potensi_draf_narasi` tidak menyebut adanya data IQ atau penalaran dan menolak profil yang sudah disetujui BK. `potensi_kualitas_instrumen` tidak memasangkan kode butir dengan dimensinya. `kepribadian_status` hanya berisi jumlah per rombel karena `AksesKepribadian` menolak agent. Surat bersifat rahasia tidak muncul di `surat_masuk_belum_diproses`. Rincian rupiah syarat ijazah hanya keluar bila token juga punya `keuangan:read`.
+
+Audit katalog lama menemukan tiga tool SPMB yang tidak menyaring unit karena `SpmbPendaftar` tidak punya global scope. Semua tool SPMB kini lewat `PendaftarTerjangkau`.

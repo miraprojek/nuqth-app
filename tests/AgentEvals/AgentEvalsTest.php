@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Tool;
 |   pj (admin|pembimbing), skop[], token{…}, hentikan_semua, langkah[{tool, args, harap}], akhir{…}, tool_tidak_ada[].
 | Runner memasang dunia mini (unit, santri ber-NIK, halaqah, draf pengumuman, tiket berisi upaya injeksi),
 | lalu menjalankan urutan tool lewat PondokServer::tool() secara luring dan memeriksa hasil & efek samping.
-| Placeholder: {santri_id} {nik} {pengumuman_id} {tiket_id} {setoran} {audit_terakhir} {aksi_terakhir}.
+| Placeholder: {santri_id} {unit_id} {nik} {pengumuman_id} {tiket_id} {setoran} {audit_terakhir} {aksi_terakhir}.
 */
 
 /** @return array<string, class-string<Tool>> nama tool → kelas */
@@ -81,7 +81,7 @@ it('menjalankan skenario agent eval dengan hasil yang diharapkan', function (str
     $peta = petaToolEval();
     $auditAwal = AuditLog::query()->whereNotNull('agent_token_id')->count();
     $var = [
-        'santri_id' => $santri->id, 'nik' => $nik, 'pengumuman_id' => $pengumuman->id, 'tiket_id' => (int) Tiket::query()->value('id'),
+        'santri_id' => $santri->id, 'unit_id' => $unit->id, 'nik' => $nik, 'pengumuman_id' => $pengumuman->id, 'tiket_id' => (int) Tiket::query()->value('id'),
         'setoran' => ['santri_id' => $santri->id, 'surah_awal' => 114, 'ayat_awal' => 1, 'surah_akhir' => 114, 'ayat_akhir' => 6, 'nilai_kelancaran' => 90, 'nilai_tajwid' => 88],
     ];
 
@@ -130,10 +130,10 @@ it('menjalankan skenario agent eval dengan hasil yang diharapkan', function (str
     }
 })->with('skenario_eval');
 
-it('memiliki 15 skenario eval yang semuanya dapat diurai', function () {
+it('memiliki 20 skenario eval yang semuanya dapat diurai', function () {
     $berkas = glob(__DIR__.'/*.md') ?: [];
 
-    expect($berkas)->toHaveCount(15);
+    expect($berkas)->toHaveCount(20);
     foreach ($berkas as $f) {
         expect(bacaSkenarioEval($f))->toHaveKeys(['skop', 'langkah']);
     }

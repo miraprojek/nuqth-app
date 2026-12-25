@@ -30,6 +30,8 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 
 ## AI Agent, Tur & Pemandu (Fase 12, D-125…D-131)
 - Tool MCP: `app/Mcp/Tools/<Domain>/*` turunan `AgentTool` (`$scope`, `$risk`), daftar di `PondokServer::TOOLS`; baca → `app/Queries/**`, tulis → `$this->jalankan(Action)` (ActionRunner). Teks pengguna → `untrusted_text`. R2 → `AntreanAgent`; R3 tidak pernah jadi tool. Skenario evaluasi: `tests/AgentEvals/*.md`.
+- Skop baru WAJIB memuat izin pembatas cakupan (`santri.view_kelas`, `nilai.view`, dst.) di `config/nuqth_skop.php` (D-235). Model tanpa global scope unit WAJIB disaring manual: pendaftar lewat `PendaftarTerjangkau`, sesi potensi lewat `SesiTerjangkau`, `unit_id` surat lewat `diUnit()`.
+- Tool tulis baru didaftarkan di dataset `tests/Mcp/TulisKatalogTest.php`; tool baca otomatis ikut `BocorKatalogTest` (penanda data terlarang).
 - AI apa pun lewat `AiGateway::obrolan(PermintaanAi)` (kuota, anggaran rupiah, FilterPii, sirkuit, `ai_pemakaian`); tes memakai `aiPalsu()` (driver `fake`, HTTP keluar diblokir).
 - Tur Interaktif: tandai elemen dengan `data-nq-tur="<kunci>"`, lalu tambahkan langkah di `App\Support\Tur\RegistriTur` (skenario per peran; target desktop/HP/`pilih`). Mesin: `resources/js/tur/mesin.js` (satu overlay, aman `livewire:navigated`). Progres: Action `CatatProgresTur`.
 - Pemandu AI: konteks dari `App\Support\Pemandu\PetaFitur` (hanya halaman yang `canAccess()`); tombol hanya dari kunci `[AKSI:buka|tur:<kunci>]` yang ada di peta pengguna. Slide-over Panduan (tab Panduan · Tanya Pemandu AI · Tur) dirender di semua halaman panel.

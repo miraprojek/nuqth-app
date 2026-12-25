@@ -38,7 +38,7 @@ final class TahfidzProgres extends AgentTool
 
         $santri = SantriTerjangkau::kueri($konteks)->with('kelas')->where('status', 'aktif')
             ->when($request->get('santri_id'), fn ($q, $id) => $q->whereKey((int) $id))
-            ->when($request->get('kelas_id'), fn ($q, $id) => $q->where('kelas_id', (int) $id))
+            ->when($request->get('kelas_id'), fn ($q, $id) => $q->anggotaRombel((int) $id))
             ->orderBy('nama')->limit($this->batas($request, 30, 50))->get();
 
         $data = array_map(fn (array $r): array => array_diff_key($r, ['per_juz' => 1]), array_values(app(ProgresTahfidz::class)->daftar($santri)));

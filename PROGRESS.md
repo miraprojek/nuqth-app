@@ -34,9 +34,21 @@
 | Navigasi & menu panel | SELESAI | 2026-12-24 | **1451 test hijau** (14.847 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, dicek di browser 1280 sampai 1920 & 375. Branch `fix/navigasi-menu-berkelompok`, belum di-push. D-230. |
 | Standar PDF & Kartu Santri (Sesi 1 dari 2) | SELESAI | 2026-12-24 | **1461 test hijau** (14.907 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, PDF diperiksa lewat PNG. Branch `polish/standarisasi-pdf-kartu-santri`, belum di-push. D-231, D-232. |
 | Standar PDF (Sesi 2 dari 2) | SELESAI | 2026-12-24 | **1503 test** (15.015 asersi, suite paralel penuh, 4 proses: 1502 lulus, 1 gagal karena nama kolom salah di data tes baru; diperbaiki dan lulus saat `StandarPdfTest` dijalankan ulang), Pint & Larastan lolos, `npm run build` lolos, PDF diperiksa lewat PNG. Branch `polish/standarisasi-pdf-sesi-2`, belum di-push. D-234. |
-| 13 Pengerasan & rilis | BELUM | | Menunggu 12G ([peta jalan](docs/ROADMAP-PRA-FASE-13.md)). |
+| 13A Katalog MCP final | SELESAI | 2026-12-25 | Branch `fase-13a-katalog-mcp`: 41 tool baru (total 89), skop baru, uji klien nyata, uji beban, kerangka [`docs/RELEASE.md`](docs/RELEASE.md). |
+| 13B Keamanan, backup & instalasi | BELUM | | ASVS L1, header HTTP, sapuan rute, backup dan uji pulih, `pondok:install`. |
+| 13C Performa, panduan & rilis | BELUM | | Seed 3.000 santri, benchmark, panduan tiap halaman, penutupan `docs/RELEASE.md`. |
 
 ## Log sesi
+
+### 2026-12-25 — Fase 13A: katalog MCP final
+- **89 tool** (41 baru): sisa SPEC §13.6 dan modul kurikulum, ujian, CBT, analitik, ijazah, alumni, potensi, kepribadian, koperasi, organisasi, dan surat resmi. Ada 18 skop baru (D-235).
+- **R2 sebagai pengganti draf** untuk santri baru, soal, pencocokan bukti transfer, dan pelanggaran yang melewati ambang (D-236).
+- **Perbaikan tool lama**: tiga tool SPMB kini menyaring unit, `jadwal_kelas` menyaring hari dengan benar, dan `tahfidz_progres` membaca rombel kedua.
+- **Batas laju** `/mcp` dihitung per token, bukan per IP (D-237).
+- **Uji nyata**: MCP Inspector, Hermes (baca, R1, R2), dan beban 5 agent × 60 panggilan per menit tanpa galat. Buktinya di `docs/RELEASE.md`.
+- **Tes baru**: `TulisKatalogTest`, `BocorKatalogTest`, `IsolasiKatalogTest`, dan skenario evaluasi 16–20.
+
+**Batas**: Claude Code belum diuji karena meminta login. Uji beban dijalankan di laptop dengan OPcache aktif, bukan di VPS. `santri_impor_periksa` tidak dibuat (D-236). Izin tidak berubah; token lama perlu dibuat ulang untuk memakai skop baru.
 
 ### 2026-12-24 — Standar PDF (Sesi 2)
 - **24 templat lama** (keuangan, surat, akademik, CBT, dan lembar potong) memakai kerangka resmi. Daftarnya di `docs/STANDAR-PDF.md`.
