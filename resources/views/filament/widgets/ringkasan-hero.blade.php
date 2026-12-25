@@ -7,7 +7,7 @@
             <ul class="nq-akses-grid">
                 @foreach ($pintasan as $p)
                     <li>
-                        <a href="{{ $p['url'] }}" wire:navigate @class(['nq-akses-ubin', 'nq-akses-aksen' => $p['aksen']])>
+                        <a href="{{ $p['url'] }}" wire:navigate @class(['nq-akses-ubin', 'nq-akses-emas' => $p['aksen'] || $p['ikon'] === 'keuangan'])>
                             <span class="nq-akses-ikon">{!! \App\Filament\Support\IkonGaris::svg($p['ikon']) !!}</span>
                             <span class="nq-akses-label">{{ $p['label'] }}<small>{{ $p['ket'] }}</small></span>
                         </a>
