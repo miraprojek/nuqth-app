@@ -233,7 +233,7 @@ class SkalaSeeder extends Seeder
     private function absensi(int $kelasLama): void
     {
         $mulai = Carbon::parse(DB::table('tahun_ajaran')->where('id', $this->ta[$this->unit['TMI']])->value('mulai'))->max($this->hariIni->copy()->subMonths(6));
-        $hari = collect($mulai->daysUntil($this->hariIni))->reject(fn ($d): bool => $d->isFriday())->values();
+        $hari = collect($mulai->daysUntil($this->hariIni)->toArray())->reject(fn ($d): bool => $d->isFriday())->values();
         $status = fn (string $kunci): string => "ELT(1 + (CRC32({$kunci}) % 100 >= 94) + (CRC32({$kunci}) % 100 >= 96) + (CRC32({$kunci}) % 100 >= 98), 'hadir', 'sakit', 'izin', 'alpa')";
 
         foreach ($hari as $d) {
