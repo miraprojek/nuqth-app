@@ -12,6 +12,7 @@ use App\Actions\Sistem\TayangkanPengumumanTerjadwal;
 use App\Actions\Ujian\IngatkanTenggatNaskah;
 use App\Agent\ActionRunner;
 use App\Agent\Actor;
+use App\Jobs\DetakAntrean;
 use App\Jobs\KirimWebhook;
 use App\Models\AgentAksi;
 use App\Models\AgentIdempotensi;
@@ -21,6 +22,7 @@ use App\Models\WebhookKiriman;
 use App\Support\Notifikasi\PengirimOutbox;
 use App\Support\Notifikasi\WebPush;
 use App\Support\Publik\Demo\PembuatAsetDemo;
+use App\Support\Sistem\Detak;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -180,3 +182,7 @@ Artisan::command('agent:bersihkan', function () {
 })->purpose('Hapus kunci idempotensi agent kedaluwarsa dan log sesi agent > 1 tahun');
 
 Schedule::command('agent:bersihkan')->dailyAt('03:20');
+
+// Tahap 13B: tanda hidup untuk `pondok:periksa` (D-241).
+Schedule::call(fn () => Detak::catat(Detak::PENJADWAL))->everyMinute()->name('detak-penjadwal');
+Schedule::job(new DetakAntrean)->everyFiveMinutes();
