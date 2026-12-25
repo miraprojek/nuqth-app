@@ -10,6 +10,7 @@ use App\Filament\Pages\AnalitikHasilBelajar;
 use App\Models\AuditLog;
 use App\Models\DokumenVerifikasi;
 use App\Models\MapelKelas;
+use App\Models\Nilai;
 use App\Models\Rapor;
 use App\Queries\Analitik\AnalitikHasilBelajar as DataAnalitik;
 use App\Support\Dokumen\DokumenRapor;
@@ -115,4 +116,17 @@ it('membatasi cakupan: wali kelas hanya rombelnya, unduhan admin diaudit no-stor
 
     Livewire::test(AnalitikHasilBelajar::class)->assertSee('Peringatan dini')->assertSee('Budi')
         ->set('kelasId', $u['kelas']->id)->set('santriId', $u['budi']->id)->assertSee('Cetak profil santri')->assertSee('Sem 6');
+});
+
+it('cache layar lembaga memberi hasil sama dan langsung ikut saat nilai dikoreksi', function () {
+    $u = analitikUji();
+    $arg = [TipeRombel::PondokTmi, $u['j']['tmi']->id, $u['kelas']->tahun_ajaran_id, Semester::Ganjil];
+    $awal = app(DataAnalitik::class)->lembaga(...$arg);
+
+    expect($awal)->toEqual(app(DataAnalitik::class)->hitung(...$arg));
+
+    // Dalam detik yang sama: updated_at tidak berubah, jumlah angka yang membedakan.
+    Nilai::query()->where('santri_id', $u['budi']->id)->get()->each(fn (Nilai $n) => $n->update(['angka' => 95]));
+
+    expect(app(DataAnalitik::class)->lembaga(...$arg)['kpi']['tuntas_persen'])->toBe(100.0);
 });

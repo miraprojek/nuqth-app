@@ -48,6 +48,7 @@ final class SkenarioSkala
             'laporan-keuangan' => ['judul' => 'Laporan keuangan', 'email' => $bendahara, 'url' => $url(LaporanKeuangan::class), 'target' => 1500],
             'papan-kendali' => ['judul' => 'Papan Kendali (tanpa cache)', 'email' => $bendahara, 'url' => $url(PapanKendaliKeuangan::class), 'target' => 1500, 'dingin' => true],
             'analitik' => ['judul' => 'Analitik hasil belajar (tanpa cache)', 'email' => $admin, 'url' => $url(AnalitikHasilBelajar::class), 'target' => 1500, 'dingin' => true],
+            'analitik-cache' => ['judul' => 'Analitik hasil belajar (cache)', 'email' => $admin, 'url' => $url(AnalitikHasilBelajar::class), 'target' => 1500],
         ];
     }
 

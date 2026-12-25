@@ -3,8 +3,10 @@
 namespace App\Queries\Keuangan;
 
 use App\Enums\StatusTagihan;
+use App\Models\Santri;
 use App\Models\Tagihan;
 use App\Models\TagihanCicilan;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Carbon;
 
 /**
@@ -31,18 +33,23 @@ final class UmurPiutang
         $perSantri = [];
         $jumlah = 0;
 
+        // Baris mentah, bukan model: ribuan tagihan terbuka dibaca sekaligus (D-246).
         $tagihan = Tagihan::query()->withoutGlobalScopes(['unit'])
-            ->with(['santri:id,nama,unit_id', 'santri.unit:id,nama'])
             ->whereIn('status', [StatusTagihan::Belum, StatusTagihan::Sebagian])
             ->where('tanggal', '<=', $hari->toDateString())
             ->when($unitId !== null, fn ($q) => $q->where('unit_id', $unitId))
             ->when($dana !== null, fn ($q) => $q->where('dana', $dana))
-            ->get();
+            ->toBase()->get(['id', 'santri_id', 'jumlah', 'diskon', 'terbayar', 'jatuh_tempo']);
+        $nama = Santri::query()->withoutGlobalScopes(['unit', 'kelas'])->toBase()
+            ->leftJoin('units', fn (JoinClause $j) => $j->on('units.id', '=', 'santri.unit_id')->whereNull('units.deleted_at'))
+            ->whereIn('santri.id', $tagihan->pluck('santri_id')->unique()->values())
+            ->get(['santri.id', 'santri.nama', 'units.nama as unit'])->keyBy('id');
+        $telatPer = [];
 
-        $cicilan = TagihanCicilan::query()->whereIn('tagihan_id', $tagihan->pluck('id'))->orderBy('ke')->get()->groupBy('tagihan_id');
+        $cicilan = TagihanCicilan::query()->whereIn('tagihan_id', $tagihan->pluck('id'))->orderBy('ke')->toBase()->get(['tagihan_id', 'jumlah', 'jatuh_tempo'])->groupBy('tagihan_id');
 
         foreach ($tagihan as $t) {
-            $sisa = $t->sisa();
+            $sisa = (int) $t->jumlah - (int) $t->diskon - (int) $t->terbayar;
 
             if ($sisa <= 0) {
                 continue;
@@ -68,10 +75,10 @@ final class UmurPiutang
             }
 
             foreach ($bagian as [$nilai, $tempo]) {
-                $telat = $tempo->lt($hari) ? (int) $tempo->diffInDays($hari) : 0;
+                $telat = $telatPer[$tempo] ??= max(0, (int) Carbon::parse($tempo)->diffInDays($hari));
                 $kelompok[self::kelompok($telat)] += $nilai;
 
-                $s = $perSantri[$t->santri_id] ?? ['santri_id' => $t->santri_id, 'nama' => $t->santri->nama, 'unit' => $t->santri->unit->nama ?? '-', 'total' => 0, 'terlama' => 0];
+                $s = $perSantri[$t->santri_id] ?? ['santri_id' => $t->santri_id, 'nama' => (string) ($nama[$t->santri_id]->nama ?? '-'), 'unit' => $nama[$t->santri_id]->unit ?? '-', 'total' => 0, 'terlama' => 0];
                 $s['total'] += $nilai;
                 $s['terlama'] = max($s['terlama'], $telat);
                 $perSantri[$t->santri_id] = $s;

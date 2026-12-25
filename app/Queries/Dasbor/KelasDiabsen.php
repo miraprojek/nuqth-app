@@ -38,7 +38,7 @@ final class KelasDiabsen
             return $efektif[$k->unit_id] ??= $this->hariEfektif->isEfektif($tanggal, $k->unit_id);
         })->values();
 
-        $sudahIds = DB::table('absensi_harian')->whereNull('deleted_at')->whereDate('tanggal', $tgl)
+        $sudahIds = DB::table('absensi_harian')->whereNull('deleted_at')->where('tanggal', $tgl)
             ->whereIn('kelas_id', $wajib->pluck('id')->all())->distinct()->pluck('kelas_id')->map(fn ($id): int => (int) $id)->flip();
 
         return [

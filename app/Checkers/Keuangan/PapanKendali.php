@@ -72,6 +72,11 @@ final class PapanKendali
         'webhook_galat' => ['Webhook pembayaran daring tanpa galat (7 hari)', 'Modul lanjutan', 'pembayaran_daring'],
     ];
 
+    /** @var array{timpang: int, kurang_baris: int, beda_total: int}|null */
+    private ?array $integritas = null;
+
+    private bool $sedangJalan = false;
+
     /**
      * Semua pemeriksaan (cache CACHE_DETIK detik).
      *
@@ -84,10 +89,16 @@ final class PapanKendali
         }
 
         /** @var list<array{kunci: string, judul: string, kategori: string, lampu: string, pesan: string, tautan: string|null}> $data */
-        $data = Cache::remember(self::CACHE_KEY, self::CACHE_DETIK, fn (): array => array_map(
-            fn (string $kunci): array => $this->periksa($kunci)->toArray(),
-            array_keys(self::PEMERIKSAAN),
-        ));
+        $data = Cache::remember(self::CACHE_KEY, self::CACHE_DETIK, function (): array {
+            $this->sedangJalan = true;
+
+            try {
+                return array_map(fn (string $kunci): array => $this->periksa($kunci)->toArray(), array_keys(self::PEMERIKSAAN));
+            } finally {
+                $this->sedangJalan = false;
+                $this->integritas = null;
+            }
+        });
 
         return array_map(fn (array $a): HasilPemeriksaan => HasilPemeriksaan::fromArray($a), $data);
     }
@@ -109,12 +120,34 @@ final class PapanKendali
 
     // ------------------------------------------------------------ integritas jurnal
 
+    /**
+     * Tiga pemeriksaan jurnal dari satu kali baca `jurnal_baris` (D-246). Hasil hanya dipakai ulang selama jalankan().
+     *
+     * @return array{timpang: int, kurang_baris: int, beda_total: int}
+     */
+    private function integritasJurnal(): array
+    {
+        if ($this->integritas !== null) {
+            return $this->integritas;
+        }
+
+        $r = DB::table('jurnal as j')
+            ->leftJoinSub(DB::table('jurnal_baris')->groupBy('jurnal_id')->selectRaw('jurnal_id, COUNT(*) AS n, SUM(debit) AS d, SUM(kredit) AS k'), 't', 't.jurnal_id', '=', 'j.id')
+            ->selectRaw('COALESCE(SUM(t.d <> t.k), 0) AS timpang, COALESCE(SUM(COALESCE(t.n, 0) < 2), 0) AS kurang_baris, COALESCE(SUM(j.total <> COALESCE(t.d, 0)), 0) AS beda_total')
+            ->first();
+        $hasil = ['timpang' => (int) ($r->timpang ?? 0), 'kurang_baris' => (int) ($r->kurang_baris ?? 0), 'beda_total' => (int) ($r->beda_total ?? 0)];
+
+        if ($this->sedangJalan) {
+            $this->integritas = $hasil;
+        }
+
+        return $hasil;
+    }
+
     /** @return array{0: Lampu, 1: string} */
     private function cekJurnalSeimbang(): array
     {
-        $n = DB::query()->fromSub(
-            DB::table('jurnal_baris')->groupBy('jurnal_id')->havingRaw('SUM(debit) <> SUM(kredit)')->select('jurnal_id'), 't',
-        )->count();
+        $n = $this->integritasJurnal()['timpang'];
 
         return $n > 0 ? [Lampu::Merah, "{$n} jurnal tidak seimbang."] : [Lampu::Hijau, 'Semua jurnal seimbang.'];
     }
@@ -132,9 +165,7 @@ final class PapanKendali
     /** @return array{0: Lampu, 1: string} */
     private function cekBarisMinimal(): array
     {
-        $n = DB::table('jurnal as j')
-            ->whereRaw('(SELECT COUNT(*) FROM jurnal_baris jb WHERE jb.jurnal_id = j.id) < 2')
-            ->count();
+        $n = $this->integritasJurnal()['kurang_baris'];
 
         return $n > 0 ? [Lampu::Merah, "{$n} jurnal berbaris kurang dari dua."] : [Lampu::Hijau, 'Semua jurnal ≥ 2 baris.'];
     }
@@ -142,9 +173,7 @@ final class PapanKendali
     /** @return array{0: Lampu, 1: string} */
     private function cekTotalJurnal(): array
     {
-        $n = DB::table('jurnal as j')
-            ->whereRaw('j.total <> (SELECT COALESCE(SUM(jb.debit), 0) FROM jurnal_baris jb WHERE jb.jurnal_id = j.id)')
-            ->count();
+        $n = $this->integritasJurnal()['beda_total'];
 
         return $n > 0 ? [Lampu::Merah, "{$n} jurnal: kolom total berbeda dari jumlah debit barisnya."] : [Lampu::Hijau, 'Total jurnal cocok.'];
     }

@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\DB;
  * @phpstan-type NilaiRapor array{nilai: float|null, predikat: string|null, predikat_label: string|null, predikat_arab: string|null, tuntas: bool|null, deskripsi: string|null, khs?: Khs|null}
  * @phpstan-type UmumRapor array{mapel_id: int, nama: string, nama_arab: string|null, rombel: string, kkm: int, final: bool, nilai: float|null, predikat: string|null, predikat_label: string|null, predikat_arab: string|null, tuntas: bool|null, deskripsi: string|null}
  * @phpstan-type SantriRapor array{santri_id: int, nis: string, nisn: string|null, nama: string, nilai: array<int, NilaiRapor>, jumlah: float, rata: float|null, peringkat: int|null, tuntas_semua: bool, kehadiran: array{sakit: int, izin: int, alpa: int}, umum: list<UmumRapor>, rata_umum: float|null}
- * @phpstan-type Rekap array{kelas: Kelas, semester: Semester, tahun_ajaran: TahunAjaran, pengaturan: PengaturanRapor, mapel: list<MapelRapor>, santri: list<SantriRapor>, semua_final: bool}
+ * @phpstan-type Rekap array{kelas: Kelas, semester: Semester, tahun_ajaran: TahunAjaran, pengaturan: PengaturanRapor, mapel: list<MapelRapor>, santri: list<SantriRapor>, semua_final: bool, unit: Unit|null, wali: Pegawai|null}
  */
 final class DataRapor
 {
@@ -86,9 +86,10 @@ final class DataRapor
         }
 
         $semuaFinal = $daftarMk->isNotEmpty();
+        $bekal = $this->lembar->bekal($daftarMk, $semester);
 
         foreach ($daftarMk as $mk) {
-            $lembar = $this->lembar->untuk($mk, $semester);
+            $lembar = $this->lembar->untuk($mk, $semester, $bekal);
 
             if (isset($rujukan[$mk->mapel_id])) {
                 $terkait = [];
@@ -180,6 +181,8 @@ final class DataRapor
             'mapel' => $mapel,
             'santri' => array_values($santri),
             'semua_final' => $semuaFinal,
+            'unit' => Unit::query()->withoutGlobalScopes()->with('kepala')->find($kelas->unit_id),
+            'wali' => $kelas->wali_kelas_id === null ? null : Pegawai::query()->withoutGlobalScopes()->with('user')->find($kelas->wali_kelas_id),
         ];
     }
 
@@ -199,8 +202,8 @@ final class DataRapor
         }
 
         $kelas = $rekap['kelas'];
-        $unit = Unit::query()->withoutGlobalScopes()->with('kepala')->find($kelas->unit_id);
-        $wali = $kelas->wali_kelas_id === null ? null : Pegawai::query()->withoutGlobalScopes()->with('user')->find($kelas->wali_kelas_id);
+        $unit = $rekap['unit'];
+        $wali = $rekap['wali'];
         $mapel = [];
 
         foreach ($rekap['mapel'] as $m) {
@@ -260,10 +263,11 @@ final class DataRapor
             ->whereHas('mapel', fn ($q) => $q->withoutGlobalScopes()->whereNull('deleted_at')->where('rumpun', RumpunMapel::UmumTerintegrasi->value)->where('is_kokurikuler', false))
             ->with(['mapel' => fn ($q) => $q->withoutGlobalScopes()])->get()
             ->sortBy(fn (MapelKelas $mk): string => sprintf('%03d-%s', $mk->mapel->urutan ?? 0, $mk->mapel->nama));
+        $bekal = $this->lembar->bekal($daftar, $semester);
         $hasil = [];
 
         foreach ($daftar as $mk) {
-            $lembar = $this->lembar->untuk($mk, $semester);
+            $lembar = $this->lembar->untuk($mk, $semester, $bekal);
 
             foreach ($lembar['baris'] as $b) {
                 if ($anggota->get($b['santri_id']) !== $mk->kelas_id) {

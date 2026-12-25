@@ -9,6 +9,8 @@ use App\Models\PengaturanRapor;
 use App\Support\Akademik\BidangPondok;
 use App\Support\Analitik\HitungEws;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Laporan Analitik Hasil Belajar lembaga (Tahap 12D-1), jalur Formal & Pondok: 4 KPI, tren per semester (kohort),
@@ -40,6 +42,27 @@ final class AnalitikHasilBelajar
         return Kelas::query()->withoutGlobalScopes()->whereNull('deleted_at')->with(['unit' => fn ($q) => $q->withoutGlobalScopes()])
             ->where('unit_id', $unitId)->where('tahun_ajaran_id', $tahunAjaranId)->where('tipe_rombel', $jalur->value)
             ->when($kelasId, fn ($q) => $q->whereKey($kelasId))->orderBy('tingkat')->orderBy('nama')->get();
+    }
+
+    /**
+     * hitung() seluruh rombel untuk layar, dicache (D-246). Kunci memuat sidik data sumber, jadi nilai, remedial, finalisasi,
+     * rapor, atau absensi yang berubah langsung dihitung ulang; perubahan master (nama, KKM, bobot) terlihat paling lambat 15 menit.
+     * PDF dan MCP memanggil hitung() langsung.
+     *
+     * @return array<string, mixed>
+     */
+    public function lembaga(TipeRombel $jalur, int $unitId, int $tahunAjaranId, Semester $semester): array
+    {
+        $sidik = [];
+
+        foreach (['nilai' => 'angka', 'remedial' => 'nilai_akhir', 'penilaian' => 'id', 'rapor' => 'id', 'absensi_harian' => 'id'] as $tabel => $kolom) {
+            $sidik[] = DB::table($tabel)->selectRaw("count(*) as n, max(updated_at) as ubah, sum({$kolom}) as jumlah")->first();
+        }
+
+        $kunci = 'analitik-hasil:'.md5(json_encode([$jalur->value, $unitId, $tahunAjaranId, $semester->value, $sidik], JSON_THROW_ON_ERROR));
+
+        /** @var array<string, mixed> */
+        return Cache::remember($kunci, 900, fn (): array => $this->hitung($jalur, $unitId, $tahunAjaranId, $semester));
     }
 
     /** @return array<string, mixed> */
