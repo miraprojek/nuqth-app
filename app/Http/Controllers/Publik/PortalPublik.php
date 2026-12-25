@@ -9,7 +9,6 @@ use App\Enums\KategoriGaleri;
 use App\Http\Controllers\Controller;
 use App\Models\Berita;
 use App\Models\PermintaanHapusData;
-use App\Models\Unit;
 use App\Queries\Publik\BerandaPublik;
 use App\Support\Publik\Captcha;
 use Illuminate\Http\RedirectResponse;
@@ -17,18 +16,28 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Portal Publik sinematik (Fase 10, D-117): beranda, detail program (target foto terbang), galeri, berita,
+ * Portal Publik (Fase 10, D-117; beranda D-250, D-251): beranda, detail program (target foto terbang), galeri, berita,
  * privasi & permintaan hapus data. Hanya membaca; penulisan (hapus data) lewat Action dengan Actor::publik().
  */
 final class PortalPublik extends Controller
 {
     public function __construct(private readonly BerandaPublik $beranda) {}
 
+    /** Pintu masuk operasional (D-250): hanya data nyata, konten contoh tidak pernah tampil di sini. */
     public function beranda(): View
     {
+        $data = $this->beranda->data();
+
         return view('publik.beranda', [
-            'data' => $this->beranda->data(),
-            'pilihanSpmb' => $this->pilihanSpmb(),
+            'hero' => $this->beranda->hero(),
+            // Foto hero sudah tampil di kartu hero, jadi tidak diulang di galeri bawah (D-251).
+            'galeri' => $data['cadangan']['unggulan'] ? [] : $data['unggulan'],
+            'adaGaleri' => ! $data['cadangan']['hero'] || ! $data['cadangan']['unggulan'],
+            'berita' => $data['berita'],
+            'agenda' => $data['agenda'],
+            'unit' => BerandaPublik::unit(),
+            'spmb' => BerandaPublik::spmb(),
+            'koperasi' => BerandaPublik::modulAktif('koperasi'),
         ]);
     }
 
@@ -87,19 +96,5 @@ final class PortalPublik extends Controller
         return $hasil->isOk()
             ? redirect()->route('publik.hapus-data')->with('nomor', $hasil->data['nomor'] ?? null)
             : back()->withInput()->withErrors(['alasan' => (string) $hasil->message]);
-    }
-
-    /**
-     * Pilihan bilah SPMB: unit, gelombang yang sedang dibuka, tipe asrama.
-     *
-     * @return array{unit: array<string, string>, gelombang: array<int, string>, tipe: array<string, string>}
-     */
-    private function pilihanSpmb(): array
-    {
-        return [
-            'unit' => Unit::query()->withoutGlobalScopes()->whereNull('deleted_at')->orderBy('id')->pluck('nama', 'id')->mapWithKeys(fn ($n, $id): array => [(string) $id => (string) $n])->all(),
-            'gelombang' => BerandaPublik::gelombangTerbuka(),
-            'tipe' => ['mukim' => 'Mukim (asrama)', 'non_mukim' => 'Non-mukim (pulang-pergi)'],
-        ];
     }
 }

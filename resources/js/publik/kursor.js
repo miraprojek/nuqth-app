@@ -32,7 +32,7 @@ export function pasangKursor() {
         if (e.pointerType !== 'mouse') return;
         tujuan = { x: e.clientX, y: e.clientY };
         const t = e.target instanceof Element ? e.target : null;
-        el.classList.toggle('is-sembunyi', !!t?.closest('input, textarea, select, [contenteditable], .nq-bilah-pop'));
+        el.classList.toggle('is-sembunyi', !!t?.closest('input, textarea, select, [contenteditable]'));
         el.classList.toggle('is-klik', !!t?.closest('a, button, [data-klik], label, [role="option"]'));
         el.classList.toggle('is-gelap', !!t?.closest('[data-nq-gelap]'));
         if (!jalan) {

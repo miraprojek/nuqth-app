@@ -520,7 +520,7 @@ Dapodik/EMIS ⚙ (ekspor format resmi; sinkron otomatis hanya bila API resmi ter
 
 ## 11. Halaman publik & keamanan halaman publik
 
-* `/` Beranda: hero (nama, tagline, foto), tombol Daftar & Masuk, hitung mundur SPMB, angka pondok otomatis, layanan digital, fasilitas, berita terbaru, agenda, sambutan mudir, kontak & peta, footer (Kebijakan Privasi, Permintaan Hapus Data).
+* `/` Beranda (D-250, D-251): hero (nama, nama Arab, tagline, unit, kartu foto pondok), tombol Portal, Masuk Panel, dan Daftar SPMB, kartu layanan (Portal, SPMB, koperasi, verifikasi QR, pasang di HP), galeri, berita terbaru, agenda, kontak, footer (Kebijakan Privasi, Permintaan Hapus Data).
 
 * `/daftar`, `/daftar/status`, `/berita/{slug}`, `/galeri`, `/agenda`, `/verifikasi/{kode}` (SKL/surat), `/lapor/{kode-ruang}` (laporan kerusakan via QR), `/tracer/{token}`, `/privasi`, `/hapus-data`.
 
@@ -964,6 +964,17 @@ Dipakai **hanya** untuk header beranda HP (`--nq-header-hp`), kapsul navigasi ba
 | `--nq-sc-primary` | `#3CC6A0` | Ikon & label nav bawah aktif, tombol kapsul "Perbarui Skor" (tinta `#0E1A16`, 8,3:1) | 8,1:1 |
 | `--nq-sc-glass` / `-glass-hover` | `rgb(60 198 160 / .14)` / `.08` | Pil aktif kapsul nav bawah / hover | teks di atasnya ≥ 12:1 |
 | `--nq-sc-ok/warn/danger/info` | `#4ADE80` `#FBBF24` `#F87171` `#60A5FA` | Status di latar gelap (pil bertinta `#07120F`) | 6,3–11,4:1 |
+
+#### Palet token beranda publik (D-250)
+
+Hanya untuk `/` lewat `body.nq-pb--beranda`, supaya senada dengan website induk. Halaman lain tidak boleh memakainya.
+
+| Token | HEX | Penggunaan | Kontras |
+| ----- | ----- | ----- | ----- |
+| `--nq-pb-teal` / `-emerald` / `-ink` | `#0D5C58` / `#004D40` / `#062B28` | Gradien hero; teal juga untuk tombol di kartu, ink untuk latar halaman dan teks di atas emas | ivory di teal 7,4:1 |
+| `--nq-pb-ivory` | `#FAF9F6` | Kartu dan teks di latar gelap | ink di ivory 14,4:1 |
+| `--nq-pb-gold` | `#D4AF37` | Tombol utama, garis, ornamen. **Bukan untuk teks** (3,7:1 di teal) | ink di emas 7,2:1 |
+| `--nq-pb-gold-teks` | `#F0D27A` | Teks dan ikon emas, cincin fokus di latar gelap | 5,3:1 di teal |
 
 #### Kode warna tingkat risiko AI Agent (MCP)
 

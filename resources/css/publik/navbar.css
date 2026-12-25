@@ -39,6 +39,7 @@
 .nq-pb-merek svg { width: 26px; height: 26px; color: var(--nuqth-gold-warm); flex: none; }
 .nq-pb-nav.is-padat .nq-pb-merek svg,
 .nq-pb--terang .nq-pb-merek svg { color: var(--nuqth-primary); }
+.nq-pb-logo { flex: none; width: 40px; height: 40px; padding: 3px; border-radius: 10px; background: var(--nuqth-surface); object-fit: contain; }
 .nq-pb-merek span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .nq-pb-tautan {
@@ -82,7 +83,7 @@
 .nq-pb-aksi { display: flex; align-items: center; gap: 10px; }
 
 .nq-pb-nav:not(.is-padat) .nq-pil--garis-nav { background: rgb(255 255 255 / 0.12); color: #FFFFFF; border-color: rgb(255 255 255 / 0.3); }
-.nq-pb--terang .nq-pil--garis-nav,
+.nq-pb--terang .nq-pb-nav .nq-pil--garis-nav,
 .nq-pb-nav.is-padat .nq-pil--garis-nav { background: var(--nuqth-surface); color: var(--nuqth-ink); border-color: var(--nuqth-border-strong); }
 
 .nq-pb-menu-tombol {

@@ -1,13 +1,7 @@
 /*
- * Grid 8 kartu unggulan: ditarik naik -17vh (HP -8vh) menumpuk peralihan hero. 4×2 → 2 kolom ≤ 1000 px.
+ * Grid 8 kartu galeri: 4×2 → 2 kolom ≤ 1000 px.
  * Rasio 203:268, lencana kategori kaca, tombol simpan, muncul bertahap, hover terangkat + zoom.
  */
-.nq-program {
-    position: relative;
-    z-index: 6;
-    margin-top: -17vh;
-}
-
 .nq-seksi-kepala {
     display: flex;
     align-items: flex-end;
@@ -146,7 +140,6 @@
 }
 
 @media (max-width: 640px) {
-    .nq-program { margin-top: -8vh; }
     .nq-seksi-kepala { flex-direction: column; align-items: flex-start; }
     .nq-kartu-teks { left: 12px; right: 12px; bottom: 12px; }
     .nq-kartu-judul { font-size: 0.9375rem; }

@@ -37,8 +37,26 @@
 | 13A Katalog MCP final | SELESAI | 2026-12-25 | Branch `fase-13a-katalog-mcp`: 41 tool baru (total 89), skop baru, uji klien nyata, uji beban, kerangka [`docs/RELEASE.md`](docs/RELEASE.md). |
 | 13B Keamanan, backup & instalasi | SELESAI | 2026-12-25 | Branch `fase-13b-keamanan-backup`: ASVS L1 ([`docs/KEAMANAN.md`](docs/KEAMANAN.md)), header HTTP, sapuan rute, backup dan uji pulih, `pondok:install`. |
 | 13C Performa, panduan & rilis | SELESAI (lokal) | 2026-12-25 | Branch `fase-13c-performa-rilis`: skala 3.000 santri ([`docs/PERFORMA.md`](docs/PERFORMA.md)), penjaga jumlah kueri, panduan semua halaman menu, penutupan [`docs/RELEASE.md`](docs/RELEASE.md). **Fase 13 selesai secara lokal, siap verifikasi server.** **1.715 test** (18.057 asersi, suite penuh 4 proses: 1.713 lulus, 2 gagal karena kesalahan tes; diperbaiki dan lulus saat berkasnya dijalankan ulang), Pint & Larastan lolos, `npm run build`, `composer audit`, dan `npm audit` lolos. Belum di-push. D-245…D-249. |
+| Beranda publik senada nuqth-web | SELESAI (lokal) | 2026-12-26 | 1732 test hijau (18.178 assertion), Pint & Larastan lolos, `npm run build` lolos. Diperiksa di Chrome pada 1440×900, 1280×720, dan 375×812. Branch `feat/beranda-senada-nuqth-web` (dari `origin/main` `0349bf2`), belum di-push. D-250, D-251. |
 
 ## Log sesi
+
+### 2026-12-26 — Foto hero dan Layanan ringkas di beranda
+- **Hero**: foto pondok kembali dalam bingkai emas (D-251). Urutannya slot Hero, lalu "Foto utama beranda", lalu emblem. Lebih dari satu foto berganti perlahan dengan titik dan tombol jeda.
+- **Layanan**: pita gading berisi paling banyak lima kartu; kartu SPMB dan Koperasi mengikuti modulnya.
+- **Pemeriksaan browser** pada 1440×900, 1280×720, dan 375×812 dengan tiga foto, satu foto, dan tanpa foto: kontras terendah di hero 5,04, CLS paling tinggi 0,0002, tanpa gulir mendatar, tanpa galat konsol. Tombol Portal ada di layar pertama HP. Gerak dikurangi diperiksa di Edge: foto diam dan tombol jeda hilang. Keadaan kosong dan satu foto memakai basis data sementara yang sudah dihapus.
+
+**Batas**: belum diuji di HP nyata atau Safari. Kontras dihitung dari gradien di posisi teks, tanpa ornamen garis tipis. Foto potret terpotong oleh rasio kartu.
+
+### 2026-12-25 — Beranda publik senada nuqth-web
+- **Tampilan**: `/` menjadi pintu masuk operasional dengan palet website induk, hanya di `body.nq-pb--beranda` (D-250). Konten contoh, karusel, awan, bilah SPMB, dan angka pondok dihapus.
+- **SPMB**: status dinilai per unit; pintunya hilang bila modul mati di semua unit.
+- **Ukuran**: `publik.css` 50,8 menjadi 47,3 KB (gzip 11,1 menjadi 10,6) dan `publik.js` 17,3 menjadi 11,0 KB (gzip 6,0 menjadi 4,0). Layar pertama tanpa foto selain logo.
+- **Pemeriksaan browser**: kontras teks terendah 4,81, CLS paling tinggi 0,002, tanpa gulir mendatar, tanpa pelanggaran CSP, dan semua sasaran sentuh minimal 44 px. Data terisi, sebagian, dan kosong diperiksa; dua yang terakhir di basis data sementara yang sudah dihapus.
+
+**Pra-tayang**: tautan "Ditenagai oleh NUQTH APP" menuju `https://nuqth.id`, yang masih halaman parkir. Tautan berfungsi penuh setelah `nuqth-web` di-deploy.
+
+**Batas**: belum diuji di HP nyata atau Safari. Halaman login belum diselaraskan. Temuan yang belum diperbaiki: tombol "Masuk Portal" di navbar halaman publik lain berteks putih di latar terang; `/daftar` tidak memeriksa status modul SPMB; `/galeri` masih menampilkan konten contoh bila kosong; pengaturan "Sambutan Mudir" tidak dipakai halaman mana pun.
 
 ### 2026-12-25 — Fase 13C: performa, panduan, dan rilis
 - **Skala**: `SkalaSeeder` dan `skala:ukur`, hanya di `nuqth_bench` (D-245). Papan Kendali hijau pada 53.481 jurnal.

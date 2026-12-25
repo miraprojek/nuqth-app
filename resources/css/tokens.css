@@ -138,6 +138,16 @@
     --nq-dur-terbang: 900ms;    /* foto kartu terbang ke layar detail */
     --nq-ease-inout-kubik: cubic-bezier(0.65, 0, 0.35, 1);
     --nq-navbar-tinggi: 74px;
+
+    /* ---------- Beranda publik senada website induk nuqth-web (D-250), hanya di body.nq-pb--beranda ---------- */
+    --nq-pb-teal: #0D5C58;       /* ivory di atasnya 7,4:1 */
+    --nq-pb-emerald: #004D40;
+    --nq-pb-ink: #062B28;        /* di ivory 14,4:1 · di --nq-pb-gold 7,2:1 */
+    --nq-pb-ivory: #FAF9F6;
+    --nq-pb-gold: #D4AF37;       /* latar tombol & garis; sebagai teks hanya 3,7:1 di teal, jadi DILARANG */
+    --nq-pb-gold-teks: #F0D27A;  /* teks & ikon emas di latar gelap (5,3:1 di teal) */
+    --nq-pb-bayang: 0 1px 2px rgb(3 26 24 / 0.18), 0 8px 18px -10px rgb(3 26 24 / 0.32), 0 26px 48px -28px rgb(3 26 24 / 0.55);
+    --nq-pb-bayang-naik: 0 2px 4px rgb(3 26 24 / 0.2), 0 14px 26px -12px rgb(3 26 24 / 0.4), 0 38px 64px -30px rgb(3 26 24 / 0.7);
 }
 
 /* ---------- Utilitas bersama ---------- */

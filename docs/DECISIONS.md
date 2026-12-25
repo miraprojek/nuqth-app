@@ -834,3 +834,27 @@ CI membandingkan jumlah kueri pada 3 dan 12 santri serta plafonnya. Waktu tidak 
 
 ### D-249 · Butir rilis yang sengaja dibiarkan terbuka
 Cakupan 70%, tes browser tujuh alur, alur umum salinan data UU PDP, penanda izin foto galeri, dan skenario agent lewat Claude Code tidak dikerjakan di Fase 13. Masing-masing dicatat di `docs/RELEASE.md` dengan alasan, dampak, dan cara menutupnya. Butir yang membutuhkan VPS tidak pernah dicentang dari laptop.
+
+## Beranda publik senada website induk (2026-12-25)
+
+### D-250 · Beranda `/` sebagai pintu masuk operasional
+**Palet.** Beranda memakai palet `nuqth-web` lewat token `--nq-pb-*` dan hanya di `body.nq-pb--beranda`. Halaman publik lain, login, dan panel tetap memakai palet D-110. `#D4AF37` pernah dilarang sebagai sisa Toska–Emas; kini boleh di satu baris `tokens.css` saja, dijaga `SesiBTest` dan `PortalPublikDesainTest`. Emas itu hanya 3,7:1 di atas teal, jadi teks emas memakai `#F0D27A` dan teks di tombol emas memakai `#062B28`.
+
+**Isi.** Karusel, awan, bilah SPMB, angka pondok, dan konten contoh dihapus dari beranda. Galeri, berita, agenda, unit, logo, dan kontak hanya tampil bila datanya ada. Galeri beranda berisi paling banyak 8 foto Unggulan; foto Hero punya kartu sendiri (D-251).
+
+**SPMB.** `BerandaPublik::spmb()` menilai modul per unit, sehingga unit yang modulnya mati tidak ikut tampil walau gelombangnya terbuka. Hasil `null` berarti modul mati di semua unit dan pintunya disembunyikan.
+
+**Gerak.** Animasi masuk dan kilau memakai CSS, berjalan sekali, dan tidak ada saat gerak dikurangi. Isi tetap terlihat tanpa JS. Cincin fokus memakai `outline` karena bayangan tombol menimpa `--nq-fokus`.
+
+**Yang ditolak.** WebGL dan aset berat dari website induk, serta penyelarasan halaman login (ditunda).
+
+### D-251 · Foto hero berbingkai dan Layanan ringkas di beranda
+**Sumber foto.** Urutannya: slot Hero di Galeri Pondok (3 teratas), lalu `pondok.foto_hero` bila berkasnya ada di disk `public`, lalu emblem Rub el Hizb. Foto contoh tidak pernah tampil. `pondok.foto_hero` dibaca di luar cache `publik:versi`, karena menyimpan pengaturan tidak menaikkan versi cache itu.
+
+**Kartu.** Rasio tetap 4:3 di layar lebar dan 16:10 di bawah 1000 px, varian `detail`, caption dari `judul`. Foto pertama ber-`fetchpriority="high"`; foto berikutnya baru diunduh saat gilirannya. Cahaya dan bayangan memakai gradien, tanpa `filter: blur`.
+
+**Lebih dari satu foto.** `hero-foto.js` memutar foto tiap 7 detik, dengan titik pilihan dan tombol jeda (WCAG 2.2.2). Putaran berhenti saat gerak dikurangi, tab tersembunyi, atau kartu disorot dan difokus. Tanpa JS, foto pertama tampil tanpa kontrol.
+
+**Layanan.** Pita gading berisi paling banyak lima kartu. Kartu SPMB dan Koperasi mengikuti modulnya. Kartu Koperasi menuju `/portal/tagihan`, tempat saldo dan riwayat belanja tampil. Panduan pemasangan memakai `<details>`; di layar lebar isinya melayang supaya kartu lain tidak ikut meninggi.
+
+**Akibatnya.** Foto hero tidak lagi menautkan ke halaman programnya dari beranda, dan foto Hero keempat dan seterusnya hanya tampil di `/galeri`.

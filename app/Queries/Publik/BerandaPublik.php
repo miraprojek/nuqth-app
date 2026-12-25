@@ -7,9 +7,12 @@ use App\Enums\SlotPublik;
 use App\Models\Berita;
 use App\Models\GaleriPondok;
 use App\Models\SpmbGelombang;
+use App\Models\Unit;
+use App\Support\FeatureFlags;
 use App\Support\Publik\AsetPublik;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Data Portal Publik dari Galeri Pondok & CMS (D-117), di-cache dengan kunci berversi `publik:versi`.
@@ -21,10 +24,10 @@ final class BerandaPublik
 {
     public const TTL = 3600;
 
-    /** @return array{hero: list<array<string, mixed>>, unggulan: list<array<string, mixed>>, berita: list<array<string, mixed>>, agenda: list<array<string, mixed>>, angka: array<string, int>, cadangan: array{hero: bool, unggulan: bool}} */
+    /** @return array{hero: list<array<string, mixed>>, unggulan: list<array<string, mixed>>, berita: list<array<string, mixed>>, agenda: list<array<string, mixed>>, cadangan: array{hero: bool, unggulan: bool}} */
     public function data(): array
     {
-        /** @var array{hero: list<array<string, mixed>>, unggulan: list<array<string, mixed>>, berita: list<array<string, mixed>>, agenda: list<array<string, mixed>>, angka: array<string, int>, cadangan: array{hero: bool, unggulan: bool}} */
+        /** @var array{hero: list<array<string, mixed>>, unggulan: list<array<string, mixed>>, berita: list<array<string, mixed>>, agenda: list<array<string, mixed>>, cadangan: array{hero: bool, unggulan: bool}} */
         return Cache::remember(self::kunci('beranda'), self::TTL, fn (): array => $this->bangun());
     }
 
@@ -95,14 +98,63 @@ final class BerandaPublik
     }
 
     /**
-     * Gelombang SPMB yang sedang dibuka (id => nama) untuk bilah beranda.
+     * Foto kartu hero beranda (D-251): Galeri Pondok slot hero, lalu pengaturan `pondok.foto_hero`, lalu kosong (emblem).
+     * Pengaturan dibaca di luar cache karena mengubahnya tidak menaikkan `publik:versi`.
+     *
+     * @return list<array{src: string, alt: string, judul: string|null, warna: string}>
+     */
+    public function hero(): array
+    {
+        $data = $this->data();
+
+        if (! $data['cadangan']['hero']) {
+            return array_map(fn (array $k): array => ['src' => (string) $k['detail'], 'alt' => (string) $k['alt'], 'judul' => (string) $k['judul'], 'warna' => (string) $k['warna']], $data['hero']);
+        }
+
+        $foto = (string) pengaturan('pondok.foto_hero');
+
+        // Berkas yang sudah hilang dari disk tidak boleh menjadi gambar rusak.
+        return $foto !== '' && Storage::disk('public')->exists($foto)
+            ? [['src' => AsetPublik::url($foto), 'alt' => 'Foto '.pengaturan('pondok.nama'), 'judul' => null, 'warna' => '#1F3A33']]
+            : [];
+    }
+
+    /**
+     * Unit pendidikan aktif (id => nama), tanpa dibatasi cakupan unit pengguna yang sedang masuk.
      *
      * @return array<int, string>
      */
-    public static function gelombangTerbuka(): array
+    public static function unit(): array
     {
-        return SpmbGelombang::query()->terbuka()->orderBy('tutup')->get(['id', 'nama'])
-            ->mapWithKeys(fn (SpmbGelombang $g): array => [$g->id => $g->nama])->all();
+        /** @var array<int, string> */
+        return Unit::query()->withoutGlobalScopes()->whereNull('deleted_at')->orderBy('id')->pluck('nama', 'id')->all();
+    }
+
+    /** Modul aktif global atau di salah satu unit. */
+    public static function modulAktif(string $modul): bool
+    {
+        return self::unitModul($modul) !== [] || app(FeatureFlags::class)->enabled($modul);
+    }
+
+    /**
+     * Gelombang SPMB yang benar-benar terbuka, atau null bila modul SPMB mati di semua tingkat (D-250).
+     * Modul dinilai dengan unit milik gelombang: baris unit mengalahkan baris global, jadi global mati dengan
+     * satu unit nyala tetap menampilkan gelombang unit itu. Tanpa cache karena bergantung tanggal hari ini.
+     *
+     * @return list<array{id: int, nama: string, unit: string, tutup: string}>|null
+     */
+    public static function spmb(): ?array
+    {
+        if (! self::modulAktif('spmb')) {
+            return null;
+        }
+
+        $unit = self::unitModul('spmb');
+
+        return SpmbGelombang::query()->terbuka()->whereIn('unit_id', array_keys($unit))->orderBy('tutup')->orderBy('id')
+            ->get(['id', 'nama', 'unit_id', 'tutup'])
+            ->map(fn (SpmbGelombang $g): array => ['id' => $g->id, 'nama' => $g->nama, 'unit' => $unit[$g->unit_id], 'tutup' => $g->tutup->toDateString()])
+            ->values()->all();
     }
 
     public static function versi(): int
@@ -110,12 +162,18 @@ final class BerandaPublik
         return (int) Cache::get('publik:versi', 1);
     }
 
+    /** @return array<int, string> */
+    private static function unitModul(string $modul): array
+    {
+        return array_filter(self::unit(), fn (int $id): bool => app(FeatureFlags::class)->enabled($modul, $id), ARRAY_FILTER_USE_KEY);
+    }
+
     private static function kunci(string $nama): string
     {
         return 'publik:'.self::versi().':'.$nama;
     }
 
-    /** @return array{hero: list<array<string, mixed>>, unggulan: list<array<string, mixed>>, berita: list<array<string, mixed>>, agenda: list<array<string, mixed>>, angka: array<string, int>, cadangan: array{hero: bool, unggulan: bool}} */
+    /** @return array{hero: list<array<string, mixed>>, unggulan: list<array<string, mixed>>, berita: list<array<string, mixed>>, agenda: list<array<string, mixed>>, cadangan: array{hero: bool, unggulan: bool}} */
     private function bangun(): array
     {
         $hero = $this->slot(SlotPublik::Hero);
@@ -132,12 +190,6 @@ final class BerandaPublik
                 ->orderBy('tanggal_mulai')->limit(4)->get(['judul', 'jenis', 'tanggal_mulai', 'tanggal_selesai'])
                 ->map(fn (object $a): array => ['judul' => (string) $a->judul, 'jenis' => (string) $a->jenis, 'mulai' => (string) $a->tanggal_mulai, 'selesai' => (string) $a->tanggal_selesai])
                 ->values()->all(),
-            'angka' => [
-                'santri' => DB::table('santri')->whereNull('deleted_at')->where('status', 'aktif')->count(),
-                'ustadz' => DB::table('pegawai')->whereNull('deleted_at')->where('jenis', 'ustadz')->count(),
-                'unit' => DB::table('units')->count(),
-                'kamar' => DB::table('kamar')->whereNull('deleted_at')->count(),
-            ],
             'cadangan' => ['hero' => $hero === [], 'unggulan' => $unggulan === []],
         ];
     }

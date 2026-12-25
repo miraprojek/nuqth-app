@@ -128,7 +128,7 @@ class PengaturanPondok extends Page
                                     ->rows(6)
                                     ->maxLength(5000),
                                 self::unggahGambar('pondok.foto_hero', 'Foto utama beranda')
-                                    ->helperText('Foto lebar (mis. 1600×900), maks. 1 MB. Jangan memakai foto anak tanpa izin wali.'),
+                                    ->helperText('Dipakai di atas beranda bila slot Hero di Galeri Pondok kosong. Foto lanskap (mis. 1600×1200), maks. 1 MB. Jangan memakai foto anak tanpa izin wali.'),
                             ]),
                         Tab::make('Surat & Kartu')
                             ->icon(Heroicon::OutlinedEnvelope)

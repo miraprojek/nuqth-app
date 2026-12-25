@@ -1,20 +1,5 @@
-/* Seksi beranda setelah kartu: angka pondok, berita, agenda, ajakan SPMB. */
+/* Seksi beranda setelah kartu: berita dan agenda. */
 .nq-seksi { padding-top: 96px; }
-
-.nq-angka-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1px;
-    margin: 0;
-    border-radius: var(--nuqth-radius-card);
-    overflow: hidden;
-    background: var(--nuqth-border);
-    box-shadow: var(--nq-elev-1);
-}
-
-.nq-angka-sel { padding: 28px 24px; background: var(--nuqth-surface); }
-.nq-angka-sel dt { font-size: var(--nq-teks-sm); color: var(--nuqth-ink-muted); }
-.nq-angka-sel dd { margin: 6px 0 0; font-size: clamp(2rem, 3.4vw, 2.75rem); line-height: 1; text-align: left; }
 
 .nq-dua-kolom { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 32px; }
 
@@ -51,42 +36,9 @@
 
 .nq-kosong { padding: 32px; border-radius: var(--nuqth-radius-card); background: var(--nuqth-surface); color: var(--nuqth-ink-muted); text-align: center; box-shadow: var(--nq-elev-1); }
 
-/* Pita ajakan SPMB: zona gelap + pola bintang-8. */
-.nq-ajakan {
-    position: relative;
-    overflow: hidden;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 24px;
-    padding: clamp(28px, 4vw, 56px);
-    border-radius: 32px;
-    background: var(--nq-header-hp);
-    color: var(--nq-sc-ink);
-}
-
-.nq-ajakan::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: var(--pola);
-    background-size: 96px;
-    opacity: 0.35;
-    -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000);
-    mask-image: linear-gradient(90deg, transparent 30%, #000);
-    pointer-events: none;
-}
-
-.nq-ajakan > * { position: relative; }
-.nq-ajakan .nq-judul-editorial { color: #FFFFFF; }
-.nq-ajakan p { margin: 0.75rem 0 0; color: var(--nq-header-hp-redup); max-width: 560px; }
-.nq-ajakan-aksi { display: flex; flex-wrap: wrap; gap: 10px; }
-
 @media (max-width: 1000px) {
-    .nq-angka-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .nq-dua-kolom { grid-template-columns: 1fr; }
     .nq-berita-daftar { grid-template-columns: 1fr; }
-    .nq-ajakan { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {

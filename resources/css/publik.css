@@ -1,5 +1,5 @@
 /*
- * Portal Publik sinematik (Fase 10, D-117) — SPEC v1.3 §15A.8 Zona Showcase di atas kanvas Kabut Zamrud.
+ * Portal Publik (Fase 10, D-117) di atas kanvas Kabut Zamrud; beranda memakai palet website induk (D-250).
  * Blade + CSS + vanilla JS (resources/js/publik/**), tanpa React/Framer Motion. Semua efek berat punya
  * cadangan statis di publik/gerak-reduksi.css (prefers-reduced-motion: reduce).
  */
@@ -11,12 +11,9 @@
 
 @import './publik/dasar.css';
 @import './publik/navbar.css';
-@import './publik/hero.css';
-@import './publik/awan.css';
-@import './publik/rel.css';
-@import './publik/bilah.css';
 @import './publik/kartu.css';
 @import './publik/seksi.css';
+@import './publik/beranda.css';
 @import './publik/detail.css';
 @import './publik/halaman.css';
 @import './publik/spmb.css';
