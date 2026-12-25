@@ -1,5 +1,5 @@
 {{-- Kapsul navigasi bawah gelap melayang (UI v2, SPEC v1.3 §15A.5 B, D-113). Ikon garis + label teks;
-     item aktif = pil kaca zamrud (#3CC6A0 di #0D1D19). Tombol non-tautan memakai aria-label; aksinya di admin.js. --}}
+     item aktif = pil Emerald Teal berikon emas terang (--nq-nav-aktif). Tombol non-tautan memakai aria-label; aksinya di admin.js. --}}
 @php
     $aksi = [
         'cari' => 'nqBukaCari()',
