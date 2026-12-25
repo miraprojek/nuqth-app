@@ -834,3 +834,16 @@ CI membandingkan jumlah kueri pada 3 dan 12 santri serta plafonnya. Waktu tidak 
 
 ### D-249 · Butir rilis yang sengaja dibiarkan terbuka
 Cakupan 70%, tes browser tujuh alur, alur umum salinan data UU PDP, penanda izin foto galeri, dan skenario agent lewat Claude Code tidak dikerjakan di Fase 13. Masing-masing dicatat di `docs/RELEASE.md` dengan alasan, dampak, dan cara menutupnya. Butir yang membutuhkan VPS tidak pernah dicentang dari laptop.
+
+## Beranda publik senada website induk (2026-12-25)
+
+### D-250 · Beranda `/` sebagai pintu masuk operasional
+**Palet.** Beranda memakai palet `nuqth-web` lewat token `--nq-pb-*` dan hanya di `body.nq-pb--beranda`. Halaman publik lain, login, dan panel tetap memakai palet D-110. `#D4AF37` pernah dilarang sebagai sisa Toska–Emas; kini boleh di satu baris `tokens.css` saja, dijaga `SesiBTest` dan `PortalPublikDesainTest`. Emas itu hanya 3,7:1 di atas teal, jadi teks emas memakai `#F0D27A` dan teks di tombol emas memakai `#062B28`.
+
+**Isi.** Karusel, awan, bilah SPMB, angka pondok, dan konten contoh dihapus dari beranda. Galeri, berita, agenda, unit, logo, dan kontak hanya tampil bila datanya ada. Foto Hero dan Unggulan menjadi satu galeri berisi paling banyak 8 kartu.
+
+**SPMB.** `BerandaPublik::spmb()` menilai modul per unit, sehingga unit yang modulnya mati tidak ikut tampil walau gelombangnya terbuka. Hasil `null` berarti modul mati di semua unit dan pintunya disembunyikan.
+
+**Gerak.** Animasi masuk dan kilau memakai CSS, berjalan sekali, dan tidak ada saat gerak dikurangi. Isi tetap terlihat tanpa JS. Cincin fokus memakai `outline` karena bayangan tombol menimpa `--nq-fokus`.
+
+**Yang ditolak.** WebGL dan aset berat dari website induk, serta penyelarasan halaman login (ditunda).

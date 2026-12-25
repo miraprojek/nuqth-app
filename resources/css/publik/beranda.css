@@ -36,6 +36,7 @@ body.nq-pb--beranda {
 .nq-pb--beranda .nq-pil--kecil { min-height: var(--nq-touch); }
 .nq-pb--beranda .nq-pb-kaki { margin-top: 0; border-top: 1px solid var(--nq-sc-border); }
 .nq-pb--beranda .nq-pb-merek { min-height: var(--nq-touch); }
+.nq-pb--beranda .nq-pb-tautan a { white-space: nowrap; }
 .nq-pb--beranda .nq-pb-kaki a { display: inline-flex; align-items: center; min-height: var(--nq-touch); }
 .nq-pb--beranda .nq-pb-kaki ul { gap: 0; }
 .nq-pb--beranda .nq-pb-kaki-bawah { align-items: center; }

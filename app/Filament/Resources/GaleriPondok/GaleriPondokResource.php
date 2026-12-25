@@ -40,7 +40,7 @@ use Illuminate\Support\Str;
 use UnitEnum;
 
 /**
- * Galeri Pondok (SPEC §6.16; D-117): foto yang otomatis tampil di Portal Publik — slide hero, 8 kartu unggulan
+ * Galeri Pondok (SPEC §6.16; D-117): foto yang otomatis tampil di Portal Publik — 8 kartu beranda (hero lalu unggulan)
  * (rasio 203:268), dan layar detail beserta foto pendukung. Admin mengganti foto tanpa menyentuh kode.
  */
 class GaleriPondokResource extends Resource
