@@ -4,7 +4,7 @@
     inset: 0 0 auto;
     z-index: 50;
     height: var(--nq-navbar-tinggi);
-    color: #FFFFFF;
+    color: var(--on-obsidian);
     border-bottom: 1px solid rgb(255 255 255 / 0.14);
     transition: background-color var(--nq-dur-3) var(--nq-ease), color var(--nq-dur-3) var(--nq-ease), border-color var(--nq-dur-3) var(--nq-ease), backdrop-filter var(--nq-dur-3) var(--nq-ease);
 }
@@ -13,8 +13,8 @@
 .nq-pb-nav.is-padat,
 .nq-pb--terang .nq-pb-nav {
     color: var(--nuqth-ink);
-    background: rgb(248 250 249 / 0.78);
-    border-bottom-color: rgb(22 26 25 / 0.08);
+    background: color-mix(in srgb, var(--nuqth-canvas) 78%, transparent);
+    border-bottom-color: color-mix(in srgb, var(--nq-sc-bg) 8%, transparent);
     backdrop-filter: blur(14px) saturate(1.4);
     -webkit-backdrop-filter: blur(14px) saturate(1.4);
 }
@@ -82,7 +82,7 @@
 
 .nq-pb-aksi { display: flex; align-items: center; gap: 10px; }
 
-.nq-pb-nav:not(.is-padat) .nq-pil--garis-nav { background: rgb(255 255 255 / 0.12); color: #FFFFFF; border-color: rgb(255 255 255 / 0.3); }
+.nq-pb-nav:not(.is-padat) .nq-pil--garis-nav { background: rgb(255 255 255 / 0.12); color: var(--on-obsidian); border-color: rgb(255 255 255 / 0.3); }
 .nq-pb--terang .nq-pb-nav .nq-pil--garis-nav,
 .nq-pb-nav.is-padat .nq-pil--garis-nav { background: var(--nuqth-surface); color: var(--nuqth-ink); border-color: var(--nuqth-border-strong); }
 

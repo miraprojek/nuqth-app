@@ -149,7 +149,7 @@
 .nq-tahap-butir strong, .nq-tahap-butir small { display: block; }
 .nq-tahap-butir small { color: var(--nuqth-ink-muted); font-size: .75rem; }
 .nq-tahap-nomor { display: grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 999px; font-size: .8125rem; font-weight: 700; background: var(--nuqth-canvas); color: var(--nuqth-ink-muted); border: 1px solid var(--nuqth-border); }
-.nq-tahap-butir[data-selesai='ya'] .nq-tahap-nomor { background: var(--nuqth-primary); border-color: var(--nuqth-primary); color: #FFFFFF; }
+.nq-tahap-butir[data-selesai='ya'] .nq-tahap-nomor { background: var(--nuqth-primary); border-color: var(--nuqth-primary); color: var(--on-primary); }
 
 /* Tahap 12D-2 — batang jumlah di Dasbor Alumni: angka selalu tertulis di ujung baris. */
 .nq-al-batang { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; font-size: .8125rem; }

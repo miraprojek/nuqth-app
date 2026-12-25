@@ -28,7 +28,7 @@ function berkasPublik(): array
 it('token kanvas Kabut Zamrud & gerak sinematik ada di tokens.css', function () {
     $token = bacaPublik('resources/css/tokens.css');
 
-    foreach (['--nq-kabut-1: #E6EFEA', '--nq-kabut-2: #F2F6F4', '--nq-kabut-3: #F8FAF9', '--nq-font-editorial', '--nq-dur-sapu: 1.25s', '--nq-dur-terbang: 900ms', '--nq-ease-inout-kubik', '--nq-navbar-tinggi: 74px'] as $t) {
+    foreach (['--nq-kabut-1: var(--nuqth-surface-2)', '--nq-kabut-2: color-mix(in srgb, var(--nuqth-surface-2) 50%, var(--nuqth-canvas))', '--nq-kabut-3: var(--nuqth-canvas)', '--nq-font-editorial', '--nq-dur-sapu: 1.25s', '--nq-dur-terbang: 900ms', '--nq-ease-inout-kubik', '--nq-navbar-tinggi: 74px'] as $t) {
         expect($token)->toContain($t);
     }
 });

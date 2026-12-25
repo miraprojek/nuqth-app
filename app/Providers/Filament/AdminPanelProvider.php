@@ -80,16 +80,16 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(fn (): string => (string) pengaturan('pondok.nama', config('app.name')))
             ->brandLogo(fn (): ?string => self::urlLogo())
             ->brandLogoHeight('2.5rem')
-            // Sistem desain v2 (SPEC v1.3 §15A.7; D-047, D-110): Light Fintech Zamrud, Obsidian & Kuningan, tanpa dark mode di v1.
+            // Sistem desain v2 (SPEC v1.3 §15A.7; D-047, D-110, D-252): Ivory, Emerald Teal, Midnight Teal & Antique Gold, tanpa dark mode di v1.
             ->navigationGroups(GrupNavigasi::untukPanel())
             ->colors([
-                'primary' => Palet::zamrud(),       // Zamrud #0B5D4B dipatok di shade 600 (lihat Palet)
-                'gray' => Palet::netral(),          // abu kehijauan: kanvas #F3F5F4, garis #E2E8E5, teks redup #5A6863, Obsidian #161A19
+                'primary' => Palet::zamrud(),       // Emerald Teal #0D5C58 dipatok di shade 600 (lihat Palet)
+                'gray' => Palet::netral(),          // netral hangat: kanvas #FAF9F6, garis #E7E1D3, teks redup #4F635F, Midnight Teal #062B28
                 'success' => Color::hex('#15803D'), // Hijau lampu lalu lintas (putih 5,0:1)
                 'warning' => Color::hex('#B45309'), // Amber (putih 5,0:1) — terpisah dari Kuningan brand
                 'danger' => Color::hex('#B91C1C'),  // Merah kritis (putih 6,5:1)
                 'info' => Color::hex('#1D4ED8'),    // Biru informasi (putih 6,7:1)
-                'gold' => Color::hex('#C9A227'),    // Kuningan: khusus AI/MCP & prestasi; teks di atasnya #0E1A16
+                'gold' => Color::hex('#C9A227'),    // Kuningan: khusus AI/MCP & prestasi; teks di atasnya #062B28
             ])
             ->font('Plus Jakarta Sans Variable', provider: LocalFontProvider::class)
             ->monoFont('JetBrains Mono Variable', provider: LocalFontProvider::class)

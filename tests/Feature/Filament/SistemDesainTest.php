@@ -9,6 +9,7 @@ use Filament\Facades\Filament;
 use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Support\Colors\Color;
+use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 
 // Sinkronisasi Sistem Desain (SPEC v1.3 §15A, §15A.8, Lampiran A; palet senada nuqth.id D-252). Hanya tampilan, tanpa perilaku bisnis.
@@ -155,5 +156,11 @@ it('tokens.css memuat semua token wajib §15A.7 (palet senada nuqth.id, D-252)',
         '--on-gold: var(--nq-pb-ink)', '--on-warn: #FFFFFF', 'prefers-reduced-motion', 'tabular-nums',
     ] as $token) {
         expect($css)->toContain($token);
+    }
+});
+
+it('CSS dan JS tidak lagi memuat hijau mint palet lama (D-252)', function () {
+    foreach (File::allFiles([resource_path('css'), resource_path('js')]) as $berkas) {
+        expect($berkas->getContents())->not->toMatch('/#3CC6A0|#5AD3B1|60[ ,]+198[ ,]+160/i', $berkas->getRelativePathname());
     }
 });

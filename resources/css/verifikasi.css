@@ -11,7 +11,7 @@
     border-radius: var(--nuqth-radius-card);
     padding: 2rem 1.5rem 1.5rem;
     text-align: center;
-    box-shadow: 0 1px 2px rgb(14 26 22 / 0.04), 0 12px 32px -16px rgb(11 93 75 / 0.25);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--nq-sc-bg) 4%, transparent), 0 12px 32px -16px color-mix(in srgb, var(--nuqth-primary) 25%, transparent);
     animation: nq-masuk var(--nq-dur-3) var(--nq-ease) both;
 }
 
@@ -20,7 +20,7 @@
 .nq-verif-tidak_ditemukan { --verif-warna: var(--status-danger); --verif-latar: var(--status-danger-bg); }
 
 /* Garis emas tipis sebagai aksen wibawa dokumen resmi (emas hanya aksen). */
-.nq-verif-valid { box-shadow: 0 0 0 1px var(--nuqth-gold-soft), 0 12px 32px -16px rgb(11 93 75 / 0.3); }
+.nq-verif-valid { box-shadow: 0 0 0 1px var(--nuqth-gold-soft), 0 12px 32px -16px color-mix(in srgb, var(--nuqth-primary) 30%, transparent); }
 
 .nq-verif-lencana {
     display: inline-grid;
@@ -79,7 +79,7 @@
     padding: 0.625rem 1.125rem;
     border-radius: 9999px;
     background: var(--nuqth-primary);
-    color: #fff;
+    color: var(--on-primary);
     font-weight: 600;
     font-size: 0.9375rem;
     transition: background-color var(--nq-dur-1) var(--nq-ease);

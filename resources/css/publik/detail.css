@@ -35,7 +35,7 @@
 .nq-detail-jempol img { width: 100%; height: 100%; object-fit: cover; }
 .nq-detail-jempol button { all: unset; display: block; width: 100%; height: 100%; cursor: pointer; }
 .nq-detail-jempol button:focus-visible { box-shadow: inset var(--nq-fokus); }
-.nq-detail-lebih { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(7 18 15 / 0.55); color: #FFFFFF; font-weight: 700; font-size: 1.25rem; font-variant-numeric: tabular-nums; pointer-events: none; }
+.nq-detail-lebih { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--nq-sc-bg) 55%, transparent); color: var(--on-obsidian); font-weight: 700; font-size: 1.25rem; font-variant-numeric: tabular-nums; pointer-events: none; }
 
 .nq-detail-info { display: flex; flex-direction: column; gap: 18px; }
 .nq-detail-lencana { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--nq-radius-pil); background: var(--nuqth-primary-soft); color: var(--nuqth-primary); font-size: var(--nq-teks-sm); font-weight: 600; }
@@ -88,7 +88,7 @@
 html.nq-kunci,
 html.nq-kunci body { overflow: hidden; }
 
-.nq-kerangka-garis { display: block; height: 14px; border-radius: 8px; background: rgb(22 26 25 / 0.07); }
+.nq-kerangka-garis { display: block; height: 14px; border-radius: 8px; background: color-mix(in srgb, var(--nq-sc-bg) 7%, transparent); }
 
 @media (max-width: 1000px) {
     .nq-detail-grid { grid-template-columns: 1fr; }

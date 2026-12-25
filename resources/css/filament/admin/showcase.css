@@ -351,7 +351,7 @@
     /* Aksi "Muat ulang" menjadi tombol kaca ikon di pojok header */
     .fi-body:has([data-nq-beranda]) .fi-header { top: 1rem; }
     .fi-body:has([data-nq-beranda]) .fi-header .fi-btn {
-        width: 2.75rem; height: 2.75rem; padding: 0; justify-content: center;
+        width: 2.75rem; height: 2.75rem; padding: 0; justify-content: center; gap: 0;
         font-size: 0; border-radius: 999px;
         background: rgb(255 255 255 / 0.1); color: var(--nq-sc-ink); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
     }

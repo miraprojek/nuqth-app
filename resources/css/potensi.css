@@ -23,7 +23,7 @@
 .pot-pilih button:focus-visible { outline: 2px solid var(--nuqth-primary-bright); outline-offset: 2px; }
 .pot-pilih button.is-aktif { background: var(--nuqth-primary); color: var(--on-primary); }
 .pot-kaki { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 1rem; }
-.pot-lapis { position: fixed; inset: 0; z-index: 40; display: grid; align-items: end; justify-items: center; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom)); background: rgb(14 26 22 / 0.5); }
+.pot-lapis { position: fixed; inset: 0; z-index: 40; display: grid; align-items: end; justify-items: center; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--nq-sc-bg) 50%, transparent); }
 .pot-dialog { display: grid; gap: 0.75rem; width: 100%; max-width: 28rem; padding: 1.25rem; }
 .pot-baris { grid-template-columns: minmax(0, 1fr) auto; }
 .pot-batang { display: grid; gap: 0.625rem; margin: 0.875rem 0 0; padding: 0; list-style: none; }

@@ -167,7 +167,7 @@ body {
 .nq-portal-nav a {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem;
     min-width: var(--nq-touch); min-height: 3.5rem; border-radius: var(--nq-radius-pil);
-    color: var(--nq-sc-muted); font-size: 0.6875rem; font-weight: 700; text-decoration: none;
+    color: var(--nq-sc-muted); font-size: 0.6875rem; font-weight: 700; text-align: center; text-decoration: none;
     -webkit-tap-highlight-color: transparent;
     transition: background-color var(--nq-dur-2) var(--nq-ease), color var(--nq-dur-2) var(--nq-ease), transform 120ms var(--nq-ease-press);
 }

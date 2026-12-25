@@ -43,7 +43,7 @@
 .nq-medan textarea { min-height: 120px; resize: vertical; }
 .nq-medan input:focus,
 .nq-medan select:focus,
-.nq-medan textarea:focus { outline: none; border-color: var(--nuqth-primary-bright); box-shadow: 0 0 0 3px rgb(31 143 117 / 0.18); }
+.nq-medan textarea:focus { outline: none; border-color: var(--nuqth-primary-bright); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nuqth-primary-bright) 18%, transparent); }
 .nq-medan [aria-invalid='true'] { border-color: var(--status-danger); }
 .nq-galat { color: var(--status-danger-ink); font-size: var(--nq-teks-sm); }
 .nq-galat::before { content: '✕ '; }

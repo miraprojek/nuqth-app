@@ -757,7 +757,7 @@ kbd {
 
 @media (prefers-reduced-motion: reduce) {
     .nq-login-hiasan .nq-sirkuit path { stroke-dashoffset: 0; }
-    .fi-topbar { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: #FFFFFF !important; }
+    .fi-topbar { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--nuqth-surface) !important; }
     .nq-navbawah { animation: none; }
 }
 

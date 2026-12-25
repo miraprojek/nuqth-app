@@ -143,9 +143,9 @@
     --nq-navbawah-tinggi: 4.25rem;                   /* kapsul nav bawah HP */
 
     /* ---------- Portal Publik sinematik (Fase 10, D-117) ---------- */
-    --nq-kabut-1: #E6EFEA;      /* kanvas Kabut Zamrud: atas → bawah tanpa garis sambung */
-    --nq-kabut-2: #F2F6F4;
-    --nq-kabut-3: #F8FAF9;
+    --nq-kabut-1: var(--nuqth-surface-2); /* kanvas halaman publik: krem → ivory tanpa garis sambung (D-252) */
+    --nq-kabut-2: color-mix(in srgb, var(--nuqth-surface-2) 50%, var(--nuqth-canvas));
+    --nq-kabut-3: var(--nuqth-canvas);
     --nq-font-editorial: 'Gilda Display', 'Cormorant Garamond', Georgia, serif; /* judul seksi & detail */
     --nq-dur-sapu: 1.25s;       /* sapuan kabut kanan → kiri antar-slide hero */
     --nq-dur-terbang: 900ms;    /* foto kartu terbang ke layar detail */
