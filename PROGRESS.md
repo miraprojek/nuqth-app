@@ -36,9 +36,19 @@
 | Standar PDF (Sesi 2 dari 2) | SELESAI | 2026-12-24 | **1503 test** (15.015 asersi, suite paralel penuh, 4 proses: 1502 lulus, 1 gagal karena nama kolom salah di data tes baru; diperbaiki dan lulus saat `StandarPdfTest` dijalankan ulang), Pint & Larastan lolos, `npm run build` lolos, PDF diperiksa lewat PNG. Branch `polish/standarisasi-pdf-sesi-2`, belum di-push. D-234. |
 | 13A Katalog MCP final | SELESAI | 2026-12-25 | Branch `fase-13a-katalog-mcp`: 41 tool baru (total 89), skop baru, uji klien nyata, uji beban, kerangka [`docs/RELEASE.md`](docs/RELEASE.md). |
 | 13B Keamanan, backup & instalasi | SELESAI | 2026-12-25 | Branch `fase-13b-keamanan-backup`: ASVS L1 ([`docs/KEAMANAN.md`](docs/KEAMANAN.md)), header HTTP, sapuan rute, backup dan uji pulih, `pondok:install`. |
-| 13C Performa, panduan & rilis | SEDANG DIKERJAKAN | | Seed 3.000 santri, benchmark, panduan tiap halaman, penutupan `docs/RELEASE.md`. |
+| 13C Performa, panduan & rilis | SELESAI (lokal) | 2026-12-25 | Branch `fase-13c-performa-rilis`: skala 3.000 santri ([`docs/PERFORMA.md`](docs/PERFORMA.md)), penjaga jumlah kueri, panduan semua halaman menu, penutupan [`docs/RELEASE.md`](docs/RELEASE.md). **Fase 13 selesai secara lokal, siap verifikasi server.** **1.715 test** (18.057 asersi, suite penuh 4 proses: 1.713 lulus, 2 gagal karena kesalahan tes; diperbaiki dan lulus saat berkasnya dijalankan ulang), Pint & Larastan lolos, `npm run build`, `composer audit`, dan `npm audit` lolos. Belum di-push. D-245…D-249. |
 
 ## Log sesi
+
+### 2026-12-25 — Fase 13C: performa, panduan, dan rilis
+- **Skala**: `SkalaSeeder` dan `skala:ukur`, hanya di `nuqth_bench` (D-245). Papan Kendali hijau pada 53.481 jurnal.
+- **Performa**: semua halaman umum di bawah target. Papan Kendali 2,4 menjadi 1,0 detik; N+1 di daftar santri dan penjualan hilang; satu indeks baru, dua calon ditolak (D-246).
+- **Penjaga CI**: `AnggaranKueriTest` untuk delapan halaman, dibuktikan merah dengan N+1 sementara (D-247).
+- **Panduan**: 107 halaman yang belum punya kini terisi, lima peran layanan mendapat tur utama, dan Pemandu AI menyebut kelompok menu yang sama dengan panel (D-248).
+- **Sasaran sentuh**: tombol bawaan Filament di HP semula 20–40 px, kini area sentuhnya 44 px.
+- **Rilis**: butir lokal dibuktikan `KesiapanRilisTest`; lima butir sengaja dibiarkan terbuka (D-249).
+
+**Batas**: pembukaan pertama Analitik Hasil Belajar masih 5,3 detik pada 3.000 santri. Angka diukur di laptop tanpa OPcache; 50 pengguna serentak dan semua butir "Wajib di server" belum dijalankan. Isi panduan dicocokkan dengan kode, belum dibaca pengguna pondok. Basis data lama perlu `php artisan migrate`.
 
 ### 2026-12-25 — Fase 13B: keamanan, backup, dan instalasi
 - **Celah ditutup**: rapor satu kelas, slip gaji, foto kerusakan, kartu pemilih, dan berkas SPMB bisa dibuka staf unit lain yang punya izinnya (D-242). Tamu di rute ber-`auth` juga mendapat galat 500, sekarang dialihkan ke halaman masuk.

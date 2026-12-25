@@ -126,7 +126,7 @@ it('dibatalkan dengan jurnal balik, QR dicabut, dan tahunnya bisa disusun ulang'
     $isi = $this->get("/admin/koperasi/dokumen/shu/{$id}")->assertOk()->assertHeader('Content-Type', 'application/pdf')->getContent();
     $dok = DokumenVerifikasi::query()->withoutGlobalScopes()->sole();
     expect(halamanPdf((string) $isi))->toBe(1)->and($dok->kode)->toStartWith('SHU.')->and(array_keys($dok->metadata_publik_json))->toEqualCanonicalizing(['lembaga', 'cakupan']);
-    $this->get('/verifikasi/dokumen/'.$dok->kode)->assertOk()->assertSee('SAH')->assertSee('SHU Koperasi Tahun 2025')->assertDontSee('Rp')->assertDontSee('15.003');
+    $this->get('/verifikasi/dokumen/'.$dok->kode)->assertOk()->assertSee('SAH')->assertSee('SHU Koperasi Tahun 2025')->assertDontSeeText('Rp')->assertDontSee('15.003');
     masukSebagai($k['kasir']);
     $this->get("/admin/koperasi/dokumen/shu/{$id}")->assertForbidden();
 

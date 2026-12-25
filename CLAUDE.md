@@ -138,3 +138,11 @@ Spesifikasi lengkap: docs/SPEC.md v1.2 (WAJIB dirujuk). Progres: PROGRESS.md. Ke
 - `FileUpload` baru wajib `disk('local')`, `acceptedFileTypes`, dan `maxSize` (dijaga `SapuanUnggahanTest`).
 - Backup hanya lewat `ArsipCadangan`; sandi basis data tidak pernah menjadi argumen proses. Folder data baru di `storage/app` di luar `private` dan `public` tidak ikut dicadangkan.
 - Pengaturan yang wajib untuk production ditambahkan di `pondok:periksa` dan blok PRODUCTION `.env.example`.
+
+## Performa, panduan & rilis (Tahap 13C, D-245…D-249)
+- Acuan: `docs/PERFORMA.md`. Data skala dan `skala:ukur` hanya di `nuqth_bench` lewat variabel lingkungan proses; jangan mengubah `.env`. Jangan mengendurkan `PenjagaSkala`.
+- Halaman daftar baru yang sibuk ditambahkan ke `AnggaranKueriTest`. Menaikkan plafon hanya dengan alasan tertulis; jumlah kueri yang naik bersama jumlah baris adalah N+1 dan wajib diperbaiki.
+- Filter tanggal pada kolom `date` memakai `where('tanggal', …)`, bukan `whereDate()`. Indeks baru wajib disertai angka dengan dan tanpa indeks di `docs/PERFORMA.md`.
+- Nilai banyak santri atau mapel dimuat lewat `LembarNilai::bekal()`, bukan `untuk()` berulang. Tabel sumber baru untuk analitik lembaga WAJIB masuk sidik data di `AnalitikHasilBelajar::lembaga()`.
+- Resource/Page baru WAJIB punya entri di `Panduan::PETA`; bila memakai view bersama, isi `ringkas` (istilah lewat penanda `{santri}`, `{ustadz}`, dan seterusnya). Peran baru wajib punya tur utama di `RegistriTur`.
+- `docs/RELEASE.md`: `[x]` hanya dengan bukti dan tanggal; butir "Wajib di server" tidak boleh dicentang dari laptop.
