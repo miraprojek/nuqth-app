@@ -909,41 +909,43 @@ mcp_servers:
 >
 > **v1.3 (Perombakan UI v2, 16 Desember 2026):** palet resmi diganti dari Toska–Emas menjadi **Light Fintech Zamrud, Obsidian & Kuningan** (D-110). Desktop memakai **shell Light Fintech Bento**: topbar putih berkaca dengan tab pil grup, rel ikon putih melayang + flyout, kartu bento putih (D-113). HP memakai **Curved Dark Emerald Header + Akses Cepat 4×2 + kapsul navigasi bawah gelap**, fondasi Portal Fase 10. Token **zona gelap** `--nq-sc-*` dibatasi untuk header HP, kapsul nav bawah, login, kiosk, dan beranda publik (D-111). Animasi Showcase memakai **Motion vanilla + Canvas 2D** (D-112), ditambah aturan kontras status & zamrud cerah (D-114). Palet berlaku untuk Fase 10–13. Nama variabel `--nuqth-*`/`--status-*` sengaja **tidak diubah** agar seluruh CSS modul mewarisi nilai baru.
 
+> **Palet senada nuqth.id (26 Desember 2026, D-252):** palet Zamrud, Obsidian & Kuningan diganti **Ivory, Emerald Teal, Midnight Teal & Antique Gold**, sama dengan website induk. Susunan shell, menu, dan komponen tidak berubah. Nama lama token ("obsidian", "zamrud") tetap dipakai di kode.
+
 ### 15A.1 Identitas visual & variasi logo
 
 | Aset | Lokasi penempatan | Aturan tampilan |
 | ----- | ----- | ----- |
 | **Logo Horizontal** (`nuqth-logo-horizontal.svg`) | Header halaman publik, halaman login, kop surat/rapor (opsional bersama logo pondok), kiri topbar admin | Tinggi 32–40 px di navbar. Ruang kosong (*clear space*) minimal selebar ikon Q di sekelilingnya. |
-| **Logo Ikon / Mark Q** (`nuqth-icon.svg` / `png`) | Header portal HP, favicon, ikon PWA (`192x192` & `512x512` maskable) | Latar bulat atau *squircle* Zamrud (`#0B5D4B`) dengan garis Kuningan tipis. Tetap jelas pada ukuran 24 px. |
-| **Motif bintang-8 & sirkuit** | Login, header beranda HP, cincin skor, Kiosk, Beranda Publik | Garis Kuningan (`#C9A227` di terang / `#E3C36A` di gelap) atau Zamrud tipis. Dekoratif (`aria-hidden`). |
+| **Logo Ikon / Mark Q** (`nuqth-icon.svg` / `png`) | Header portal HP, favicon, ikon PWA (`192x192` & `512x512` maskable) | Latar bulat atau *squircle* Emerald Teal (`#0D5C58`) dengan garis emas tipis. Tetap jelas pada ukuran 24 px. |
+| **Motif bintang-8, sirkuit & Nuqthoh** | Kartu KPI unggulan, header beranda HP, header portal, login, cincin skor, Kiosk, Beranda Publik | Bintang-8 samar (`--nq-pola-bintang`) dan garis emas tipis (`--nq-garis-emas`). Nuqthoh ◆ emas menandai pil peran dan menu aktif. Dekoratif, dan **tidak dipasang** di antrean, tabel, atau formulir. |
 | **Identitas Pondok vs Aplikasi** | Topbar admin & header portal | Logo + nama pondok (dari `settings`) tampil utama. Identitas **NUQTH APP** tampil ringkas di footer/tentang aplikasi, agar terasa sebagai sistem milik pondok. |
 
 ### 15A.2 Sistem warna & adaptasi proporsi 60-30-10 untuk UI
 
 Area kerja tetap **terang** agar staf, ustadz, dan wali santri tidak cepat lelah saat membaca tabel panjang, grid nilai, teks Arab, dan jurnal ISAK 35:
 
-* **60% Kanvas & Kartu Putih** — kanvas `#F3F5F4` dengan kartu bento putih radius 22 px, tabel, formulir.
-* **30% Struktur Obsidian & Zamrud** — tab pil aktif & ikon rel aktif (Obsidian `#161A19`), tombol CTA (Zamrud `#0B5D4B`), satu KPI unggulan bergradien zamrud, batang grafik.
-* **10% Aksen Kuningan & Zamrud Cerah** — elemen AI/MCP & Mutu, pil peran, bintang-8 (Kuningan); batang grafik "hijau" dan kapsul sorotan (zamrud cerah `#22C55E`, **bertinta gelap**).
+* **60% Kanvas Ivory & Kartu Putih** — kanvas `#FAF9F6` dengan kartu bento putih radius 22 px, tabel, formulir.
+* **30% Struktur Midnight Teal & Emerald Teal** — tab pil aktif, ikon rel aktif, dan avatar bawaan (Midnight Teal `#062B28`), tombol CTA (Emerald Teal `#0D5C58`), satu KPI unggulan bergradien, batang grafik.
+* **10% Aksen Antique Gold** — elemen AI/MCP, Mutu & Keuangan, pil peran, bintang-8, dan tombol di zona gelap. Zamrud cerah `#22C55E` hanya untuk grafik dan juz berstatus hijau (**bertinta gelap**).
 
 #### Palet token resmi — Area kerja (terang)
 
 | Kelompok | Token CSS | HEX | Penggunaan utama |
 | ----- | ----- | ----- | ----- |
-| **Kanvas (60%)** | `--nuqth-canvas` | `#F3F5F4` | Latar halaman utama |
-|  | `--nuqth-surface` / `--nuqth-surface-2` | `#FFFFFF` / `#F6F8F7` | Kartu, modal, tabel, input / sub-kartu, kepala tabel, hover |
-|  | `--nuqth-border` / `--nuqth-border-strong` | `#E2E8E5` / `#CBD5D0` | Garis rambut 1 px (dekoratif) / garis tegas & pil putih |
-|  | `--nuqth-ink` = `--nq-obsidian` | `#161A19` | Teks utama & judul (17,6:1 di putih · 16,1:1 di kanvas). Latar pil tab aktif, ikon rel aktif, batang grafik gelap (teks putih 17,6:1) |
-|  | `--nuqth-ink-muted` | `#5A6863` | Label sekunder, metadata (5,8:1 di putih · 5,3:1 di kanvas) |
-| **Zamrud (30%)** | `--nuqth-primary` | `#0B5D4B` | Tombol CTA, tautan, fokus input (putih di atasnya 7,8:1) |
-|  | `--nuqth-primary-hover` | `#084839` | Hover tombol utama (10,5:1) |
-|  | `--nuqth-primary-bright` | `#1F8F75` | **Hanya non-teks**: cincin fokus, ikon, garis (4,0:1) |
-|  | `--nuqth-primary-soft` | `#E3F1EC` | Item flyout aktif, baris terpilih, badge ringan (primary di atasnya 6,7:1) |
-|  | `--nq-sorot` (+ `--nq-sorot-kaca`) | gradien `#0B5D4B → #0E6B50 → #138A4C`, cahaya radial `#22C55E` di sudut kanan-bawah | **Tepat satu** kartu KPI unggulan per halaman. Teks putih di area ≤ `#0E6B50` (≥ 6,5:1). Teks kecil & pil di atas alas kaca `rgba(7,18,15,.28)` (≥ 6,8:1 di titik gradien mana pun) |
-|  | `--nq-zamrud-cerah` / `--on-cerah` | `#22C55E` / `#0E1A16` | Batang grafik hijau, cincin skor, kapsul sorotan. **Tinta wajib `#0E1A16` (7,8:1); teks putih DILARANG (2,3:1)** |
-| **Kuningan (10%)** | `--nuqth-gold` | `#C9A227` | Identitas AI/MCP & Mutu, pil peran, bintang-8, prestasi |
-|  | `--nuqth-gold-warm` | `#E3C36A` | Sorotan & ikon di latar gelap (11,1:1 di `#07120F`; 8,6:1 di header HP) |
-|  | `--nuqth-gold-soft` / `--nuqth-gold-ink` | `#FAF4DF` / `#7A5F0E` | Latar pil Panduan, kartu AI & blok contoh / teks kuningan di latar lembut (5,5:1) |
+| **Kanvas (60%)** | `--nuqth-canvas` | `#FAF9F6` | Latar halaman utama |
+|  | `--nuqth-surface` / `--nuqth-surface-2` | `#FFFFFF` / `#F5F3EC` | Kartu, modal, tabel, input / sub-kartu, kepala tabel, hover |
+|  | `--nuqth-border` / `--nuqth-border-strong` | `#E7E1D3` / `#CFC6B1` | Garis rambut hangat 1 px (dekoratif) / garis tegas & pil putih |
+|  | `--nuqth-ink` = `--nq-obsidian` | `#062B28` | Teks utama & judul (15,2:1 di putih · 14,4:1 di kanvas). Latar pil tab aktif, ikon rel aktif, avatar, batang grafik gelap (teks ivory 14,4:1) |
+|  | `--nuqth-ink-muted` | `#4F635F` | Label sekunder, metadata, contoh isian (6,1:1 di kanvas · 5,8:1 di `surface-2`) |
+| **Emerald Teal (30%)** | `--nuqth-primary` | `#0D5C58` | Tombol CTA, tautan, fokus input (ivory di atasnya 7,4:1) |
+|  | `--nuqth-primary-hover` | `#004D40` | Hover tombol utama (9,3:1) |
+|  | `--nuqth-primary-bright` | `#2A8A7F` | **Hanya non-teks**: cincin fokus, ikon, garis (4,0:1) |
+|  | `--nuqth-primary-soft` | `#E3EFEC` | Ubin Akses Cepat, item flyout aktif, baris terpilih, badge ringan (primary di atasnya 6,6:1) |
+|  | `--nq-sorot` (+ `--nq-sorot-kaca`) | gradien 135° `#0D5C58 → #004D40 → #062B28` | **Tepat satu** kartu KPI unggulan per halaman, berpola bintang-8 dan bertepi `--nq-garis-emas`. Teks ivory ≥ 7,4:1 di titik mana pun; teks kecil & pil di atas alas kaca `rgb(6 43 40 / .28)` |
+|  | `--nq-zamrud-cerah` / `--on-cerah` | `#22C55E` / `#0E1A16` | Hanya batang grafik hijau dan juz penuh, bukan hiasan atau tombol. **Tinta wajib `#0E1A16` (7,8:1); teks putih DILARANG (2,3:1)** |
+| **Antique Gold (10%)** | `--nuqth-gold` | `#D4AF37` | Identitas AI/MCP & Mutu, pil peran, bintang-8, prestasi; tombol di zona gelap bertinta `--on-gold` (7,2:1). **Bukan untuk teks** (3,7:1 di teal) |
+|  | `--nuqth-gold-warm` | `#F0D27A` | Teks & ikon emas di latar gelap (10,3:1 di `#062B28`; 5,3:1 di teal), hover tombol emas |
+|  | `--nuqth-gold-soft` / `--nuqth-gold-ink` | `#FBF5E3` / `#7A5F0E` | Latar pil Panduan, ubin Keuangan/AI/Mutu, blok contoh / teks kuningan di latar lembut (5,6:1) |
 | **Semantik (Lampu Lalu Lintas)** | `--status-ok` / `-bg` / `-ink` | `#15803D` / `#DCFCE7` / `#166534` | ✓ Hijau: Beres, Hadir, Lunas, Rapor Baik (≥ 80) |
 |  | `--status-warn` / `-bg` / `-ink` | `#B45309` / `#FEF3C7` / `#92400E` | ▲ Amber: Perlu Perhatian, Menunggu, Rapor 60–79 (teks putih 5,0:1) |
 |  | `--status-danger` / `-bg` / `-ink` | `#B91C1C` / `#FEE2E2` / `#991B1B` | ✕ Merah: Penting/Kritis, Alpa, Tunggakan, Error Jurnal |
@@ -955,19 +957,20 @@ Dipakai **hanya** untuk header beranda HP (`--nq-header-hp`), kapsul navigasi ba
 
 | Token | HEX | Penggunaan | Kontras |
 | ----- | ----- | ----- | ----- |
-| `--nq-sc-bg` | `#07120F` | Latar login, kiosk, hero publik, topbar beranda HP | — |
-| `--nq-sc-surface` / `--nq-sc-raised` | `#0D1D19` / `#132A24` | Kapsul nav bawah, kartu sorotan HP / hover | — |
-| `--nq-header-hp` | gradien `#07120F → #0A2E25 → #0B5D4B` (160°) | Header beranda HP melengkung (radius bawah 28 px) | teks putih ≥ 7,8:1 |
-| `--nq-header-hp-redup` | `#CFE0DA` | Teks redup di header HP (`--nq-sc-muted` hanya 3,5:1 di `#0B5D4B`) | 5,7:1 |
-| `--nq-sc-border` | `#1F3A33` | Garis tepi & pemisah | non-teks |
-| `--nq-sc-ink` / `--nq-sc-muted` | `#E8F1EE` / `#9DB3AB` | Teks utama / label & ikon diam di `#07120F`–`#0D1D19` | 16,6:1 / 7,9:1 |
-| `--nq-sc-primary` | `#3CC6A0` | Ikon & label nav bawah aktif, tombol kapsul "Perbarui Skor" (tinta `#0E1A16`, 8,3:1) | 8,1:1 |
-| `--nq-sc-glass` / `-glass-hover` | `rgb(60 198 160 / .14)` / `.08` | Pil aktif kapsul nav bawah / hover | teks di atasnya ≥ 12:1 |
-| `--nq-sc-ok/warn/danger/info` | `#4ADE80` `#FBBF24` `#F87171` `#60A5FA` | Status di latar gelap (pil bertinta `#07120F`) | 6,3–11,4:1 |
+| `--nq-sc-bg` | `#062B28` | Latar login, kiosk, hero publik, kapsul nav bawah, kartu sorotan HP | — |
+| `--nq-sc-surface` / `--nq-sc-raised` | `#0A3632` / `#0F4540` | Kartu di zona gelap / hover | — |
+| `--nq-header-hp` | gradien 180° `#0D5C58 → #004D40 → #062B28` | Header beranda HP dan portal (radius bawah 28 px). Topbar HP `#0D5C58` di semua halaman panel, menyatu dengan awal gradien | teks ivory ≥ 7,4:1 |
+| `--nq-header-hp-redup` | `#CFE0DA` | Teks redup di header HP | 5,7:1 |
+| `--nq-sc-border` | `#1C4F49` | Garis tepi & pemisah | non-teks |
+| `--nq-sc-ink` / `--nq-sc-muted` | `#E8F1EE` / `#A9BEB7` | Teks utama / label & ikon diam di `#062B28` | 13,2:1 / 7,8:1 |
+| `--nq-sc-primary` | `#F0D27A` | Teks, ikon, dan cincin fokus. **Bukan latar tombol**: tombol memakai `--nuqth-gold` bertinta `--on-gold` | 10,3:1 |
+| `--nq-nav-aktif` | `#0D5C58` | Latar tab aktif kapsul nav bawah; ikon & label `#F0D27A` | 5,3:1 |
+| `--nq-sc-glass` / `-glass-hover` | `rgb(240 210 122 / .14)` / `.08` | Pil kaca di zona gelap / hover | — |
+| `--nq-sc-ok/warn/danger/info` | `#4ADE80` `#FBBF24` `#F87171` `#60A5FA` | Status di latar gelap (pil bertinta `#062B28`) | — |
 
-#### Palet token beranda publik (D-250)
+#### Warna induk (D-250, D-252)
 
-Hanya untuk `/` lewat `body.nq-pb--beranda`, supaya senada dengan website induk. Halaman lain tidak boleh memakainya.
+Sumber tunggal warna di `tokens.css`; token `--nuqth-*` dan `--nq-*` merujuknya. CSS komponen selain `publik/beranda.css` tidak boleh memakai `--nq-pb-*` langsung (dijaga `PortalPublikDesainTest`).
 
 | Token | HEX | Penggunaan | Kontras |
 | ----- | ----- | ----- | ----- |
@@ -980,21 +983,21 @@ Hanya untuk `/` lewat `body.nq-pb--beranda`, supaya senada dengan website induk.
 
 | Tingkat | Warna badge | Keterangan UI |
 | ----- | ----- | ----- |
-| **R0 (Baca)** | Latar `#E3F1EC`, teks `#0B5D4B` | Informatif, log saja |
+| **R0 (Baca)** | Latar `#E3EFEC`, teks `#0D5C58` | Informatif, log saja |
 | **R1 (Tulis ringan / bisa undo)** | Latar `#DBEAFE`, teks `#1E40AF` | Dilengkapi tombol "Urungkan (Undo)" selama 24 jam |
-| **R2 (Perlu persetujuan manusia)** | Latar `#FAF4DF`, border `#C9A227`, teks `#161A19` | Tampil menonjol di Antrean Persetujuan Agent dengan tombol Setujui (`#0B5D4B`) dan Tolak (`#B91C1C` outline) |
+| **R2 (Perlu persetujuan manusia)** | Latar `#FBF5E3`, border `#D4AF37`, teks `#062B28` | Tampil menonjol di Antrean Persetujuan Agent dengan tombol Setujui (`#0D5C58`) dan Tolak (`#B91C1C` outline) |
 | **R3 (Terlarang)** | Latar `#FEE2E2`, teks `#991B1B` | Hanya muncul di dokumentasi/log penolakan |
 
 ### 15A.3 Aturan kontras, aksesibilitas & mode gelap
 
-1. **Larangan teks putih di atas Kuningan:** `#FFFFFF` di atas `#C9A227` hanya 2,4:1 (gagal WCAG AA). Teks/ikon di atas Kuningan (`#C9A227` / `#E3C36A`) **wajib** memakai `#0E1A16` (7,4:1), yaitu token `--on-gold`.
-2. **Larangan teks putih di atas zamrud cerah:** `#FFFFFF` di atas `#22C55E` hanya 2,3:1. Wajib `#0E1A16` (`--on-cerah`, 7,8:1). Hal yang sama berlaku untuk `#3CC6A0` (8,3:1 dengan tinta gelap).
-3. **Kartu `--nq-sorot`:** teks putih hanya di area gradien ≤ `#0E6B50` (≥ 6,5:1). Label, keterangan, tautan, dan pil tren memakai alas kaca `--nq-sorot-kaca` (`rgba(7,18,15,.28)`). Warna `#16A34A`/`#22C55E` hanya untuk cahaya sudut tanpa teks.
+1. **Larangan teks putih di atas emas:** putih di atas `#D4AF37` hanya 2,1:1 (gagal WCAG AA). Teks/ikon di atas emas (`#D4AF37` / `#F0D27A`) **wajib** memakai `#062B28` (7,2:1), yaitu token `--on-gold`.
+2. **Larangan teks putih di atas zamrud cerah:** `#FFFFFF` di atas `#22C55E` hanya 2,3:1. Wajib `#0E1A16` (`--on-cerah`, 7,8:1). Hijau mint palet lama (`#3CC6A0`, `#5AD3B1`) tidak dipakai lagi dan dilarang `SistemDesainTest`.
+3. **Kartu `--nq-sorot`:** teks ivory. Label, keterangan, tautan, dan pil tren memakai alas kaca `--nq-sorot-kaca` (`rgb(6 43 40 / .28)`).
 4. **Amber bertinta putih:** `--status-warn: #B45309` + teks putih = 5,0:1 (token `--on-warn: #FFFFFF`). Tinta gelap di atas Amber gagal (3,5:1). Pil status terang memakai `-bg` + `-ink` (≥ 4,5:1).
 5. **Ramah buta warna:** Status merah/kuning/hijau **tidak boleh** hanya mengandalkan warna. Wajib ada simbol (✓ ▲ ✕ ⓘ) atau ikon + teks singkat, termasuk pada badge rel/flyout, batang grafik (label nilai + simbol berwarna tinta status), cincin skor, progres ramping, dan panel hasil kiosk.
 6. **Kebijakan Dark Mode (v1):** **Tetap dinonaktifkan** (`->darkMode(false)`, tanpa toggle). Zona gelap adalah **zona desain tetap**, bukan preferensi pengguna.
 7. **Target sentuh & ruang baca:** Elemen klik/sentuh di HP minimal `44 × 44 px` dengan jarak antar tombol ≥ 8 px (ubin Akses Cepat 54 px, item kapsul nav bawah ≥ 44 px).
-8. **Fokus keyboard:** cincin 2 px `--nuqth-primary-bright` + offset di area terang; 2 px `#3CC6A0` di zona gelap; putih di kartu `--nq-sorot`.
+8. **Fokus keyboard:** cincin 2 px `--nuqth-primary-bright` + offset di area terang; 2 px `#F0D27A` di zona gelap; putih di kartu `--nq-sorot`.
 
 ### 15A.4 Tipografi & dukungan teks Arab (RTL)
 
@@ -1016,8 +1019,8 @@ Hanya untuk `/` lewat `body.nq-pb--beranda`, supaya senada dengan website induk.
   4. **Keuangan & Koperasi** (Papan Kendali, Tagihan, Pembukuan, Anggaran/BOS, Koperasi, Laporan ISAK 35)
   5. **SDM, Sarpras & Layanan** (Kepegawaian, Kinerja Ustadz, Mutu, Komunikasi & Surat, Sarpras & Bel, Alumni)
   6. **AI Agent & Sistem** (AI Agent & MCP, Website Publik/CMS, Sistem & Pengaturan)
-* **Topbar putih berkaca** (putih 82% + *backdrop-blur*, garis rambut bawah): logo di kiri; **tab pil grup** di tengah (Ringkasan + grup yang punya ≥ 1 menu yang boleh diakses; klik membuka panel menu grup itu, Ctrl/klik-tengah membuka menu pertamanya; aktif = pil Obsidian bertinta putih; tampil ≥ 1280 px, selalu berlabel pendek; nama pondok dibungkus maksimal 2 baris). Di kanan: **pencarian kapsul** dengan chip `CTRL K` (`mod+k` → ⌘K di Mac), lonceng notifikasi database berbadge, **pil "Panduan & Contoh"** (hanya bila halaman punya konten panduan; ikon saja di 1024–1439 px), dan avatar/menu profil.
-* **Rel ikon putih melayang** (±64 px, margin 12 px, radius `--nq-radius-rel` 28 px): satu tombol ikon 44 × 44 per grup. Grup tanpa menu yang boleh diakses tidak tampil. Ikon aktif = lingkaran Obsidian berikon putih; ikon yang panelnya terbuka bertepi Zamrud. Titik Kuningan menandai grup AI Agent. Sidebar Filament **selalu ringkas** di desktop: lebarnya dikunci di CSS (anti-kedip), lalu `Alpine.store('sidebar').close()` sebagai pelengkap.
+* **Topbar putih berkaca** (putih 82% + *backdrop-blur*, garis rambut bawah): logo di kiri; **tab pil grup** di tengah (Ringkasan + grup yang punya ≥ 1 menu yang boleh diakses; klik membuka panel menu grup itu, Ctrl/klik-tengah membuka menu pertamanya; aktif = pil Midnight Teal bertinta ivory dengan Nuqthoh emas; tampil ≥ 1280 px, selalu berlabel pendek; nama pondok dibungkus maksimal 2 baris). Di kanan: **pencarian kapsul** dengan chip `CTRL K` (`mod+k` → ⌘K di Mac), lonceng notifikasi database berbadge, **pil "Panduan & Contoh"** (hanya bila halaman punya konten panduan; ikon saja di 1024–1439 px), dan avatar/menu profil.
+* **Rel ikon putih melayang** (±64 px, margin 12 px, radius `--nq-radius-rel` 28 px): satu tombol ikon 44 × 44 per grup. Grup tanpa menu yang boleh diakses tidak tampil. Ikon aktif = lingkaran Midnight Teal berikon ivory dengan Nuqthoh emas; ikon yang panelnya terbuka bertepi Emerald Teal. Belah ketupat emas menandai grup AI Agent. Sidebar Filament **selalu ringkas** di desktop: lebarnya dikunci di CSS (anti-kedip), lalu `Alpine.store('sidebar').close()` sebagai pelengkap.
 * **Panel menu berkelompok** (D-230): `position: fixed` di samping rel, 12 px dari topbar dan dari bawah layar, lebar maksimal 36 rem. Kepala (nama grup, Buka/Tutup semua, kotak **Cari menu…**) tetap terlihat; hanya badannya yang menggulir. Isi dibagi per sub-kelompok accordion (`SubNavigasi`) dengan jumlah menu dan ringkasan badge yang tetap tampil saat tertutup. Bawaan: grup dengan ≤ 10 menu terbuka semua; selain itu hanya kelompok halaman aktif, atau dua kelompok pertama bila grup itu tidak memuat halaman aktif. Pilihan pengguna diingat di `localStorage` (`nq:menu:v1:{userId}`). Pencarian menyaring semua grup tanpa mengubah pilihan itu. Keyboard: ↑ ↓ Home End, Enter, Esc. Di HP, markup yang sama menjadi laci dengan rel sebagai baris ikon di atas.
 * **Lencana Lampu Lalu Lintas:** pil pastel `-bg`/`-ink` dengan angka `tabular-nums`. Hanya tampil bila ada pekerjaan tertunda; jangan tampilkan badge `0`.
 * **Kartu bento putih** radius 22 px (`--nuqth-radius-card`), elevasi lembut berlapis (`--nq-elev-0..3`), tanpa *drop shadow* tebal. Tabel Filament dibungkus kartu putih membulat, dengan pencarian/filter/aksi kepala berbentuk kapsul, kepala tabel kapital kecil redup, dan baris lapang (padding 14–16 px). Tombol & tab halaman berbentuk pil (aktif = Obsidian).
@@ -1025,9 +1028,9 @@ Hanya untuk `/` lewat `body.nq-pb--beranda`, supaya senada dengan website induk.
 
 #### B. HP < 768 px (uji 375 px) — *Curved Dark Emerald Header* (fondasi Portal Fase 10)
 
-* **Beranda:** header gelap melengkung `--nq-header-hp` (radius bawah 28 px) yang menyatu dengan topbar. Isinya avatar, sapaan, pil peran bertepi Kuningan, metrik utama besar `tabular-nums` (Skor Kesehatan bagi pemegang `mutu.view`, atau jumlah pekerjaan menunggu), serta kapsul **Perbarui skor** (`#3CC6A0`, tinta `#0E1A16`) dan **Lihat rapor** (kaca bergaris). Di bawahnya **Akses Cepat 4×2** (ubin putih membulat 54 px berbasis izin: Presensi, Nilai, Tahfidz, Keuangan, Kesiswaan, Sarpras, AI Agent [Fase 12], Rapor Mutu), **kartu sorotan gelap mini** (Rapor Mutu · 8 bidang + kapsul zamrud cerah), lalu "Yang Perlu Anda Kerjakan".
+* **Beranda:** header gelap melengkung `--nq-header-hp` (radius bawah 28 px) yang menyatu dengan topbar. Isinya avatar, sapaan, pil peran bertepi Kuningan, metrik utama besar `tabular-nums` (Skor Kesehatan bagi pemegang `mutu.view`, atau jumlah pekerjaan menunggu), serta kapsul **Perbarui skor** (`#D4AF37`, tinta `#062B28`) dan **Lihat rapor** (kaca bergaris). Di bawahnya **Akses Cepat 4×2** (ubin membulat 54 px berbasis izin, tint teal lembut, dan krem-emas untuk Keuangan, AI Agent & Rapor Mutu: Presensi, Nilai, Tahfidz, Keuangan, Kesiswaan, Sarpras, AI Agent [Fase 12], Rapor Mutu), **kartu sorotan gelap mini** (Rapor Mutu · 8 bidang + kapsul emas), lalu "Yang Perlu Anda Kerjakan".
 * **Sub-halaman (pola Keuangan/Akademik; contoh Papan Kendali Keuangan):** header terang generik, `<x-nq.ringkas-angka>` (kartu angka utama + slot), `<x-nq.progres>` (batang ramping + status teks), daftar item dalam kartu putih, dan `<x-nq.pintasan-baris>` (≤ 5 ikon pintasan horizontal).
-* **Kapsul navigasi bawah gelap melayang** (< 1024 px, semua pengguna): `--nq-sc-surface`, radius penuh, maksimal **5 item**, 12 px di atas `env(safe-area-inset-bottom)`. Item aktif = pil kaca zamrud (`#3CC6A0`). Disembunyikan di layar fokus (Absen Kelas, kamera wajah, Daftar Wajah) dan saat laci/modal terbuka.
+* **Kapsul navigasi bawah gelap melayang** (< 1024 px, semua pengguna): `--nq-sc-bg`, radius penuh, maksimal **5 item**, 12 px di atas `env(safe-area-inset-bottom)`. Item aktif = pil Emerald Teal berikon dan berlabel `#F0D27A`. Disembunyikan di layar fokus (Absen Kelas, kamera wajah, Daftar Wajah) dan saat laci/modal terbuka.
   * **Ustadz (boleh Absen Saya):** Ringkasan · Absensi · Jurnal · Tahfidz/Wajah · Lainnya
   * **Pengguna lain (cadangan):** Ringkasan · Cari (fokus pencarian global) · pintasan peran pertama · Notifikasi (modal notifikasi database) · Menu
   * **Portal Fase 10 — Wali Santri:** Beranda · Kehadiran · Hafalan & Nilai · Tagihan · Pesan
@@ -1055,21 +1058,24 @@ Satu berkas token `resources/css/tokens.css` diimpor oleh tema Filament (`resour
 ```css
 /* resources/css/tokens.css (ringkas) */
 :root {
-  --nuqth-canvas: #F3F5F4;  --nuqth-surface: #FFFFFF;  --nuqth-surface-2: #F6F8F7;
-  --nuqth-border: #E2E8E5;  --nuqth-ink: #161A19;      --nuqth-ink-muted: #5A6863;
-  --nq-obsidian: #161A19;
+  --nq-pb-teal: #0D5C58; --nq-pb-emerald: #004D40; --nq-pb-ink: #062B28;
+  --nq-pb-ivory: #FAF9F6; --nq-pb-gold: #D4AF37; --nq-pb-gold-teks: #F0D27A;
 
-  --nuqth-primary: #0B5D4B; --nuqth-primary-hover: #084839;
-  --nuqth-primary-bright: #1F8F75; --nuqth-primary-soft: #E3F1EC;
+  --nuqth-canvas: var(--nq-pb-ivory); --nuqth-surface: #FFFFFF; --nuqth-surface-2: #F5F3EC;
+  --nuqth-border: #E7E1D3; --nuqth-ink: var(--nq-pb-ink); --nuqth-ink-muted: #4F635F;
+  --nq-obsidian: var(--nq-pb-ink);
+
+  --nuqth-primary: var(--nq-pb-teal); --nuqth-primary-hover: var(--nq-pb-emerald);
+  --nuqth-primary-bright: #2A8A7F; --nuqth-primary-soft: #E3EFEC;
   --nq-zamrud-cerah: #22C55E; --on-cerah: #0E1A16;   /* teks putih dilarang */
-  --nq-sorot-kaca: rgb(7 18 15 / 0.28);
 
-  --nuqth-gold: #C9A227;    --nuqth-gold-warm: #E3C36A; --nuqth-gold-soft: #FAF4DF;
+  --nuqth-gold: var(--nq-pb-gold); --nuqth-gold-warm: var(--nq-pb-gold-teks); --nuqth-gold-soft: #FBF5E3;
 
-  --nq-sc-bg: #07120F; --nq-sc-surface: #0D1D19; --nq-sc-primary: #3CC6A0;
+  --nq-sc-bg: var(--nq-pb-ink); --nq-sc-surface: #0A3632; --nq-sc-primary: var(--nq-pb-gold-teks);
+  --nq-nav-aktif: var(--nq-pb-teal);
 
   --status-ok: #15803D; --status-warn: #B45309; --status-danger: #B91C1C; --status-info: #1D4ED8;
-  --on-gold: #0E1A16; --on-warn: #FFFFFF;
+  --on-primary: var(--nq-pb-ivory); --on-gold: var(--nq-pb-ink); --on-warn: #FFFFFF;
   --nuqth-radius-card: 1.375rem; --nq-radius-rel: 1.75rem;
 }
 ```
@@ -1078,8 +1084,8 @@ Konfigurasi `AdminPanelProvider.php` (skala warna di `App\Filament\Support\Palet
 
 ```php
 ->colors([
-    'primary' => Palet::zamrud(),        // 600 = #0B5D4B, 500 = #0F7058 (putih 6,0:1)
-    'gray'    => Palet::netral(),        // abu kehijauan: 50 = #F6F8F7 … 600 = #5A6863 … 950 = #161A19
+    'primary' => Palet::zamrud(),        // 600 = #0D5C58, 500 = #126B66, 700 = #004D40
+    'gray'    => Palet::netral(),        // netral hangat, 950 = #062B28
     'success' => Color::hex('#15803D'),
     'warning' => Color::hex('#B45309'),  // Amber bertinta putih (terpisah dari Kuningan)
     'danger'  => Color::hex('#B91C1C'),
@@ -1095,7 +1101,7 @@ Konfigurasi `AdminPanelProvider.php` (skala warna di `App\Filament\Support\Palet
 ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_AFTER, fn () => view('filament.shell.panduan-pil')->render())
 ```
 
-Meta `theme-color`: `#07120F` (kiosk, layar bel, buku tamu, publik) · `#0B5D4B` (portal, CBT).
+Meta `theme-color`: `#062B28` (kiosk, layar bel, buku tamu, publik) · `#0D5C58` (portal, CBT, tugas ujian).
 
 **Palet cetak PDF dompdf (D-115).** Template `resources/views/dokumen/**` memakai HEX literal (dompdf tidak menjamin `var()`), hanya dari daftar ini: tinta `#161A19` · teks kecil `#5A6863` · kop/judul/garis tebal `#0B5D4B` · garis aksen kop tipis `#C9A227` (tanpa teks putih) · garis tabel `#DDE5E1` · kepala/kelompok tabel `#F3F5F4` · sorot lembut `#E3F1EC` · juz penuh `#22C55E` bertinta `#0E1A16` + ✓ · status `#166534`/`#B91C1C`/`#1E40AF` · `#FFFFFF` · tabel rapor/KHS/analitik 12D-1 (D-172): baris kelompok `#EBF3F0`, zebra `#F8FAF9`, garis `#CBD5D1` · kepala tabel & bar seksi `#0B5D4B` teks putih (D-178, `docs/STANDAR-PDF.md`) · kartu santri (D-231): latar gelap sisi depan `#073D31`, panel terang `#FBF8EF`. Latar putih, nominal `tabular-nums`, cap BATAL/DRAF/DICABUT `#B91C1C` transparan. Dijaga oleh `tests/Feature/Desain/SesiBTest.php`.
 
@@ -1207,8 +1213,8 @@ Spesifikasi lengkap: docs/SPEC.md (WAJIB dirujuk). Progres: PROGRESS.md. Keputus
 - Jangan hapus permanen data santri/nilai/keuangan. Soft delete.
 - Jangan pernah mengembalikan password/OTP/token/NIK lengkap di API atau MCP.
 - Tool MCP baru: turunkan dari AgentTool, isi scope + risk, tulis test di tests/Mcp (skop, risiko, dry_run, idempotency).
-- Desain & warna WAJIB merujuk Bagian 15A docs/SPEC.md (v1.3) dan `resources/css/tokens.css` (palet Light Fintech Zamrud, Obsidian & Kuningan, D-110: Kanvas `#F3F5F4`, kartu putih, Teks/Obsidian `#161A19`, Zamrud `#0B5D4B`, Kuningan `#C9A227` hanya untuk aksen/AI/Mutu; zona gelap `--nq-sc-*` mis. `#07120F` hanya untuk header beranda HP, kapsul navigasi bawah, login, kiosk, hero publik). Jangan pakai warna bawaan Filament/Tailwind tanpa token.
-- Larangan kontras: JANGAN pernah memasang teks putih di atas latar Kuningan (`#C9A227`/`#E3C36A`) atau zamrud cerah (`#22C55E`/`#3CC6A0`); selalu gunakan `#0E1A16` (`--on-gold`/`--on-cerah`). Amber `#B45309` memakai teks putih (`--on-warn`). Teks kecil di kartu `--nq-sorot` wajib di atas alas kaca `--nq-sorot-kaca`. Status lampu lalu lintas (hijau/amber/merah) wajib disertai ikon atau teks.
+- Desain & warna WAJIB merujuk Bagian 15A docs/SPEC.md (v1.3) dan `resources/css/tokens.css` (palet senada nuqth.id, D-252: Kanvas Ivory `#FAF9F6`, kartu putih, teks & navigasi aktif Midnight Teal `#062B28`, tombol Emerald Teal `#0D5C58`, Antique Gold `#D4AF37` untuk aksen/AI/Mutu/Keuangan dan tombol di zona gelap; zona gelap `--nq-sc-*` hanya untuk topbar & header beranda HP, kapsul navigasi bawah, header portal, login, kiosk, hero publik). Jangan pakai warna bawaan Filament/Tailwind tanpa token.
+- Larangan kontras: JANGAN pernah memasang teks putih di atas latar emas (`#D4AF37`/`#F0D27A`) atau zamrud cerah (`#22C55E`); selalu gunakan `--on-gold` (`#062B28`) atau `--on-cerah` (`#0E1A16`). Amber `#B45309` memakai teks putih (`--on-warn`). Teks kecil di kartu `--nq-sorot` wajib di atas alas kaca `--nq-sorot-kaca`. Status lampu lalu lintas (hijau/amber/merah) wajib disertai ikon atau teks.
 - Angka keuangan & nilai wajib memakai `tabular-nums` (rupiah rata kanan); teks Arab wajib `dir="rtl" lang="ar"` dengan font `Amiri` / `Noto Naskh Arabic`. Dark mode dinonaktifkan di v1.
 - Gunakan sistem animasi mikro & hierarki visual yang sudah dipasang di repo (ikuti pola Zona Showcase vs Zona Operasional di Bagian 15A.8; jaga durasi mikro 150–250 ms, kompatibel dengan Livewire morphing, dan hormati `prefers-reduced-motion`).
 - JANGAN menambah library frontend berat baru (terutama React/Framer Motion) tanpa persetujuan di `docs/DECISIONS.md`; maksimalkan stack animasi yang sudah terdaftar di `package.json`.

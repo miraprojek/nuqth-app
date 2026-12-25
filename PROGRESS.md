@@ -38,8 +38,16 @@
 | 13B Keamanan, backup & instalasi | SELESAI | 2026-12-25 | Branch `fase-13b-keamanan-backup`: ASVS L1 ([`docs/KEAMANAN.md`](docs/KEAMANAN.md)), header HTTP, sapuan rute, backup dan uji pulih, `pondok:install`. |
 | 13C Performa, panduan & rilis | SELESAI (lokal) | 2026-12-25 | Branch `fase-13c-performa-rilis`: skala 3.000 santri ([`docs/PERFORMA.md`](docs/PERFORMA.md)), penjaga jumlah kueri, panduan semua halaman menu, penutupan [`docs/RELEASE.md`](docs/RELEASE.md). **Fase 13 selesai secara lokal, siap verifikasi server.** **1.715 test** (18.057 asersi, suite penuh 4 proses: 1.713 lulus, 2 gagal karena kesalahan tes; diperbaiki dan lulus saat berkasnya dijalankan ulang), Pint & Larastan lolos, `npm run build`, `composer audit`, dan `npm audit` lolos. Belum di-push. D-245…D-249. |
 | Beranda publik senada nuqth-web | SELESAI (lokal) | 2026-12-26 | 1732 test hijau (18.178 assertion), Pint & Larastan lolos, `npm run build` lolos. Diperiksa di Chrome pada 1440×900, 1280×720, dan 375×812. Branch `feat/beranda-senada-nuqth-web` (dari `origin/main` `0349bf2`), belum di-push. D-250, D-251. |
+| Tema aplikasi senada nuqth.id | MENUNGGU PEMERIKSAAN | 2026-12-26 | 140 tes terarah lulus (1.353 asersi), Pint & Larastan lolos, `npm run build` lolos, diukur di Chrome pada 1440×900, 1280×720, 375, dan 360 px. **Suite penuh belum dijalankan.** Branch `feat/tema-aplikasi-senada-nuqth-web`, belum di-push. D-252. |
 
 ## Log sesi
+
+### 2026-12-26 — Tema aplikasi senada nuqth.id
+- **Palet**: panel, portal, login, kiosk, CBT, dan halaman publik memakai Ivory, Emerald Teal, Midnight Teal, dan Antique Gold lewat token (D-252). Menu, label, rute, dan logika tidak berubah.
+- **Header HP**: tombol "Muat ulang" dan "?" (44 px) tidak lagi menimpa pil peran, juga pada nama yang sangat panjang di 360 px. Topbar teal berlaku di semua halaman panel di HP.
+- **Kontras**: teks contoh isian (semula ± 2,7:1) dan tanda wajib isi (4,3:1) kini di atas 4,5:1.
+- **Pemeriksaan browser**: tanpa gulir mendatar, tanpa galat konsol atau CSP, dan animasi berhenti pada `prefers-reduced-motion`.
+- **Belum**: suite penuh dan merge menunggu pemeriksaan tangkapan layar; belum dicek di HP sungguhan.
 
 ### 2026-12-26 — Foto hero dan Layanan ringkas di beranda
 - **Hero**: foto pondok kembali dalam bingkai emas (D-251). Urutannya slot Hero, lalu "Foto utama beranda", lalu emblem. Lebih dari satu foto berganti perlahan dengan titik dan tombol jeda.

@@ -180,6 +180,9 @@ kbd {
     background-image: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0));
 }
 
+/* Tanda wajib isi: merah bawaan hanya 4,3:1 */
+.fi-fo-field-label-required-mark { color: var(--status-danger); }
+
 /* Teks contoh isian: abu bawaan hanya ± 2,7:1 */
 .fi-input::placeholder { color: var(--nuqth-ink-muted) !important; }
 
