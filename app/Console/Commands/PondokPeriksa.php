@@ -39,7 +39,7 @@ final class PondokPeriksa extends Command
         $this->wajib('Cookie sesi', config('session.secure') === true, 'SESSION_SECURE_COOKIE harus true.');
         $this->wajib('Antrean', config('queue.default') !== 'sync', 'QUEUE_CONNECTION tidak boleh sync.');
 
-        $db = $this->coba(fn (): bool => DB::connection()->getPdo() !== null);
+        $db = $this->coba(fn (): bool => DB::select('SELECT 1') !== []);
         $this->wajib('Basis data', $db, 'Tidak bisa tersambung. Periksa DB_* di .env.');
 
         // Pengaturan AI dan akun dibaca dari basis data.

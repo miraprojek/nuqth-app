@@ -35,10 +35,19 @@
 | Standar PDF & Kartu Santri (Sesi 1 dari 2) | SELESAI | 2026-12-24 | **1461 test hijau** (14.907 asersi, suite paralel penuh, 4 proses), Pint & Larastan lolos, `npm run build` lolos, PDF diperiksa lewat PNG. Branch `polish/standarisasi-pdf-kartu-santri`, belum di-push. D-231, D-232. |
 | Standar PDF (Sesi 2 dari 2) | SELESAI | 2026-12-24 | **1503 test** (15.015 asersi, suite paralel penuh, 4 proses: 1502 lulus, 1 gagal karena nama kolom salah di data tes baru; diperbaiki dan lulus saat `StandarPdfTest` dijalankan ulang), Pint & Larastan lolos, `npm run build` lolos, PDF diperiksa lewat PNG. Branch `polish/standarisasi-pdf-sesi-2`, belum di-push. D-234. |
 | 13A Katalog MCP final | SELESAI | 2026-12-25 | Branch `fase-13a-katalog-mcp`: 41 tool baru (total 89), skop baru, uji klien nyata, uji beban, kerangka [`docs/RELEASE.md`](docs/RELEASE.md). |
-| 13B Keamanan, backup & instalasi | SEDANG DIKERJAKAN | | ASVS L1, header HTTP, sapuan rute, backup dan uji pulih, `pondok:install`. |
+| 13B Keamanan, backup & instalasi | SELESAI | 2026-12-25 | Branch `fase-13b-keamanan-backup`: ASVS L1 ([`docs/KEAMANAN.md`](docs/KEAMANAN.md)), header HTTP, sapuan rute, backup dan uji pulih, `pondok:install`. |
 | 13C Performa, panduan & rilis | BELUM | | Seed 3.000 santri, benchmark, panduan tiap halaman, penutupan `docs/RELEASE.md`. |
 
 ## Log sesi
+
+### 2026-12-25 — Fase 13B: keamanan, backup, dan instalasi
+- **Celah ditutup**: rapor satu kelas, slip gaji, foto kerusakan, kartu pemilih, dan berkas SPMB bisa dibuka staf unit lain yang punya izinnya (D-242). Tamu di rute ber-`auth` juga mendapat galat 500, sekarang dialihkan ke halaman masuk.
+- **Header HTTP**: CSP dua tingkat, HSTS saat HTTPS, dan avatar tanpa layanan luar (D-239).
+- **Sapuan otomatis**: tes gagal bila ada rute, unduhan, atau unggahan baru yang belum diamankan.
+- **Backup**: `cadangan:buat` dan `cadangan:pulihkan`, terenkripsi dan menolak target yang berisi (D-243). Uji pulih nyata: 328 tabel dan 22.735 berkas cocok.
+- **Instalasi**: `pondok:install`, `pondok:periksa`, dan `docs/INSTALASI.md`.
+
+**Batas**: belum pernah dijalankan di VPS. CSP panel masih mengizinkan skrip inline. Salinan data atas permintaan (UU PDP) dan penanda izin foto galeri belum ada. Matriks ASVS adalah audit internal, bukan uji penetrasi.
 
 ### 2026-12-25 — Fase 13A: katalog MCP final
 - **89 tool** (41 baru): sisa SPEC §13.6 dan modul kurikulum, ujian, CBT, analitik, ijazah, alumni, potensi, kepribadian, koperasi, organisasi, dan surat resmi. Ada 18 skop baru (D-235).

@@ -28,7 +28,7 @@ Matriks OWASP ASVS 4.0.3 Level 1, disusun pada Tahap 13B (Desember 2026). Status
 | V5.3 | Injeksi SQL, XSS, formula | Eloquent dengan binding; Blade meng-escape; ekspor Excel lewat `SelAman` | `Koperasi/DokumenKoperasiTest`, `Cbt/HasilCbtTest` | Terpenuhi |
 | V6 | Kriptografi data tersimpan | NIK, rekening, konseling, kesehatan, IQ, vektor wajah, dan pelapor perundungan terenkripsi (`APP_KEY`) | `MasterData/SantriTest`, `MasterData/PegawaiTest`, `Pembinaan/DisiplinKonselingTest`, `Potensi/IqEksternalTest` | Terpenuhi |
 | V7.1 | Log tanpa rahasia | Audit menyamarkan sandi, PIN, NIK, dan token | `Koperasi/KasirPinTest`, `Api/TokenApiTest`, `MasterData/SantriTest` | Terpenuhi |
-| V7.1 | Log keamanan | Masuk, gagal masuk, dan unduhan sensitif diaudit; model menolak ubah dan hapus; tidak ada penghapusan berkala | `app/Models/AuditLog.php` | Sebagian (R3) |
+| V7.1 | Log keamanan | Masuk, gagal masuk, dan unduhan sensitif diaudit; model menolak ubah dan hapus; tidak ada penghapusan berkala | `AuditLogTest` | Sebagian (R3) |
 | V7.4 | Galat tidak membocorkan rincian | `APP_DEBUG=false` diperiksa `pondok:periksa`; API memakai Problem Details | `Keamanan/PondokPeriksaTest`, `Api/FondasiApiTest` | Terpenuhi |
 | V8.2–8.3 | Data sensitif di browser | Unduhan privat `private, no-store`; tidak ada data pribadi di URL | Pengendali `Unduh*` | Terpenuhi |
 | V9.1 | TLS di semua koneksi | HSTS satu tahun saat HTTPS | `Keamanan/HeaderKeamananTest`; sertifikat nyata | Wajib di server |
