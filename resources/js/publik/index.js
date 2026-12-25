@@ -1,12 +1,8 @@
 /*
  * Memasang modul publik sesuai elemen yang ada. Satu cek prefers-reduced-motion: bila "reduce", efek berat
- * (sapuan, parallax, gulir, terbang, kursor) tidak dipasang — tampilan statis dari CSS tetap utuh.
+ * (terbang, kursor) tidak dipasang — tampilan statis dari CSS tetap utuh.
  */
 import { pasangNavbar } from './navbar.js';
-import { pasangHero } from './hero.js';
-import { pasangRel } from './rel.js';
-import { pasangGulir } from './gulir.js';
-import { pasangBilah } from './bilah.js';
 import { pasangTerbang } from './terbang.js';
 import { pasangMunculKartu } from './muncul-kartu.js';
 import { pasangKursor } from './kursor.js';
@@ -16,20 +12,14 @@ import { pasangLangkah } from './langkah.js';
 export function pasangPublik() {
     const html = document.documentElement;
     const reduksi = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Pengamat dipasang sebelum .nq-js menyembunyikan kartu, supaya galat modul lain tidak membuat kartu macet tersembunyi.
+    pasangMunculKartu(reduksi);
     html.classList.add('nq-js');
 
     pasangNavbar();
-    pasangBilah();
     pasangSimpan();
-    pasangMunculKartu(reduksi);
     document.querySelectorAll('[data-nq-langkah-form]').forEach((f) => pasangLangkah(f));
-
-    const hero = document.querySelector('[data-nq-hero]');
-    if (hero) {
-        const kendali = pasangHero(hero, reduksi);
-        pasangRel(hero, kendali);
-        if (!reduksi) pasangGulir(hero);
-    }
 
     if (!reduksi) {
         pasangTerbang();

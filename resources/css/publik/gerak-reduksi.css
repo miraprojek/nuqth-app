@@ -1,6 +1,6 @@
 /*
- * prefers-reduced-motion: reduce — cadangan statis yang bersih: tanpa sapuan/Ken Burns/parallax/drift awan/stagger,
- * slide aktif saja tanpa masker, kartu langsung tampil, layar detail dibuka sebagai halaman biasa (terbang.js nonaktif).
+ * prefers-reduced-motion: reduce — cadangan statis yang bersih: tanpa stagger,
+ * kartu langsung tampil, layar detail dibuka sebagai halaman biasa (terbang.js nonaktif).
  */
 @media (prefers-reduced-motion: reduce) {
     .nq-pb *,
@@ -13,18 +13,6 @@
         scroll-behavior: auto !important;
     }
 
-    .nq-hero-slide.is-masuk { -webkit-mask-image: none; mask-image: none; }
-    .nq-hero-kabut { display: none; }
-    .nq-hero-foto,
-    .nq-awan,
-    .nq-awan-atas,
-    .nq-bilah { --gy: 0; --px: 0; --py: 0; }
-    .nq-hero-foto img,
-    .nq-hero-slide.is-tenang .nq-hero-foto img { animation: none !important; transform: none; }
-    .nq-awan-lapis { animation: none !important; }
-    .nq-awan-atas { opacity: 0; }
-    .nq-rel { opacity: 1; }
-    .nq-rel-teks { clip-path: none; animation: none; }
     .nq-js [data-nq-kartu-muncul] { opacity: 1; transform: none; }
     .nq-kartu:hover,
     .nq-kartu:hover .nq-kartu-foto { transform: none; }

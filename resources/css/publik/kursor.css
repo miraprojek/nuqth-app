@@ -9,7 +9,7 @@
     html.nq-kursor-aktif,
     html.nq-kursor-aktif * { cursor: none; }
 
-    html.nq-kursor-aktif :is(input, textarea, select, [contenteditable], .nq-bilah-pop *) { cursor: auto; }
+    html.nq-kursor-aktif :is(input, textarea, select, [contenteditable]) { cursor: auto; }
     html.nq-kursor-aktif :is(input[type='checkbox'], input[type='radio'], input[type='submit'], select) { cursor: pointer; }
 
     html.nq-kursor-aktif .nq-kursor {
