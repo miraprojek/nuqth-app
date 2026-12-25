@@ -54,7 +54,8 @@ it('tidak ada HEX palet lama Toska–Emas di views, css, maupun app', function (
     $pelanggar = [];
     foreach ([['resources/views', '*.php'], ['resources/css', '*.css'], ['resources/js', '*.js'], ['app', '*.php']] as [$dir, $pola]) {
         foreach (berkasDesain($dir, $pola) as $nama => $isi) {
-            if (preg_match($lama, $isi)) {
+            // Pengecualian tunggal: emas beranda publik mengikuti website induk (D-250); isolasinya dijaga PortalPublikDesainTest.
+            if (preg_match($lama, str_replace('--nq-pb-gold: #D4AF37;', '', $isi))) {
                 $pelanggar[] = "$dir/$nama";
             }
         }

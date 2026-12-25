@@ -39,6 +39,7 @@
 .nq-pb-merek svg { width: 26px; height: 26px; color: var(--nuqth-gold-warm); flex: none; }
 .nq-pb-nav.is-padat .nq-pb-merek svg,
 .nq-pb--terang .nq-pb-merek svg { color: var(--nuqth-primary); }
+.nq-pb-logo { flex: none; width: 40px; height: 40px; padding: 3px; border-radius: 10px; background: var(--nuqth-surface); object-fit: contain; }
 .nq-pb-merek span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .nq-pb-tautan {

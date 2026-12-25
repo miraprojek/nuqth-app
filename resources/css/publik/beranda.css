@@ -1,0 +1,224 @@
+/*
+ * Beranda publik senada website induk nuqth-web (D-250). Semua aturan berada di bawah body.nq-pb--beranda: token
+ * publik ditimpa di sini saja, jadi halaman publik lain, portal, dan panel tidak ikut berubah.
+ * Animasi masuk dan kilau murni CSS di dalam prefers-reduced-motion: no-preference; tanpa JS isinya tetap tampil.
+ */
+html:has(body.nq-pb--beranda) { background: var(--nq-pb-ink); }
+
+body.nq-pb--beranda {
+    --nq-sc-bg: var(--nq-pb-ink);
+    --nq-sc-ink: var(--nq-pb-ivory);
+    --nq-sc-muted: var(--nq-header-hp-redup);
+    --nq-sc-border: rgb(250 249 246 / 0.14);
+    --nuqth-ink: var(--nq-pb-ink);
+    --nuqth-surface: var(--nq-pb-ivory);
+    --nuqth-primary: var(--nq-pb-teal);
+    --nuqth-primary-hover: var(--nq-pb-emerald);
+    --nuqth-gold: var(--nq-pb-gold);
+    --nuqth-gold-warm: var(--nq-pb-gold-teks);
+    --on-gold: var(--nq-pb-ink);
+    --nq-fokus: 0 0 0 2px var(--nq-pb-ink), 0 0 0 4px var(--nq-pb-gold-teks);
+    background: var(--nq-pb-ink);
+}
+
+/* ---------- Topbar & kaki ---------- */
+.nq-pb--beranda .nq-pb-nav.is-padat { color: var(--nq-pb-ivory); background: rgb(6 43 40 / 0.9); border-bottom-color: rgb(250 249 246 / 0.12); }
+.nq-pb--beranda .nq-pb-nav.is-padat .nq-pb-merek svg { color: var(--nq-pb-gold-teks); }
+.nq-pb--beranda .nq-pb-nav .nq-pil--garis-nav { background: transparent; color: var(--nq-pb-ivory); border-color: rgb(250 249 246 / 0.5); }
+.nq-pb--beranda .nq-pb-nav .nq-pil--garis-nav:hover { background: rgb(250 249 246 / 0.12); }
+.nq-pb--beranda .nq-pb-aksi { margin-left: auto; }
+.nq-pb--beranda .nq-pil--kecil { min-height: var(--nq-touch); }
+.nq-pb--beranda .nq-pb-kaki { margin-top: 0; border-top: 1px solid var(--nq-sc-border); }
+.nq-pb--beranda .nq-pb-kaki li a { display: inline-flex; align-items: center; min-height: 32px; }
+
+/* ---------- Hero: cahaya radial di atas gradien induk, tanpa filter blur ---------- */
+.nq-muka {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: calc(var(--nq-navbar-tinggi) + clamp(28px, 5vh, 64px)) clamp(44px, 7vh, 84px);
+    color: var(--nq-pb-ivory);
+    background:
+        radial-gradient(46rem 34rem at 82% 34%, rgb(38 138 128 / 0.42), transparent 68%),
+        radial-gradient(38rem 26rem at 4% 104%, rgb(212 175 55 / 0.1), transparent 70%),
+        linear-gradient(180deg, var(--nq-pb-teal) 0%, var(--nq-pb-emerald) 56%, var(--nq-pb-ink) 100%);
+}
+
+.nq-muka::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--pola) 0 0 / 104px;
+    opacity: 0.2;
+    -webkit-mask-image: radial-gradient(70% 90% at 88% 30%, #000, transparent 78%);
+    mask-image: radial-gradient(70% 90% at 88% 30%, #000, transparent 78%);
+}
+
+/* Garis emas tipis: batas hero dan tepi atas kartu utama. */
+.nq-muka::after,
+.nq-pintu-kartu--utama::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--nq-pb-gold) 22%, var(--nq-pb-gold) 78%, transparent);
+}
+
+.nq-muka::after { bottom: 0; opacity: 0.6; }
+
+.nq-muka-isi { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 72px); }
+
+.nq-muka-arab { display: flex; align-items: center; gap: 14px; margin: 0 0 6px; color: var(--nq-pb-gold-teks); font-size: clamp(1.375rem, 2.2vw, 1.875rem); }
+
+/* Nuqthoh: titik belah ketupat, tanda khas induk. */
+.nq-nuqthoh { flex: none; width: 9px; height: 9px; background: var(--nq-pb-gold); transform: rotate(45deg); }
+
+.nq-muka h1 {
+    margin: 0;
+    max-width: 15ch;
+    font-size: clamp(2.25rem, 5.2vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.03;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+}
+
+.nq-muka h1.is-panjang { max-width: 22ch; font-size: clamp(1.875rem, 4.2vw, 3.625rem); line-height: 1.06; }
+
+.nq-muka-tagline { margin: 14px 0 0; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); font-weight: 600; color: var(--nq-pb-gold-teks); }
+.nq-muka-ringkas { margin: 18px 0 0; max-width: 54ch; color: var(--nq-header-hp-redup); font-size: 1.0625rem; }
+
+.nq-muka-unit { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; }
+.nq-muka-unit li { position: relative; overflow: hidden; padding: 6px 14px; border: 1px solid rgb(240 210 122 / 0.5); border-radius: var(--nq-radius-pil); background: rgb(6 43 40 / 0.34); font-size: 0.875rem; font-weight: 600; }
+
+.nq-muka-aksi { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.nq-muka-aksi .nq-pil { min-height: 52px; padding-inline: 1.2rem; font-size: 1rem; font-weight: 700; }
+.nq-pil--ivory { background: var(--nq-pb-ivory); color: var(--nq-pb-teal); }
+.nq-pil--ivory:hover { background: #FFFFFF; }
+.nq-pil--pucat { border-color: rgb(13 92 88 / 0.35); color: var(--nq-pb-teal); }
+.nq-pil--pucat:hover { background: var(--nuqth-primary-soft); }
+.nq-pil--tepi { border-color: rgb(250 249 246 / 0.5); color: var(--nq-pb-ivory); }
+.nq-pil--tepi:hover { background: rgb(250 249 246 / 0.12); }
+.nq-pb--beranda .nq-pil--emas { position: relative; overflow: hidden; }
+.nq-muka-aksi .nq-pil--emas { box-shadow: 0 14px 30px -14px rgb(212 175 55 / 0.6); }
+
+.nq-emblem { width: min(100%, 440px); height: auto; justify-self: end; color: var(--nq-pb-gold); }
+
+/* Pita kilau sekali jalan: diam di luar elemen, bergeser satu kali. */
+.nq-kilau::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / var(--kilau, 0.16)) 50%, transparent 70%);
+    transform: translateX(-110%);
+    pointer-events: none;
+}
+
+.nq-pil--emas.nq-kilau { --kilau: 0.55; }
+
+/* ---------- Pintu layanan (bento) ---------- */
+.nq-pb--beranda .nq-seksi { padding-top: clamp(56px, 8vw, 96px); }
+.nq-pb--beranda .nq-seksi:last-of-type { padding-bottom: clamp(56px, 8vw, 96px); }
+.nq-pb--beranda #layanan { padding-top: clamp(40px, 5vw, 64px); }
+
+.nq-judul-seksi { display: flex; align-items: center; gap: 14px; margin: 0; color: var(--nq-pb-ivory); font-size: clamp(1.625rem, 2.6vw, 2.25rem); font-weight: 750; line-height: 1.1; letter-spacing: -0.025em; }
+.nq-pb--beranda main .nq-seksi-kepala { align-items: center; }
+
+.nq-pintu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+
+.nq-pintu-kartu {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(22px, 2.4vw, 32px);
+    border: 1px solid rgb(212 175 55 / 0.28);
+    border-radius: 26px;
+    background: var(--nq-pb-ivory);
+    box-shadow: var(--nq-pb-bayang);
+    color: var(--nq-pb-ink);
+}
+
+.nq-pintu-kartu--lebar { grid-column: span 2; }
+.nq-pintu-kartu--penuh { grid-column: 1 / -1; }
+.nq-pintu-kartu--utama { overflow: hidden; border-radius: 26px 26px 26px 6px; }
+.nq-pintu-kartu--utama::before { top: 0; height: 3px; }
+
+.nq-pintu-kartu h3 { margin: 0; font-size: 1.25rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; }
+.nq-pintu-kartu--utama h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+.nq-pintu-kartu p { margin: 10px 0 0; color: var(--nuqth-ink-muted); }
+.nq-pintu-kartu .nq-pil { align-self: flex-start; }
+/* Tautan utama kartu melebar ke seluruh kartu; tautan lain tetap di atasnya. */
+.nq-tautan-penuh::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.nq-pintu-kartu a:not(.nq-tautan-penuh) { position: relative; z-index: 1; }
+.nq-pintu-kaki { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 22px; }
+
+.nq-pintu-ikon { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 16px; border-radius: 14px; background: var(--nuqth-primary-soft); color: var(--nq-pb-teal); }
+.nq-pintu-ikon svg { width: 24px; height: 24px; }
+
+.nq-pintu-isi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+.nq-pintu-isi li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border: 1px solid rgb(13 92 88 / 0.14); border-radius: 14px; font-size: 0.9375rem; font-weight: 600; line-height: 1.25; }
+.nq-pintu-isi svg { flex: none; width: 20px; height: 20px; color: var(--nq-pb-teal); }
+
+.nq-gelombang { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.nq-gelombang a { display: grid; gap: 1px; min-height: var(--nq-touch); padding: 10px 14px; border: 1px solid rgb(13 92 88 / 0.2); border-radius: 14px; text-decoration: none; transition: border-color var(--nq-dur-2) var(--nq-ease), background-color var(--nq-dur-2) var(--nq-ease); }
+.nq-gelombang a:hover { border-color: var(--nq-pb-teal); background: var(--nuqth-primary-soft); }
+.nq-gelombang b { font-weight: 700; }
+.nq-gelombang small { color: var(--nuqth-ink-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+
+.nq-pasang { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 18px; }
+.nq-pasang h4 { margin: 0 0 8px; font-size: 0.9375rem; font-weight: 700; color: var(--nq-pb-teal); }
+.nq-pasang ol { display: grid; gap: 6px; margin: 0; padding-left: 1.25rem; font-size: 0.9375rem; }
+.nq-pasang li::marker { color: var(--nq-pb-teal); font-weight: 700; }
+
+/* ---------- Galeri, berita, agenda: bingkai & bayangan sama dengan bento ---------- */
+.nq-pb--beranda :is(.nq-kartu, .nq-berita, .nq-agenda) { box-shadow: 0 0 0 1px rgb(212 175 55 / 0.28), var(--nq-pb-bayang); }
+.nq-pb--beranda main .nq-pil--garis { background: transparent; color: var(--nq-pb-ivory); border-color: rgb(250 249 246 / 0.5); }
+.nq-pb--beranda main .nq-pil--garis:hover { background: rgb(250 249 246 / 0.12); }
+.nq-pb--beranda .nq-berita-foto { position: relative; }
+.nq-pb--beranda .nq-berita-foto:not(:has(img)) { background: var(--pola) center / 56px, var(--nq-pb-emerald); }
+
+/* ---------- Gerak: hanya bila pengguna tidak meminta pengurangan gerak ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    .nq-masuk-halus { animation: nq-naik 420ms var(--nq-ease) calc(var(--i, 0) * 60ms) backwards; }
+    /* Judul hanya bergeser (tanpa opacity) supaya langsung tercat sebagai LCP. */
+    .nq-masuk-halus.is-judul { animation-name: nq-geser; }
+    .nq-emblem { animation: nq-mekar 700ms var(--nq-ease) 60ms backwards; }
+    .nq-kilau::after { animation: nq-kilau 900ms ease-in-out calc(900ms + var(--k, 0) * 110ms); }
+
+    .nq-pintu-kartu.is-tautan,
+    .nq-pb--beranda :is(.nq-kartu, .nq-berita) { transition: transform var(--nq-dur-2) var(--nq-ease), box-shadow var(--nq-dur-2) var(--nq-ease); }
+    .nq-pb--beranda :is(.nq-kartu-foto, .nq-berita-foto img) { transition: transform 240ms var(--nq-ease); }
+
+    @media (hover: hover) {
+        .nq-pintu-kartu.is-tautan:hover,
+        .nq-pb--beranda :is(.nq-kartu, .nq-berita):hover { transform: translate3d(0, -4px, 0); box-shadow: 0 0 0 1px rgb(212 175 55 / 0.6), var(--nq-pb-bayang-naik); }
+        .nq-pb--beranda :is(.nq-kartu:hover .nq-kartu-foto, .nq-berita:hover img) { transform: scale(1.04); }
+    }
+
+    .nq-pb--beranda :is(.nq-kartu, .nq-berita):active { transform: scale(0.99); }
+}
+
+@keyframes nq-naik { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
+@keyframes nq-geser { from { transform: translate3d(0, 14px, 0); } }
+@keyframes nq-mekar { from { opacity: 0; transform: scale(0.94) rotate(-8deg); } }
+@keyframes nq-kilau { to { transform: translateX(110%); } }
+
+@media (max-width: 1000px) {
+    .nq-muka-isi { grid-template-columns: minmax(0, 1fr); }
+    .nq-emblem { position: absolute; z-index: -1; top: 64px; right: -150px; width: 340px; opacity: 0.2; }
+    .nq-pintu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nq-pintu-kartu--lebar { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+    .nq-pintu { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 20px; }
+    .nq-pintu-isi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .nq-pintu-isi li { padding: 8px 10px; font-size: 0.875rem; }
+    .nq-pasang { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .nq-muka-aksi .nq-pil { width: 100%; }
+    .nq-pb--beranda main .nq-seksi-kepala { flex-flow: row wrap; gap: 10px 16px; margin-bottom: 20px; }
+    .nq-pb--beranda .nq-pb-kaki li a { min-height: var(--nq-touch); }
+    .nq-pb--beranda .nq-pb-kaki ul { gap: 0; }
+}

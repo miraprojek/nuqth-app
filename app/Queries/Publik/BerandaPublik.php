@@ -23,10 +23,10 @@ final class BerandaPublik
 {
     public const TTL = 3600;
 
-    /** @return array{hero: list<array<string, mixed>>, unggulan: list<array<string, mixed>>, berita: list<array<string, mixed>>, agenda: list<array<string, mixed>>, angka: array<string, int>, cadangan: array{hero: bool, unggulan: bool}} */
+    /** @return array{hero: list<array<string, mixed>>, unggulan: list<array<string, mixed>>, berita: list<array<string, mixed>>, agenda: list<array<string, mixed>>, cadangan: array{hero: bool, unggulan: bool}} */
     public function data(): array
     {
-        /** @var array{hero: list<array<string, mixed>>, unggulan: list<array<string, mixed>>, berita: list<array<string, mixed>>, agenda: list<array<string, mixed>>, angka: array<string, int>, cadangan: array{hero: bool, unggulan: bool}} */
+        /** @var array{hero: list<array<string, mixed>>, unggulan: list<array<string, mixed>>, berita: list<array<string, mixed>>, agenda: list<array<string, mixed>>, cadangan: array{hero: bool, unggulan: bool}} */
         return Cache::remember(self::kunci('beranda'), self::TTL, fn (): array => $this->bangun());
     }
 
@@ -129,17 +129,6 @@ final class BerandaPublik
             ->values()->all();
     }
 
-    /**
-     * Gelombang SPMB yang sedang dibuka (id => nama) untuk bilah beranda.
-     *
-     * @return array<int, string>
-     */
-    public static function gelombangTerbuka(): array
-    {
-        return SpmbGelombang::query()->terbuka()->orderBy('tutup')->get(['id', 'nama'])
-            ->mapWithKeys(fn (SpmbGelombang $g): array => [$g->id => $g->nama])->all();
-    }
-
     public static function versi(): int
     {
         return (int) Cache::get('publik:versi', 1);
@@ -150,7 +139,7 @@ final class BerandaPublik
         return 'publik:'.self::versi().':'.$nama;
     }
 
-    /** @return array{hero: list<array<string, mixed>>, unggulan: list<array<string, mixed>>, berita: list<array<string, mixed>>, agenda: list<array<string, mixed>>, angka: array<string, int>, cadangan: array{hero: bool, unggulan: bool}} */
+    /** @return array{hero: list<array<string, mixed>>, unggulan: list<array<string, mixed>>, berita: list<array<string, mixed>>, agenda: list<array<string, mixed>>, cadangan: array{hero: bool, unggulan: bool}} */
     private function bangun(): array
     {
         $hero = $this->slot(SlotPublik::Hero);
@@ -167,12 +156,6 @@ final class BerandaPublik
                 ->orderBy('tanggal_mulai')->limit(4)->get(['judul', 'jenis', 'tanggal_mulai', 'tanggal_selesai'])
                 ->map(fn (object $a): array => ['judul' => (string) $a->judul, 'jenis' => (string) $a->jenis, 'mulai' => (string) $a->tanggal_mulai, 'selesai' => (string) $a->tanggal_selesai])
                 ->values()->all(),
-            'angka' => [
-                'santri' => DB::table('santri')->whereNull('deleted_at')->where('status', 'aktif')->count(),
-                'ustadz' => DB::table('pegawai')->whereNull('deleted_at')->where('jenis', 'ustadz')->count(),
-                'unit' => DB::table('units')->count(),
-                'kamar' => DB::table('kamar')->whereNull('deleted_at')->count(),
-            ],
             'cadangan' => ['hero' => $hero === [], 'unggulan' => $unggulan === []],
         ];
     }

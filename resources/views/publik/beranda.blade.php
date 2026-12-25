@@ -1,235 +1,203 @@
 @extends('layouts.publik')
 
+{{--
+    Beranda sebagai pintu masuk operasional, senada website induk (D-250). Semua isi dari pengaturan dan basis data:
+    $unit, $spmb (null = modul mati, [] = belum dibuka), $galeri, $berita, $agenda. Bagian yang kosong tidak dirender.
+--}}
 @section('title', pengaturan('pondok.nama'))
+@section('warna-tema', '#0D5C58')
 
 @php
-    $hero = $data['hero'];
-    $awan = fn (string $n): string => asset('images/publik/demo/'.$n);
+    $nama = (string) pengaturan('pondok.nama');
+    $santri = istilah('santri');
+    $portalLabel = 'Portal '.$santri.' & '.istilah('wali');
+    $pola = "--pola: url('".asset('images/publik/pola-bintang8.svg')."')";
+
+    // Topbar, lembar menu, dan kaki di layout mengikuti isi yang benar-benar ada.
+    $navSembunyi = array_keys(array_filter(['program' => true, 'galeri' => $galeri === [], 'spmb' => $spmb === null, 'berita' => $berita === []]));
+    $navAksi = [[$portalLabel, route('portal'), 'emas'], ['Masuk', route('filament.admin.auth.login'), 'garis']];
 @endphp
 
-@push('kepala')
-    @if ($hero !== [])
-        <link rel="preload" as="image" href="{{ $hero[0]['besar'] }}" fetchpriority="high">
-    @endif
-@endpush
-
-{{-- Hero sinematik: slot "hero" Galeri Pondok (cadangan lokal bila kosong). Koreografi di resources/js/publik/hero.js. --}}
 @section('hero')
-    <section class="nq-hero" data-nq-hero data-nq-gelap aria-roledescription="karusel" aria-label="Sorotan {{ pengaturan('pondok.nama') }}" tabindex="-1">
-        @foreach ($hero as $i => $s)
-            @php($kategori = \App\Enums\KategoriGaleri::tryFrom($s['kategori']) ?? \App\Enums\KategoriGaleri::Kegiatan)
-            <div @class(['nq-hero-slide', 'is-aktif' => $i === 0]) data-nq-slide data-judul="{{ $s['judul_singkat'] }}"
-                role="group" aria-roledescription="slide" aria-label="{{ $i + 1 }} dari {{ count($hero) }}">
-                <div class="nq-hero-foto" style="--warna: {{ $s['warna'] }}">
-                    <img src="{{ $s['besar'] }}" srcset="{{ $s['detail'] }} 1600w, {{ $s['besar'] }} 2400w" sizes="100vw"
-                        alt="{{ $s['alt'] }}" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async">
-                </div>
-                <div class="nq-hero-teks">
-                    <div class="nq-wadah">
-                        <div class="nq-hero-teks-isi">
-                            <span class="nq-hero-label"><x-nq.ikon :nama="$kategori->ikon()" />{{ $s['kategori_label'] }}</span>
-                            @if ($i === 0)
-                                <h1 class="nq-hero-judul">{{ $s['judul_singkat'] }}</h1>
-                            @else
-                                <p class="nq-hero-judul" role="heading" aria-level="1">{{ $s['judul_singkat'] }}</p>
-                            @endif
-                            @if (filled($s['subjudul']))
-                                <p class="nq-hero-sub">{{ $s['subjudul'] }}</p>
-                            @endif
-                            <div class="nq-hero-teks-aksi">
-                                <a href="{{ route('publik.program', $s['slug']) }}" class="nq-pil nq-pil--kaca">Lihat program
-                                    <x-nq.ikon nama="panah" /></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        @endforeach
-
-        <div class="nq-hero-kabut" data-nq-kabut aria-hidden="true"></div>
-
-        <div class="nq-awan-atas" aria-hidden="true">
-            <div class="nq-awan-lapis" style="--awan: url('{{ $awan('awan-atas.webp') }}')"></div>
-        </div>
-        <div class="nq-awan" aria-hidden="true">
-            <div class="nq-awan-lapis nq-awan-lapis--2" style="--awan: url('{{ $awan('awan-bawah-2.webp') }}')"></div>
-            <div class="nq-awan-lapis nq-awan-lapis--1" style="--awan: url('{{ $awan('awan-bawah-1.webp') }}')"></div>
-        </div>
-        <div class="nq-hero-pudar" aria-hidden="true"></div>
-
-        @if (count($hero) > 1)
-            <div class="nq-rel" data-nq-rel style="--rel-i: 0">
-                <div class="nq-rel-teks" data-nq-rel-teks aria-hidden="true">
-                    <span class="nq-rel-nomor" data-nq-rel-nomor>01 / {{ str_pad((string) count($hero), 2, '0', STR_PAD_LEFT) }}</span>
-                    <span class="nq-rel-nama" data-nq-rel-nama>{{ $hero[0]['judul_singkat'] }}</span>
-                </div>
-                <ul class="nq-rel-daftar" aria-label="Pilih slide">
-                    <li class="nq-rel-garis" aria-hidden="true"></li>
-                    @foreach ($hero as $i => $s)
-                        <li>
-                            <button type="button" class="nq-rel-jempol" data-nq-rel-ke="{{ $i }}" data-judul="{{ $s['judul_singkat'] }}"
-                                aria-current="{{ $i === 0 ? 'true' : 'false' }}" aria-label="Slide {{ $i + 1 }}: {{ $s['judul_singkat'] }}" style="--warna: {{ $s['warna'] }}">
-                                <img src="{{ $s['mini'] }}" alt="" width="120" height="120" decoding="async">
-                            </button>
-                        </li>
-                    @endforeach
-                    <li class="nq-rel-cincin nq-rel-cincin--1" aria-hidden="true"></li>
-                    <li class="nq-rel-cincin nq-rel-cincin--2" aria-hidden="true"></li>
-                </ul>
-            </div>
-        @endif
-        <p class="nq-sr" aria-live="polite" data-nq-hero-status></p>
-
-        {{-- Bilah SPMB melayang. Tanpa JS: <select> asli + kirim GET ke /daftar. --}}
-        <div class="nq-bilah">
-            <form class="nq-bilah-form" action="{{ url('/daftar') }}" method="get" data-nq-bilah data-nq-status="{{ url('/daftar/status') }}" aria-label="Mulai pendaftaran santri baru">
-                <div class="nq-bilah-kolom" data-nq-bilah-kolom>
-                    <label class="nq-bilah-label" id="bilah-unit" for="bilah-unit-pilih">Program / Jenjang</label>
-                    <select class="nq-bilah-pilih" id="bilah-unit-pilih" name="unit">
-                        @forelse ($pilihanSpmb['unit'] as $id => $nama)
-                            <option value="{{ $id }}">{{ $nama }}</option>
-                        @empty
-                            <option value="">Semua jenjang</option>
-                        @endforelse
-                    </select>
-                </div>
-                <div class="nq-bilah-kolom" data-nq-bilah-kolom>
-                    <label class="nq-bilah-label" id="bilah-gelombang" for="bilah-gelombang-pilih">Gelombang</label>
-                    <select class="nq-bilah-pilih" id="bilah-gelombang-pilih" name="gelombang">
-                        @forelse ($pilihanSpmb['gelombang'] as $id => $nama)
-                            <option value="{{ $id }}">{{ $nama }}</option>
-                        @empty
-                            <option value="">Gelombang aktif</option>
-                        @endforelse
-                    </select>
-                </div>
-                <div class="nq-bilah-kolom" data-nq-bilah-kolom>
-                    <label class="nq-bilah-label" id="bilah-tujuan" for="bilah-tujuan-pilih">Tujuan</label>
-                    <select class="nq-bilah-pilih" id="bilah-tujuan-pilih" name="tujuan">
-                        <option value="baru">Daftar Baru</option>
-                        <option value="status">Cek Status</option>
-                    </select>
-                </div>
-                <div class="nq-bilah-kolom" data-nq-bilah-kolom>
-                    <label class="nq-bilah-label" id="bilah-tipe" for="bilah-tipe-pilih">Tipe Asrama</label>
-                    <select class="nq-bilah-pilih" id="bilah-tipe-pilih" name="tipe_asrama">
-                        @foreach ($pilihanSpmb['tipe'] as $nilai => $label)
-                            <option value="{{ $nilai }}">{{ $label }}</option>
+    <section class="nq-muka" data-nq-gelap aria-labelledby="judul-beranda" style="{{ $pola }}">
+        <div class="nq-wadah nq-muka-isi">
+            <div>
+                @if (filled(pengaturan('pondok.nama_arab')))
+                    <p class="nq-muka-arab nq-masuk-halus"><i class="nq-nuqthoh" aria-hidden="true"></i><x-nq.arab>{{ pengaturan('pondok.nama_arab') }}</x-nq.arab></p>
+                @endif
+                <h1 id="judul-beranda" @class(['nq-masuk-halus is-judul', 'is-panjang' => mb_strlen($nama) > 32])>{{ $nama }}</h1>
+                @if (filled(pengaturan('pondok.tagline')))
+                    <p class="nq-muka-tagline nq-masuk-halus" style="--i: 1">{{ pengaturan('pondok.tagline') }}</p>
+                @endif
+                @if ($unit !== [])
+                    <ul class="nq-muka-unit nq-masuk-halus" style="--i: 2" aria-label="Unit pendidikan">
+                        @foreach (array_values($unit) as $k => $u)
+                            <li class="nq-kilau" style="--k: {{ min($k, 6) }}">{{ $u }}</li>
                         @endforeach
-                    </select>
+                    </ul>
+                @endif
+                <p class="nq-muka-ringkas nq-masuk-halus" style="--i: 3">Nilai, kehadiran, hafalan, dan tagihan {{ $santri }} dalam satu akun. Pengurus dan {{ istilah('ustadz') }} bekerja lewat panel.</p>
+                <div class="nq-muka-aksi nq-masuk-halus" style="--i: 4">
+                    <a href="{{ route('portal') }}" class="nq-pil nq-pil--emas nq-kilau">{{ $portalLabel }}</a>
+                    @if (! empty($spmb))
+                        <a href="{{ url('/daftar') }}" class="nq-pil nq-pil--ivory">Daftar SPMB</a>
+                    @endif
+                    <a href="{{ route('filament.admin.auth.login') }}" class="nq-pil nq-pil--tepi">Masuk Panel Pengurus/{{ istilah('ustadz') }}</a>
                 </div>
-                <button type="submit" class="nq-bilah-aksi">
-                    <span>Lanjutkan</span>
-                    <span class="nq-bilah-aksi-ikon"><x-nq.ikon nama="panah" /></span>
-                </button>
-            </form>
+            </div>
+
+            {{-- Emblem Rub el Hizb bertingkat dengan Nuqthoh di pusat. --}}
+            <svg class="nq-emblem" viewBox="-200 -200 400 400" width="440" height="440" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">
+                <circle r="196" stroke-opacity="0.35" />
+                <circle r="184" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 12.04" />
+                <g stroke-width="1.5"><rect x="-122" y="-122" width="244" height="244" style="fill: var(--nq-pb-ink); fill-opacity: 0.22" /><rect x="-122" y="-122" width="244" height="244" transform="rotate(45)" style="fill: var(--nq-pb-ink); fill-opacity: 0.22" /></g>
+                <g stroke-opacity="0.5"><rect x="-108" y="-108" width="216" height="216" /><rect x="-108" y="-108" width="216" height="216" transform="rotate(45)" /></g>
+                <path stroke-opacity="0.75" d="M0-108 76.4 76.4-108 0 76.4-76.4 0 108-76.4-76.4 108 0-76.4 76.4Z" />
+                <circle r="41" style="fill: var(--nq-pb-ink); fill-opacity: 0.5" stroke-opacity="0.75" />
+                <g stroke="none" fill="currentColor">
+                    <rect x="-11" y="-11" width="22" height="22" transform="rotate(45)" />
+                    @foreach (range(0, 315, 45) as $sudut)
+                        <rect x="-4" y="-4" width="8" height="8" transform="rotate({{ $sudut }}) translate(0 -152) rotate(45)" />
+                    @endforeach
+                </g>
+            </svg>
         </div>
     </section>
 @endsection
 
 @section('content')
-    <section class="nq-program" id="program" aria-labelledby="judul-program">
+    <section class="nq-seksi" id="layanan" aria-labelledby="judul-layanan">
         <div class="nq-wadah">
-            <div class="nq-seksi-kepala">
-                <div>
-                    <span class="nq-label-atas">Program unggulan</span>
-                    <h2 class="nq-judul-editorial" id="judul-program">Hidup &amp; belajar di pondok</h2>
-                </div>
-                <a href="{{ route('publik.galeri') }}" class="nq-pil nq-pil--garis">Lihat Semua <x-nq.ikon nama="panah" /></a>
-            </div>
-            <ul class="nq-kartu-grid">
-                @foreach ($data['unggulan'] as $i => $k)
-                    @include('publik.partials.kartu', ['k' => $k, 'i' => $i])
-                @endforeach
-            </ul>
-        </div>
-    </section>
+            <h2 class="nq-judul-seksi" id="judul-layanan"><i class="nq-nuqthoh" aria-hidden="true"></i>Layanan</h2>
+            <div class="nq-pintu">
+                <article @class(['nq-pintu-kartu nq-pintu-kartu--utama is-tautan nq-masuk-halus', 'nq-pintu-kartu--lebar' => $spmb !== null, 'nq-pintu-kartu--penuh' => $spmb === null]) style="--i: 5">
+                    <h3>{{ $portalLabel }}</h3>
+                    <p>Masuk dengan email, NISN, atau nomor HP yang terdaftar di pondok.</p>
+                    <ul class="nq-pintu-isi">
+                        @foreach (['nilai' => 'Nilai dan rapor', 'absen' => 'Kehadiran', 'tahfidz' => 'Hafalan', 'tagihan' => 'Tagihan', 'izin' => 'Izin pulang', 'pesan' => 'Pesan'] as $ikon => $isi)
+                            <li><x-nq.ikon :nama="$ikon" />{{ $isi }}</li>
+                        @endforeach
+                    </ul>
+                    <div class="nq-pintu-kaki"><a href="{{ route('portal') }}" class="nq-pil nq-pil--zamrud nq-tautan-penuh">Buka Portal</a></div>
+                </article>
 
-    <section class="nq-seksi" aria-labelledby="judul-angka">
-        <div class="nq-wadah">
-            <h2 class="nq-sr" id="judul-angka">Pondok dalam angka</h2>
-            <dl class="nq-angka-grid">
-                @foreach (['santri' => istilah('santri').' aktif', 'ustadz' => istilah('ustadz'), 'unit' => 'Jenjang pendidikan', 'kamar' => 'Kamar asrama'] as $kunci => $label)
-                    <div class="nq-angka-sel">
-                        <dt>{{ $label }}</dt>
-                        <dd class="nq-angka-besar">{{ number_format($data['angka'][$kunci], 0, ',', '.') }}</dd>
+                @if ($spmb !== null)
+                    <article class="nq-pintu-kartu is-tautan nq-masuk-halus" style="--i: 6">
+                        <span class="nq-pintu-ikon"><x-nq.ikon nama="daftar" /></span>
+                        <h3>Pendaftaran {{ $santri }} baru</h3>
+                        @if ($spmb === [])
+                            <p>Pendaftaran belum dibuka. Yang sudah mendaftar tetap bisa melihat status seleksinya.</p>
+                        @else
+                            <ul class="nq-gelombang">
+                                @foreach ($spmb as $g)
+                                    <li><a href="{{ url('/daftar') }}?gelombang={{ $g['id'] }}">
+                                        <b>{{ $g['nama'] }}@if (count($unit) > 1), {{ $g['unit'] }}@endif</b>
+                                        <small>Dibuka sampai {{ \Illuminate\Support\Carbon::parse($g['tutup'])->translatedFormat('j F Y') }}</small>
+                                    </a></li>
+                                @endforeach
+                            </ul>
+                        @endif
+                        <div class="nq-pintu-kaki">
+                            @if ($spmb !== [])
+                                <a href="{{ url('/daftar') }}" class="nq-pil nq-pil--zamrud nq-tautan-penuh">Daftar SPMB</a>
+                            @endif
+                            <a href="{{ url('/daftar/status') }}" @class(['nq-pil nq-pil--pucat', 'nq-tautan-penuh' => $spmb === []])>Cek Status</a>
+                        </div>
+                    </article>
+                @endif
+
+                <article class="nq-pintu-kartu nq-masuk-halus" style="--i: 7">
+                    <span class="nq-pintu-ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" /><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM13.5 13.5h.01M16 16h.01M16 13.5h.01M13.5 16h.01" /></svg></span>
+                    <h3>Verifikasi dokumen</h3>
+                    <p>Arahkan kamera HP ke kode QR pada rapor, transkrip, ijazah, atau surat resmi. Hasil keasliannya terbuka di <b>{{ request()->getHost() }}</b>.</p>
+                </article>
+
+                <article class="nq-pintu-kartu nq-pintu-kartu--lebar nq-masuk-halus" style="--i: 8">
+                    <h3>Pasang Portal di HP</h3>
+                    <p>Portal bisa dibuka dari layar utama seperti aplikasi, tanpa mengunduh dari toko aplikasi.</p>
+                    <div class="nq-pasang">
+                        <div>
+                            <h4>Android, lewat Chrome</h4>
+                            <ol><li>Buka Portal lalu masuk.</li><li>Ketuk menu titik tiga di kanan atas.</li><li>Pilih Tambahkan ke layar utama.</li></ol>
+                        </div>
+                        <div>
+                            <h4>iPhone, lewat Safari</h4>
+                            <ol><li>Buka Portal lalu masuk.</li><li>Ketuk tombol Bagikan.</li><li>Pilih Tambahkan ke Layar Utama.</li></ol>
+                        </div>
                     </div>
-                @endforeach
-            </dl>
+                </article>
+            </div>
         </div>
     </section>
 
-    <section class="nq-seksi">
-        <div class="nq-wadah nq-dua-kolom">
-            <div>
+    @if ($galeri !== [])
+        <section class="nq-seksi" id="program" aria-labelledby="judul-galeri">
+            <div class="nq-wadah">
                 <div class="nq-seksi-kepala">
-                    <h2 class="nq-judul-editorial">Kabar pondok</h2>
-                    <a href="{{ route('publik.berita') }}" class="nq-pil nq-pil--garis nq-pil--kecil">Semua berita</a>
+                    <h2 class="nq-judul-seksi" id="judul-galeri"><i class="nq-nuqthoh" aria-hidden="true"></i>Galeri pondok</h2>
+                    <a href="{{ route('publik.galeri') }}" class="nq-pil nq-pil--garis">Semua foto</a>
                 </div>
-                @if ($data['berita'] === [])
-                    <p class="nq-kosong">Belum ada berita yang diterbitkan.</p>
-                @else
-                    <ul class="nq-berita-daftar">
-                        @foreach ($data['berita'] as $b)
-                            <li>
-                                <a href="{{ route('publik.berita.baca', $b['slug']) }}" class="nq-berita">
-                                    <span class="nq-berita-foto" style="--warna: {{ $b['warna'] }}">
-                                        @if ($b['kartu'])
-                                            <img src="{{ $b['kartu'] }}" alt="" loading="lazy" decoding="async">
-                                        @endif
-                                    </span>
+                <ul class="nq-kartu-grid">
+                    @foreach ($galeri as $i => $k)
+                        @include('publik.partials.kartu', ['k' => $k, 'i' => $i, 'malas' => true])
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+        @include('publik.partials.tpl-detail')
+    @endif
+
+    @if ($berita !== [] || $agenda !== [])
+        <section class="nq-seksi" style="{{ $pola }}">
+            <div @class(['nq-wadah', 'nq-dua-kolom' => $berita !== [] && $agenda !== []])>
+                @if ($berita !== [])
+                    <div>
+                        <div class="nq-seksi-kepala">
+                            <h2 class="nq-judul-seksi"><i class="nq-nuqthoh" aria-hidden="true"></i>Kabar pondok</h2>
+                            <a href="{{ route('publik.berita') }}" class="nq-pil nq-pil--garis">Semua berita</a>
+                        </div>
+                        <ul class="nq-berita-daftar">
+                            @foreach ($berita as $b)
+                                <li>
+                                    <a href="{{ route('publik.berita.baca', $b['slug']) }}" class="nq-berita">
+                                        <span class="nq-berita-foto" style="--warna: {{ $b['warna'] }}">
+                                            @if ($b['kartu'])
+                                                <img src="{{ $b['kartu'] }}" alt="" loading="lazy" decoding="async">
+                                            @endif
+                                        </span>
+                                        <span>
+                                            <time>{{ $b['tanggal'] }}</time>
+                                            <h3>{{ $b['judul'] }}</h3>
+                                            @if (filled($b['ringkasan']))
+                                                <p>{{ $b['ringkasan'] }}</p>
+                                            @endif
+                                        </span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+                @if ($agenda !== [])
+                    <div>
+                        <div class="nq-seksi-kepala">
+                            <h2 class="nq-judul-seksi"><i class="nq-nuqthoh" aria-hidden="true"></i>Agenda</h2>
+                        </div>
+                        <ul class="nq-agenda">
+                            @foreach ($agenda as $a)
+                                @php($mulai = \Illuminate\Support\Carbon::parse($a['mulai']))
+                                <li>
+                                    <span class="nq-agenda-tgl"><b>{{ $mulai->format('j') }}</b><small>{{ $mulai->translatedFormat('M') }}</small></span>
                                     <span>
-                                        <time>{{ $b['tanggal'] }}</time>
-                                        <h3>{{ $b['judul'] }}</h3>
-                                        @if (filled($b['ringkasan']))
-                                            <p>{{ $b['ringkasan'] }}</p>
-                                        @endif
+                                        <h3>{{ $a['judul'] }}</h3>
+                                        <p>{{ ucfirst($a['jenis']) }}@if ($a['selesai'] !== $a['mulai']), sampai {{ \Illuminate\Support\Carbon::parse($a['selesai'])->translatedFormat('j F') }}@endif</p>
                                     </span>
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
                 @endif
             </div>
-            <div>
-                <div class="nq-seksi-kepala">
-                    <h2 class="nq-judul-editorial">Agenda</h2>
-                </div>
-                @if ($data['agenda'] === [])
-                    <p class="nq-kosong">Belum ada agenda terdekat.</p>
-                @else
-                    <ul class="nq-agenda">
-                        @foreach ($data['agenda'] as $a)
-                            @php($mulai = \Illuminate\Support\Carbon::parse($a['mulai']))
-                            <li>
-                                <span class="nq-agenda-tgl"><b>{{ $mulai->format('j') }}</b><small>{{ $mulai->translatedFormat('M') }}</small></span>
-                                <span>
-                                    <h3>{{ $a['judul'] }}</h3>
-                                    <p>{{ ucfirst($a['jenis']) }}@if ($a['selesai'] !== $a['mulai']) · s.d. {{ \Illuminate\Support\Carbon::parse($a['selesai'])->translatedFormat('j F') }}@endif</p>
-                                </span>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-            </div>
-        </div>
-    </section>
-
-    <section class="nq-seksi">
-        <div class="nq-wadah">
-            <div class="nq-ajakan" data-nq-gelap style="--pola: url('{{ asset('images/publik/pola-bintang8.svg') }}')">
-                <div>
-                    <span class="nq-label-atas" style="color: var(--nuqth-gold-warm)">SPMB Online</span>
-                    <h2 class="nq-judul-editorial">Pendaftaran santri baru</h2>
-                    <p>Isi formulir dari ponsel, unggah berkas, lalu pantau status seleksi dengan nomor pendaftaran Anda.</p>
-                </div>
-                <div class="nq-ajakan-aksi">
-                    <a href="{{ url('/daftar') }}" class="nq-pil nq-pil--emas">Daftar Sekarang</a>
-                    <a href="{{ url('/daftar/status') }}" class="nq-pil nq-pil--kaca">Cek Status</a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    @include('publik.partials.tpl-detail')
+        </section>
+    @endif
 @endsection

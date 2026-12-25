@@ -82,11 +82,11 @@ class GaleriPondokResource extends Resource
             Section::make('Tampilan publik')->schema([Grid::make(2)->schema([
                 self::unggahFoto('foto_asli', 'Foto utama', $baru)->columnSpanFull(),
                 TextInput::make('judul')->label('Judul lengkap')->required()->maxLength(150)->columnSpanFull(),
-                TextInput::make('judul_singkat')->label('Judul singkat (judul raksasa hero / kartu)')->required()->maxLength(40),
+                TextInput::make('judul_singkat')->label('Judul singkat (judul di kartu)')->required()->maxLength(40),
                 TextInput::make('subjudul_singkat')->label('Subjudul singkat')->maxLength(80),
                 Select::make('kategori')->label('Kategori')->options(KategoriGaleri::class)->required(),
                 Select::make('slot_publik')->label('Slot tampil')->options(SlotPublik::class)->required()->default(SlotPublik::Umum)
-                    ->helperText('Hero: 3 teratas tampil sebagai slide. Unggulan: 8 teratas di grid kartu. Umum: hanya di halaman Galeri.'),
+                    ->helperText('Beranda menampilkan 8 kartu: Hero dulu (3 teratas), lalu Unggulan. Umum: hanya di halaman Galeri.'),
                 TextInput::make('urutan')->label('Urutan')->numeric()->integer()->minValue(0)->placeholder('otomatis di akhir'),
                 TextInput::make('alt_teks')->label('Teks alternatif (aksesibilitas)')->maxLength(200),
                 Toggle::make('is_tayang')->label('Tayang di publik')->default(true),
@@ -133,7 +133,7 @@ class GaleriPondokResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->withCount('foto'))
             ->emptyStateIcon(Heroicon::OutlinedPhoto)
             ->emptyStateHeading('Galeri masih kosong')
-            ->emptyStateDescription('Selama kosong, beranda publik memakai foto contoh. Tambahkan 3 foto hero dan 8 foto unggulan agar tampil foto pondok sendiri.')
+            ->emptyStateDescription('Selama kosong, beranda publik tidak menampilkan bagian galeri. Tambahkan foto dengan slot Hero atau Unggulan agar bagian itu muncul.')
             ->columns([
                 ImageColumn::make('foto_mini')->label('Foto')->disk('public')->circular()->imageSize(44)
                     ->getStateUsing(fn (GaleriPondok $record): ?string => $record->foto_mini ?? $record->foto_asli),

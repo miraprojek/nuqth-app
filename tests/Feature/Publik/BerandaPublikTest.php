@@ -6,10 +6,13 @@ use App\Actions\Cms\TerbitkanBerita;
 use App\Agent\ResultStatus;
 use App\Models\GaleriPondok;
 use App\Models\PermintaanHapusData;
+use App\Models\SpmbGelombang;
+use App\Support\FeatureFlags;
+use App\Support\Settings;
 use Illuminate\Support\Facades\Storage;
 
 /*
-| Fase 10 M2 — Portal Publik sinematik: beranda membaca Galeri Pondok (hero/unggulan) dengan cadangan lokal,
+| Fase 10 M2 — Portal Publik: beranda membaca Galeri Pondok (hero/unggulan) tanpa konten contoh (D-250),
 | detail program (target foto terbang), galeri, berita, privasi, hapus data ber-CAPTCHA. Tanpa URL eksternal.
 */
 
@@ -51,26 +54,76 @@ function tanpaUrlEksternal(string $html): void
             if ($url === false || ! preg_match('#^(https?:)?//#', $url)) {
                 continue;
             }
-            expect(str_starts_with($url, $host) || str_starts_with($url, 'https://wa.me/'))->toBeTrue("URL eksternal: {$url}");
+            expect(str_starts_with($url, $host) || str_starts_with($url, 'https://wa.me/') || $url === 'https://nuqth.id')->toBeTrue("URL eksternal: {$url}");
         }
     }
     expect($html)->not->toContain('higgs.ai');
 }
 
-it('beranda memakai aset cadangan lokal saat galeri kosong', function () {
-    $html = $this->get('/')->assertOk()
-        ->assertSee('data-nq-hero', false)
-        ->assertSee('/images/publik/demo/hero-1-besar.webp', false)
-        ->assertSee('Tahfidz 30 Juz')
-        ->assertSee('id="nq-tpl-detail"', false)
+it('beranda tanpa isi admin tidak menampilkan konten contoh atau bagian kosong', function () {
+    $html = (string) $this->get('/')->assertOk()
+        ->assertSee('id="layanan"', false)
+        ->assertDontSee('/images/publik/demo/', false)
+        ->assertDontSee('Tahfidz 30 Juz')
+        ->assertDontSee('id="program"', false)
+        ->assertDontSee('id="nq-tpl-detail"', false)
+        ->assertDontSee('Kabar pondok')
+        ->assertDontSee('Agenda')
+        ->assertDontSee('href="'.route('publik.galeri').'"', false)
+        ->assertDontSee('href="'.route('publik.berita').'"', false)
+        ->assertDontSee('tel:', false)
+        ->assertDontSee('mailto:', false)
         ->getContent();
 
-    expect(substr_count((string) $html, 'data-nq-slide '))->toBe(3)
-        ->and(substr_count((string) $html, 'data-nq-terbang '))->toBe(8);
-    tanpaUrlEksternal((string) $html);
+    expect(substr_count($html, 'data-nq-terbang '))->toBe(0);
+    tanpaUrlEksternal($html);
 });
 
-it('beranda menampilkan galeri hero & unggulan dinamis sesuai urutan', function () {
+it('beranda menampilkan unit, logo, kontak, dan co-branding dari data', function () {
+    unit('TMI');
+    unit('SMP', 'smp')->delete();
+    $this->get('/')->assertSee('Unit TMI')->assertDontSee('Unit SMP')->assertDontSee('nq-pb-logo', false)
+        ->assertSee('<a href="https://nuqth.id" rel="noopener">Ditenagai oleh NUQTH APP</a>', false);
+
+    $atur = app(Settings::class);
+    $atur->set('pondok.logo', 'pondok/logo.png');
+    $atur->set('pondok.telepon', '0812 3456 7890');
+    $atur->set('pondok.nama_arab', 'معهد الاختبار');
+    $this->get('/')->assertSee('src="/storage/pondok/logo.png"', false)->assertSee('href="tel:081234567890"', false)
+        ->assertSee('dir="rtl" lang="ar"', false);
+});
+
+it('pintu SPMB mengikuti modul dan gelombang yang terbuka', function () {
+    $u = unit('TMI');
+    $lain = unit('SMP', 'smp');
+    $tombol = 'class="nq-pil nq-pil--ivory"';
+
+    $this->get('/')->assertSee('Pendaftaran belum dibuka')->assertSee(url('/daftar/status'), false)->assertDontSee($tombol, false);
+
+    $g = SpmbGelombang::query()->create(['unit_id' => $u->id, 'nama' => 'Gelombang 1', 'buka' => today()->subDay(), 'tutup' => today()->addDay(), 'is_aktif' => true]);
+    $this->get('/')->assertSee($tombol, false)->assertSee('Gelombang 1, Unit TMI')->assertSee('?gelombang='.$g->id, false);
+
+    app(FeatureFlags::class)->set('spmb', false);
+    app(FeatureFlags::class)->set('spmb', false, $lain->id);
+    $this->get('/')->assertDontSee('/daftar', false)->assertDontSee('Gelombang 1');
+});
+
+it('semua tautan internal beranda dapat dibuka tamu', function () {
+    galeriPublikUji(['slot_publik' => 'unggulan']);
+    $r = jalankan(SimpanBerita::class, admin(), ['judul' => 'Kabar Uji', 'isi' => '<p>Isi.</p>']);
+    jalankan(TerbitkanBerita::class, admin(), ['berita_id' => $r->data['id'], 'aksi' => 'terbit']);
+    auth()->logout();
+
+    preg_match_all('/<a[^>]+href="([^"#]+)"/', (string) $this->get('/')->getContent(), $m);
+    $tautan = array_filter(array_unique($m[1]), fn (string $t): bool => str_starts_with($t, (string) config('app.url')) || str_starts_with($t, '/'));
+
+    expect(count($tautan))->toBeGreaterThan(9);
+    foreach ($tautan as $t) {
+        expect($this->get(html_entity_decode($t))->getStatusCode())->toBeIn([200, 302], $t);
+    }
+});
+
+it('beranda menampilkan foto hero lalu unggulan sesuai urutan', function () {
     $b = galeriPublikUji(['judul' => 'Hero Kedua', 'judul_singkat' => 'Kedua', 'urutan' => 2]);
     $a = galeriPublikUji(['judul' => 'Hero Pertama', 'judul_singkat' => 'Pertama', 'urutan' => 1]);
     galeriPublikUji(['judul' => 'Kelas Sains', 'judul_singkat' => 'Lab Sains', 'kategori' => 'akademik', 'slot_publik' => 'unggulan']);
@@ -79,27 +132,26 @@ it('beranda menampilkan galeri hero & unggulan dinamis sesuai urutan', function 
     $html = (string) $this->get('/')->assertOk()
         ->assertSeeInOrder(['Pertama', 'Kedua'])
         ->assertSee('Lab Sains')
-        ->assertSee($a->urlFoto('besar'), false)
+        ->assertSee($a->urlFoto('kartu'), false)
         ->assertDontSee('Tersembunyi')
-        ->assertDontSee('/images/publik/demo/hero-1-besar.webp', false)
+        ->assertDontSee('/images/publik/demo/', false)
         ->getContent();
 
-    expect(substr_count($html, 'data-nq-slide '))->toBe(2)
-        ->and(substr_count($html, 'data-nq-terbang '))->toBe(1)
+    expect(substr_count($html, 'data-nq-terbang '))->toBe(3)
         ->and($b->urlFoto('mini'))->toStartWith('/storage/galeri/varian/');
     tanpaUrlEksternal($html);
 });
 
 it('mengganti foto galeri langsung mengubah beranda (cache berversi)', function () {
     $g = galeriPublikUji();
-    $lama = $g->urlFoto('besar');
+    $lama = $g->urlFoto('kartu');
     $this->get('/')->assertSee($lama, false);
 
     jalankan(SimpanGaleriPondok::class, admin(), [
         'galeri_pondok_id' => $g->id, 'judul' => $g->judul, 'judul_singkat' => 'Bina Malam', 'kategori' => 'kegiatan',
         'slot_publik' => 'hero', 'foto_asli' => fotoPublikUji('ganti.jpg', [201, 162, 39]),
     ]);
-    $baru = $g->fresh()?->urlFoto('besar');
+    $baru = $g->fresh()?->urlFoto('kartu');
 
     expect($baru)->not->toBe($lama);
     $this->get('/')->assertSee((string) $baru, false)->assertDontSee($lama, false);

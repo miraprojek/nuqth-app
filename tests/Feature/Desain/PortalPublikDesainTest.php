@@ -79,3 +79,26 @@ it('teks di atas Kuningan memakai tinta gelap, bukan putih', function () {
         }
     }
 });
+
+it('palet website induk hanya dipakai beranda publik (D-250)', function () {
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('css'), FilesystemIterator::SKIP_DOTS)) as $f) {
+        if (! in_array($f->getFilename(), ['tokens.css', 'beranda.css'], true)) {
+            expect((string) file_get_contents($f->getPathname()))->not->toContain('--nq-pb-', $f->getPathname());
+        }
+    }
+
+    $css = bacaPublik('resources/css/publik/beranda.css');
+    // Emas #D4AF37 hanya 3,7:1 di teal: teks & ikon emas wajib --nq-pb-gold-teks.
+    expect(bacaPublik('resources/css/tokens.css'))->toContain('--nq-pb-teal: #0D5C58')->toContain('--nq-pb-gold-teks: #F0D27A')
+        ->and(preg_match_all('/(?<!-)color:\s*var\(--nq-pb-gold\)/', $css))->toBe(1, 'hanya emblem (non-teks)');
+});
+
+it('animasi beranda tidak pernah menyembunyikan isi tanpa gerak atau tanpa JS (D-250)', function () {
+    $css = bacaPublik('resources/css/publik/beranda.css');
+    [$diam] = explode('@media (prefers-reduced-motion: no-preference)', $css);
+
+    expect($diam)->not->toContain('animation')->not->toMatch('/opacity:\s*0\s*;/')
+        ->and($css)->not->toContain('infinite')->not->toContain('.nq-js')
+        ->and(strpos(bacaPublik('resources/js/publik/index.js'), 'pasangMunculKartu(reduksi)'))
+        ->toBeLessThan(strpos(bacaPublik('resources/js/publik/index.js'), "classList.add('nq-js')"));
+});
