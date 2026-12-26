@@ -61,6 +61,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class HalamanPortal extends Controller
 {
+    /** Halaman yang tetap berisi untuk alumni tanpa data santri; halaman lain membutuhkan santri. */
+    private const TANPA_SANTRI = ['portal.alumni', 'portal.berkas', 'portal.ijazah', 'portal.tracer', 'portal.profil', 'portal.pesan'];
+
     public function __construct(private readonly DataPortal $data, private readonly BrankasBerkas $brankas) {}
 
     public function beranda(): View
@@ -279,10 +282,11 @@ final class HalamanPortal extends Controller
 
     public function tracer(): View
     {
-        $a = $this->konteks()->alumni();
-        abort_if($a === null, 404);
+        $k = $this->konteks();
+        $a = $k->alumni();
+        abort_if($a === null && $k->santri() !== null, 404);
 
-        return $this->tampil('portal.tracer', 'portal.tracer', ['riwayat' => $a->riwayat()->get(), 'kegiatan' => KegiatanAlumni::cases()]);
+        return $this->tampil('portal.tracer', 'portal.tracer', ['riwayat' => $a?->riwayat()->get() ?? collect(), 'kegiatan' => KegiatanAlumni::cases()]);
     }
 
     public function tagihan(): View
@@ -337,7 +341,9 @@ final class HalamanPortal extends Controller
     private function tampil(string $view, string $aktif, array $data = []): View
     {
         $k = $this->konteks();
+        // Section `isi` dijalankan sebelum layout, jadi view anak dilewati bila datanya tidak ada.
+        $kosong = $k->santri() === null && ($k->alumni() === null || ! in_array($view, self::TANPA_SANTRI, true));
 
-        return view($view, [...$data, 'konteks' => $k, 'santri' => $k->santri(), 'anak' => $k->anak(), 'menu' => MenuPortal::nav($k, $aktif), 'halaman' => $aktif]);
+        return view($kosong ? 'layouts.portal-akun' : $view, [...$data, 'belumTerhubung' => $kosong, 'konteks' => $k, 'santri' => $k->santri(), 'anak' => $k->anak(), 'menu' => MenuPortal::nav($k, $aktif), 'halaman' => $aktif]);
     }
 }

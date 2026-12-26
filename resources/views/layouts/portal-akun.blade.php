@@ -41,7 +41,7 @@
 @endsection
 
 @section('content')
-    @if ($santri === null && $konteks->alumni() === null)
+    @if ($belumTerhubung ?? ($santri === null && $konteks->alumni() === null))
         <section class="nq-portal-kartu">
             <x-nq.empty-state judul="Akun belum terhubung ke {{ mb_strtolower(istilah('santri')) }}">
                 Hubungi admin pondok agar akun Anda dihubungkan ke data {{ mb_strtolower(istilah('santri')) }}.
