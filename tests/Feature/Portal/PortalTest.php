@@ -4,6 +4,8 @@ use App\Actions\Keuangan\VerifikasiBuktiTransfer;
 use App\Actions\Portal\AjukanIzinPulangWali;
 use App\Actions\Portal\KonfirmasiTransferWali;
 use App\Enums\StatusIzinSantri;
+use App\Http\Middleware\AksesPortal;
+use App\Models\Alumni;
 use App\Models\AuditLog;
 use App\Models\BuktiTransfer;
 use App\Models\IzinSantri;
@@ -14,6 +16,7 @@ use App\Models\User;
 use App\Models\Wali;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -176,4 +179,58 @@ it('profil portal: ganti HP & sandi wajib sandi lama, HP wali ikut, sandi tidak 
 
     $audit = AuditLog::query()->where('action', 'portal.perbarui_profil_portal')->sole();
     expect(json_encode($audit->after))->not->toContain('Sandi-Baru')->and(json_encode($audit->before))->not->toContain('Sandi-Rahasia');
+});
+
+/** Semua halaman baca portal tanpa parameter, supaya halaman baru otomatis ikut diuji. */
+function halamanPortalAkun(): array
+{
+    $halaman = collect(Route::getRoutes()->getRoutes())
+        ->filter(fn ($r): bool => in_array('GET', $r->methods(), true) && in_array(AksesPortal::class, $r->gatherMiddleware(), true) && $r->parameterNames() === [])
+        ->map(fn ($r): string => (string) $r->getName())->values()->all();
+    expect($halaman)->toContain('portal', 'portal.tagihan', 'portal.tutor', 'portal.tracer');
+
+    return $halaman;
+}
+
+it('akun tanpa santri mendapat keadaan kosong di semua halaman portal, bukan galat 500', function (User $akun) {
+    $this->actingAs($akun);
+
+    foreach (halamanPortalAkun() as $rute) {
+        $r = $this->get(route($rute));
+        expect($r->status())->toBe(200, $rute);
+        $r->assertSee('Akun belum terhubung ke santri');
+    }
+})->with([
+    'super admin' => fn () => admin(),
+    'wali tanpa anak terhubung' => fn () => pengguna('wali_santri'),
+    'santri tanpa data santri' => fn () => pengguna('santri'),
+]);
+
+it('akun alumni tanpa data alumni mendapat keadaan kosong di halaman alumni', function () {
+    $this->actingAs(pengguna('alumni'));
+
+    foreach (['portal', 'portal.berkas', 'portal.ijazah', 'portal.tracer', 'portal.profil', 'portal.pesan'] as $rute) {
+        $r = $this->get(route($rute));
+        expect($r->status())->toBe(200, $rute);
+        $r->assertSee('Akun belum terhubung ke santri');
+    }
+});
+
+it('wali alumni tanpa anak terhubung: berkas pribadinya tetap terbuka, halaman santri kosong tanpa galat', function () {
+    $wali = pengguna('wali_santri');
+    Alumni::query()->create(['nama' => 'Hasan Basri', 'angkatan' => 1998, 'unit_id' => unit()->id])->forceFill(['user_id' => $wali->id])->save();
+    $this->actingAs($wali);
+    $terbuka = ['portal.berkas', 'portal.ijazah', 'portal.tracer', 'portal.profil', 'portal.pesan'];
+
+    foreach (halamanPortalAkun() as $rute) {
+        $r = $this->get(route($rute));
+        expect($r->status())->toBe(200, $rute);
+        in_array($rute, [...$terbuka, 'portal.tutor'], true)
+            ? $r->assertDontSee('Akun belum terhubung')
+            : $r->assertSee('Akun belum terhubung ke santri');
+    }
+});
+
+it('tracer tetap 404 untuk santri yang bukan alumni', function () {
+    $this->actingAs(keluargaUji(1, '6281234500009')['user'])->get(route('portal.tracer'))->assertNotFound();
 });
