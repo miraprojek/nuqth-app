@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#062B28">
     @isset($lanjut)<meta http-equiv="refresh" content="2;url={{ $lanjut }}">@endisset
     <title>{{ $judul }} · Kiosk</title>
+    <x-nq.ikon-tab />
     @vite('resources/css/kiosk.css')
 </head>
 <body>

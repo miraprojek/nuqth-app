@@ -11,6 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>Dokumentasi REST API v1 — {{ config('app.name') }}</title>
+    <x-nq.ikon-tab />
     @vite(['resources/css/app.css'])
     <style>
         .api { background: var(--nuqth-canvas); color: var(--nuqth-ink); font-family: var(--nuqth-font-sans); min-height: 100vh; }

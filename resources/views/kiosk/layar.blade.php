@@ -6,6 +6,7 @@
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="#062B28">
     <title>{{ $perangkat->nama }} · Kiosk</title>
+    <x-nq.ikon-tab />
     @vite(['resources/css/kiosk.css', 'resources/js/kiosk.js'])
 </head>
 <body class="nq-k">

@@ -879,3 +879,14 @@ Cakupan 70%, tes browser tujuh alur, alur umum salinan data UU PDP, penanda izin
 **Yang tetap.** Palet cetak PDF (D-115), warna semantik, cincin skor, dan warna `gold` Filament `#C9A227` (larangan `#D4AF37` di PHP dari `SesiBTest`).
 
 **Yang ditolak.** WebGL, aset 3D, `filter: blur` baru, dan pustaka baru.
+
+## Ikon tab per pondok (2026-12-26)
+
+### D-253 · Ikon tab mengikuti logo pondok
+**Keputusan.** Ikon tab semua halaman dibaca dari `pondok.logo` lewat `App\Support\Publik\IkonTab` dan dicetak `<x-nq.ikon-tab />`. Ikon NUQTH dipakai bila logo kosong, berkasnya hilang, atau path-nya tidak wajar (`..`, awalan `/`, atau skema URL).
+
+**Cache.** Path dibaca dari cache `Settings`; keberadaan dan waktu ubah berkas diperiksa setiap halaman. Tidak ada cache kedua, jadi logo baru langsung berlaku. URL relatif ke root dan memuat `?v=<waktu ubah>`.
+
+**Panel.** Dipasang lewat render hook `STYLES_BEFORE`, bukan `->favicon()`, karena Filament mencetaknya tanpa `type` dan `apple-touch-icon`. Closure-nya tidak ikut dibekukan `filament:optimize` atau `config:cache`.
+
+**Batasnya.** `apple-touch-icon` memakai logo hanya bila PNG atau JPG. Manifest PWA tetap ikon NUQTH karena butuh ukuran tepat dan versi maskable. Halaman galat bawaan dan tab PDF belum memakai logo karena browser meminta `/favicon.ico` langsung.

@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#062B28">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $perangkat->nama }} · Buku Tamu</title>
+    <x-nq.ikon-tab />
     @vite(['resources/css/kiosk.css', 'resources/js/layanan-kiosk.js'])
 </head>
 <body class="nq-k" data-nq-layar="tamu" data-kirim="{{ route('buku-tamu.kiosk.catat') }}">

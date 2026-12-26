@@ -7,6 +7,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Tugas Ujian' }} — {{ pengaturan('pondok.nama') }}</title>
+    <x-nq.ikon-tab />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 {{-- Tugas ujian di HP (Tahap 12C-2, D-151): Zona Operasional, kanvas terang, tanpa navigasi panel. --}}

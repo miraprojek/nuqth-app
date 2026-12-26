@@ -8,8 +8,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Portal') — {{ pengaturan('pondok.nama') }}</title>
     <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="icon" type="image/png" sizes="192x192" href="/images/publik/ikon/ikon-192.png">
-    <link rel="apple-touch-icon" href="/images/publik/ikon/ikon-192.png">
+    <x-nq.ikon-tab />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 {{-- Kerangka portal santri & wali, mobile-first (SPEC §2 prinsip 5, §11, §15A.5 B; D-116, D-118):

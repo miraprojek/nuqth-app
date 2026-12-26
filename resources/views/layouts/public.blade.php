@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#062B28">
     <title>@yield('title', pengaturan('pondok.nama')) — {{ config('app.name') }}</title>
+    <x-nq.ikon-tab />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col bg-canvas text-ink antialiased">

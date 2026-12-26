@@ -108,6 +108,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->renderHook(PanelsRenderHook::CONTENT_START, fn (): string => self::bannerMasukSebagai().self::bannerIdentitas())
+            // Ikon tab = logo pondok (D-253). Bukan ->favicon(): Filament mencetaknya tanpa type dan apple-touch-icon.
+            ->renderHook(PanelsRenderHook::STYLES_BEFORE, fn (): string => Blade::render('<x-nq.ikon-tab />'))
             // Komponen UI wajib (SPEC §15A.6) & gerak dua zona (§15A.8).
             ->renderHook(PanelsRenderHook::BODY_START, fn (): string => view('filament.banner-jaringan')->render())
             ->renderHook(PanelsRenderHook::BODY_END, fn (): string => NavigasiBawah::render())

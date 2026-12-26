@@ -39,6 +39,7 @@
 | 13C Performa, panduan & rilis | SELESAI (lokal) | 2026-12-25 | Branch `fase-13c-performa-rilis`: skala 3.000 santri ([`docs/PERFORMA.md`](docs/PERFORMA.md)), penjaga jumlah kueri, panduan semua halaman menu, penutupan [`docs/RELEASE.md`](docs/RELEASE.md). **Fase 13 selesai secara lokal, siap verifikasi server.** **1.715 test** (18.057 asersi, suite penuh 4 proses: 1.713 lulus, 2 gagal karena kesalahan tes; diperbaiki dan lulus saat berkasnya dijalankan ulang), Pint & Larastan lolos, `npm run build`, `composer audit`, dan `npm audit` lolos. Belum di-push. D-245…D-249. |
 | Beranda publik senada nuqth-web | SELESAI (lokal) | 2026-12-26 | 1732 test hijau (18.178 assertion), Pint & Larastan lolos, `npm run build` lolos. Diperiksa di Chrome pada 1440×900, 1280×720, dan 375×812. Branch `feat/beranda-senada-nuqth-web` (dari `origin/main` `0349bf2`), belum di-push. D-250, D-251. |
 | Tema aplikasi senada nuqth.id | SELESAI (lokal) | 2026-12-26 | 1.737 test (suite penuh 4 proses: 1.731 lulus, 6 gagal di `PusatCetakTest`; berkas itu dijalankan ulang sendiri: 6/6 lulus), Pint & Larastan lolos, `npm run build` lolos, diukur di Chrome pada 1440×900, 1280×720, 375, dan 360 px. Branch `feat/tema-aplikasi-senada-nuqth-web`, belum di-push. D-252. |
+| Ikon tab mengikuti logo pondok | SELESAI (lokal) | 2026-12-26 | Tes terarah 138 lulus (1.003 assertion): `IkonTabTest` dan 7 berkas terkait. Suite penuh tidak dijalankan. Pint & Larastan lolos. Enam halaman tamu diperiksa di browser lokal. Belum di-deploy. D-253. |
 
 ## Log sesi
 

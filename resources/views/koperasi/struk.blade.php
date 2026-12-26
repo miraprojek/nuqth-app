@@ -8,6 +8,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Struk {{ $p->nomor }}</title>
+    <x-nq.ikon-tab />
     <style>
         @page { size: 80mm auto; margin: 0; }
         * { box-sizing: border-box; }

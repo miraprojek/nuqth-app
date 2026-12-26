@@ -6,6 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#062B28">
     <title>Ruang Tunggu · {{ $event->nama }}</title>
+    <x-nq.ikon-tab />
     @vite(['resources/css/kiosk.css', 'resources/js/layar-lisan.js'])
 </head>
 {{-- Layar Ruang Tunggu ujian lisan (Zona Showcase §15A.8, D-158): tanpa nama/NIS/kelas; diperbarui tiap 5 detik. --}}

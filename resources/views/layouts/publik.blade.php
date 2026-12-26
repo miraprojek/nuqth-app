@@ -7,8 +7,7 @@
     <meta name="description" content="@yield('deskripsi', pengaturan('pondok.tagline') ?: 'Profil, program, dan pendaftaran santri baru '.pengaturan('pondok.nama'))">
     <title>@yield('title', pengaturan('pondok.nama')) — {{ config('app.name') }}</title>
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/publik/ikon/ikon-192.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/publik/ikon/ikon-192.png') }}">
+    <x-nq.ikon-tab />
     @stack('kepala')
     @vite(['resources/css/publik.css', 'resources/js/publik.js'])
 </head>

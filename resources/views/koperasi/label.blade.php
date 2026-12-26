@@ -8,6 +8,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Label barcode</title>
+    <x-nq.ikon-tab />
     <style>
         /* A4, 3 × 8 label 70 × 37 mm (label stiker umum tanpa tepi). */
         @page { size: A4; margin: 0; }

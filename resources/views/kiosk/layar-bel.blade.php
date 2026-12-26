@@ -6,6 +6,7 @@
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="#062B28">
     <title>{{ $perangkat->nama }} · Layar Bel</title>
+    <x-nq.ikon-tab />
     @vite(['resources/css/kiosk.css', 'resources/js/layanan-kiosk.js'])
 </head>
 {{-- Layar Bel (Zona Showcase §15A.8): dibaca dari jauh — jam besar, jadwal salat, riwayat bel, ticker pengumuman. --}}
